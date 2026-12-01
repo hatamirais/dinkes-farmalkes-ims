@@ -69,6 +69,7 @@
             {% else %}
             <span><i class="bi bi-calendar-check"></i>Tanpa kedaluwarsa</span>
             {% endif %}
+            <span>Harga Satuan Rp {{ stock.unit_price|id_price_exact }}</span>
         </div>
     </article>
     {% empty %}
