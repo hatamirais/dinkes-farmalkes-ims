@@ -349,6 +349,7 @@ Global error handlers in `backend/config/urls.py`:
 Module highlights:
 
 - Stock card: `/stock/stock-card/`, `/stock/stock-card/<item_id>/`
+  - The web detail shows current physical, reserved, and available stock above the transaction ledger. Location and funding source filter both the summary and the ledger. The date range applies to the transaction ledger.
 - Puskesmas stock snapshot: `/stock/puskesmas-stock/`
 - Stock transfer: `/stock/transfers/*`. The create page's location stock-search JSON paginates matching available stock layers at 25, 50, 100, or 200 rows and preserves selected quantities across pages before the existing draft POST.
 - Receiving regular: `/receiving/`, `/receiving/create/`, `/receiving/<pk>/`, `/receiving/<pk>/edit/`, `/receiving/<pk>/delete/`, `/receiving/<pk>/documents/<document_pk>/download/`

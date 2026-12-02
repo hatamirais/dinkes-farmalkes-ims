@@ -822,8 +822,10 @@ def _get_stock_card_counterparty_label(tx, *, facility_name, receiving_map, dist
     return receiving_map.get(tx.reference_id, "")
 
 
-def _build_stock_card_data(item, location_id=None, sumber_dana_id=None,
-                           date_from=None, date_to=None):
+def _build_stock_card_data(
+    item, location_id=None, sumber_dana_id=None, date_from=None, date_to=None,
+    *, include_current_stock=False,
+):
     """Build per-sumber-dana stock card data for a given item.
 
     Returns a dict with:
@@ -1421,12 +1423,20 @@ def _build_stock_card_data(item, location_id=None, sumber_dana_id=None,
             "selected": "selected" if sumber_dana_id == str(sd.id) else "",
         })
 
-    return {
+    data = {
         "funding_source_cards": funding_source_cards,
         "locations": locations_list,
         "funding_sources": funding_sources_list,
         "budget_year": timezone.now().year,
     }
+    if include_current_stock:
+        current_stock = stock_queryset.aggregate(
+            physical=Sum("quantity", default=0),
+            reserved=Sum("reserved", default=0),
+        )
+        current_stock["available"] = current_stock["physical"] - current_stock["reserved"]
+        data["current_stock"] = current_stock
+    return data
 
 
 @login_required
@@ -1453,6 +1463,7 @@ def stock_card_detail(request, item_id):
         sumber_dana_id=sumber_dana_id,
         date_from=date_from,
         date_to=date_to,
+        include_current_stock=True,
     )
 
     context = {

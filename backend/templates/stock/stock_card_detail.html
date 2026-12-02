@@ -60,6 +60,16 @@
         </form>
     </div>
 
+    <section class="print-hide items-center gap-4 border-b px-3 py-2 text-sm" aria-labelledby="current-stock-heading">
+        <h2 id="current-stock-heading" class="font-bold">Stok Saat Ini</h2>
+        <dl class="flex flex-wrap gap-4">
+            <div class="flex items-baseline gap-2"><dt>Fisik</dt><dd class="font-semibold">{{ current_stock.physical|id_decimal:0 }}</dd></div>
+            <div class="flex items-baseline gap-2"><dt>Reserved</dt><dd class="font-semibold">{{ current_stock.reserved|id_decimal:0 }}</dd></div>
+            <div class="flex items-baseline gap-2"><dt>Tersedia</dt><dd class="font-semibold">{{ current_stock.available|id_decimal:0 }}</dd></div>
+        </dl>
+        <p class="text-xs text-ims-muted">Filter tanggal berlaku untuk riwayat transaksi.</p>
+    </section>
+
     <!-- ── Per-Sumber-Dana Cards ──────────────────────────────────── -->
     <div class="p-3">
     {% for card in funding_source_cards %}
