@@ -310,8 +310,8 @@ def allocation_detail(request, pk):
             ],
             "items_with_allocations": items_with_allocations,
             "distributions": distributions,
-            "show_approval_actions": (
-                allocation.status == Allocation.Status.SUBMITTED
+            "can_approve_allocation": (
+                allocation.status in (Allocation.Status.SUBMITTED, Allocation.Status.APPROVED)
                 and can_approve_module(request.user, ModuleAccess.Module.ALLOCATION)
             ),
             "delivery_delivered": delivered,

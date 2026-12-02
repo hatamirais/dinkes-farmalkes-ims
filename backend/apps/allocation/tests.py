@@ -1140,10 +1140,13 @@ class AllocationRouteTest(TestCase):
             ).exists()
         )
 
-        step_back_response = self.client.post(
-            reverse("allocation:allocation_step_back", args=[allocation.pk]),
+        step_back_url = reverse("allocation:allocation_step_back", args=[allocation.pk])
+        approved_page = self.client.get(
+            reverse("allocation:allocation_detail", args=[allocation.pk]),
             secure=True,
         )
+        self.assertContains(approved_page, f'action="{step_back_url}"')
+        step_back_response = self.client.post(step_back_url, secure=True)
         self.assertEqual(step_back_response.status_code, 302)
         self.assertFalse(Distribution.objects.filter(pk=child.pk).exists())
 
@@ -1160,12 +1163,17 @@ class AllocationRouteTest(TestCase):
         allocation = _create_allocation(self.fixtures)
         execute_allocation_submission(allocation, self.fixtures["admin"])
         execute_allocation_approval(allocation, self.fixtures["admin"])
+        detail_url = reverse("allocation:allocation_detail", args=[allocation.pk])
+        step_back_url = reverse("allocation:allocation_step_back", args=[allocation.pk])
 
-        response = self.client.post(
-            reverse("allocation:allocation_step_back", args=[allocation.pk]),
-            secure=True,
-        )
+        self.client.force_login(self.fixtures["operator"])
+        response = self.client.get(detail_url, secure=True)
+        self.assertNotContains(response, f'action="{step_back_url}"')
 
+        self.client.force_login(self.fixtures["kepala"])
+        response = self.client.get(detail_url, secure=True)
+        self.assertContains(response, f'action="{step_back_url}"')
+        response = self.client.post(step_back_url, secure=True)
         self.assertEqual(response.status_code, 302)
         allocation.refresh_from_db()
         self.assertEqual(allocation.status, Allocation.Status.SUBMITTED)

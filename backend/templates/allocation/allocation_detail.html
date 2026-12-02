@@ -320,7 +320,7 @@
             </form>
             {% endif %}
 
-            {% if show_approval_actions %}
+            {% if allocation.status == 'SUBMITTED' and can_approve_allocation %}
             <form method="post" action="{% url 'allocation:allocation_approve' allocation.pk %}" class="inline">
                 {% csrf_token %}
                 <button type="submit" class="ims-btn ims-btn--confirm ims-btn--sm ims-btn ims-btn--sm ims-btn--primary"
@@ -344,7 +344,7 @@
             </form>
             {% endif %}
 
-            {% if allocation.status == 'APPROVED' %}
+            {% if allocation.status == 'APPROVED' and can_approve_allocation %}
             <form method="post" action="{% url 'allocation:allocation_step_back' allocation.pk %}" class="inline">
                 {% csrf_token %}
                 <button type="submit" class="ims-btn ims-btn--neutral ims-btn--sm ims-btn ims-btn--sm ims-btn--neutral"
@@ -381,7 +381,7 @@
 </div>
 
 {# ─── Rejection Modal ─── #}
-{% if show_approval_actions %}
+{% if allocation.status == 'SUBMITTED' and can_approve_allocation %}
 <div class="modal fade ims-workflow-modal" id="rejectModal" tabindex="-1" aria-labelledby="rejectModalLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">

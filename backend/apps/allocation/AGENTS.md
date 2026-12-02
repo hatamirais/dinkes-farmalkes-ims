@@ -59,4 +59,5 @@ The allocation wizard posts matrix cells as `alloc_<form_row_index>_<facility_id
 ## Permissions
 
 - Allocation is active and gated by `ModuleAccess` scopes like all other modules.
+- The detail page displays approve, reject, and approval step-back controls only when the viewer has Allocation approval authority and the status permits the action.
 - Allocation approval, rejection, and step-back accept an active Allocation-specific Acting Kepala delegation as an alternative approval basis. Delegation never bypasses the workflow-status checks, and its use must be recorded atomically in `AuthorityExercise`.

@@ -7,6 +7,21 @@ The format is based on Keep a Changelog and follows Semantic Versioning (`MAJOR.
 
 ## [Unreleased]
 
+## [2.4.2] - 2026-12-02
+
+### Changed
+
+- Replaced the facility and item counts in Daftar Alokasi with a searchable **Judul Alokasi** column. A title is required to save or submit a draft.
+- Preselected the creator as **Petugas** on new allocations. The selection can be edited and determines who appears under **Yang Menyerahkan** on the generated SBBK.
+
+### Fixed
+
+- Aligned Allocation approval, rejection, and approval step-back buttons with the viewer's approval authority, including active Acting Kepala delegation.
+
+### Deployment
+
+- Apply Allocation migration 0005 to record the required-title validation. Older allocations without a title display a dash in the list.
+
 ## [2.4.1] - 2026-12-02
 
 ### Added
