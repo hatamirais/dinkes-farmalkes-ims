@@ -4228,6 +4228,45 @@ class StockCardTest(TestCase):
         self.assertEqual(transactions[0].running_balance, Decimal('100'))
         self.assertEqual(transactions[1].running_balance, Decimal('80'))
 
+    def test_stock_card_current_stock_uses_location_and_funding_filters(self):
+        second_location = Location.objects.create(code="KAR", name="Karantina")
+        second_funding = FundingSource.objects.create(code="HIB", name="Hibah")
+        for location, funding, quantity, reserved in (
+            (self.location, self.funding, 100, 20),
+            (self.location, second_funding, 10, 4),
+            (second_location, self.funding, 30, 2),
+        ):
+            Stock.objects.create(
+                item=self.item,
+                location=location,
+                sumber_dana=funding,
+                batch_lot="B01",
+                expiry_date=timezone.localdate() + timedelta(days=60),
+                quantity=quantity,
+                reserved=reserved,
+            )
+
+        url = reverse("stock:stock_card_detail", args=[self.item.pk])
+        for filters, expected in (
+            ({}, (140, 26, 114)),
+            ({"location": self.location.pk}, (110, 24, 86)),
+            ({"sumber_dana": self.funding.pk}, (130, 22, 108)),
+            (
+                {"location": self.location.pk, "sumber_dana": self.funding.pk, "date_to": "01/01/2000"},
+                (100, 20, 80),
+            ),
+            ({"location": second_location.pk, "sumber_dana": second_funding.pk}, (0, 0, 0)),
+        ):
+            with self.subTest(filters=filters):
+                response = self.client.get(url, filters)
+                self.assertContains(response, "Stok Saat Ini")
+                self.assertEqual(
+                    response.context["current_stock"],
+                    dict(zip(("physical", "reserved", "available"), expected)),
+                )
+                if "date_to" in filters:
+                    self.assertFalse(response.context["funding_source_cards"])
+
     def test_stock_card_detail_date_filter(self):
         # Filter starting after tx1, so tx1 becomes opening balance
         filter_date = (timezone.now() - timedelta(days=3)).strftime('%Y-%m-%d')

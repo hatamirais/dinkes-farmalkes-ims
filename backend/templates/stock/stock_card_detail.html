@@ -33,31 +33,42 @@
 
     <!-- ── Filters ───────────────────────────────────────────────── -->
     <div class="px-3 py-3 border-b bg-ims-surface-muted print-hide">
-        <form method="get" class="filter-form flex gap-2 flex-wrap items-center" data-date-validate="dmy">
-            <div class="ims-stock-card-date-group">
-                <span class="ims-stock-card-date-label"><i class="bi bi-calendar3"></i></span>
-                <input type="text" name="date_from" class="ims-control js-date-mask" value="{{ date_from }}" placeholder="dd/mm/yyyy" pattern="\d{2}/\d{2}/\d{4}" maxlength="10" inputmode="numeric">
-                <span class="ims-stock-card-date-label">s/d</span>
-                <input type="text" name="date_to" class="ims-control js-date-mask" value="{{ date_to }}" placeholder="dd/mm/yyyy" pattern="\d{2}/\d{2}/\d{4}" maxlength="10" inputmode="numeric">
+        <form method="get" class="filter-form flex w-full flex-wrap items-center gap-2" data-date-validate="dmy">
+            <div class="ims-stock-card-date-group gap-2">
+                <input type="text" name="date_from" class="ims-control js-date-mask" aria-label="Tanggal awal" value="{{ date_from }}" placeholder="dd/mm/yyyy" pattern="\d{2}/\d{2}/\d{4}" maxlength="10" inputmode="numeric">
+                <span class="flex items-center text-ims-muted" aria-hidden="true">s/d</span>
+                <input type="text" name="date_to" class="ims-control js-date-mask" aria-label="Tanggal akhir" value="{{ date_to }}" placeholder="dd/mm/yyyy" pattern="\d{2}/\d{2}/\d{4}" maxlength="10" inputmode="numeric">
             </div>
-            <select name="location" class="ims-control">
+            <select name="location" class="ims-control" aria-label="Lokasi">
                 <option value="">Semua Lokasi</option>
                 {% for loc in locations %}
                 <option value="{{ loc.id }}" {{ loc.selected }}>{{ loc.name }}</option>
                 {% endfor %}
             </select>
-            <select name="sumber_dana" class="ims-control">
+            <select name="sumber_dana" class="ims-control" aria-label="Sumber Dana">
                 <option value="">Semua Sumber Dana</option>
                 {% for sd in funding_sources %}
                 <option value="{{ sd.id }}" {{ sd.selected }}>{{ sd.name }}</option>
                 {% endfor %}
             </select>
-            <button type="submit" class="ims-btn ims-btn--neutral ims-btn--sm">Filter</button>
-            {% if date_from or date_to or selected_location or selected_sumber_dana %}
-            <a href="{% url 'stock:stock_card_detail' item.id %}" class="ims-btn ims-btn--neutral ims-btn--sm">Atur Ulang</a>
-            {% endif %}
+            <div class="flex flex-wrap gap-2">
+                <button type="submit" class="ims-btn ims-btn--primary">
+                    <i class="bi bi-funnel" aria-hidden="true"></i>Filter
+                </button>
+                <a href="{% url 'stock:stock_card_detail' item.id %}" class="ims-btn ims-btn--neutral">Atur Ulang</a>
+            </div>
         </form>
     </div>
+
+    <section class="print-hide items-center gap-4 border-b px-3 py-2 text-sm" aria-labelledby="current-stock-heading">
+        <h2 id="current-stock-heading" class="font-bold">Stok Saat Ini</h2>
+        <dl class="flex flex-wrap gap-4">
+            <div class="flex items-baseline gap-2"><dt>Fisik</dt><dd class="font-semibold">{{ current_stock.physical|id_decimal:0 }}</dd></div>
+            <div class="flex items-baseline gap-2"><dt>Reserved</dt><dd class="font-semibold">{{ current_stock.reserved|id_decimal:0 }}</dd></div>
+            <div class="flex items-baseline gap-2"><dt>Tersedia</dt><dd class="font-semibold">{{ current_stock.available|id_decimal:0 }}</dd></div>
+        </dl>
+        <p class="text-xs text-ims-muted">Filter tanggal berlaku untuk riwayat transaksi.</p>
+    </section>
 
     <!-- ── Per-Sumber-Dana Cards ──────────────────────────────────── -->
     <div class="p-3">
