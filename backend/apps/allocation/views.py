@@ -362,7 +362,10 @@ def allocation_create(request):
             return redirect("allocation:allocation_detail", pk=allocation.pk)
     else:
         form = AllocationForm(
-            initial={"allocation_date": timezone.now().date()}
+            initial={
+                "allocation_date": timezone.now().date(),
+                "assigned_staff": [request.user.pk],
+            }
         )
         formset = AllocationItemFormSet(prefix="items")
 

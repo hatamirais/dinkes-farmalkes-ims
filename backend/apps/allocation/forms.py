@@ -35,7 +35,7 @@ class AllocationForm(forms.ModelForm):
         required=False,
         label="Petugas",
         widget=forms.CheckboxSelectMultiple,
-        help_text="Pilih satu atau lebih petugas yang menyiapkan alokasi.",
+        help_text="Petugas yang dipilih akan tercantum sebagai Yang Menyerahkan pada SBBK.",
     )
 
     class Meta:

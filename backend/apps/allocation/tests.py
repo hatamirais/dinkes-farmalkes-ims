@@ -1171,6 +1171,71 @@ class AllocationMatrixSaveTest(TestCase):
                 self.fixtures["facility2"].pk: Decimal(20 + index),
             })
 
+    def test_create_staff_selection_controls_generated_sbbk(self):
+        creator = self.fixtures["operator"]
+        other_staff = self.fixtures["admin"]
+        create_url = reverse("allocation:allocation_create")
+        for staff in (creator, other_staff):
+            with self.subTest(staff=staff.username):
+                self.client.force_login(creator)
+                page = self.client.get(create_url, secure=True)
+                field = page.context["form"]["assigned_staff"]
+                self.assertEqual(field.value(), [creator.pk])
+                checked = [option for option in field if option.data["selected"]]
+                self.assertEqual(len(checked), 1)
+                self.assertContains(page, checked[0].tag())
+                self.assertContains(
+                    page,
+                    "Petugas yang dipilih akan tercantum sebagai Yang Menyerahkan pada SBBK.",
+                )
+
+                data = self.payload()
+                data.update(title=staff.username, assigned_staff=[staff.pk])
+                if staff == creator:
+                    data["assigned_staff"] = field.value()
+                response = self.client.post(create_url, data, secure=True)
+                self.assertEqual(response.status_code, 302)
+                allocation = Allocation.objects.get(title=data["title"])
+                self.assertEqual(allocation.created_by, creator)
+                self.assertEqual(allocation.staff_assignments.get().user, staff)
+
+                edit_url = reverse("allocation:allocation_edit", args=[allocation.pk])
+                edit = self.client.get(edit_url, secure=True)
+                self.assertEqual(list(edit.context["form"]["assigned_staff"].value()), [staff.pk])
+
+                submit_url = reverse("allocation:allocation_submit", args=[allocation.pk])
+                self.client.post(submit_url, secure=True)
+                self.client.force_login(self.fixtures["kepala"])
+                approve_url = reverse("allocation:allocation_approve", args=[allocation.pk])
+                self.client.post(approve_url, secure=True)
+                allocation.refresh_from_db()
+                self.assertEqual(allocation.status, Allocation.Status.APPROVED)
+                self.assertEqual(allocation.distributions.count(), 2)
+                for child in allocation.distributions.all():
+                    detail_url = reverse("distribution:distribution_detail", args=[child.pk])
+                    detail = self.client.get(detail_url, secure=True)
+                    self.assertEqual(detail.context["assigned_staff"], [staff])
+                    sender = detail.content.decode().split("Yang Menyerahkan", 1)[1]
+                    self.assertIn(f"<li>{staff}</li>", sender)
+                    if staff != creator:
+                        self.assertNotIn(f"<li>{creator}</li>", sender)
+
+    def test_create_accepts_empty_staff_selection_after_validation_error(self):
+        self.client.force_login(self.fixtures["operator"])
+        create_url = reverse("allocation:allocation_create")
+        data = self.payload()
+        del data["assigned_staff"]
+
+        invalid = self.client.post(create_url, {**data, "allocation_date": "invalid"}, secure=True)
+        self.assertEqual(invalid.status_code, 200)
+        self.assertIn("allocation_date", invalid.context["form"].errors)
+        self.assertEqual(invalid.context["form"]["assigned_staff"].value(), [])
+        self.assertFalse(Allocation.objects.exists())
+
+        response = self.client.post(create_url, data, secure=True)
+        self.assertEqual(response.status_code, 302)
+        self.assertFalse(Allocation.objects.get().staff_assignments.exists())
+
     def test_first_save_maps_two_rows_even_when_index_collides_with_pk(self):
         # Ensure a saved item PK also occurs as a submitted form index.
         # PostgreSQL sequence reset has no ORM API; isolate this collision in test DB.
