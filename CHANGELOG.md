@@ -7,6 +7,25 @@ The format is based on Keep a Changelog and follows Semantic Versioning (`MAJOR.
 
 ## [Unreleased]
 
+## [2.4.1] - 2026-12-02
+
+### Added
+
+- Added a **Stok Saat Ini** summary to the web Kartu Stok with physical, reserved, and available quantities. Location and funding source filter the summary, and the date range filters transaction history. PWA batch cards now show the unit price beside the source document and expiry date. [#332](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/332)
+- Added a password visibility toggle to the confirmation field on the user form. [#330](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/330)
+
+### Changed
+
+- Aligned the web Kartu Stok date fields, dropdowns, and actions. The primary **Filter** button has a funnel icon, and **Atur Ulang** is always visible. [#332](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/332)
+
+### Fixed
+
+- Preserved source unit prices with up to 15 decimal places when importing Saldo Awal and carrying prices through stock, distribution, and Puskesmas inventory. [#331](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/331)
+
+### Deployment
+
+- Apply stock migration 0015, distribution migration 0015, and Puskesmas migration 0020 for the source price precision fields. [#331](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/331)
+
 ## [2.4.0] - 2026-11-26
 
 ### Added
