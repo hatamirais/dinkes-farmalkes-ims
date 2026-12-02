@@ -777,6 +777,27 @@ class AllocationRouteTest(TestCase):
         )
         self.assertEqual(response.status_code, 200)
 
+    def test_submitted_detail_shows_approval_actions_only_to_approver(self):
+        allocation = _create_allocation(self.fixtures, user=self.fixtures["operator"])
+        execute_allocation_submission(allocation, self.fixtures["operator"])
+        detail_url = reverse("allocation:allocation_detail", args=[allocation.pk])
+        approve_url = reverse("allocation:allocation_approve", args=[allocation.pk])
+        reject_url = reverse("allocation:allocation_reject", args=[allocation.pk])
+        reset_url = reverse("allocation:allocation_reset_to_draft", args=[allocation.pk])
+
+        self.client.force_login(self.fixtures["operator"])
+        response = self.client.get(detail_url, secure=True)
+        self.assertNotContains(response, f'action="{approve_url}"')
+        self.assertNotContains(response, f'action="{reject_url}"')
+        self.assertNotContains(response, 'data-bs-target="#rejectModal"')
+        self.assertContains(response, f'action="{reset_url}"')
+
+        self.client.force_login(self.fixtures["kepala"])
+        response = self.client.get(detail_url, secure=True)
+        self.assertContains(response, f'action="{approve_url}"')
+        self.assertContains(response, f'action="{reject_url}"')
+        self.assertContains(response, 'data-bs-target="#rejectModal"')
+
     def test_distribution_detail_routes_prepare_through_parent_allocation(self):
         allocation = _create_allocation(self.fixtures)
         execute_allocation_submission(allocation, self.fixtures["admin"])
@@ -1054,10 +1075,17 @@ class AllocationRouteTest(TestCase):
         )
         self.client.force_login(delegate)
 
-        approve_response = self.client.post(
-            reverse("allocation:allocation_approve", args=[allocation.pk]),
+        approve_url = reverse("allocation:allocation_approve", args=[allocation.pk])
+        reject_url = reverse("allocation:allocation_reject", args=[allocation.pk])
+        allocation_response = self.client.get(
+            reverse("allocation:allocation_detail", args=[allocation.pk]),
             secure=True,
         )
+        self.assertContains(allocation_response, f'action="{approve_url}"')
+        self.assertContains(allocation_response, f'action="{reject_url}"')
+        self.assertContains(allocation_response, 'data-bs-target="#rejectModal"')
+
+        approve_response = self.client.post(approve_url, secure=True)
 
         self.assertEqual(approve_response.status_code, 302)
         allocation.refresh_from_db()

@@ -15,6 +15,7 @@ from apps.core.decorators import module_scope_required, perm_required
 from apps.core.numbering import void_document_number
 from apps.stock.models import Stock
 from apps.users.access import (
+    can_approve_module,
     has_authority_exercise,
     record_authority_exercise,
     resolve_approval_authority,
@@ -312,6 +313,10 @@ def allocation_detail(request, pk):
             ],
             "items_with_allocations": items_with_allocations,
             "distributions": distributions,
+            "show_approval_actions": (
+                allocation.status == Allocation.Status.SUBMITTED
+                and can_approve_module(request.user, ModuleAccess.Module.ALLOCATION)
+            ),
             "delivery_delivered": delivered,
             "delivery_total": total,
             "page_title": "Detail Alokasi",
