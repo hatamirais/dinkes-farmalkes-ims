@@ -381,7 +381,7 @@
             <div class="wizard-panel active" id="step-1">
                 <div class="ims-layout-row ims-layout-g-3">
                     <div class="ims-layout-col-12">
-                        {% tailwind_field form.title %}
+                        {% tailwind_field form.title show_required=True %}
                     </div>
                     <div class="ims-layout-col-md-6">
                         {% tailwind_field form.allocation_date %}
@@ -682,6 +682,6 @@
 {% if existing_allocations %}
 {{ existing_allocations|json_script:"existing-allocations" }}
 {% endif %}
-<script src="{% static 'js/allocation-form.js' %}?v={{ app_version }}-wave9"></script>
+<script src="{% static 'js/allocation-form.js' %}?v={{ app_version }}-required-title"></script>
 {% endblock %}
 

@@ -32,6 +32,7 @@ function initAllocationForm() {
     const stepBtns = document.querySelectorAll('.wizard-step-btn');
     const panels = document.querySelectorAll('.wizard-panel');
     const wizardValidationAlert = document.getElementById('wizard-validation-alert');
+    const titleInput = document.getElementById('id_title');
 
     function hideWizardAlert() {
         if (!wizardValidationAlert) return;
@@ -71,6 +72,12 @@ function initAllocationForm() {
     }
 
     function canEnterStep(targetStep) {
+        if (targetStep > 1 && titleInput && !titleInput.value.trim()) {
+            showWizardAlert('Judul alokasi wajib diisi.');
+            titleInput.focus();
+            return false;
+        }
+
         if (targetStep < 3) {
             hideWizardAlert();
             return true;

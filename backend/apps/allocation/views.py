@@ -1,11 +1,13 @@
 
+from unicodedata import normalize
+
 from django import forms
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import Count, F, Q
+from django.db.models import F, Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -204,20 +206,15 @@ def _matrix_initial_values(formset):
 @perm_required("allocation.view_allocation")
 def allocation_list(request):
 
-    queryset = (
-        Allocation.objects.select_related("created_by")
-        .annotate(
-            facility_count=Count("selected_facilities", distinct=True),
-            staff_count=Count("staff_assignments", distinct=True),
-            item_count=Count("items", distinct=True),
-        )
-        .order_by("-allocation_date", "-created_at")
+    queryset = Allocation.objects.select_related("created_by").order_by(
+        "-allocation_date", "-created_at"
     )
 
-    search = request.GET.get("q", "").strip()
+    search = normalize("NFC", request.GET.get("q", "").strip())
     if search:
         queryset = queryset.filter(
             Q(document_number__icontains=search)
+            | Q(title__icontains=search)
             | Q(notes__icontains=search)
             | Q(created_by__username__icontains=search)
             | Q(created_by__full_name__icontains=search)

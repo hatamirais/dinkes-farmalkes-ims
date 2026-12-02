@@ -19,6 +19,30 @@ test.beforeEach(async ({ page }) => {
   await page.locator('button[type="submit"]').click();
   await page.goto("/allocation/create/");
   await expect(page.locator("#allocation-form")).toBeVisible();
+  await page.getByLabel("Judul Alokasi").fill("Alokasi Uji Playwright");
+});
+
+test("allocation wizard requires a title before leaving the first step", async ({ page }) => {
+  const title = page.getByLabel("Judul Alokasi");
+  const next = page.locator('#step-1 [data-next-step="2"]');
+  const alert = page.locator("#wizard-validation-alert");
+
+  await expect(title).toHaveAttribute("required", "");
+  await title.fill("   ");
+  await next.click();
+  await expect(page.locator("#step-1")).toBeVisible();
+  await expect(alert).toHaveText("Judul alokasi wajib diisi.");
+  await expect(title).toBeFocused();
+
+  await title.fill("Alokasi Uji Playwright");
+  await next.click();
+  await expect(page.locator("#step-2")).toBeVisible();
+  await expect(alert).toBeHidden();
+
+  await page.goto("/allocation/");
+  await expect(page.getByRole("columnheader", { name: "Judul Alokasi" })).toBeVisible();
+  await expect(page.getByRole("columnheader", { name: "Fasilitas", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("columnheader", { name: "Item", exact: true })).toHaveCount(0);
 });
 
 test("facility and staff search hide unmatched choices and bulk selection follows visible choices", async ({ page }) => {

@@ -368,6 +368,18 @@ class AllocationSubmissionTest(TestCase):
         with self.assertRaises(AllocationWorkflowError):
             execute_allocation_submission(allocation, self.fixtures["admin"])
 
+    def test_legacy_untitled_draft_requires_title_before_submission(self):
+        allocation = _create_allocation(self.fixtures)
+        allocation.title = ""
+        allocation.save(update_fields=["title"])
+
+        with self.assertRaisesMessage(AllocationWorkflowError, "Judul alokasi wajib diisi"):
+            execute_allocation_submission(allocation, self.fixtures["operator"])
+
+        allocation.refresh_from_db()
+        self.assertEqual(allocation.status, Allocation.Status.DRAFT)
+        self.assertIsNone(allocation.document_number)
+
     def test_submit_no_facilities_fails(self):
         allocation = Allocation.objects.create(
             title="Alokasi Tanpa Fasilitas",
@@ -747,8 +759,21 @@ class AllocationRouteTest(TestCase):
         self.client.force_login(self.fixtures["admin"])
 
     def test_list_page_loads(self):
-        response = self.client.get(reverse("allocation:allocation_list"), secure=True)
-        self.assertEqual(response.status_code, 200)
+        allocation = _create_allocation(self.fixtures)
+        Allocation.objects.create(
+            allocation_date=allocation.allocation_date,
+            created_by=self.fixtures["admin"],
+        )
+        list_url = reverse("allocation:allocation_list")
+        response = self.client.get(list_url, secure=True)
+        self.assertContains(response, "<th>Judul Alokasi</th>", html=True)
+        self.assertContains(response, f"<td>{allocation.title}</td>", html=True)
+        self.assertContains(response, "<td>—</td>", html=True)
+        self.assertNotContains(response, "<th>Fasilitas</th>", html=True)
+        self.assertNotContains(response, "<th>Item</th>", html=True)
+
+        response = self.client.get(list_url, {"q": "buffer gudang"}, secure=True)
+        self.assertEqual(list(response.context["allocations"]), [allocation])
 
     def test_create_page_loads(self):
         response = self.client.get(reverse("allocation:allocation_create"), secure=True)
@@ -1263,6 +1288,30 @@ class AllocationMatrixSaveTest(TestCase):
         response = self.client.post(create_url, data, secure=True)
         self.assertEqual(response.status_code, 302)
         self.assertFalse(Allocation.objects.get().staff_assignments.exists())
+
+    def test_create_and_edit_require_a_title(self):
+        allocation = _create_allocation(self.fixtures)
+        original_title = allocation.title
+        create_url = reverse("allocation:allocation_create")
+        edit_url = reverse("allocation:allocation_edit", args=[allocation.pk])
+
+        for url in (create_url, edit_url):
+            with self.subTest(url=url):
+                data = self.payload()
+                data["title"] = "  \t "
+                response = self.client.post(url, data, secure=True)
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.context["form"].errors.as_data()["title"][0].code, "required")
+
+        self.assertEqual(Allocation.objects.count(), 1)
+        allocation.refresh_from_db()
+        self.assertEqual(allocation.title, original_title)
+
+        data = self.payload()
+        data["title"] = "  Alokasi Cafe\u0301  "
+        response = self.client.post(create_url, data, secure=True)
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(Allocation.objects.filter(title="Alokasi Caf\u00e9").exists())
 
     def test_first_save_maps_two_rows_even_when_index_collides_with_pk(self):
         # Ensure a saved item PK also occurs as a submitted form index.

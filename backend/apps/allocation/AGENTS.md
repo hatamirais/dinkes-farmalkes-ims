@@ -9,6 +9,7 @@ App-specific guidance for pre-distribution allocation planning.
 ## Workflow
 
 - The lifecycle is `DRAFT -> SUBMITTED -> APPROVED`.
+- Allocation creation, draft editing, and submission require a nonblank title. The list displays and searches titles. Legacy untitled records display a dash in the list.
 - The create wizard initially selects the logged-in creator as Petugas. The creator can be unchecked. Saving and validation errors use the submitted selection, and an edit starts with the draft's saved assignments.
 - Approval auto-generates one `Distribution` per facility.
 - Approval immediately reserves the approved batch quantities for each generated child distribution.

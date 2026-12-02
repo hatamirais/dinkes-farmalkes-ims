@@ -57,7 +57,7 @@ Draft → Submitted → Approved (Kepala Instalasi) → Child Distributions auto
 Alokasi
 ├── id                        bigint, PK
 ├── nomor_alokasi             string, auto-generated (e.g. ALK-2025-0042)
-├── title                     string, optional
+├── title                     string, required on draft save and submission
 ├── referensi                 string, nullable (BAST number, SP, etc.)
 ├── tanggal_alokasi           date
 ├── catatan                   string, nullable

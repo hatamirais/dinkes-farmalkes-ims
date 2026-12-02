@@ -45,7 +45,7 @@ class AllocationForm(forms.ModelForm):
             "title": forms.TextInput(
                 attrs={
                     "class": "ims-control",
-                    "placeholder": "Judul alokasi (opsional)",
+                    "placeholder": "Judul alokasi",
                 }
             ),
             "referensi": forms.TextInput(

@@ -144,6 +144,8 @@ Rincian skema kanonis tersedia di `SYSTEM_MODEL.md`.
 
 ## Detail Alokasi
 
+Daftar Alokasi menampilkan kolom Judul Alokasi dan mendukung pencarian berdasarkan judul. Judul wajib diisi saat membuat, menyunting, atau mengajukan draf. Alokasi lama tanpa judul ditampilkan dengan tanda pisah pada daftar.
+
 Saat membuat alokasi baru, akun pembuat otomatis tercentang sebagai Petugas. Pembuat dapat menghapus centang tersebut sebelum menyimpan draf. Pengajuan alokasi memerlukan minimal satu Petugas.
 
 Allocation drafts persist the facility matrix on the first save. Invalid quantities or facility selections return form errors without saving partial changes.

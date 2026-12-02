@@ -686,7 +686,7 @@ The allocation wizard posts matrix cells as `alloc_<form_row_index>_<facility_id
   - Index: `idx_alloc_status_date` on `(status, allocation_date)`
   - Approval atomically generates one `Distribution(type=SPECIAL_REQUEST, allocation=this, status=VERIFIED)` per facility and issues each child from the normal Permintaan Khusus counter.
   - `allocation_id`, not a separate distribution type, identifies origin. Children appear in both the general Permintaan Khusus report and the allocation-origin report and remain parent-managed.
-  - `title` is an optional document header field intended for display and future print/report output
+  - `title` is required on create, draft edit, and submit. The allocation list shows the title and supports title search. Legacy untitled records display a dash.
   - Funding source is derived from each selected stock batch rather than stored on the allocation header
   - Stock deduction occurs at each child Distribution's delivery confirmation, not on the Allocation itself
   - Allocation auto-transitions to `PARTIALLY_FULFILLED` / `FULFILLED` based on child Distribution delivery progress
