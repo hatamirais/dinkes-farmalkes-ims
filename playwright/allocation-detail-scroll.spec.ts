@@ -23,12 +23,13 @@ test("allocation distribution fragments return middle and last cards to view", a
 
   const detailPath = await page.locator(".table tbody tr").evaluateAll((rows) => {
     const candidate = rows.find((row) => {
-      const facilityCount = Number.parseInt(row.querySelectorAll("td")[2]?.textContent || "", 10);
-      return facilityCount >= 6;
+      const progressCell = row.querySelector('[role="progressbar"]')?.closest("td");
+      const distributionCount = Number.parseInt(progressCell?.textContent?.split("/")[1] || "", 10);
+      return distributionCount >= 6;
     });
     return candidate?.querySelector<HTMLAnchorElement>('a[href^="/allocation/"]')?.getAttribute("href") || "";
   });
-  test.skip(!detailPath, "Requires a local allocation with at least six facilities.");
+  test.skip(!detailPath, "Requires a local allocation with at least six generated distributions.");
 
   await page.goto(detailPath);
   const cards = page.locator(".dist-tracking-anchor");

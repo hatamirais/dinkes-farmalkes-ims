@@ -41,14 +41,14 @@ const stockCatalog = [
 ];
 
 const existingAllocations = {
-  "101_1": 10,
-  "101_2": 10,
-  "102_1": 5,
-  "103_2": 7,
-  "201_1": 10,
-  "201_2": 10,
-  "301_1": 10,
-  "301_2": 10,
+  "0_1": 10,
+  "0_2": 10,
+  "3_1": 5,
+  "4_2": 7,
+  "1_1": 10,
+  "1_2": 10,
+  "2_1": 10,
+  "2_2": 10,
 };
 
 function buildItemOptions(selectedItemId: number) {
@@ -242,10 +242,10 @@ test("allocation wizard groups split batches with their source item in step 3 an
     "Vaksin HPV",
     "Vaksin polio ipv 0,5 ml (i.m.)",
   ]);
-  await expect(page.locator('input[name="alloc_101_1"]')).toHaveValue("10");
-  await expect(page.locator('input[name="alloc_101_2"]')).toHaveValue("10");
-  await expect(page.locator('input[name="alloc_102_1"]')).toHaveValue("5");
-  await expect(page.locator('input[name="alloc_103_2"]')).toHaveValue("7");
+  await expect(page.locator('input[name="alloc_0_1"]')).toHaveValue("10");
+  await expect(page.locator('input[name="alloc_0_2"]')).toHaveValue("10");
+  await expect(page.locator('input[name="alloc_3_1"]')).toHaveValue("5");
+  await expect(page.locator('input[name="alloc_4_2"]')).toHaveValue("7");
 
   await page.evaluate(() => {
     (window as typeof window & { __allocationWizardTestApi: { buildReviewMatrix: () => void } }).__allocationWizardTestApi.buildReviewMatrix();

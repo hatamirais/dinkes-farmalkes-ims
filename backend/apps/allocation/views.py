@@ -1,11 +1,13 @@
 
+from unicodedata import normalize
+
 from django import forms
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import Count, F, Q
+from django.db.models import F, Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -15,6 +17,7 @@ from apps.core.decorators import module_scope_required, perm_required
 from apps.core.numbering import void_document_number
 from apps.stock.models import Stock
 from apps.users.access import (
+    can_approve_module,
     has_authority_exercise,
     record_authority_exercise,
     resolve_approval_authority,
@@ -203,20 +206,15 @@ def _matrix_initial_values(formset):
 @perm_required("allocation.view_allocation")
 def allocation_list(request):
 
-    queryset = (
-        Allocation.objects.select_related("created_by")
-        .annotate(
-            facility_count=Count("selected_facilities", distinct=True),
-            staff_count=Count("staff_assignments", distinct=True),
-            item_count=Count("items", distinct=True),
-        )
-        .order_by("-allocation_date", "-created_at")
+    queryset = Allocation.objects.select_related("created_by").order_by(
+        "-allocation_date", "-created_at"
     )
 
-    search = request.GET.get("q", "").strip()
+    search = normalize("NFC", request.GET.get("q", "").strip())
     if search:
         queryset = queryset.filter(
             Q(document_number__icontains=search)
+            | Q(title__icontains=search)
             | Q(notes__icontains=search)
             | Q(created_by__username__icontains=search)
             | Q(created_by__full_name__icontains=search)
@@ -312,6 +310,10 @@ def allocation_detail(request, pk):
             ],
             "items_with_allocations": items_with_allocations,
             "distributions": distributions,
+            "can_approve_allocation": (
+                allocation.status in (Allocation.Status.SUBMITTED, Allocation.Status.APPROVED)
+                and can_approve_module(request.user, ModuleAccess.Module.ALLOCATION)
+            ),
             "delivery_delivered": delivered,
             "delivery_total": total,
             "page_title": "Detail Alokasi",
@@ -362,7 +364,10 @@ def allocation_create(request):
             return redirect("allocation:allocation_detail", pk=allocation.pk)
     else:
         form = AllocationForm(
-            initial={"allocation_date": timezone.now().date()}
+            initial={
+                "allocation_date": timezone.now().date(),
+                "assigned_staff": [request.user.pk],
+            }
         )
         formset = AllocationItemFormSet(prefix="items")
 

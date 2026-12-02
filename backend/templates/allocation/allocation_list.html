@@ -14,7 +14,7 @@
 
     <div class="px-3 py-2 border-bottom bg-light">
         <form method="get" class="filter-form">
-            <input type="text" name="q" class="ims-control ims-control" placeholder="Cari no. dokumen / fasilitas / petugas / barang..." value="{{ search }}">
+            <input type="text" name="q" class="ims-control ims-control" placeholder="Cari judul / no. dokumen..." value="{{ search }}">
             <select name="status" class="ims-control ims-control">
                 <option value="">Semua Status</option>
                 {% for value, label in status_choices %}
@@ -36,8 +36,7 @@
                 <tr>
                     <th>No. Dokumen</th>
                     <th>Tanggal</th>
-                    <th>Fasilitas</th>
-                    <th>Item</th>
+                    <th>Judul Alokasi</th>
                     <th>Status</th>
                     <th>Progress</th>
                     <th>Dibuat oleh</th>
@@ -51,8 +50,7 @@
                         <a href="{% url 'allocation:allocation_detail' allocation.pk %}" class="fw-semibold no-underline">{{ allocation.document_number|default:"Belum diterbitkan" }}</a>
                     </td>
                     <td>{{ allocation.allocation_date|date:"d/m/Y" }}</td>
-                    <td>{{ allocation.facility_count }} fasilitas</td>
-                    <td>{{ allocation.item_count }} baris</td>
+                    <td>{{ allocation.title|default:"—" }}</td>
                     <td><span class="badge-status badge-{{ allocation.status|lower }}">{{ allocation.get_status_display }}</span></td>
                     <td>
                         {% if allocation.status == 'APPROVED' or allocation.status == 'PARTIALLY_FULFILLED' or allocation.status == 'FULFILLED' %}
@@ -84,7 +82,7 @@
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="8">
+                    <td colspan="7">
                         <div class="empty-state">
                             <i class="bi bi-diagram-3 block"></i>
                             <p>Belum ada data alokasi</p>

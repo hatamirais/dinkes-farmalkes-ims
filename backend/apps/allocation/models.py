@@ -1,3 +1,5 @@
+from unicodedata import normalize
+
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
@@ -31,7 +33,6 @@ class Allocation(TimeStampedModel):
     )
     title = models.CharField(
         max_length=255,
-        blank=True,
         help_text="Judul dokumen alokasi untuk header atau kebutuhan cetak.",
     )
     referensi = models.CharField(
@@ -86,6 +87,11 @@ class Allocation(TimeStampedModel):
 
     def __str__(self):
         return self.document_number or "Alokasi baru"
+
+    def clean_fields(self, exclude=None):
+        if "title" not in (exclude or ()) and isinstance(self.title, str):
+            self.title = normalize("NFC", self.title.strip())
+        super().clean_fields(exclude=exclude)
 
     @property
     def generated_distributions(self):

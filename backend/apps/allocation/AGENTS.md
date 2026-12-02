@@ -9,6 +9,8 @@ App-specific guidance for pre-distribution allocation planning.
 ## Workflow
 
 - The lifecycle is `DRAFT -> SUBMITTED -> APPROVED`.
+- Allocation creation, draft editing, and submission require a nonblank title. The list displays and searches titles. Legacy untitled records display a dash in the list.
+- The create wizard initially selects the logged-in creator as Petugas. The creator can be unchecked. Saving and validation errors use the submitted selection, and an edit starts with the draft's saved assignments.
 - Approval auto-generates one `Distribution` per facility.
 - Approval immediately reserves the approved batch quantities for each generated child distribution.
 - Approved allocations may be stepped back to `SUBMITTED` by approvers.
@@ -57,4 +59,5 @@ The allocation wizard posts matrix cells as `alloc_<form_row_index>_<facility_id
 ## Permissions
 
 - Allocation is active and gated by `ModuleAccess` scopes like all other modules.
+- The detail page displays approve, reject, and approval step-back controls only when the viewer has Allocation approval authority and the status permits the action.
 - Allocation approval, rejection, and step-back accept an active Allocation-specific Acting Kepala delegation as an alternative approval basis. Delegation never bypasses the workflow-status checks, and its use must be recorded atomically in `AuthorityExercise`.

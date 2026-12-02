@@ -368,6 +368,18 @@ class AllocationSubmissionTest(TestCase):
         with self.assertRaises(AllocationWorkflowError):
             execute_allocation_submission(allocation, self.fixtures["admin"])
 
+    def test_legacy_untitled_draft_requires_title_before_submission(self):
+        allocation = _create_allocation(self.fixtures)
+        allocation.title = ""
+        allocation.save(update_fields=["title"])
+
+        with self.assertRaisesMessage(AllocationWorkflowError, "Judul alokasi wajib diisi"):
+            execute_allocation_submission(allocation, self.fixtures["operator"])
+
+        allocation.refresh_from_db()
+        self.assertEqual(allocation.status, Allocation.Status.DRAFT)
+        self.assertIsNone(allocation.document_number)
+
     def test_submit_no_facilities_fails(self):
         allocation = Allocation.objects.create(
             title="Alokasi Tanpa Fasilitas",
@@ -747,8 +759,21 @@ class AllocationRouteTest(TestCase):
         self.client.force_login(self.fixtures["admin"])
 
     def test_list_page_loads(self):
-        response = self.client.get(reverse("allocation:allocation_list"), secure=True)
-        self.assertEqual(response.status_code, 200)
+        allocation = _create_allocation(self.fixtures)
+        Allocation.objects.create(
+            allocation_date=allocation.allocation_date,
+            created_by=self.fixtures["admin"],
+        )
+        list_url = reverse("allocation:allocation_list")
+        response = self.client.get(list_url, secure=True)
+        self.assertContains(response, "<th>Judul Alokasi</th>", html=True)
+        self.assertContains(response, f"<td>{allocation.title}</td>", html=True)
+        self.assertContains(response, "<td>—</td>", html=True)
+        self.assertNotContains(response, "<th>Fasilitas</th>", html=True)
+        self.assertNotContains(response, "<th>Item</th>", html=True)
+
+        response = self.client.get(list_url, {"q": "buffer gudang"}, secure=True)
+        self.assertEqual(list(response.context["allocations"]), [allocation])
 
     def test_create_page_loads(self):
         response = self.client.get(reverse("allocation:allocation_create"), secure=True)
@@ -776,6 +801,27 @@ class AllocationRouteTest(TestCase):
             secure=True,
         )
         self.assertEqual(response.status_code, 200)
+
+    def test_submitted_detail_shows_approval_actions_only_to_approver(self):
+        allocation = _create_allocation(self.fixtures, user=self.fixtures["operator"])
+        execute_allocation_submission(allocation, self.fixtures["operator"])
+        detail_url = reverse("allocation:allocation_detail", args=[allocation.pk])
+        approve_url = reverse("allocation:allocation_approve", args=[allocation.pk])
+        reject_url = reverse("allocation:allocation_reject", args=[allocation.pk])
+        reset_url = reverse("allocation:allocation_reset_to_draft", args=[allocation.pk])
+
+        self.client.force_login(self.fixtures["operator"])
+        response = self.client.get(detail_url, secure=True)
+        self.assertNotContains(response, f'action="{approve_url}"')
+        self.assertNotContains(response, f'action="{reject_url}"')
+        self.assertNotContains(response, 'data-bs-target="#rejectModal"')
+        self.assertContains(response, f'action="{reset_url}"')
+
+        self.client.force_login(self.fixtures["kepala"])
+        response = self.client.get(detail_url, secure=True)
+        self.assertContains(response, f'action="{approve_url}"')
+        self.assertContains(response, f'action="{reject_url}"')
+        self.assertContains(response, 'data-bs-target="#rejectModal"')
 
     def test_distribution_detail_routes_prepare_through_parent_allocation(self):
         allocation = _create_allocation(self.fixtures)
@@ -1054,10 +1100,17 @@ class AllocationRouteTest(TestCase):
         )
         self.client.force_login(delegate)
 
-        approve_response = self.client.post(
-            reverse("allocation:allocation_approve", args=[allocation.pk]),
+        approve_url = reverse("allocation:allocation_approve", args=[allocation.pk])
+        reject_url = reverse("allocation:allocation_reject", args=[allocation.pk])
+        allocation_response = self.client.get(
+            reverse("allocation:allocation_detail", args=[allocation.pk]),
             secure=True,
         )
+        self.assertContains(allocation_response, f'action="{approve_url}"')
+        self.assertContains(allocation_response, f'action="{reject_url}"')
+        self.assertContains(allocation_response, 'data-bs-target="#rejectModal"')
+
+        approve_response = self.client.post(approve_url, secure=True)
 
         self.assertEqual(approve_response.status_code, 302)
         allocation.refresh_from_db()
@@ -1087,10 +1140,13 @@ class AllocationRouteTest(TestCase):
             ).exists()
         )
 
-        step_back_response = self.client.post(
-            reverse("allocation:allocation_step_back", args=[allocation.pk]),
+        step_back_url = reverse("allocation:allocation_step_back", args=[allocation.pk])
+        approved_page = self.client.get(
+            reverse("allocation:allocation_detail", args=[allocation.pk]),
             secure=True,
         )
+        self.assertContains(approved_page, f'action="{step_back_url}"')
+        step_back_response = self.client.post(step_back_url, secure=True)
         self.assertEqual(step_back_response.status_code, 302)
         self.assertFalse(Distribution.objects.filter(pk=child.pk).exists())
 
@@ -1107,12 +1163,17 @@ class AllocationRouteTest(TestCase):
         allocation = _create_allocation(self.fixtures)
         execute_allocation_submission(allocation, self.fixtures["admin"])
         execute_allocation_approval(allocation, self.fixtures["admin"])
+        detail_url = reverse("allocation:allocation_detail", args=[allocation.pk])
+        step_back_url = reverse("allocation:allocation_step_back", args=[allocation.pk])
 
-        response = self.client.post(
-            reverse("allocation:allocation_step_back", args=[allocation.pk]),
-            secure=True,
-        )
+        self.client.force_login(self.fixtures["operator"])
+        response = self.client.get(detail_url, secure=True)
+        self.assertNotContains(response, f'action="{step_back_url}"')
 
+        self.client.force_login(self.fixtures["kepala"])
+        response = self.client.get(detail_url, secure=True)
+        self.assertContains(response, f'action="{step_back_url}"')
+        response = self.client.post(step_back_url, secure=True)
         self.assertEqual(response.status_code, 302)
         allocation.refresh_from_db()
         self.assertEqual(allocation.status, Allocation.Status.SUBMITTED)
@@ -1170,6 +1231,95 @@ class AllocationMatrixSaveTest(TestCase):
                 self.fixtures["facility1"].pk: Decimal(10 + index),
                 self.fixtures["facility2"].pk: Decimal(20 + index),
             })
+
+    def test_create_staff_selection_controls_generated_sbbk(self):
+        creator = self.fixtures["operator"]
+        other_staff = self.fixtures["admin"]
+        create_url = reverse("allocation:allocation_create")
+        for staff in (creator, other_staff):
+            with self.subTest(staff=staff.username):
+                self.client.force_login(creator)
+                page = self.client.get(create_url, secure=True)
+                field = page.context["form"]["assigned_staff"]
+                self.assertEqual(field.value(), [creator.pk])
+                checked = [option for option in field if option.data["selected"]]
+                self.assertEqual(len(checked), 1)
+                self.assertContains(page, checked[0].tag())
+                self.assertContains(
+                    page,
+                    "Petugas yang dipilih akan tercantum sebagai Yang Menyerahkan pada SBBK.",
+                )
+
+                data = self.payload()
+                data.update(title=staff.username, assigned_staff=[staff.pk])
+                if staff == creator:
+                    data["assigned_staff"] = field.value()
+                response = self.client.post(create_url, data, secure=True)
+                self.assertEqual(response.status_code, 302)
+                allocation = Allocation.objects.get(title=data["title"])
+                self.assertEqual(allocation.created_by, creator)
+                self.assertEqual(allocation.staff_assignments.get().user, staff)
+
+                edit_url = reverse("allocation:allocation_edit", args=[allocation.pk])
+                edit = self.client.get(edit_url, secure=True)
+                self.assertEqual(list(edit.context["form"]["assigned_staff"].value()), [staff.pk])
+
+                submit_url = reverse("allocation:allocation_submit", args=[allocation.pk])
+                self.client.post(submit_url, secure=True)
+                self.client.force_login(self.fixtures["kepala"])
+                approve_url = reverse("allocation:allocation_approve", args=[allocation.pk])
+                self.client.post(approve_url, secure=True)
+                allocation.refresh_from_db()
+                self.assertEqual(allocation.status, Allocation.Status.APPROVED)
+                self.assertEqual(allocation.distributions.count(), 2)
+                for child in allocation.distributions.all():
+                    detail_url = reverse("distribution:distribution_detail", args=[child.pk])
+                    detail = self.client.get(detail_url, secure=True)
+                    self.assertEqual(detail.context["assigned_staff"], [staff])
+                    sender = detail.content.decode().split("Yang Menyerahkan", 1)[1]
+                    self.assertIn(f"<li>{staff}</li>", sender)
+                    if staff != creator:
+                        self.assertNotIn(f"<li>{creator}</li>", sender)
+
+    def test_create_accepts_empty_staff_selection_after_validation_error(self):
+        self.client.force_login(self.fixtures["operator"])
+        create_url = reverse("allocation:allocation_create")
+        data = self.payload()
+        del data["assigned_staff"]
+
+        invalid = self.client.post(create_url, {**data, "allocation_date": "invalid"}, secure=True)
+        self.assertEqual(invalid.status_code, 200)
+        self.assertIn("allocation_date", invalid.context["form"].errors)
+        self.assertEqual(invalid.context["form"]["assigned_staff"].value(), [])
+        self.assertFalse(Allocation.objects.exists())
+
+        response = self.client.post(create_url, data, secure=True)
+        self.assertEqual(response.status_code, 302)
+        self.assertFalse(Allocation.objects.get().staff_assignments.exists())
+
+    def test_create_and_edit_require_a_title(self):
+        allocation = _create_allocation(self.fixtures)
+        original_title = allocation.title
+        create_url = reverse("allocation:allocation_create")
+        edit_url = reverse("allocation:allocation_edit", args=[allocation.pk])
+
+        for url in (create_url, edit_url):
+            with self.subTest(url=url):
+                data = self.payload()
+                data["title"] = "  \t "
+                response = self.client.post(url, data, secure=True)
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.context["form"].errors.as_data()["title"][0].code, "required")
+
+        self.assertEqual(Allocation.objects.count(), 1)
+        allocation.refresh_from_db()
+        self.assertEqual(allocation.title, original_title)
+
+        data = self.payload()
+        data["title"] = "  Alokasi Cafe\u0301  "
+        response = self.client.post(create_url, data, secure=True)
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(Allocation.objects.filter(title="Alokasi Caf\u00e9").exists())
 
     def test_first_save_maps_two_rows_even_when_index_collides_with_pk(self):
         # Ensure a saved item PK also occurs as a submitted form index.
