@@ -2,6 +2,7 @@
 {% load i18n %}
 
 {% block object-tools-items %}
+{% if can_import_csv %}
 <li>
     <a href="export-csv-template/" class="viewsitelink">
         Download Template CSV
@@ -12,5 +13,6 @@
         Import CSV Penerimaan
     </a>
 </li>
+{% endif %}
 {{ block.super }}
 {% endblock %}

@@ -28,12 +28,14 @@ class DistributionAdmin(admin.ModelAdmin):
         'facility', 'status', 'created_by',
     )
     list_filter = ('distribution_type', 'status', 'facility')
-    search_fields = ('document_number', 'facility__name', 'facility__code')
+    search_fields = ('document_number', 'facility__name', 'facility__code', 'paper_reference')
     date_hierarchy = 'request_date'
     inlines = [DistributionItemInline]
     raw_id_fields = ('facility', 'created_by')
     readonly_fields = (
         'document_number',
+        'paper_reference',
+        'import_group',
         'status',
         'verified_by',
         'verified_at',

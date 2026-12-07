@@ -1,0 +1,117 @@
+{% extends "components/forms/csv_import_page.html" %}
+
+{% block title %}{{ title }} - Healthcare IMS{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block csv_import_label %}Impor Data {% if receiving %}Penerimaan{% else %}Distribusi{% endif %}{% endblock %}
+
+{% block csv_intro %}
+    <p class="mb-4">Unggah transaksi yang belum tercakup dalam Saldo Awal atau stok IMS. Nomor dan tanggal dokumen asli tetap tercatat untuk penelusuran.</p>
+{% endblock %}
+
+{% block csv_template_content %}
+    <div class="mb-4"><a href="{% url template_url %}" class="ims-btn ims-btn--neutral">Unduh template CSV</a></div>
+    <div class="ims-table-scroll" tabindex="0" aria-label="Panduan kolom CSV">
+        <table class="ims-table min-w-[640px]">
+            <caption class="text-start mb-2">Isi setiap kolom pada template {% if receiving %}penerimaan{% else %}distribusi{% endif %}</caption>
+            <thead><tr><th scope="col">Kolom</th><th scope="col">Data yang diisi</th><th scope="col">Ketentuan</th></tr></thead>
+            <tbody>
+                <tr><th scope="row"><code>import_group</code></th><td>Identitas grup dokumen.</td><td>Gunakan nilai yang sama untuk semua baris dari satu dokumen. Gunakan identitas tetap untuk unggahan ulang.</td></tr>
+                <tr><th scope="row"><code>paper_reference</code></th><td>Nomor dokumen asli.</td><td>Ulangi pada setiap baris dalam satu grup. Nomor IMS diterbitkan saat posting.</td></tr>
+                {% if receiving %}
+                <tr><th scope="row"><code>receiving_type</code>, <code>supplier_code</code></th><td>Kode tipe penerimaan dan supplier.</td><td>Tipe kosong memakai <code>GRANT</code>. Isi supplier bila tipe penerimaan mewajibkannya.</td></tr>
+                <tr><th scope="row"><code>receiving_date</code></th><td>Tanggal penerimaan pada dokumen asli.</td><td>Wajib dan tidak boleh di masa depan. Gunakan format <code>YYYY-MM-DD</code>.</td></tr>
+                <tr><th scope="row"><code>item_code</code>, <code>location_code</code>, <code>sumber_dana_code</code></th><td>Kode barang, lokasi, dan sumber dana.</td><td>Gunakan data master aktif. Lokasi dan sumber dana dapat berbeda per baris.</td></tr>
+                <tr><th scope="row"><code>quantity</code>, <code>unit_price</code></th><td>Jumlah masuk dan harga per satuan.</td><td>Jumlah harus lebih dari nol dan maksimal dua angka desimal. Harga kosong memakai nol.</td></tr>
+                <tr><th scope="row"><code>batch_lot</code>, <code>expiry_date</code></th><td>Batch dan tanggal kedaluwarsa.</td><td>Batch kosong diisi otomatis. Isi tanggal kedaluwarsa bila wajib untuk barang tersebut.</td></tr>
+                {% else %}
+                <tr><th scope="row"><code>distribution_type</code>, <code>facility_code</code></th><td>Tipe distribusi dan kode fasilitas tujuan.</td><td>Gunakan <code>SPECIAL_REQUEST</code> atau <code>LPLPO</code>. Tujuan LPLPO harus Puskesmas aktif.</td></tr>
+                <tr><th scope="row"><code>request_date</code>, <code>distributed_date</code></th><td>Tanggal permintaan dan tanggal distribusi asli.</td><td>Tanggal distribusi berada antara tanggal permintaan dan hari ini. Gunakan format <code>YYYY-MM-DD</code>.</td></tr>
+                <tr><th scope="row"><code>item_code</code>, <code>location_code</code>, <code>batch_lot</code>, <code>sumber_dana_code</code>, <code>source_document_number</code></th><td>Identitas lengkap lapisan stok yang dikeluarkan.</td><td>Salin semua nilai dari lapisan yang sama di Daftar Stok.</td></tr>
+                <tr><th scope="row"><code>quantity_requested</code>, <code>quantity_approved</code></th><td>Jumlah diminta dan jumlah yang dikeluarkan.</td><td>Keduanya harus lebih dari nol dan maksimal dua angka desimal. Total jumlah keluar harus muat dalam stok tersedia.</td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+    <p class="mt-4">Gunakan CSV UTF-8 dengan pemisah koma atau titik koma, maksimal 2 MiB. Pertahankan semua nama kolom dari template.</p>
+{% endblock %}
+
+{% block csv_import_content %}
+        {% if posted_count %}
+        <div class="ims-alert ims-alert--success mb-4" role="status">{{ posted_count }} dokumen berhasil diposting ke stok.</div>
+        {% endif %}
+        {% if import_errors %}
+        <div class="ims-alert ims-alert--danger mb-4" role="alert">
+            <ul>{% for error in import_errors %}<li>{{ error }}</li>{% endfor %}</ul>
+        </div>
+        {% endif %}
+
+        {% if preview %}
+        <h3 class="font-semibold">Pratinjau {{ preview|length }} dokumen</h3>
+        <p class="wrap-anywhere">{{ batch.source_filename }} · {{ batch.reason }}</p>
+        <p>Konfirmasi sebelum {{ batch.expires_at|date:"d/m/Y H:i" }}. Stok {{ direction|lower }} dicatat pada tanggal konfirmasi.</p>
+        <div class="ims-table-scroll mt-4" role="region" aria-label="Pratinjau transaksi stok" tabindex="0">
+            <table class="ims-table min-w-[960px]">
+                <thead>
+                    <tr>
+                        <th>Grup</th>
+                        <th>No. Dokumen Asli</th>
+                        <th>Jumlah {{ direction }}</th>
+                        {% if receiving %}
+                        <th>Tanggal Penerimaan</th>
+                        {% else %}
+                        <th>Tanggal Permintaan</th>
+                        <th>Tanggal Distribusi</th>
+                        <th>Faskes Tujuan</th>
+                        {% endif %}
+                        <th>Barang</th>
+                        <th>Lapisan Stok</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for entry in preview %}
+                    {% for item in entry.lines %}
+                    <tr>
+                        <td>{{ entry.document.import_group }}</td>
+                        <td>{{ entry.document.paper_reference }}</td>
+                        {% if receiving %}
+                        <td>{{ item.quantity }}</td>
+                        <td>{{ entry.document.receiving_date|date:"d/m/Y" }}</td>
+                        {% else %}
+                        <td>{{ item.quantity_approved }}</td>
+                        <td>{{ entry.document.request_date|date:"d/m/Y" }}</td>
+                        <td>{{ entry.document.distributed_date|date:"d/m/Y" }}</td>
+                        <td>{{ entry.document.facility.code }}</td>
+                        {% endif %}
+                        <td>{{ item.item.kode_barang }} · {{ item.item.nama_barang }}</td>
+                        <td>
+                            {% if receiving %}
+                            {{ item.batch_lot }} · {{ item.location.code }} · {{ item.posted_sumber_dana.code }}
+                            {% else %}
+                            {{ item.stock.batch_lot }} · {{ item.stock.location.code }} · {{ item.stock.sumber_dana.code }}<br>
+                            {{ item.stock.source_document_number }}
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <form method="post" class="ims-form-actions mt-4">
+            {% csrf_token %}
+            <input type="hidden" name="batch_id" value="{{ batch.pk }}">
+            <button type="submit" name="action" value="confirm" class="ims-btn ims-btn--primary">Konfirmasi dan Posting Stok</button>
+            <a href="{% url list_url %}" class="ims-btn ims-btn--neutral">Kembali</a>
+        </form>
+        {% else %}
+        <p class="mb-4">Unggah CSV yang sudah diisi untuk validasi dan pratinjau. Stok diposting pada tanggal konfirmasi.</p>
+        <form method="post" enctype="multipart/form-data" class="ims-form-stack" novalidate>
+            {% csrf_token %}
+            {% include "components/forms/form.html" %}
+            <div class="ims-form-actions">
+                <button type="submit" name="action" value="preview" class="ims-btn ims-btn--primary">Validasi dan Pratinjau</button>
+                <a href="{% url list_url %}" class="ims-btn ims-btn--neutral">Kembali</a>
+            </div>
+        </form>
+        {% endif %}
+{% endblock %}

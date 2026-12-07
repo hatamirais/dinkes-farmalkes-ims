@@ -421,6 +421,11 @@ class Receiving(TimeStampedModel):
         blank=True,
         help_text="Identitas grup dari import CSV; bukan nomor dokumen resmi.",
     )
+    paper_reference = models.CharField(max_length=100, blank=True)
+    import_batch = models.ForeignKey(
+        "core.StockImportBatch", null=True, blank=True, editable=False,
+        on_delete=models.PROTECT,
+    )
     is_planned = models.BooleanField(default=False)
     contract = models.ForeignKey(
         "procurement.ProcurementContract",

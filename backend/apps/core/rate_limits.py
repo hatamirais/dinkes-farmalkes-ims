@@ -6,6 +6,7 @@ DEFAULT_LOGIN_RATE_LIMIT = "10/m"
 DEFAULT_USER_MUTATION_RATE_LIMIT = "20/m"
 DEFAULT_ITEM_MUTATION_RATE_LIMIT = "20/m"
 DEFAULT_RECEIVING_MUTATION_RATE_LIMIT = "20/m"
+DEFAULT_DISTRIBUTION_IMPORT_RATE_LIMIT = "20/m"
 DEFAULT_USER_PASSWORD_RESET_RATE_LIMIT = "5/m"
 DEFAULT_PASSWORD_CHANGE_RATE_LIMIT = "5/m"
 DEFAULT_PUSKESMAS_RECEIPT_CONFIRMATION_MUTATION_RATE_LIMIT = "20/m"
@@ -93,6 +94,12 @@ receiving_mutation_ratelimit = ratelimit(
     ),
     block=True,
     group="receiving.mutation",
+)
+
+distribution_import_ratelimit = ratelimit(
+    key="user_or_ip", method="POST",
+    rate=_setting_rate("DISTRIBUTION_IMPORT_RATE_LIMIT", DEFAULT_DISTRIBUTION_IMPORT_RATE_LIMIT),
+    block=True, group="distribution.import_mutation",
 )
 
 user_password_reset_ratelimit = ratelimit(

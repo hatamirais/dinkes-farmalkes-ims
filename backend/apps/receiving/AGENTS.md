@@ -51,6 +51,7 @@ App-specific guidance for receiving workflows.
 - CSV column docs must match the receiving admin parser/resource classes.
 - The receiving CSV header is `import_group`, not `document_number`; opening-balance CSV continues to use `document_number` because it owns a separate source-document identity.
 - Quick-create lookup POST mutations are covered by `@item_mutation_ratelimit`, not the user-management throttle bucket.
+- `/receiving/import/` uses the same receiving validation and atomic posting service as Admin, with a 15-minute preview, paper reference and retained batch provenance. It requires an active superuser or `KEPALA` with receiving scope `APPROVE` or higher. The legacy Admin import retains its CSV format and immediate POST behavior and also requires this role gate.
 
 ## Admin presentation
 

@@ -10,7 +10,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
 from django.db.models import Q, F
 from django.http import FileResponse, Http404, JsonResponse
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 from django.db import transaction
 from django.db.models.deletion import ProtectedError
 from django.utils import timezone
@@ -20,6 +20,7 @@ from apps.core.decimal_validation import format_price_exact
 from apps.core.models import DocumentNumberRule
 from apps.core.numbering import issue_document_number, void_document_number
 from apps.core.rate_limits import item_mutation_ratelimit, receiving_mutation_ratelimit
+from apps.core.stock_csv_import import can_import_stock, stock_csv_import, stock_csv_template
 from apps.core.upload_validation import sanitize_uploaded_filename
 from apps.stock.models import Stock, Transaction
 from apps.users.access import (
@@ -28,6 +29,7 @@ from apps.users.access import (
     resolve_approval_authority,
 )
 from apps.users.models import ModuleAccess, User
+from .csv_import import APP_RECEIVING_CSV_HEADERS, post_receiving_csv, prepare_receiving_csv
 from .models import (
     Receiving,
     ReceivingDocument,
@@ -531,6 +533,7 @@ def receiving_list(request):
     if search:
         queryset = queryset.filter(
             Q(document_number__icontains=search) | Q(supplier__name__icontains=search)
+            | Q(paper_reference__icontains=search)
         )
 
     r_type = request.GET.get("type")
@@ -549,7 +552,26 @@ def receiving_list(request):
             "search": search,
             "selected_type": r_type or "",
             "receiving_type_options": receiving_type_options,
+            "can_import_csv": can_import_stock(request.user, ModuleAccess.Module.RECEIVING),
         },
+    )
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+@receiving_mutation_ratelimit
+def import_csv(request):
+    return stock_csv_import(
+        request, module=ModuleAccess.Module.RECEIVING, headers=APP_RECEIVING_CSV_HEADERS,
+        prepare=prepare_receiving_csv, post=post_receiving_csv,
+    )
+
+
+@login_required
+@require_GET
+def import_csv_template(request):
+    return stock_csv_template(
+        request, module=ModuleAccess.Module.RECEIVING, headers=APP_RECEIVING_CSV_HEADERS,
     )
 
 
@@ -855,6 +877,7 @@ def receiving_detail(request, pk):
             "created_by",
             "verified_by",
             "cancelled_by",
+            "import_batch",
         )
         .prefetch_related("documents")
         .exclude(receiving_type="RETURN_RS"),

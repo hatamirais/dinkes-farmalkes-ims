@@ -66,8 +66,7 @@ For initial stock, use the admin-only opening balance import in Stock Admin. It 
 
 ### Dedicated receiving import
 
-Use `/admin/receiving/receiving/import-csv/` for `receiving.csv`.
-Use `/admin/receiving/receiving/export-csv-template/` to download a blank `receiving_template.csv` with the exact columns accepted by the importer.
+For the legacy Django Admin workflow, use `/admin/receiving/receiving/import-csv/` and download the current template from `/admin/receiving/receiving/export-csv-template/`. The checked-in `receiving.csv` is a legacy reference with an older `document_number` header. Use a downloaded template when preparing a file for import.
 
 Import behavior summary:
 
@@ -75,6 +74,28 @@ Import behavior summary:
 - The first row supplies header-level values such as `supplier_code`, `receiving_date`, and default `sumber_dana_code` or `location_code`.
 - Imported receivings are created in status `VERIFIED`, with `Stock` and `Transaction(IN)` posted immediately.
 - `sumber_dana_code` and `location_code` can still be overridden per row when a document mixes line-level values.
+
+### Warehouse movement imports
+
+From the main app, open **Import Penerimaan** on the Penerimaan list or **Import Distribusi** on Riwayat Pengeluaran. An active Super Admin or Kepala Instalasi with the relevant approval scope can open **Unduh Template dan Panduan CSV** for the template and field guide, then enter the reason and upload the file in **Impor Data**. Review the preview and confirm within 15 minutes. Import only movements that are still missing from the IMS balance. Stock is added or deducted and recorded in Rekap and stock cards on the confirmation date.
+
+Use UTF-8 with optional BOM, commas or semicolons, and files up to 2 MiB. Include all template headers. Use a stable, unique `import_group` per original document within each module and put its `paper_reference` on every line. Repeat document-level fields consistently or leave subsequent occurrences blank, except for `import_group` and `paper_reference`. Dates accept the receiving formats below. Quantities are positive, finite, with up to two decimal places.
+
+**Receiving template**
+
+```text
+import_group,receiving_type,receiving_date,supplier_code,sumber_dana_code,location_code,item_code,quantity,batch_lot,expiry_date,unit_price,paper_reference
+```
+
+The receiving columns below also apply here. Use active master data and a non-future `receiving_date`. The original paper number is searchable alongside the new IMS number. Confirmation posts a regular `VERIFIED` receipt and its `IN` movements.
+
+**Distribution template**
+
+```text
+import_group,paper_reference,distribution_type,facility_code,request_date,distributed_date,item_code,location_code,batch_lot,sumber_dana_code,source_document_number,quantity_requested,quantity_approved
+```
+
+Use `SPECIAL_REQUEST` or `LPLPO`, an active destination, and both original dates. LPLPO destinations must be active Puskesmas. The delivery date must fall between the request date and today. Copy the exact item, location, batch, funding, and source document from the warehouse stock layer. The whole file must fit available stock. Confirmation posts `DISTRIBUTED` documents and their `OUT` movements. Record facility receipt separately through the normal Puskesmas flow.
 
 ### Dedicated opening balance import
 

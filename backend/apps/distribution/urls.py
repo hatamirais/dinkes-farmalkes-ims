@@ -5,6 +5,8 @@ app_name = "distribution"
 
 urlpatterns = [
     path("", views.distribution_list, name="distribution_list"),
+    path("import/", views.import_csv, name="import_csv"),
+    path("import/template/", views.import_csv_template, name="import_csv_template"),
     path("report/", views.distribution_report, name="distribution_report"),
     path(
         "report/special-requests/",

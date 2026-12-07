@@ -13,6 +13,7 @@
                 <dl class="ims-receiving-meta">
                     <dt class="ims-receiving-meta-label text-ims-muted">No. Dokumen</dt>
                     <dd class="ims-receiving-meta-value font-semibold">{{ receiving.document_number }}</dd>
+                    {% include "core/stock_import_provenance.html" with document=receiving label_class="ims-receiving-meta-label text-ims-muted" value_class="ims-receiving-meta-value" only %}
 
                     <dt class="ims-receiving-meta-label text-ims-muted">Tanggal</dt>
                     <dd class="ims-receiving-meta-value">{{ receiving.receiving_date|date:"d/m/Y" }}</dd>

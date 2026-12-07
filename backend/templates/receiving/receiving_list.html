@@ -7,14 +7,19 @@
 <div class="ims-stock-panel ims-receiving-list">
     <div class="ims-receiving-list-header">
         <h5><i class="bi bi-inbox-fill mr-2"></i>Daftar Penerimaan</h5>
-        <a href="{% url 'receiving:receiving_create' %}" class="ims-btn ims-btn--primary ims-btn--sm">
-            <i class="bi bi-plus-lg mr-1"></i>Buat Penerimaan
-        </a>
+        <div class="flex flex-wrap gap-2">
+            {% if can_import_csv %}
+            <a href="{% url 'receiving:import_csv' %}" class="ims-btn ims-btn--neutral ims-btn--sm">Import Penerimaan</a>
+            {% endif %}
+            <a href="{% url 'receiving:receiving_create' %}" class="ims-btn ims-btn--primary ims-btn--sm">
+                <i class="bi bi-plus-lg mr-1"></i>Buat Penerimaan
+            </a>
+        </div>
     </div>
 
     <div class="ims-receiving-filter-wrap">
         <form method="get" class="ims-receiving-filters">
-            <input type="text" name="q" class="ims-control" placeholder="Cari no. dokumen / supplier..." value="{{ search }}">
+            <input type="text" name="q" class="ims-control" placeholder="Cari no. IMS / dokumen asli / supplier..." value="{{ search }}">
             <select name="type" class="ims-control">
                 <option value="">Semua Tipe</option>
                 {% for option in receiving_type_options %}

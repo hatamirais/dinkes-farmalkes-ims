@@ -7,7 +7,10 @@
 <div class="ims-workflow ims-workflow-list table-container">
     <div class="table-header">
         <h5><i class="bi {% if module_icon %}{{ module_icon }}{% else %}bi-send{% endif %} me-2"></i>{{ list_title|default:"Daftar Distribusi" }}</h5>
-        <div class="flex gap-2">
+        <div class="flex flex-wrap gap-2">
+            {% if can_import_csv %}
+            <a href="{% url 'distribution:import_csv' %}" class="ims-btn ims-btn--neutral ims-btn--sm">Import Distribusi</a>
+            {% endif %}
             {% if report_url_name %}
             <a href="{% url report_url_name %}" class="ims-btn ims-btn--ink-outline ims-btn--sm ims-btn ims-btn--sm">
                 <i class="bi bi-file-earmark-bar-graph me-1"></i>{{ report_button_label|default:"Laporan" }}
@@ -23,7 +26,7 @@
 
     <div class="px-3 py-2 border-bottom bg-light">
         <form method="get" class="filter-form">
-            <input type="text" name="q" class="ims-control ims-control" placeholder="Cari no. dokumen / faskes / program..." value="{{ search }}">
+            <input type="text" name="q" class="ims-control ims-control" placeholder="Cari no. IMS / dokumen asli / faskes / program..." value="{{ search }}">
             <select name="status" class="ims-control ims-control">
                 <option value="">Semua Status</option>
                 {% for value, label in status_choices %}

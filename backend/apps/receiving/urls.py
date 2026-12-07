@@ -5,6 +5,8 @@ app_name = "receiving"
 
 urlpatterns = [
     path("", views.receiving_list, name="receiving_list"),
+    path("import/", views.import_csv, name="import_csv"),
+    path("import/template/", views.import_csv_template, name="import_csv_template"),
     path("plans/", views.receiving_plan_list, name="receiving_plan_list"),
     path("plans/create/", views.receiving_plan_create, name="receiving_plan_create"),
     path("plans/<int:pk>/", views.receiving_plan_detail, name="receiving_plan_detail"),

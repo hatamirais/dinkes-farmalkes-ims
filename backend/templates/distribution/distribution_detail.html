@@ -138,6 +138,7 @@
                             <dl class="ims-layout-row mb-0">
                                 <dt class="ims-layout-col-5 text-muted">No. Dokumen</dt>
                                 <dd class="ims-layout-col-7 fw-semibold">{{ distribution.document_number|default:"Belum diterbitkan" }}</dd>
+                                {% include "core/stock_import_provenance.html" with document=distribution label_class="ims-layout-col-5 text-muted" value_class="ims-layout-col-7" only %}
 
                                 <dt class="ims-layout-col-5 text-muted">Tanggal</dt>
                                 <dd class="ims-layout-col-7">{{ distribution.request_date|date:"d/m/Y" }}</dd>
@@ -166,7 +167,7 @@
                                 <dd class="ims-layout-col-7">{{ distribution.verified_by }}<br><small class="text-muted">{{ distribution.verified_at|date:"d/m/Y H:i" }}</small></dd>
                                 {% endif %}
 
-                                {% if distribution.approved_by %}
+                                {% if distribution.approved_by and not distribution.import_batch_id %}
                                 <dt class="ims-layout-col-5 text-muted">Didistribusikan</dt>
                                 <dd class="ims-layout-col-7">{{ distribution.approved_by }}<br><small class="text-muted">{{ distribution.approved_at|date:"d/m/Y H:i" }}</small></dd>
                                 {% endif %}
@@ -465,6 +466,9 @@
 
     <div class="sbbk-print-meta">
         <div><span class="label">Nomor Dokumen</span>: {{ distribution.document_number|default:"Belum diterbitkan" }}</div>
+        {% if distribution.import_batch_id %}
+        <div><span class="label">Nomor Dokumen Asli (Import CSV)</span>: {{ distribution.paper_reference }}</div>
+        {% endif %}
         <div><span class="label">Unit Penerima</span>: {{ distribution.facility.name|upper }}</div>
         <div><span class="label">Bulan</span>: {{ distribution.request_date|date:"F Y"|upper }}</div>
         {% if distribution.program %}
@@ -521,6 +525,7 @@
         </tbody>
     </table>
 
+    {% if not distribution.import_batch_id %}
     <div class="sbbk-signatures">
         <div class="sbbk-sign-receiver">
             <div class="sbbk-sign-heading">Yang Menerima</div>
@@ -548,5 +553,6 @@
             {% endif %}
         </div>
     </div>
+    {% endif %}
 </section>
 {% endblock %}

@@ -20,10 +20,13 @@ from django.db.models import (
 from django.db.models.functions import Coalesce
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.views.decorators.http import require_GET, require_http_methods
 
 from apps.core.decimal_validation import multiply_decimals, sum_decimals
 from apps.core.decorators import module_scope_required, perm_required
 from apps.core.numbering import void_document_number
+from apps.core.rate_limits import distribution_import_ratelimit
+from apps.core.stock_csv_import import can_import_stock, stock_csv_import, stock_csv_template
 from apps.lplpo.forms import RejectLPLPOForm
 from apps.lplpo.models import LPLPO
 from apps.reports.views import (
@@ -42,6 +45,8 @@ from apps.users.access import (
 )
 from apps.users.models import ModuleAccess, User
 
+from .csv_import import HEADERS as DISTRIBUTION_CSV_HEADERS
+from .csv_import import post_distribution_csv, prepare_distribution_csv
 from .forms import (
     DistributionForm,
     DistributionItemFormSet,
@@ -160,6 +165,7 @@ def _render_distribution_list(
             Q(document_number__icontains=search)
             | Q(facility__name__icontains=search)
             | Q(program__icontains=search)
+            | Q(paper_reference__icontains=search)
         )
 
     status = request.GET.get("status")
@@ -197,6 +203,10 @@ def _render_distribution_list(
             "report_url_name": report_url_name,
             "report_button_label": report_button_label,
             "active_pengeluaran_submenu": active_pengeluaran_submenu,
+            "can_import_csv": (
+                reset_url_name == "distribution:distribution_list"
+                and can_import_stock(request.user, ModuleAccess.Module.DISTRIBUTION)
+            ),
         },
     )
 
@@ -503,6 +513,24 @@ def distribution_list(request):
         show_type_filter=True,
         report_url_name="distribution:distribution_report" if can_view_reports else None,
         report_button_label="Laporan Pengeluaran" if can_view_reports else None,
+    )
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+@distribution_import_ratelimit
+def import_csv(request):
+    return stock_csv_import(
+        request, module=ModuleAccess.Module.DISTRIBUTION, headers=DISTRIBUTION_CSV_HEADERS,
+        prepare=prepare_distribution_csv, post=post_distribution_csv,
+    )
+
+
+@login_required
+@require_GET
+def import_csv_template(request):
+    return stock_csv_template(
+        request, module=ModuleAccess.Module.DISTRIBUTION, headers=DISTRIBUTION_CSV_HEADERS,
     )
 
 
@@ -883,6 +911,7 @@ def distribution_detail(request, pk):
             "approved_by",
             "allocation",
             "allocation__approved_by",
+            "import_batch",
         )
         .prefetch_related("staff_assignments__user")
         .exclude(distribution_type__in=["BORROW_RS", "SWAP_RS"]),
