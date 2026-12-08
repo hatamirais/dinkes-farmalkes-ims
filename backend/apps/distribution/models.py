@@ -33,6 +33,12 @@ class Distribution(TimeStampedModel):
         help_text="Diterbitkan otomatis pada checkpoint workflow.",
     )
     request_date = models.DateField()
+    import_group = models.CharField(max_length=100, unique=True, null=True, blank=True)
+    paper_reference = models.CharField(max_length=100, blank=True)
+    import_batch = models.ForeignKey(
+        "core.StockImportBatch", null=True, blank=True, editable=False,
+        on_delete=models.PROTECT,
+    )
     facility = models.ForeignKey(
         "items.Facility",
         on_delete=models.PROTECT,

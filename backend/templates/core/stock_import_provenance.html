@@ -1,0 +1,10 @@
+{% if document.import_batch_id %}
+<dt class="{{ label_class }}">No. Dokumen Asli</dt>
+<dd class="{{ value_class }}">{{ document.paper_reference }}</dd>
+<dt class="{{ label_class }}">Import CSV</dt>
+<dd class="{{ value_class }}">
+    {{ document.import_batch.actor_username }} · {{ document.import_batch.confirmed_at|date:"d/m/Y H:i" }}<br>
+    {{ document.import_batch.source_filename }} · {{ document.import_group }}<br>
+    {{ document.import_batch.reason }}
+</dd>
+{% endif %}

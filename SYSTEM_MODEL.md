@@ -353,6 +353,7 @@ Module highlights:
 - Puskesmas stock snapshot: `/stock/puskesmas-stock/`
 - Stock transfer: `/stock/transfers/*`. The create page's location stock-search JSON paginates matching available stock layers at 25, 50, 100, or 200 rows and preserves selected quantities across pages before the existing draft POST.
 - Receiving regular: `/receiving/`, `/receiving/create/`, `/receiving/<pk>/`, `/receiving/<pk>/edit/`, `/receiving/<pk>/delete/`, `/receiving/<pk>/documents/<document_pk>/download/`
+- Warehouse CSV imports: `/receiving/import/` and `/distribution/import/` handle upload preview and confirmation. Each has a matching `import/template/` download route.
 - Receiving plan: `/receiving/plans/*`
   - Procurement-linked plans (`Receiving.contract != NULL`) are created and synchronized from approved SPJ contracts/amendments. New no-contract planned receiving creation is redirected to the SPJ create flow; legacy manual planned receivings without `contract` remain readable and executable through receiving routes. SPJ-linked leftover close action routes to procurement amendment creation, and the receiving-side close-items endpoint redirects direct access back to that amendment flow.
 - Procurement: `/procurement/`, `/procurement/create/`, `/procurement/api/quick-create-supplier/`, `/procurement/api/quick-create-funding-source/`, `/procurement/<pk>/`, `/procurement/<pk>/edit/`, `/procurement/<pk>/submit/`, `/procurement/<pk>/approve/`, `/procurement/<pk>/close/`, `/procurement/<pk>/cancel/`, `/procurement/<pk>/amend/`, `/procurement/amendments/<pk>/`, `/procurement/amendments/<pk>/edit/`, `/procurement/amendments/<pk>/submit/`, `/procurement/amendments/<pk>/approve/`
@@ -438,6 +439,7 @@ Special rule:
 - `/settings/` and `/settings/numbering/` are explicit role-gated exceptions outside the hybrid `@perm_required` path: only superusers plus `User.Role.ADMIN` and `User.Role.KEPALA` may open or update their respective settings.
 - Procurement SPJ and amendment approval actions combine module scope with an explicit role gate: superusers/Admin and `KEPALA` may approve when they have the required procurement approval scope, while `GUDANG` remains limited to operate/create/submit behavior and cannot approve even if its procurement module scope is elevated.
 - Distribution and expired verification use the same explicit approver rule: superusers or role `ADMIN` / `KEPALA` with the relevant module scope at `APPROVE` or higher. Elevated scope alone does not authorize another role.
+- Warehouse CSV import requires an active Django superuser or active `KEPALA` with the corresponding receiving/distribution scope at `APPROVE` or higher. The same gate applies to the legacy receiving Admin importer in addition to its Admin and add-permission checks. Confirmation reloads and locks the actor and relevant module access.
 - Active `ADMIN_UMUM` or `GUDANG` users may additionally exercise selected approval checkpoints through a current `AuthorityDelegation`. The transactional resolver locks and reloads the actor and relevant module access, locks candidate delegations, then evaluates current eligibility and time before the workflow row is locked. Facility-bound delegated mutations recheck the locked actor against the locked workflow object before changing state. This delegated path is recognized only on views already marked as approval checkpoints (plus documented mixed-purpose legacy rejection branches) and does not change the user's role, Django permissions, or module scope. For Puskesmas requests, delegation covers approve/reject only and never reset-to-draft.
 - Stock Opname completion is marked as an approval-fallback endpoint so a current delegate with baseline `VIEW` scope can reach the dynamic discrepancy checkpoint. The locked transaction then requires normal `OPERATE` authority for matching counts or revalidated delegated/permanent approval authority for discrepancies; delegation does not grant routine no-discrepancy completion.
 - The `/users/acting-authority/new/` form progressively enhances its native `datetime-local` fields with locally vendored Flatpickr 4.6.13, forcing Indonesian 24-hour `DD/MM/YYYY HH:mm` presentation while retaining `YYYY-MM-DDTHH:mm` as the submitted value and native controls as the no-JavaScript fallback.
@@ -618,6 +620,7 @@ This section reflects model code in `backend/apps/*/models.py`.
   - Single lookup source for receiving type dropdowns and labels. System rows include `PROCUREMENT` / `Pengadaan` and `GRANT` / `Hibah`; quick-create rows are non-system custom types.
 
 - `receiving.Receiving` (`receivings`):
+  - Application CSV records store a searchable `paper_reference` and link to a retained `core.StockImportBatch` with a protected FK.
   - Type code stored in `receiving_type`, validated against active `ReceivingTypeOption.code`
   - Status: `DRAFT`, `SUBMITTED`, `APPROVED`, `PARTIAL`, `RECEIVED`, `CLOSED`, `VERIFIED`, `CANCELLED`
   - Fields: `document_number` (system-issued, no manual override), `import_group` (nullable unique CSV grouping identity), `receiving_date`, `is_planned`, `grant_origin`, `program`, `closed_reason`, `cancel_reason`, `notes`
@@ -645,6 +648,8 @@ This section reflects model code in `backend/apps/*/models.py`.
   - Property: `remaining_quantity`
 
 ### 4.6 Distribution
+
+- Application CSV distributions store a nullable unique `import_group`, a searchable `paper_reference`, and a protected FK to `core.StockImportBatch`.
 
 - `distribution.Distribution` (`distributions`):
   - Type: `LPLPO`, `SPECIAL_REQUEST`; `ALLOCATION` is no longer a document type
@@ -924,6 +929,7 @@ From `backend/config/settings.py`:
   - `USER_MUTATION_RATE_LIMIT = 20/m`
   - `ITEM_MUTATION_RATE_LIMIT = 20/m` (shared by item lookup quick-create POSTs plus receiving and procurement lookup quick-create POSTs)
   - `RECEIVING_MUTATION_RATE_LIMIT = 20/m`
+  - `DISTRIBUTION_IMPORT_RATE_LIMIT = 20/m`
   - `USER_PASSWORD_RESET_RATE_LIMIT = 5/m`
   - `PASSWORD_CHANGE_RATE_LIMIT = 5/m`
   - `PUSKESMAS_RECEIPT_CONFIRMATION_MUTATION_RATE_LIMIT = 20/m` (legacy `PUSKESMAS_SBBK_MUTATION_RATE_LIMIT` remains accepted as fallback)
@@ -987,6 +993,7 @@ case-insensitive identity uniqueness is not a global database constraint.
 Defined in `backend/apps/receiving/admin.py` (`ReceivingAdmin.import_csv_view`):
 
 - Endpoint: `/admin/receiving/receiving/import-csv/`
+- The legacy Admin upload posts immediately and retains its header format. Access requires the warehouse import role gate plus Django Admin access and add permission.
 - Template endpoint: `/admin/receiving/receiving/export-csv-template/`, returning `receiving_template.csv` with the importer headers only
 - Required columns: `import_group`, `receiving_date`, `item_code`, `sumber_dana_code`, `location_code`, `quantity` (`quantity` must be a finite decimal greater than `0`)
 - Optional columns: `receiving_type` (defaults to `GRANT`), `supplier_code`, `batch_lot`, `expiry_date`, `unit_price`
@@ -1003,6 +1010,13 @@ Defined in `backend/apps/receiving/admin.py` (`ReceivingAdmin.import_csv_view`):
   - `DD/MM/YY`
 - Decimal parser supports comma decimal separator and rejects blank, `0`, negative, `NaN`, and `Infinity` quantities
 - Runs in `@transaction.atomic`
+
+### Warehouse movement CSV imports
+
+- `/receiving/import/` and `/distribution/import/` use an actor-bound, 15-minute `core.StockImportBatch` preview. Preview validates the full file and displays document lines and stock quantities. Confirmation revalidates current data and commits documents, numbering, stock, ledger and batch provenance together. Confirmed batches retain their actor and username snapshot, filename, reason and confirmation time, and clear their staged rows. New valid previews purge expired unconfirmed batches.
+- Application CSV downloads and column guides use Indonesian headers, including `grup_impor` and `nomor_dokumen_asli`. The upload parser also accepts the previous English headers and normalizes them to the same internal fields. Each module enforces a unique group, including groups on existing legacy Receiving imports. Paper references appear in document details and are searchable in the lists.
+- Receiving posts regular `VERIFIED` documents. Distribution posts standalone `DISTRIBUTED` documents for `SPECIAL_REQUEST` or manual `LPLPO`, using `request_date` for numbering and the supplied `distributed_date` as the actual delivery date. Its privileged confirmation checks cumulative approved quantities against exact locked source layers and posts the issued snapshots and `OUT` movements without consuming other documents' reservations. Puskesmas confirms actual receipt separately.
+- Rekap and stock cards use the confirmation day's ledger timestamps. Use the warehouse imports for movements still missing from the live stock balance. See [CSV templates and examples](backend/seed/README.md#warehouse-movement-imports) for the accepted columns.
 
 ## Print and Admin presentation
 

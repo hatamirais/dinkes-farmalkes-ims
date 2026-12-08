@@ -41,7 +41,7 @@ def _lock_stocks_for_distribution_items(distribution_items):
 
     return {
         stock.pk: stock
-        for stock in Stock.objects.select_for_update().filter(pk__in=stock_ids)
+        for stock in Stock.objects.select_for_update().filter(pk__in=stock_ids).order_by("pk")
     }
 
 
@@ -216,6 +216,17 @@ def assign_default_distribution_staff(distribution, user):
 
 
 
+def issue_distribution_number(distribution, user):
+    rule_key = (
+        DocumentNumberRule.Key.DISTRIBUTION_LPLPO
+        if distribution.distribution_type == Distribution.DistributionType.LPLPO
+        else DocumentNumberRule.Key.DISTRIBUTION_SPECIAL_REQUEST
+    )
+    issue_document_number(
+        rule_key, business_date=distribution.request_date, target=distribution, actor=user,
+    )
+
+
 def execute_distribution_submission(distribution, user):
     with transaction.atomic():
         distribution = Distribution.objects.select_for_update().get(pk=distribution.pk)
@@ -238,17 +249,7 @@ def execute_distribution_submission(distribution, user):
                 "Distribusi dari alokasi dikelola melalui alokasi induk."
             )
 
-        rule_key = (
-            DocumentNumberRule.Key.DISTRIBUTION_LPLPO
-            if distribution.distribution_type == Distribution.DistributionType.LPLPO
-            else DocumentNumberRule.Key.DISTRIBUTION_SPECIAL_REQUEST
-        )
-        issue_document_number(
-            rule_key,
-            business_date=distribution.request_date,
-            target=distribution,
-            actor=user,
-        )
+        issue_distribution_number(distribution, user)
         distribution.status = Distribution.Status.SUBMITTED
         _save_distribution(distribution, ["status"])
         return distribution
@@ -300,16 +301,24 @@ def execute_distribution_preparation(distribution):
 
 
 
-def execute_stock_distribution(distribution, user):
-    if distribution.allocation_id:
-        raise DistributionWorkflowError(
-            "Distribusi dari alokasi dikelola melalui alokasi induk."
-        )
-    distribution_items = _get_distribution_items(distribution, "didistribusikan")
-
-    processed_at = timezone.now()
-
+def execute_stock_distribution(distribution, user, *, delivered_on=None):
     with transaction.atomic():
+        distribution = Distribution.objects.select_for_update().get(pk=distribution.pk)
+        if distribution.allocation_id:
+            raise DistributionWorkflowError(
+                "Distribusi dari alokasi dikelola melalui alokasi induk."
+            )
+        if delivered_on is not None and not distribution.import_batch_id:
+            raise DistributionWorkflowError("Tanggal historis hanya berlaku untuk CSV import.")
+        expected_status = (
+            Distribution.Status.DRAFT if delivered_on is not None else Distribution.Status.VERIFIED
+        )
+        if distribution.status != expected_status:
+            raise DistributionWorkflowError("Status distribusi sudah berubah. Muat ulang halaman.")
+        distribution_items = _get_distribution_items(distribution, "didistribusikan")
+
+        processed_at = timezone.now()
+
         locked_stocks = _lock_stocks_for_distribution_items(distribution_items)
         for distribution_item in distribution_items:
             stock = locked_stocks.get(distribution_item.stock_id)
@@ -379,7 +388,7 @@ def execute_stock_distribution(distribution, user):
         distribution.status = Distribution.Status.DISTRIBUTED
         distribution.approved_by = user
         distribution.approved_at = processed_at
-        distribution.distributed_date = processed_at.date()
+        distribution.distributed_date = delivered_on or processed_at.date()
         _save_distribution(
             distribution,
             [
@@ -389,7 +398,6 @@ def execute_stock_distribution(distribution, user):
                 "distributed_date",
             ],
         )
-
 
 
 def execute_distribution_rejection(distribution):

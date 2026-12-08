@@ -1,0 +1,23 @@
+{% extends "base_tailwind.html" %}
+
+{% block content %}
+<div class="ims-form-page">
+    <div class="w-full max-w-5xl min-w-0">
+        {% block csv_intro %}{% endblock %}
+
+        <details class="ims-form-panel w-full mb-4" id="{% block csv_template_id %}csv-template-section{% endblock %}"{% if template_open %} open{% endif %}>
+            <summary class="ims-form-panel-header cursor-pointer">1. Unduh Template dan Panduan CSV</summary>
+            <div class="ims-form-panel-body">
+                {% block csv_template_content %}{% endblock %}
+            </div>
+        </details>
+
+        <details class="ims-form-panel w-full" id="{% block csv_import_id %}csv-import-section{% endblock %}" open>
+            <summary class="ims-form-panel-header cursor-pointer">2. {% block csv_import_label %}Impor Data{% endblock %}</summary>
+            <div class="ims-form-panel-body">
+                {% block csv_import_content %}{% endblock %}
+            </div>
+        </details>
+    </div>
+</div>
+{% endblock %}

@@ -1,14 +1,14 @@
-{% extends "base_tailwind.html" %}
+{% extends "components/forms/csv_import_page.html" %}
 {% load tailwind_forms %}
 {% block title %}Saldo Awal Puskesmas{% endblock %}
 {% block page_title %}Siapkan Saldo Awal Puskesmas{% endblock %}
-{% block content %}
-<div class="ims-form-page"><div class="w-full max-w-5xl min-w-0">
+{% block csv_template_id %}opening-template-section{% endblock %}
+{% block csv_import_id %}opening-import-section{% endblock %}
+{% block csv_import_label %}Impor Data Saldo Awal{% endblock %}
+{% block csv_intro %}
     <p class="mb-4">Saldo awal pertama berlaku sebelum mutasi 1 Januari dan mencakup gudang, ruang tindakan serta Pustu. Setiap lapisan stok dicatat dengan harga aslinya.</p>
-
-    <details class="ims-form-panel w-full mb-4" id="opening-template-section"{% if template_open %} open{% endif %}>
-        <summary class="ims-form-panel-header cursor-pointer">1. Unduh Template dan Panduan CSV</summary>
-        <div class="ims-form-panel-body">
+{% endblock %}
+{% block csv_template_content %}
             <p class="mb-4">Pilih Puskesmas dan tahun yang sama dengan formulir impor. Template mengisi kode/nama barang, satuan, harga perolehan yang tercatat, batch, kedaluwarsa dan sumber dana dari Instalasi Farmasi. Nomor dokumen asal ditautkan otomatis oleh sistem dan tidak ditampilkan dalam CSV. Riwayat distribusi Puskesmas sebelum 1 Januari disertakan terlebih dahulu, lalu identitas stok Instalasi Farmasi yang belum tercakup. Jumlah dan catatan sengaja dikosongkan untuk diisi Puskesmas bila diperlukan.</p>
             <form method="get" action="{% url 'puskesmas:opening_template' %}" class="ims-form-stack mb-4">
                 {% if template_form.non_field_errors %}<div class="ims-alert ims-alert--danger" role="alert">{{ template_form.non_field_errors }}</div>{% endif %}
@@ -37,12 +37,8 @@
             <p class="mt-4">Gunakan CSV UTF-8 (BOM boleh), pemisah koma atau titik koma, maksimal 5 MiB dan 10.000 baris data. Harga boleh menggunakan koma atau titik desimal tanpa pemisah ribuan; gunakan tanda kutip CSV bila koma desimal bertepatan dengan pemisah kolom.</p>
             <p class="mt-4">Saat membuka CSV di Excel atau LibreOffice, atur kolom kode, batch dan harga sebagai Teks agar nol di depan serta pemisah desimal tetap utuh. Tanda petik tunggal pada nilai otomatis melindungi teks tersebut dan boleh dibiarkan. Untuk baris tambahan manual, isi identitas stok, <code>quantity</code> dan <code>provenance_note</code> yang menjelaskan asal stok. Kosongkan <code>line_key</code> agar sistem membuat referensinya saat impor.</p>
             <p class="mt-4">Pertahankan semua nama kolom dan urutannya. Jangan gabungkan lapisan dengan harga atau asal berbeda. Puskesmas, tahun dan referensi bukti verifikasi diisi pada formulir impor. Jangan menghitung kembali penerimaan sejak 1 Januari sebagai saldo awal. File kosong, hanya header atau seluruh jumlah kosong tidak dapat diajukan.</p>
-        </div>
-    </details>
-
-    <details class="ims-form-panel w-full" id="opening-import-section" open>
-        <summary class="ims-form-panel-header cursor-pointer">2. Impor Data Saldo Awal</summary>
-        <div class="ims-form-panel-body">
+{% endblock %}
+{% block csv_import_content %}
             <p class="mb-4">Unggah file yang sudah diisi untuk validasi dan pratinjau. Stok baru masuk inventaris setelah pengajuan diverifikasi dan diposting oleh pemeriksa yang berwenang. Harga atau kedaluwarsa wajib yang belum diketahui akan menahan posting.</p>
             <p class="mb-4">Catat seluruh stok di gudang, ruang tindakan dan Pustu sebelum mutasi 1 Januari. Penerimaan sejak tanggal tersebut dicatat melalui konfirmasi penerimaan dan tidak dimasukkan kembali ke saldo awal.</p>
             <form method="post" enctype="multipart/form-data" class="ims-form-stack" novalidate>
@@ -54,7 +50,4 @@
                     <a class="ims-btn ims-btn--neutral" href="{% url 'puskesmas:opening_list' %}">Kembali</a>
                 </div>
             </form>
-        </div>
-    </details>
-</div></div>
 {% endblock %}

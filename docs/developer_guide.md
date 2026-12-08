@@ -73,6 +73,7 @@ Variabel opsional yang saat ini dibaca oleh aplikasi:
 - `USER_MUTATION_RATE_LIMIT`
 - `ITEM_MUTATION_RATE_LIMIT`
 - `RECEIVING_MUTATION_RATE_LIMIT`
+- `DISTRIBUTION_IMPORT_RATE_LIMIT`
 - `USER_PASSWORD_RESET_RATE_LIMIT`
 - `PASSWORD_CHANGE_RATE_LIMIT`
 - `PUSKESMAS_RECEIPT_CONFIRMATION_MUTATION_RATE_LIMIT`
@@ -110,6 +111,7 @@ Catatan:
 - Daftar permintaan Puskesmas hanya memakai filter pencarian dan status; parameter lama `program` pada URL diabaikan. Form dan detail tidak menampilkan Program tingkat dokumen, tetapi field nullable tetap tersimpan untuk data historis dan alur distribusi. Penanda `[P]` pada barang tetap tampil di detail.
 - Mutasi create/update/delete barang dan quick-create lookup pada modul `items`, serta quick-create supplier/sumber dana pada form `receiving` dan `procurement`, juga memakai `django-ratelimit`; gunakan `ITEM_MUTATION_RATE_LIMIT` bila perlu menyesuaikan throughput operator katalog tanpa memakan kuota mutasi modul `users`.
 - Mutasi koreksi/batal penerimaan reguler (`/receiving/<pk>/edit/`, `/receiving/<pk>/delete/`) juga memakai `django-ratelimit`; gunakan `RECEIVING_MUTATION_RATE_LIMIT` bila perlu menyesuaikan throughput koreksi petugas gudang.
+- Unggah dan konfirmasi CSV penerimaan memakai `RECEIVING_MUTATION_RATE_LIMIT`. Distribusi CSV memakai `DISTRIBUTION_IMPORT_RATE_LIMIT`. Jalankan migrasi sebelum menyajikan halaman import. Verifikasi alur dengan `.\scripts\run-django-test.ps1 -Target apps.core.tests.test_stock_csv_import -KeepDb`.
 - Mutasi impor XLSX LPLPO (`/lplpo/<pk>/import-xlsx/`) juga memakai `django-ratelimit`; gunakan `LPLPO_IMPORT_RATE_LIMIT` bila perlu menyesuaikan throughput input offline per operator.
 - Mutasi modul `procurement` (`/procurement/*`) juga memakai `django-ratelimit`; gunakan `PROCUREMENT_MUTATION_RATE_LIMIT` bila perlu menyesuaikan throughput pembuatan, pengajuan, approval, pembatalan, penutupan, dan amandemen SPJ.
 - Surface mobile/PWA tersedia di `/mobile/` dan tetap memakai login/session, CSRF, permission Django, serta fallback `ModuleAccess` yang sama dengan aplikasi utama. Shell desktop menampilkan discovery link untuk pengguna yang dapat melihat stok atau menyetujui Distribusi/Kedaluwarsa. Pintasan PWA dan brand mobile menuju `/mobile/`, yang membuka stok bagi pengguna dengan akses stok atau antrean bagi approval-only; tanpa keduanya akses ditolak 403. Shell mobile menampilkan panduan install PWA yang dapat ditutup. Alur stok mobile memakai pencarian barang teragregasi lebih dulu, lalu detail batch/lokasi pada kartu stok barang.

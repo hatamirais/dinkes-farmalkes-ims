@@ -1,5 +1,6 @@
 import string
 import unicodedata
+import uuid
 
 from django.conf import settings
 from django.contrib.contenttypes.fields import GenericForeignKey
@@ -20,6 +21,20 @@ class TimeStampedModel(models.Model):
 
     class Meta:
         abstract = True
+
+
+class StockImportBatch(models.Model):
+    """Actor-bound preview and retained provenance for a confirmed stock import."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    module = models.CharField(max_length=20)
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
+    actor_username = models.CharField(max_length=150)
+    source_filename = models.CharField(max_length=255)
+    reason = models.CharField(max_length=500)
+    expires_at = models.DateTimeField(db_index=True)
+    rows = models.JSONField(default=list)
+    confirmed_at = models.DateTimeField(null=True)
 
 
 class SystemSettings(TimeStampedModel):

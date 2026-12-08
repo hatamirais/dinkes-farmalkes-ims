@@ -48,6 +48,8 @@ Workflow-specific issuance checkpoints, dates, migration metadata, and delete/vo
 - `form_fields.ItemBatchSelect` emits `data-item-id` for the shared item-to-batch JavaScript filter. Warehouse and facility forms must still validate item/batch membership server-side. Stock writers remain owned by their workflows.
 
 - CSV upload sampling uses an incremental UTF-8 decoder so a sample ending inside a multibyte character is valid. Owning import parsers must still decode/validate the full file and reject null bytes anywhere.
+- `stock_csv_import.py` owns shared warehouse CSV staging, role checks and confirmation. `StockImportBatch` rows expire for confirmation after 15 minutes. Confirmed batches retain provenance and clear the uploaded rows. Receiving POSTs use `RECEIVING_MUTATION_RATE_LIMIT`, and distribution import POSTs use `DISTRIBUTION_IMPORT_RATE_LIMIT`.
+- Warehouse CSV downloads, column guides and upload aliases share `CSV_COLUMN_NAMES`. Staged rows use canonical keys to preserve compatibility with earlier previews and English-header uploads.
 
 - Keep `AUTH_USER_MODEL` explicit and `SECRET_KEY` environment-driven.
 - Keep `DJANGO_DEBUG=False` production guidance, WhiteNoise middleware, and `STORAGES["staticfiles"]` documentation aligned with settings.
