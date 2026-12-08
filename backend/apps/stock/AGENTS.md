@@ -15,6 +15,11 @@ App-specific guidance for stock balances and ledger behavior.
 - Stock rows are source-document layers. The unique stock tuple is `item + location + batch_lot + sumber_dana + source_document_number`.
 - Do not merge same-batch rows from different source documents by averaging prices; accounting values stay tied to the posted source layer.
 
+## Stock List CSV Export
+
+- `Unduh CSV` calls `/stock/export/csv/` with the applied stock list filters. The download includes all matching positive-quantity source layers in table order across all pages. It uses the same `stock.view_stock` Django permission or stock module scope of at least `VIEW` as the list.
+- The comma-delimited UTF-8 CSV has a BOM and includes the source document number, expiry status, and exact physical, reserved, and available quantities. Expiry dates use `YYYY-MM-DD`, with an empty date for stock without expiry. Text cells use the shared spreadsheet formula sanitizer. An empty result downloads the header row.
+
 ## Ledger Rules
 
 - `stock.Transaction` is the authoritative append-only stock movement ledger.

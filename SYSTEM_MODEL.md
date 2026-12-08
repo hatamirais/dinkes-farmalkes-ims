@@ -348,6 +348,7 @@ Global error handlers in `backend/config/urls.py`:
 
 Module highlights:
 
+- Warehouse stock list: `/stock/`. Its read-only CSV download at `/stock/export/csv/` uses the same `stock.view_stock` Django permission or stock module scope of at least `VIEW`. It exports all matching positive-quantity stock layers in table order across all pages. The UTF-8 CSV preserves source document numbers, expiry status, and exact physical, reserved, and available quantities. Expiry dates use `YYYY-MM-DD` and are blank for stock without expiry. Text cells use the shared formula sanitizer.
 - Stock card: `/stock/stock-card/`, `/stock/stock-card/<item_id>/`
   - The web detail shows current physical, reserved, and available stock above the transaction ledger. Location and funding source filter both the summary and the ledger. The date range applies to the transaction ledger.
 - Puskesmas stock snapshot: `/stock/puskesmas-stock/`

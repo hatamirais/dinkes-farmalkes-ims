@@ -5,6 +5,7 @@ app_name = "stock"
 
 urlpatterns = [
     path("", views.stock_list, name="stock_list"),
+    path("export/csv/", views.stock_export_csv, name="stock_export_csv"),
     path("puskesmas-stock/", views.puskesmas_stock, name="puskesmas_stock"),
     path("transactions/", views.transaction_list, name="transaction_list"),
     path("transfers/", views.transfer_list, name="transfer_list"),

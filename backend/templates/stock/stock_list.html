@@ -15,7 +15,10 @@
         <div class="ims-stock-panel-head">
             <div class="flex flex-wrap items-start justify-between gap-3">
                 <div><h2 class="text-lg font-bold"><i class="bi bi-boxes mr-2 text-ims-primary"></i>Stok Barang</h2><p class="text-ims-muted">Pantau batch, lokasi, sumber dana, dan risiko kedaluwarsa dalam satu tabel ringkas.</p></div>
-                <div class="flex flex-wrap items-center gap-2 text-xs text-ims-muted"><span class="ims-stock-counter">{{ stocks.paginator.count }} baris</span><span class="ims-stock-counter">25 per halaman</span></div>
+                <div class="flex flex-wrap items-center gap-2 text-xs text-ims-muted">
+                    <span class="ims-stock-counter">{{ stocks.paginator.count }} baris</span><span class="ims-stock-counter">25 per halaman</span>
+                    <a href="{% url 'stock:stock_export_csv' %}{% querystring page=None %}" class="ims-btn ims-btn--neutral ims-btn--sm"><i class="bi bi-download" aria-hidden="true"></i>Unduh CSV</a>
+                </div>
             </div>
             <form method="get" class="ims-stock-filters">
                 {% if selected_quick %}<input type="hidden" name="quick" value="{{ selected_quick }}">{% endif %}
