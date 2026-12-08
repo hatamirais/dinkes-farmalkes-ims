@@ -59,7 +59,7 @@ def parse_iso_date_param(value):
 
 def resolve_selected_id(value, allowed_ids):
     raw_value = normalize_text_param(value, max_length=20)
-    if not raw_value.isdigit():
+    if not raw_value.isdecimal():
         return ""
 
     parsed_value = int(raw_value)
@@ -240,7 +240,7 @@ def _decorate_mobile_item_row(row):
     return row
 
 
-def _mobile_filter_options(active_rows, selected_id):
+def _stock_filter_options(active_rows, selected_id):
     return [
         {
             "id": row.id,
@@ -469,12 +469,12 @@ def build_mobile_stock_search_context(params, *, options=None):
         "items": items,
         "stock_stats": stock_stats,
         "quick_counts": quick_counts,
-        "locations": _mobile_filter_options(state["locations"], location),
-        "funding_sources": _mobile_filter_options(
+        "locations": _stock_filter_options(state["locations"], location),
+        "funding_sources": _stock_filter_options(
             state["funding_sources"],
             sumber_dana,
         ),
-        "therapeutic_classes": _mobile_filter_options(
+        "therapeutic_classes": _stock_filter_options(
             state["therapeutic_classes"],
             therapeutic_class,
         ),
@@ -556,11 +556,9 @@ def build_mobile_stock_detail_context(item, params, *, options=None):
     }
 
 
-def build_stock_list_context(params, *, options=None):
-    options = options or StockListOptions()
+def _build_stock_list_state(params, *, options):
     today = timezone.localdate()
     warning_threshold = today + timedelta(days=options.near_expiry_days)
-    zero_decimal = Decimal("0")
     available_quantity_expression = ExpressionWrapper(
         F("quantity") - F("reserved"),
         output_field=DecimalField(max_digits=12, decimal_places=2),
@@ -588,10 +586,9 @@ def build_stock_list_context(params, *, options=None):
             "location",
             "sumber_dana",
         )
-        .prefetch_related("item__therapeutic_classes")
         .filter(quantity__gt=0)
         .annotate(available_qty=available_quantity_expression)
-        .order_by("item__nama_barang", F("expiry_date").asc(nulls_last=True))
+        .order_by("item__nama_barang", F("expiry_date").asc(nulls_last=True), "pk")
     )
 
     search = normalize_text_param(params.get("q", ""), max_length=100)
@@ -648,28 +645,73 @@ def build_stock_list_context(params, *, options=None):
         queryset = queryset.filter(expiry_date__lte=expiry_to)
 
     quick = normalize_text_param(params.get("quick", ""), max_length=20)
-    allowed_quick_filters = {"expired", "expiring", "safe"}
-    if quick not in allowed_quick_filters:
+    quick_filters = {
+        "expired": Q(expiry_date__lte=today),
+        "expiring": Q(expiry_date__gt=today, expiry_date__lte=warning_threshold),
+        "safe": Q(expiry_date__gt=warning_threshold),
+    }
+    if quick not in quick_filters:
         quick = ""
 
-    quick_counts = queryset.aggregate(
-        expired=Count("pk", filter=Q(expiry_date__lte=today)),
-        expiring=Count(
-            "pk",
-            filter=Q(expiry_date__gt=today, expiry_date__lte=warning_threshold),
-        ),
-        safe=Count("pk", filter=Q(expiry_date__gt=warning_threshold)),
-    )
+    return {
+        "queryset": queryset.filter(quick_filters[quick]) if quick else queryset,
+        "base_queryset": queryset,
+        "quick_filters": quick_filters,
+        "today": today,
+        "warning_threshold": warning_threshold,
+        "locations": active_locations,
+        "funding_sources": active_funding_sources,
+        "therapeutic_classes": active_therapeutic_classes,
+        "filters": {
+            "search": search,
+            "selected_location": location,
+            "selected_sumber_dana": sumber_dana,
+            "selected_program": program,
+            "selected_therapeutic_class": therapeutic_class,
+            "selected_low_stock": low_stock,
+            "selected_quick": quick,
+            "expiry_from": expiry_from,
+            "expiry_to": expiry_to,
+        },
+    }
 
-    if quick == "expired":
-        queryset = queryset.filter(expiry_date__lte=today)
-    elif quick == "expiring":
-        queryset = queryset.filter(
-            expiry_date__gt=today,
-            expiry_date__lte=warning_threshold,
+
+def iter_stock_list_csv_rows(params):
+    options = StockListOptions()
+    state = _build_stock_list_state(params, options=options)
+    for stock in state["queryset"].iterator():
+        _, expiry_status, _ = stock_expiry_badge(
+            stock.expiry_date, state["today"], near_expiry_days=options.near_expiry_days
         )
-    elif quick == "safe":
-        queryset = queryset.filter(expiry_date__gt=warning_threshold)
+        yield (
+            stock.item.kode_barang,
+            stock.item.nama_barang,
+            stock.item.satuan.name,
+            stock.location.name,
+            stock.batch_lot,
+            stock.source_document_number,
+            stock.expiry_date.isoformat() if stock.expiry_date else "",
+            expiry_status,
+            stock.quantity,
+            stock.reserved,
+            stock.available_quantity,
+            stock.sumber_dana.name,
+        )
+
+
+def build_stock_list_context(params, *, options=None):
+    options = options or StockListOptions()
+    state = _build_stock_list_state(params, options=options)
+    queryset = state["queryset"]
+    filters = state["filters"]
+    zero_decimal = Decimal("0")
+
+    quick_counts = state["base_queryset"].aggregate(
+        **{
+            key: Count("pk", filter=predicate)
+            for key, predicate in state["quick_filters"].items()
+        }
+    )
 
     stock_stats = queryset.aggregate(
         total_entries=Count("pk"),
@@ -679,10 +721,12 @@ def build_stock_list_context(params, *, options=None):
             Sum("available_qty"),
             Value(zero_decimal),
         ),
-        attention_count=Count("pk", filter=Q(expiry_date__lte=warning_threshold)),
+        attention_count=Count("pk", filter=Q(expiry_date__lte=state["warning_threshold"])),
     )
 
-    paginator = Paginator(queryset, options.page_size)
+    paginator = Paginator(
+        queryset.prefetch_related("item__therapeutic_classes"), options.page_size
+    )
     stocks = paginator.get_page(params.get("page"))
     for stock in stocks.object_list:
         (
@@ -691,53 +735,22 @@ def build_stock_list_context(params, *, options=None):
             stock.days_until_expiry,
         ) = stock_expiry_badge(
             stock.expiry_date,
-            today,
+            state["today"],
             near_expiry_days=options.near_expiry_days,
         )
         stock.source_fund_badge_class = funding_badge_class(stock.sumber_dana)
-
-    locations = [
-        {
-            "id": loc.id,
-            "name": loc.name,
-            "selected": "selected" if location == str(loc.id) else "",
-        }
-        for loc in active_locations
-    ]
-    funding_sources = [
-        {
-            "id": sd.id,
-            "name": sd.name,
-            "selected": "selected" if sumber_dana == str(sd.id) else "",
-        }
-        for sd in active_funding_sources
-    ]
-    therapeutic_classes = [
-        {
-            "id": therapeutic.id,
-            "name": therapeutic.name,
-            "selected": "selected"
-            if therapeutic_class == str(therapeutic.id)
-            else "",
-        }
-        for therapeutic in active_therapeutic_classes
-    ]
 
     return {
         "stocks": stocks,
         "stock_stats": stock_stats,
         "quick_counts": quick_counts,
-        "locations": locations,
-        "funding_sources": funding_sources,
-        "therapeutic_classes": therapeutic_classes,
-        "search": search,
-        "selected_location": location or "",
-        "selected_sumber_dana": sumber_dana or "",
-        "selected_program": program or "",
-        "selected_therapeutic_class": therapeutic_class or "",
-        "selected_low_stock": low_stock,
-        "selected_quick": quick,
-        "expiry_from": expiry_from,
-        "expiry_to": expiry_to,
+        "locations": _stock_filter_options(state["locations"], filters["selected_location"]),
+        "funding_sources": _stock_filter_options(
+            state["funding_sources"], filters["selected_sumber_dana"]
+        ),
+        "therapeutic_classes": _stock_filter_options(
+            state["therapeutic_classes"], filters["selected_therapeutic_class"]
+        ),
+        **filters,
         "near_expiry_days": options.near_expiry_days,
     }

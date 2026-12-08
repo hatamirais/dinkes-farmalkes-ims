@@ -2,6 +2,7 @@ from collections import defaultdict
 from decimal import Decimal
 from datetime import datetime, time
 from itertools import zip_longest
+import csv
 import logging
 import unicodedata
 
@@ -24,9 +25,12 @@ from django.db.models import (
     When,
 )
 from django.db.models.functions import Coalesce
-from django.http import JsonResponse
+from django.http import JsonResponse, StreamingHttpResponse
 from django.utils import timezone
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_safe
 
+from apps.core.csv_exports import sanitize_csv_row
 from apps.core.decimal_validation import parse_decimal_input
 from apps.core.decorators import perm_required
 from apps.core.models import DocumentNumberRule
@@ -38,7 +42,7 @@ from apps.users.models import User
 
 from .forms import PuskesmasStockFilterForm, StockTransferForm
 from .models import Stock, StockTransfer, StockTransferItem, Transaction
-from .services import build_stock_list_context
+from .services import build_stock_list_context, iter_stock_list_csv_rows
 
 
 logger = logging.getLogger(__name__)
@@ -679,6 +683,44 @@ def stock_list(request):
         "stock/stock_list.html",
         build_stock_list_context(request.GET),
     )
+
+
+class _CsvEcho:
+    def write(self, value):
+        return value
+
+
+@login_required
+@perm_required("stock.view_stock")
+@require_safe
+@never_cache
+def stock_export_csv(request):
+    def generate_csv():
+        writer = csv.writer(_CsvEcho())
+        yield "\ufeff"
+        yield writer.writerow((
+            "Kode Barang",
+            "Nama Barang",
+            "Satuan",
+            "Lokasi",
+            "Batch / Lot",
+            "Nomor Dokumen Sumber",
+            "Tanggal Kedaluwarsa",
+            "Status Kedaluwarsa",
+            "Stok Fisik",
+            "Reserved",
+            "Stok Tersedia",
+            "Sumber Dana",
+        ))
+        for row in iter_stock_list_csv_rows(request.GET):
+            yield writer.writerow(sanitize_csv_row(row))
+
+    return StreamingHttpResponse(
+        generate_csv(),
+        content_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="stok-barang.csv"'},
+    )
+
 
 @login_required
 @perm_required("stock.view_transaction")

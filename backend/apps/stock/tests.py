@@ -2,6 +2,7 @@ from decimal import Decimal
 from datetime import datetime
 from datetime import timedelta
 from datetime import date
+import csv
 import threading
 from unittest.mock import patch
 import importlib
@@ -9,6 +10,7 @@ import importlib
 from tablib import Dataset
 
 from django.contrib.admin.sites import AdminSite
+from django.contrib.auth.models import Permission
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import IntegrityError, connection, connections
@@ -6166,6 +6168,130 @@ class StockListViewTests(TestCase):
         self.assertIsNone(response.context['expiry_from'])
         self.assertIsNone(response.context['expiry_to'])
         self.assertEqual(response.context['stocks'].paginator.count, 6)
+
+    def test_stock_export_csv_contains_all_filtered_layers_in_list_order(self):
+        stock_fields = {
+            "item": self.item_expiring,
+            "location": self.location_a,
+            "sumber_dana": self.funding_dau,
+            "batch_lot": "CSV-01",
+            "expiry_date": self.today + timedelta(days=10),
+            "quantity": Decimal("8"),
+        }
+        source_prefix = "CSV & layers"
+        source_numbers = [f"{source_prefix}-{index:02d}" for index in range(26)]
+        Stock.objects.bulk_create(
+            [Stock(**stock_fields, source_document_number=number) for number in source_numbers]
+        )
+        excluded_rows = [
+            {"location": self.location_b},
+            {"sumber_dana": self.funding_pad},
+            {"expiry_date": self.today},
+            {"expiry_date": self.today + timedelta(days=16)},
+            {"quantity": Decimal("0")},
+        ]
+        for index, overrides in enumerate(excluded_rows):
+            Stock.objects.create(
+                **(stock_fields | overrides),
+                source_document_number=f"{source_prefix}-excluded-{index}",
+            )
+
+        filters = {
+            "q": source_prefix,
+            "location": self.location_a.pk,
+            "sumber_dana": self.funding_dau.pk,
+            "expiry_from": self.today.isoformat(),
+            "expiry_to": (self.today + timedelta(days=15)).isoformat(),
+            "quick": "expiring",
+        }
+        first_page = self.client.get(reverse("stock:stock_list"), filters)
+        second_page = self.client.get(reverse("stock:stock_list"), {**filters, "page": 2})
+        list_rows = [
+            stock.source_document_number
+            for page in (first_page, second_page)
+            for stock in page.context["stocks"]
+        ]
+        self.assertEqual(list_rows, source_numbers)
+
+        export_url = reverse("stock:stock_export_csv", query=filters)
+        self.assertContains(second_page, f'href="{export_url.replace("&", "&amp;")}"')
+        response = self.client.get(reverse("stock:stock_export_csv"), {**filters, "page": 2})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "text/csv; charset=utf-8")
+        self.assertEqual(response["Content-Disposition"], 'attachment; filename="stok-barang.csv"')
+        self.assertIn("no-store", response["Cache-Control"])
+        content = b"".join(response.streaming_content).decode("utf-8-sig")
+        rows = list(csv.DictReader(content.splitlines()))
+        self.assertEqual([row["Nomor Dokumen Sumber"] for row in rows], list_rows)
+        self.assertEqual(rows[0]["Tanggal Kedaluwarsa"], stock_fields["expiry_date"].isoformat())
+        self.assertEqual(rows[0]["Status Kedaluwarsa"], "≤90 hari")
+
+    def test_stock_export_csv_preserves_quantities_and_sanitizes_text(self):
+        self.item_non_expiring.nama_barang = 'Kasa, "Steril" µ'
+        self.item_non_expiring.save(update_fields=["nama_barang"])
+        self.non_expiring_stock.batch_lot = "=1+1"
+        self.non_expiring_stock.source_document_number = "@DOC"
+        self.non_expiring_stock.quantity = Decimal("4.25")
+        self.non_expiring_stock.reserved = Decimal("1.10")
+        self.non_expiring_stock.save()
+
+        response = self.client.get(
+            reverse("stock:stock_export_csv"), {"q": self.item_non_expiring.kode_barang}
+        )
+        self.assertEqual(response.status_code, 200)
+        content = b"".join(response.streaming_content)
+        self.assertTrue(content.startswith(b"\xef\xbb\xbf"))
+        rows = list(csv.DictReader(content.decode("utf-8-sig").splitlines()))
+        self.assertEqual(
+            rows,
+            [{
+                "Kode Barang": self.item_non_expiring.kode_barang,
+                "Nama Barang": 'Kasa, "Steril" µ',
+                "Satuan": self.unit.name,
+                "Lokasi": self.location_a.name,
+                "Batch / Lot": "'=1+1",
+                "Nomor Dokumen Sumber": "'@DOC",
+                "Tanggal Kedaluwarsa": "",
+                "Status Kedaluwarsa": "Tanpa kedaluwarsa",
+                "Stok Fisik": "4.25",
+                "Reserved": "1.10",
+                "Stok Tersedia": "3.15",
+                "Sumber Dana": self.funding_other.name,
+            }],
+        )
+
+    def test_stock_export_csv_returns_header_when_no_layers_match(self):
+        response = self.client.get(
+            reverse("stock:stock_export_csv"), {"q": "No matching stock", "location": "²"}
+        )
+        self.assertEqual(response.status_code, 200)
+        content = b"".join(response.streaming_content).decode("utf-8-sig")
+        rows = csv.DictReader(content.splitlines())
+        self.assertIn("Kode Barang", rows.fieldnames)
+        self.assertEqual(list(rows), [])
+
+    def test_stock_export_csv_uses_stock_list_permissions(self):
+        url = reverse("stock:stock_export_csv")
+        self.client.logout()
+        self.assertEqual(self.client.get(url).status_code, 302)
+
+        viewer = User.objects.create_user(username="stock-csv-viewer", role=User.Role.PUSKESMAS)
+        self.client.force_login(viewer)
+        self.assertEqual(self.client.get(url).status_code, 403)
+
+        access, _ = ModuleAccess.objects.update_or_create(
+            user=viewer,
+            module=ModuleAccess.Module.STOCK,
+            defaults={"scope": ModuleAccess.Scope.VIEW},
+        )
+        self.assertEqual(self.client.head(url).status_code, 200)
+        self.assertEqual(self.client.post(url).status_code, 405)
+
+        access.scope = ModuleAccess.Scope.NONE
+        access.save(update_fields=["scope"])
+        permission = Permission.objects.get(content_type__app_label="stock", codename="view_stock")
+        viewer.user_permissions.add(permission)
+        self.assertEqual(self.client.head(url).status_code, 200)
 
 
 @override_settings(SECURE_SSL_REDIRECT=False, ALLOWED_HOSTS=['testserver', 'localhost', '127.0.0.1'])
