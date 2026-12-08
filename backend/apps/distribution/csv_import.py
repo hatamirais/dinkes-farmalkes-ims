@@ -9,6 +9,7 @@ from django.utils import timezone
 
 from apps.core.models import DocumentNumberRule
 from apps.core.stock_csv_import import (
+    CSV_COLUMN_NAMES,
     check_group_fields,
     group_stock_import_rows,
     parse_stock_csv_date,
@@ -54,16 +55,20 @@ def _prepare_distribution(group, rows, actor, facilities, stocks):
     check_group_fields(rows, ("paper_reference", "distribution_type", "facility_code", "request_date", "distributed_date"))
     distribution_type = first["distribution_type"]
     if distribution_type not in Distribution.DistributionType.values:
-        raise ValueError(f"Baris {first_line}: distribution_type harus LPLPO atau SPECIAL_REQUEST.")
+        raise ValueError(f"Baris {first_line}: tipe_distribusi harus LPLPO atau SPECIAL_REQUEST.")
     facility = facilities.get(first["facility_code"])
     if facility is None:
-        raise ValueError(f"Baris {first_line}: facility_code aktif tidak ditemukan.")
+        raise ValueError(f"Baris {first_line}: kode_fasilitas aktif tidak ditemukan.")
     if distribution_type == Distribution.DistributionType.LPLPO and facility.facility_type != Facility.FacilityType.PUSKESMAS:
         raise ValueError(f"Baris {first_line}: tujuan distribusi LPLPO harus Puskesmas.")
-    request_date = parse_stock_csv_date(first["request_date"], first_line, "request_date")
-    delivered_on = parse_stock_csv_date(first["distributed_date"], first_line, "distributed_date")
+    request_date = parse_stock_csv_date(first["request_date"], first_line, CSV_COLUMN_NAMES["request_date"])
+    delivered_on = parse_stock_csv_date(
+        first["distributed_date"], first_line, CSV_COLUMN_NAMES["distributed_date"],
+    )
     if not request_date <= delivered_on <= timezone.localdate():
-        raise ValueError(f"Baris {first_line}: gunakan request_date ≤ distributed_date ≤ tanggal hari ini.")
+        raise ValueError(
+            f"Baris {first_line}: gunakan tanggal_permintaan ≤ tanggal_distribusi ≤ tanggal hari ini."
+        )
     document = Distribution(
         import_group=group, paper_reference=first["paper_reference"],
         distribution_type=distribution_type, facility=facility,
@@ -80,7 +85,7 @@ def _prepare_distribution(group, rows, actor, facilities, stocks):
             )
         quantities = {
             field: parse_stock_csv_decimal(
-                row[field], line, field, required=True, must_be_positive=True,
+                row[field], line, CSV_COLUMN_NAMES[field], required=True, must_be_positive=True,
                 max_digits=12, decimal_places=2,
             )
             for field in ("quantity_requested", "quantity_approved")

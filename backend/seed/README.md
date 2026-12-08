@@ -79,20 +79,20 @@ Import behavior summary:
 
 From the main app, open **Import Penerimaan** on the Penerimaan list or **Import Distribusi** on Riwayat Pengeluaran. An active Super Admin or Kepala Instalasi with the relevant approval scope can open **Unduh Template dan Panduan CSV** for the template and field guide, then enter the reason and upload the file in **Impor Data**. Review the preview and confirm within 15 minutes. Import only movements that are still missing from the IMS balance. Stock is added or deducted and recorded in Rekap and stock cards on the confirmation date.
 
-Use UTF-8 with optional BOM, commas or semicolons, and files up to 2 MiB. Include all template headers. Use a stable, unique `import_group` per original document within each module and put its `paper_reference` on every line. Repeat document-level fields consistently or leave subsequent occurrences blank, except for `import_group` and `paper_reference`. Dates accept the receiving formats below. Quantities are positive, finite, with up to two decimal places.
+Use UTF-8 with optional BOM, commas or semicolons, and files up to 2 MiB. Include all template headers. The downloadable templates and their guides use Indonesian headers. Previous English headers are still accepted, with one header per field. Use a stable, unique `grup_impor` per original document within each module and put its `nomor_dokumen_asli` on every line. The two values may match if the paper number is unique within the module. Repeat document-level fields consistently or leave subsequent occurrences blank, except for `grup_impor` and `nomor_dokumen_asli`. Dates accept the receiving formats below. Quantities are positive, finite, with up to two decimal places.
 
 **Receiving template**
 
 ```text
-import_group,receiving_type,receiving_date,supplier_code,sumber_dana_code,location_code,item_code,quantity,batch_lot,expiry_date,unit_price,paper_reference
+grup_impor,tipe_penerimaan,tanggal_penerimaan,kode_pemasok,kode_sumber_dana,kode_lokasi,kode_barang,jumlah,nomor_batch,tanggal_kedaluwarsa,harga_satuan,nomor_dokumen_asli
 ```
 
-The receiving columns below also apply here. Use active master data and a non-future `receiving_date`. The original paper number is searchable alongside the new IMS number. Confirmation posts a regular `VERIFIED` receipt and its `IN` movements.
+Use active master data and a non-future `tanggal_penerimaan`. A blank `tipe_penerimaan` on the first row defaults to Hibah (`GRANT`). Fill in `kode_pemasok` if the receiving type requires it. The original paper number is searchable alongside the new IMS number. Confirmation posts a regular `VERIFIED` receipt and its `IN` movements.
 
 **Distribution template**
 
 ```text
-import_group,paper_reference,distribution_type,facility_code,request_date,distributed_date,item_code,location_code,batch_lot,sumber_dana_code,source_document_number,quantity_requested,quantity_approved
+grup_impor,nomor_dokumen_asli,tipe_distribusi,kode_fasilitas,tanggal_permintaan,tanggal_distribusi,kode_barang,kode_lokasi,nomor_batch,kode_sumber_dana,nomor_dokumen_sumber,jumlah_diminta,jumlah_disetujui
 ```
 
 Use `SPECIAL_REQUEST` or `LPLPO`, an active destination, and both original dates. LPLPO destinations must be active Puskesmas. The delivery date must fall between the request date and today. Copy the exact item, location, batch, funding, and source document from the warehouse stock layer. The whole file must fit available stock. Confirmation posts `DISTRIBUTED` documents and their `OUT` movements. Record facility receipt separately through the normal Puskesmas flow.

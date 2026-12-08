@@ -26,6 +26,28 @@ MAX_CSV_SIZE = 2 * 1024 * 1024
 PREVIEW_LIFETIME = timedelta(minutes=15)
 logger = logging.getLogger(__name__)
 
+CSV_COLUMN_NAMES = {
+    "import_group": "grup_impor",
+    "paper_reference": "nomor_dokumen_asli",
+    "receiving_type": "tipe_penerimaan",
+    "receiving_date": "tanggal_penerimaan",
+    "supplier_code": "kode_pemasok",
+    "sumber_dana_code": "kode_sumber_dana",
+    "location_code": "kode_lokasi",
+    "item_code": "kode_barang",
+    "quantity": "jumlah",
+    "batch_lot": "nomor_batch",
+    "expiry_date": "tanggal_kedaluwarsa",
+    "unit_price": "harga_satuan",
+    "distribution_type": "tipe_distribusi",
+    "facility_code": "kode_fasilitas",
+    "request_date": "tanggal_permintaan",
+    "distributed_date": "tanggal_distribusi",
+    "source_document_number": "nomor_dokumen_sumber",
+    "quantity_requested": "jumlah_diminta",
+    "quantity_approved": "jumlah_disetujui",
+}
+
 
 class StockCSVForm(forms.Form):
     file = forms.FileField(
@@ -78,7 +100,7 @@ def stock_csv_template(request, *, module, headers):
         content_type="text/csv; charset=utf-8",
         headers={"Content-Disposition": f'attachment; filename="{module}_import_template.csv"'},
     )
-    csv.writer(response).writerow(headers)
+    csv.writer(response).writerow(CSV_COLUMN_NAMES[field] for field in headers)
     return response
 
 
@@ -97,10 +119,12 @@ def read_stock_csv(upload, headers):
     delimiter = ";" if first_line.count(";") > first_line.count(",") else ","
     reader = csv.reader(io.StringIO(decoded, newline=""), delimiter=delimiter, strict=True)
     rows, errors = [], []
+    aliases = {CSV_COLUMN_NAMES[field]: field for field in headers}
     try:
-        columns = [cell.strip().lower() for cell in next(reader)]
+        submitted_columns = [cell.strip().lower() for cell in next(reader)]
+        columns = [aliases.get(column, column) for column in submitted_columns]
         if len(columns) != len(headers) or set(columns) != set(headers):
-            raise ValidationError("Gunakan header dari template: " + ", ".join(headers))
+            raise ValidationError("Gunakan judul kolom dari template: " + ", ".join(aliases))
         for cells in reader:
             if not cells or not any(cell.strip() for cell in cells):
                 continue
@@ -229,11 +253,13 @@ def group_stock_import_rows(rows, model):
         for key in ("import_group", "paper_reference"):
             max_length = model._meta.get_field(key).max_length
             if not row[key] or len(row[key]) > max_length:
-                errors.append(f"Baris {line}: {key} wajib diisi, maksimal {max_length} karakter.")
+                errors.append(
+                    f"Baris {line}: {CSV_COLUMN_NAMES[key]} wajib diisi, maksimal {max_length} karakter."
+                )
         groups[row["import_group"]].append((line, row))
     existing = model.objects.filter(import_group__in=groups).values_list("import_group", flat=True)
     for group in existing:
-        errors.append(f"Baris {groups[group][0][0]}: import_group '{group}' sudah diposting.")
+        errors.append(f"Baris {groups[group][0][0]}: grup_impor '{group}' sudah diposting.")
     if errors:
         raise ValidationError(errors)
     # Stable document order also gives concurrent imports a consistent lock order.
@@ -245,7 +271,9 @@ def check_group_fields(rows, fields):
     for line, row in rows[1:]:
         for field in fields:
             if row[field] and row[field] != first_row[field]:
-                raise ValidationError(f"Baris {line}: {field} berbeda dalam import_group yang sama.")
+                raise ValidationError(
+                    f"Baris {line}: {CSV_COLUMN_NAMES[field]} berbeda dalam grup impor yang sama."
+                )
 
 
 @transaction.atomic
@@ -275,6 +303,7 @@ def stock_csv_import(request, *, module, headers, prepare, post):
         "title": "Import Penerimaan" if receiving else "Import Distribusi",
         "list_url": url_prefix + f"{module}_list",
         "template_url": url_prefix + "import_csv_template",
+        "csv_columns": CSV_COLUMN_NAMES,
         "receiving": receiving,
         "direction": "Masuk" if receiving else "Keluar",
         "form": StockCSVForm(),

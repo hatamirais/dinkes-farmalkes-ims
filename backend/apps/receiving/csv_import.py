@@ -18,6 +18,7 @@ from apps.core.decimal_validation import (
 from apps.core.models import DocumentNumberRule
 from apps.core.numbering import issue_document_number
 from apps.core.stock_csv_import import (
+    CSV_COLUMN_NAMES,
     check_group_fields,
     group_stock_import_rows,
     parse_stock_csv_date,
@@ -67,13 +68,13 @@ def _normalize_csv_text(value, *, row_num, field_name):
         )
     return normalized
 
-def _validate_text_length(value, field_name, row_num):
+def _validate_text_length(value, field_name, row_num, *, label=None):
     max_length = CSV_TEXT_LIMITS.get(field_name)
     if max_length is None:
         return
     if len(value) > max_length:
         raise ValueError(
-            f"Baris {row_num}: {field_name} maksimal {max_length} karakter"
+            f"Baris {row_num}: {label or field_name} maksimal {max_length} karakter"
         )
 
 def _read_legacy_groups(csv_file):
@@ -132,15 +133,6 @@ class PreparedReceipt:
     lines: list
 
 
-def _lookup(values, field, code, line):
-    if not code:
-        raise ValueError(f"Baris {line}: {field} kosong")
-    _validate_text_length(code, field, line)
-    if code not in values:
-        raise ValueError(f"Baris {line}: {field} '{code}' tidak ditemukan")
-    return values[code]
-
-
 def _prepare_receipts(groups, actor, *, strict):
     lookups = {}
     for field, model, key in (
@@ -167,25 +159,33 @@ def _prepare_receipts(groups, actor, *, strict):
 
 
 def _prepare_receipt(group, rows, actor, lookups, *, strict):
+    column_names = CSV_COLUMN_NAMES if strict else {}
+
+    def lookup(field, code, line):
+        label = column_names.get(field, field)
+        if not code:
+            raise ValueError(f"Baris {line}: {label} kosong")
+        _validate_text_length(code, field, line, label=label)
+        if code not in lookups[field]:
+            raise ValueError(f"Baris {line}: {label} '{code}' tidak ditemukan")
+        return lookups[field][code]
+
     first_line, first = rows[0]
     if strict:
         check_group_fields(rows, ("paper_reference", "receiving_date", "receiving_type", "supplier_code"))
-    receiving_date = parse_stock_csv_date(first.get("receiving_date"), first_line, "receiving_date")
+    receiving_date = parse_stock_csv_date(
+        first.get("receiving_date"), first_line, column_names.get("receiving_date", "receiving_date"),
+    )
     if strict and receiving_date > timezone.localdate():
-        raise ValueError(f"Baris {first_line}: receiving_date tidak boleh di masa depan.")
+        raise ValueError(f"Baris {first_line}: tanggal_penerimaan tidak boleh di masa depan.")
     receiving_type = first.get("receiving_type") or "GRANT"
-    _validate_text_length(receiving_type, "receiving_type", first_line)
-    header_funding = _lookup(
-        lookups["sumber_dana_code"], "sumber_dana_code", first.get("sumber_dana_code"), first_line,
+    _validate_text_length(
+        receiving_type, "receiving_type", first_line, label=column_names.get("receiving_type"),
     )
-    header_location = _lookup(
-        lookups["location_code"], "location_code", first.get("location_code"), first_line,
-    )
+    header_funding = lookup("sumber_dana_code", first.get("sumber_dana_code"), first_line)
+    header_location = lookup("location_code", first.get("location_code"), first_line)
     supplier_code = first.get("supplier_code")
-    supplier = (
-        _lookup(lookups["supplier_code"], "supplier_code", supplier_code, first_line)
-        if supplier_code else None
-    )
+    supplier = lookup("supplier_code", supplier_code, first_line) if supplier_code else None
     document = Receiving(
         import_group=group,
         paper_reference=first["paper_reference"] if strict else "",
@@ -209,35 +209,42 @@ def _prepare_receipt(group, rows, actor, lookups, *, strict):
     layer_totals = defaultdict(Decimal)
     layer_metadata = {}
     for line, row in rows:
-        item = _lookup(lookups["item_code"], "item_code", row.get("item_code"), line)
+        item = lookup("item_code", row.get("item_code"), line)
         quantity = parse_stock_csv_decimal(
-            row.get("quantity"), line, "quantity",
+            row.get("quantity"), line, column_names.get("quantity", "quantity"),
             required=True, must_be_positive=True, max_digits=12, decimal_places=2,
         )
         unit_price = parse_stock_csv_decimal(
-            row.get("unit_price", "0"), line, "unit_price",
+            row.get("unit_price", "0"), line, column_names.get("unit_price", "unit_price"),
             must_be_non_negative=True, max_digits=PRICE_MAX_DIGITS,
             decimal_places=PRICE_DECIMAL_PLACES,
         )
         batch_lot = row.get("batch_lot") or f"SALDO-{line:04d}"
-        _validate_text_length(batch_lot, "batch_lot", line)
+        _validate_text_length(batch_lot, "batch_lot", line, label=column_names.get("batch_lot"))
         expiry = row.get("expiry_date")
-        expiry_date = parse_stock_csv_date(expiry, line, "expiry_date") if expiry else None
+        expiry_label = column_names.get("expiry_date", "expiry_date")
+        expiry_date = parse_stock_csv_date(expiry, line, expiry_label) if expiry else None
         if expiry_date is None and item.requires_expiry_date:
-            raise ValueError(f"Baris {line}: expiry_date wajib diisi untuk item '{item.kode_barang}'.")
+            raise ValueError(f"Baris {line}: {expiry_label} wajib diisi untuk item '{item.kode_barang}'.")
         funding = (
-            _lookup(lookups["sumber_dana_code"], "sumber_dana_code", row["sumber_dana_code"], line)
+            lookup("sumber_dana_code", row["sumber_dana_code"], line)
             if row.get("sumber_dana_code") else header_funding
         )
         location = (
-            _lookup(lookups["location_code"], "location_code", row["location_code"], line)
+            lookup("location_code", row["location_code"], line)
             if row.get("location_code") else header_location
         )
         layer = (item.pk, location.pk, batch_lot, funding.pk)
         if layer_metadata.setdefault(layer, (expiry_date, unit_price)) != (expiry_date, unit_price):
-            raise ValueError(f"Baris {line}: expiry_date atau unit_price berbeda pada lapisan stok yang sama.")
+            price_label = column_names.get("unit_price", "unit_price")
+            raise ValueError(
+                f"Baris {line}: {expiry_label} atau {price_label} berbeda pada lapisan stok yang sama."
+            )
         layer_totals[layer] += quantity
-        parse_stock_csv_decimal(str(layer_totals[layer]), line, "total quantity", max_digits=12, decimal_places=2)
+        parse_stock_csv_decimal(
+            str(layer_totals[layer]), line, "total jumlah" if strict else "total quantity",
+            max_digits=12, decimal_places=2,
+        )
         parsed_lines.append(
             ReceivingItem(
                 receiving=document, item=item, quantity=quantity, batch_lot=batch_lot,

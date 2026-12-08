@@ -26,6 +26,19 @@ from apps.stock.models import Stock, Transaction
 from apps.users.models import ModuleAccess, User
 
 
+RECEIVING_COLUMNS_ID = (
+    "grup_impor", "tipe_penerimaan", "tanggal_penerimaan", "kode_pemasok",
+    "kode_sumber_dana", "kode_lokasi", "kode_barang", "jumlah", "nomor_batch",
+    "tanggal_kedaluwarsa", "harga_satuan", "nomor_dokumen_asli",
+)
+DISTRIBUTION_COLUMNS_ID = (
+    "grup_impor", "nomor_dokumen_asli", "tipe_distribusi", "kode_fasilitas",
+    "tanggal_permintaan", "tanggal_distribusi", "kode_barang", "kode_lokasi",
+    "nomor_batch", "kode_sumber_dana", "nomor_dokumen_sumber", "jumlah_diminta",
+    "jumlah_disetujui",
+)
+
+
 class StockCSVImportFixture:
     @classmethod
     def setUpTestData(cls):
@@ -56,11 +69,11 @@ class StockCSVImportFixture:
         cls.paper_date = cls.today - timedelta(days=45)
         cls.expiry = cls.today + timedelta(days=365)
 
-    def _upload(self, module, headers, rows, *, delimiter=","):
+    def _upload(self, module, headers, rows, *, delimiter=",", csv_columns=None):
         file = io.StringIO(newline="")
-        writer = csv.DictWriter(file, fieldnames=headers, delimiter=delimiter)
-        writer.writeheader()
-        writer.writerows(rows)
+        writer = csv.writer(file, delimiter=delimiter)
+        writer.writerow(csv_columns or headers)
+        writer.writerows([row.get(field, "") for field in headers] for row in rows)
         return self.client.post(reverse(f"{module}:import_csv"), {
             "action": "preview", "reason": "Pencatatan dokumen sebelum IMS digunakan",
             "file": SimpleUploadedFile("rollout.csv", file.getvalue().encode("utf-8-sig"), "text/csv"),
@@ -104,7 +117,10 @@ class StockCSVImportFixture:
 class StockCSVImportTests(StockCSVImportFixture, SecureClientDefaultsMixin, TestCase):
     def test_receiving_and_distribution_keep_paper_dates_and_post_on_confirmation(self):
         self.client.force_login(self.kepala)
-        upload = self._upload("receiving", APP_RECEIVING_CSV_HEADERS, [self._receipt()], delimiter=";")
+        upload = self._upload(
+            "receiving", APP_RECEIVING_CSV_HEADERS, [self._receipt(receiving_type="")],
+            delimiter=";", csv_columns=RECEIVING_COLUMNS_ID,
+        )
         self.assertContains(upload, "Konfirmasi dan Posting Stok")
         self.assertFalse(Transaction.objects.exists())
         self.assertFalse(Stock.objects.exists())
@@ -117,6 +133,7 @@ class StockCSVImportTests(StockCSVImportFixture, SecureClientDefaultsMixin, Test
         self.assertIn("sebelum IMS", batch.reason)
         receipt = Receiving.objects.get(import_group="original-in")
         self.assertEqual(receipt.status, Receiving.Status.VERIFIED)
+        self.assertEqual(receipt.receiving_type, "GRANT")
         self.assertEqual(receipt.receiving_date, self.paper_date)
         self.assertEqual(receipt.paper_reference, "BAST/006")
         self.assertEqual(receipt.import_batch, batch)
@@ -133,7 +150,10 @@ class StockCSVImportTests(StockCSVImportFixture, SecureClientDefaultsMixin, Test
         stock.reserved = Decimal("2")
         stock.save(update_fields=["reserved"])
         other_layer = self._stock()
-        upload = self._upload("distribution", DISTRIBUTION_HEADERS, [self._distribution(stock)])
+        upload = self._upload(
+            "distribution", DISTRIBUTION_HEADERS, [self._distribution(stock)],
+            csv_columns=DISTRIBUTION_COLUMNS_ID,
+        )
         self.assertContains(upload, "Konfirmasi dan Posting Stok")
         self.assertEqual(Transaction.objects.count(), 1)
         self.assertContains(self._confirm("distribution", upload.context["batch"]), "1 dokumen berhasil diposting")
@@ -169,7 +189,7 @@ class StockCSVImportTests(StockCSVImportFixture, SecureClientDefaultsMixin, Test
         self.assertContains(current, receipt.document_number)
 
     def test_role_gate_covers_templates_direct_requests_and_legacy_admin(self):
-        for module, headers in (("receiving", APP_RECEIVING_CSV_HEADERS), ("distribution", DISTRIBUTION_HEADERS)):
+        for module, headers in (("receiving", RECEIVING_COLUMNS_ID), ("distribution", DISTRIBUTION_COLUMNS_ID)):
             for actor in (self.kepala, self.admin):
                 with self.subTest(module=module, actor=actor.username):
                     self.client.force_login(actor)
@@ -180,6 +200,8 @@ class StockCSVImportTests(StockCSVImportFixture, SecureClientDefaultsMixin, Test
                     self.assertContains(page, "1. Unduh Template dan Panduan CSV")
                     self.assertContains(page, 'id="csv-import-section" open')
                     self.assertContains(page, "ims-opening-upload")
+                    for column in headers:
+                        self.assertContains(page, f"<code>{column}</code>", html=True)
             self.gudang.module_accesses.filter(module=module).update(scope=ModuleAccess.Scope.MANAGE)
             self.client.force_login(self.gudang)
             self.assertEqual(self.client.get(reverse(f"{module}:import_csv")).status_code, 403)
@@ -211,10 +233,20 @@ class StockCSVImportTests(StockCSVImportFixture, SecureClientDefaultsMixin, Test
             self._receipt(import_group="invalid-2", expiry_date=""),
         ])
         self.assertContains(response, "Baris 3")
-        self.assertContains(response, "Baris 4: expiry_date")
+        self.assertContains(response, "Baris 4: tanggal_kedaluwarsa")
         self.assertFalse(StockImportBatch.objects.exists())
         self.assertFalse(Receiving.objects.exists())
         self.assertFalse(DocumentNumberIssue.objects.exists())
+
+    def test_csv_rejects_two_names_for_the_same_column(self):
+        self.client.force_login(self.admin)
+        duplicate_columns = (*RECEIVING_COLUMNS_ID[:-1], "import_group")
+        response = self._upload(
+            "receiving", APP_RECEIVING_CSV_HEADERS, [self._receipt()],
+            csv_columns=duplicate_columns,
+        )
+        self.assertContains(response, "Gunakan judul kolom dari template")
+        self.assertNotIn("batch", response.context)
 
     def test_distribution_checks_cumulative_demand_and_stale_reservations(self):
         self.client.force_login(self.kepala)

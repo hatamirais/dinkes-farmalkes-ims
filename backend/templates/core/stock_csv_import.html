@@ -13,26 +13,26 @@
     <div class="ims-table-scroll" tabindex="0" aria-label="Panduan kolom CSV">
         <table class="ims-table min-w-[640px]">
             <caption class="text-start mb-2">Isi setiap kolom pada template {% if receiving %}penerimaan{% else %}distribusi{% endif %}</caption>
-            <thead><tr><th scope="col">Kolom</th><th scope="col">Data yang diisi</th><th scope="col">Ketentuan</th></tr></thead>
+            <thead><tr><th scope="col">Judul Kolom CSV</th><th scope="col">Data yang diisi</th><th scope="col">Ketentuan</th></tr></thead>
             <tbody>
-                <tr><th scope="row"><code>import_group</code></th><td>Identitas grup dokumen.</td><td>Gunakan nilai yang sama untuk semua baris dari satu dokumen. Gunakan identitas tetap untuk unggahan ulang.</td></tr>
-                <tr><th scope="row"><code>paper_reference</code></th><td>Nomor dokumen asli.</td><td>Ulangi pada setiap baris dalam satu grup. Nomor IMS diterbitkan saat posting.</td></tr>
+                <tr><th scope="row"><code>{{ csv_columns.import_group }}</code></th><td>Identitas unik untuk satu dokumen di modul ini.</td><td>Ulangi pada setiap baris dari dokumen yang sama. Boleh memakai nomor dokumen asli jika unik. Gunakan grup yang sama saat mengunggah ulang.</td></tr>
+                <tr><th scope="row"><code>{{ csv_columns.paper_reference }}</code></th><td>Nomor dokumen asli.</td><td>Ulangi pada setiap baris dalam satu grup. Nomor IMS diterbitkan saat posting.</td></tr>
                 {% if receiving %}
-                <tr><th scope="row"><code>receiving_type</code>, <code>supplier_code</code></th><td>Kode tipe penerimaan dan supplier.</td><td>Tipe kosong memakai <code>GRANT</code>. Isi supplier bila tipe penerimaan mewajibkannya.</td></tr>
-                <tr><th scope="row"><code>receiving_date</code></th><td>Tanggal penerimaan pada dokumen asli.</td><td>Wajib dan tidak boleh di masa depan. Gunakan format <code>YYYY-MM-DD</code>.</td></tr>
-                <tr><th scope="row"><code>item_code</code>, <code>location_code</code>, <code>sumber_dana_code</code></th><td>Kode barang, lokasi, dan sumber dana.</td><td>Gunakan data master aktif. Lokasi dan sumber dana dapat berbeda per baris.</td></tr>
-                <tr><th scope="row"><code>quantity</code>, <code>unit_price</code></th><td>Jumlah masuk dan harga per satuan.</td><td>Jumlah harus lebih dari nol dan maksimal dua angka desimal. Harga kosong memakai nol.</td></tr>
-                <tr><th scope="row"><code>batch_lot</code>, <code>expiry_date</code></th><td>Batch dan tanggal kedaluwarsa.</td><td>Batch kosong diisi otomatis. Isi tanggal kedaluwarsa bila wajib untuk barang tersebut.</td></tr>
+                <tr><th scope="row"><code>{{ csv_columns.receiving_type }}</code>, <code>{{ csv_columns.supplier_code }}</code></th><td>Kode tipe penerimaan dan kode pemasok (Supplier).</td><td>Jika tipe pada baris pertama grup dikosongkan, dokumen dicatat sebagai Hibah (<code>GRANT</code>). Isi kode pemasok jika tipe penerimaan mewajibkannya.</td></tr>
+                <tr><th scope="row"><code>{{ csv_columns.receiving_date }}</code></th><td>Tanggal penerimaan pada dokumen asli.</td><td>Wajib dan tidak boleh di masa depan. Gunakan format <code>YYYY-MM-DD</code>.</td></tr>
+                <tr><th scope="row"><code>{{ csv_columns.item_code }}</code>, <code>{{ csv_columns.location_code }}</code>, <code>{{ csv_columns.sumber_dana_code }}</code></th><td>Kode barang, lokasi, dan sumber dana.</td><td>Gunakan data master aktif. Lokasi dan sumber dana dapat berbeda per baris.</td></tr>
+                <tr><th scope="row"><code>{{ csv_columns.quantity }}</code>, <code>{{ csv_columns.unit_price }}</code></th><td>Jumlah masuk dan harga per satuan.</td><td>Jumlah harus lebih dari nol dan maksimal dua angka desimal. Harga kosong memakai nol.</td></tr>
+                <tr><th scope="row"><code>{{ csv_columns.batch_lot }}</code>, <code>{{ csv_columns.expiry_date }}</code></th><td>Batch dan tanggal kedaluwarsa.</td><td>Batch kosong diisi otomatis. Isi tanggal kedaluwarsa bila wajib untuk barang tersebut.</td></tr>
                 {% else %}
-                <tr><th scope="row"><code>distribution_type</code>, <code>facility_code</code></th><td>Tipe distribusi dan kode fasilitas tujuan.</td><td>Gunakan <code>SPECIAL_REQUEST</code> atau <code>LPLPO</code>. Tujuan LPLPO harus Puskesmas aktif.</td></tr>
-                <tr><th scope="row"><code>request_date</code>, <code>distributed_date</code></th><td>Tanggal permintaan dan tanggal distribusi asli.</td><td>Tanggal distribusi berada antara tanggal permintaan dan hari ini. Gunakan format <code>YYYY-MM-DD</code>.</td></tr>
-                <tr><th scope="row"><code>item_code</code>, <code>location_code</code>, <code>batch_lot</code>, <code>sumber_dana_code</code>, <code>source_document_number</code></th><td>Identitas lengkap lapisan stok yang dikeluarkan.</td><td>Salin semua nilai dari lapisan yang sama di Daftar Stok.</td></tr>
-                <tr><th scope="row"><code>quantity_requested</code>, <code>quantity_approved</code></th><td>Jumlah diminta dan jumlah yang dikeluarkan.</td><td>Keduanya harus lebih dari nol dan maksimal dua angka desimal. Total jumlah keluar harus muat dalam stok tersedia.</td></tr>
+                <tr><th scope="row"><code>{{ csv_columns.distribution_type }}</code>, <code>{{ csv_columns.facility_code }}</code></th><td>Tipe distribusi dan kode fasilitas tujuan.</td><td>Gunakan <code>SPECIAL_REQUEST</code> untuk Permintaan Khusus atau <code>LPLPO</code>. Tujuan LPLPO harus Puskesmas aktif.</td></tr>
+                <tr><th scope="row"><code>{{ csv_columns.request_date }}</code>, <code>{{ csv_columns.distributed_date }}</code></th><td>Tanggal permintaan dan tanggal distribusi asli.</td><td>Tanggal distribusi berada antara tanggal permintaan dan hari ini. Gunakan format <code>YYYY-MM-DD</code>.</td></tr>
+                <tr><th scope="row"><code>{{ csv_columns.item_code }}</code>, <code>{{ csv_columns.location_code }}</code>, <code>{{ csv_columns.batch_lot }}</code>, <code>{{ csv_columns.sumber_dana_code }}</code>, <code>{{ csv_columns.source_document_number }}</code></th><td>Identitas lengkap lapisan stok yang dikeluarkan.</td><td>Salin semua nilai dari lapisan yang sama di Daftar Stok.</td></tr>
+                <tr><th scope="row"><code>{{ csv_columns.quantity_requested }}</code>, <code>{{ csv_columns.quantity_approved }}</code></th><td>Jumlah diminta dan jumlah yang dikeluarkan.</td><td>Keduanya harus lebih dari nol dan maksimal dua angka desimal. Total jumlah keluar harus muat dalam stok tersedia.</td></tr>
                 {% endif %}
             </tbody>
         </table>
     </div>
-    <p class="mt-4">Gunakan CSV UTF-8 dengan pemisah koma atau titik koma, maksimal 2 MiB. Pertahankan semua nama kolom dari template.</p>
+    <p class="mt-4">Gunakan CSV UTF-8 dengan pemisah koma atau titik koma, maksimal 2 MiB. Pertahankan semua judul kolom dari template.</p>
 {% endblock %}
 
 {% block csv_import_content %}
