@@ -46,6 +46,7 @@ from apps.users.access import (
 from apps.users.models import ModuleAccess, User
 
 from .csv_import import HEADERS as DISTRIBUTION_CSV_HEADERS
+from .csv_import import LEGACY_HEADERS as DISTRIBUTION_CSV_LEGACY_HEADERS
 from .csv_import import post_distribution_csv, prepare_distribution_csv
 from .forms import (
     DistributionDeliveryDateFilterForm,
@@ -537,6 +538,7 @@ def import_csv(request):
     return stock_csv_import(
         request, module=ModuleAccess.Module.DISTRIBUTION, headers=DISTRIBUTION_CSV_HEADERS,
         prepare=prepare_distribution_csv, post=post_distribution_csv,
+        legacy_headers=DISTRIBUTION_CSV_LEGACY_HEADERS,
     )
 
 

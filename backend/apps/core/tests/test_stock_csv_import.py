@@ -34,7 +34,7 @@ RECEIVING_COLUMNS_ID = (
 )
 DISTRIBUTION_COLUMNS_ID = (
     "grup_impor", "nomor_dokumen_asli", "tipe_distribusi", "kode_fasilitas",
-    "tanggal_permintaan", "tanggal_distribusi", "kode_barang", "kode_lokasi",
+    "tanggal_permintaan", "tanggal_distribusi", "kode_barang",
     "nomor_batch", "kode_sumber_dana", "nomor_dokumen_sumber", "jumlah_diminta",
     "jumlah_disetujui",
 )
@@ -90,11 +90,11 @@ class StockCSVImportFixture:
             "unit_price": "8893,3198500001", **overrides,
         }
 
-    def _stock(self):
+    def _stock(self, *, location=None, quantity=10):
         return Stock.objects.create(
-            item=self.item, location=self.location, batch_lot="B-1",
+            item=self.item, location=location or self.location, batch_lot="B-1",
             sumber_dana=self.funding, source_document_number="SOURCE-TEST",
-            expiry_date=self.expiry, unit_price=Decimal("123.99999"), quantity=10,
+            expiry_date=self.expiry, unit_price=Decimal("123.99999"), quantity=quantity,
         )
 
     def _distribution(self, stock, **overrides):
@@ -103,7 +103,7 @@ class StockCSVImportFixture:
             "distribution_type": "LPLPO", "facility_code": self.facility.code,
             "request_date": self.paper_date.isoformat(),
             "distributed_date": (self.paper_date + timedelta(days=1)).isoformat(),
-            "item_code": self.item.kode_barang, "location_code": self.location.code,
+            "item_code": self.item.kode_barang, "location_code": stock.location.code,
             "batch_lot": stock.batch_lot, "sumber_dana_code": self.funding.code,
             "source_document_number": stock.source_document_number,
             "quantity_requested": "7", "quantity_approved": "6", **overrides,
@@ -170,6 +170,7 @@ class StockCSVImportTests(StockCSVImportFixture, SecureClientDefaultsMixin, Test
         self.assertEqual((stock.quantity, stock.reserved, other_layer.quantity), (4, 2, 10))
         outgoing = Transaction.objects.get(reference_type=Transaction.ReferenceType.DISTRIBUTION)
         self.assertEqual(outgoing.source_document_number, receipt.document_number)
+        self.assertEqual(outgoing.location, stock.location)
         self.assertEqual(outgoing.unit_price, stock.unit_price)
         for movement in Transaction.objects.all():
             self.assertEqual(timezone.localdate(movement.created_at), self.today)
@@ -207,6 +208,7 @@ class StockCSVImportTests(StockCSVImportFixture, SecureClientDefaultsMixin, Test
                     for column in headers:
                         self.assertContains(page, f"<code>{column}</code>", html=True)
                     if module == "distribution":
+                        self.assertNotContains(page, "<code>kode_lokasi</code>", html=True)
                         special_requests = self.client.get(reverse("distribution:special_request_list"))
                         self.assertContains(special_requests, reverse("distribution:import_csv"))
             self.gudang.module_accesses.filter(module=module).update(scope=ModuleAccess.Scope.MANAGE)
@@ -402,6 +404,50 @@ class StockCSVImportTests(StockCSVImportFixture, SecureClientDefaultsMixin, Test
         self.assertContains(self._confirm("distribution", valid_upload.context["batch"]), "stok tidak cukup")
         stock.refresh_from_db()
         self.assertEqual((stock.quantity, stock.reserved), (10, 5))
+        self.assertFalse(Distribution.objects.exists())
+        self.assertFalse(Transaction.objects.exists())
+
+    def test_distribution_requires_unique_location_and_accepts_legacy_location(self):
+        self.client.force_login(self.kepala)
+        stock = self._stock()
+        other_location = Location.objects.create(code="CSV-OTHER", name="Gudang Lain")
+        other_stock = self._stock(location=other_location, quantity=0)
+        row = self._distribution(stock)
+
+        ambiguous = self._upload("distribution", DISTRIBUTION_HEADERS, [row])
+        self.assertContains(ambiguous, "lapisan stok cocok di beberapa lokasi")
+        self.assertContains(ambiguous, other_location.code)
+        self.assertContains(ambiguous, stock.location.code)
+        self.assertFalse(StockImportBatch.objects.exists())
+        self.assertFalse(Transaction.objects.exists())
+
+        preview = self._upload(
+            "distribution", (*DISTRIBUTION_HEADERS, "location_code"), [row],
+            csv_columns=(*DISTRIBUTION_COLUMNS_ID, "kode_lokasi"),
+        )
+        batch = preview.context["batch"]
+        self.assertContains(self._confirm("distribution", batch), "1 dokumen berhasil diposting")
+        stock.refresh_from_db()
+        other_stock.refresh_from_db()
+        self.assertEqual((stock.quantity, other_stock.quantity), (4, 0))
+        self.assertEqual(Transaction.objects.get().location_id, stock.location_id)
+
+    def test_distribution_does_not_switch_location_after_preview(self):
+        self.client.force_login(self.kepala)
+        stock = self._stock()
+        preview = self._upload("distribution", DISTRIBUTION_HEADERS, [self._distribution(stock)])
+        batch = preview.context["batch"]
+        self.assertContains(preview, stock.location.code)
+
+        other_location = Location.objects.create(code="CSV-OTHER", name="Gudang Lain")
+        other_stock = self._stock(location=other_location)
+        self.assertContains(self._confirm("distribution", batch), "lapisan stok cocok di beberapa lokasi")
+        stock.delete()
+        self.assertContains(self._confirm("distribution", batch), "lapisan stok berubah")
+        other_stock.refresh_from_db()
+        batch.refresh_from_db()
+        self.assertEqual(other_stock.quantity, 10)
+        self.assertIsNone(batch.confirmed_at)
         self.assertFalse(Distribution.objects.exists())
         self.assertFalse(Transaction.objects.exists())
 

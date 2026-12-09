@@ -127,7 +127,7 @@ def stock_csv_template(request, *, module, headers):
     return response
 
 
-def read_stock_csv(upload, headers):
+def read_stock_csv(upload, headers, *, legacy_headers=()):
     try:
         content = upload.read(MAX_CSV_SIZE + 1)
         if len(content) > MAX_CSV_SIZE:
@@ -142,12 +142,14 @@ def read_stock_csv(upload, headers):
     delimiter = ";" if first_line.count(";") > first_line.count(",") else ","
     reader = csv.reader(io.StringIO(decoded, newline=""), delimiter=delimiter, strict=True)
     rows, errors = [], []
-    aliases = {CSV_COLUMN_NAMES[field]: field for field in headers}
+    aliases = {CSV_COLUMN_NAMES[field]: field for field in (*headers, *legacy_headers)}
     try:
         submitted_columns = [cell.strip().lower() for cell in next(reader)]
         columns = [aliases.get(column, column) for column in submitted_columns]
-        if len(columns) != len(headers) or set(columns) != set(headers):
-            raise ValidationError("Gunakan judul kolom dari template: " + ", ".join(aliases))
+        column_set = set(columns)
+        if len(columns) != len(column_set) or not set(headers) <= column_set <= set(aliases.values()):
+            template_columns = ", ".join(CSV_COLUMN_NAMES[field] for field in headers)
+            raise ValidationError("Gunakan judul kolom dari template: " + template_columns)
         for cells in reader:
             if not cells or not any(cell.strip() for cell in cells):
                 continue
@@ -328,7 +330,7 @@ def confirm_stock_import(actor, module, batch_id, prepare, post):
     return len(documents)
 
 
-def stock_csv_import(request, *, module, headers, prepare, post):
+def stock_csv_import(request, *, module, headers, prepare, post, legacy_headers=()):
     require_stock_import_access(request.user, module)
     receiving = module == ModuleAccess.Module.RECEIVING
     url_prefix = f"{module}:"
@@ -349,7 +351,7 @@ def stock_csv_import(request, *, module, headers, prepare, post):
                 context["form"] = form
                 if form.is_valid():
                     upload = form.cleaned_data["file"]
-                    rows = read_stock_csv(upload, headers)
+                    rows = read_stock_csv(upload, headers, legacy_headers=legacy_headers)
                     documents = prepare(rows, request.user)
                     StockImportBatch.objects.filter(
                         confirmed_at__isnull=True, expires_at__lte=timezone.now(),

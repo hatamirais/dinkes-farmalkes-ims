@@ -18,6 +18,7 @@ App-specific guidance for outbound distribution workflows.
 ## Reservation And Stock Deduction
 
 - `/distribution/import/` posts already documented standalone Permintaan Khusus and manual LPLPO deliveries. Riwayat Pengeluaran and Permintaan Khusus both expose this importer to active superusers, active `KEPALA` with distribution scope `APPROVE` or higher, and eligible users with an active Distribution-specific Acting Kepala delegation. Confirmation rechecks delegated authority under lock and records one `AuthorityExercise` with action `import_csv` per imported document in the same transaction. It issues numbers from the original request dates, locks exact stock layers, validates total CSV demand against available quantities, and records fulfillment and ledger entries. Imported delivery dates and paper references remain on the documents. The import records actor/time in its own batch and does not infer historical signatories.
+- Distribution CSV templates use item, batch, funding source, and IMS source-document number to resolve a single stock layer across locations. Preview displays the resolved location and confirmation must revalidate the same stock row. Ambiguous matches fail even if one location has zero stock. Legacy files can still supply a verified location explicitly.
 
 - Verification reserves the selected batch quantities on `Stock`.
 - Verification and rejection lock and re-check the distribution status so repeated or stale approval actions cannot apply twice.
