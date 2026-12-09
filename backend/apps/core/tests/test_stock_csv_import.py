@@ -303,7 +303,9 @@ class StockCSVImportTests(StockCSVImportFixture, SecureClientDefaultsMixin, Test
         delivery_date = self.paper_date.replace(day=1)
         request_date = delivery_date - timedelta(days=1)
         row = self._distribution(
-            stock, request_date=request_date.isoformat(), distributed_date=delivery_date.isoformat(),
+            stock,
+            request_date=request_date.strftime("%d/%m/%Y"),
+            distributed_date=delivery_date.strftime("%d/%m/%Y"),
         )
         preview = self._upload("distribution", DISTRIBUTION_HEADERS, [row])
         batch = preview.context["batch"]
@@ -314,6 +316,8 @@ class StockCSVImportTests(StockCSVImportFixture, SecureClientDefaultsMixin, Test
             self._upload("distribution", DISTRIBUTION_HEADERS, [row]), "sudah diposting",
         )
         dist = Distribution.objects.get(import_group=row["import_group"])
+        self.assertEqual(dist.request_date, request_date)
+        self.assertEqual(dist.distributed_date, delivery_date)
         stock.refresh_from_db()
         self.assertEqual(stock.quantity, 4)
         movement = Transaction.objects.get(reference_type=Transaction.ReferenceType.DISTRIBUTION)

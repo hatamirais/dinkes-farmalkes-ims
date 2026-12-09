@@ -95,7 +95,9 @@ Use active master data and a non-future `tanggal_penerimaan`. A blank `tipe_pene
 grup_impor,nomor_dokumen_asli,tipe_distribusi,kode_fasilitas,tanggal_permintaan,tanggal_distribusi,kode_barang,kode_lokasi,nomor_batch,kode_sumber_dana,nomor_dokumen_sumber,jumlah_diminta,jumlah_disetujui
 ```
 
-Use `SPECIAL_REQUEST` or `LPLPO`, an active destination, and both original dates. LPLPO destinations must be active Puskesmas. The delivery date must fall between the request date and today. Use the signed SBBK and stock records to identify the opening-balance or receiving layer that supplied each line. Copy the item, location, batch, funding source, and IMS source document number from the same row in **Daftar Stok** or its **Unduh CSV** download. The whole file must fit available stock. Confirmation posts `DISTRIBUTED` documents and their `OUT` movements. Record facility receipt separately through the normal Puskesmas flow.
+Use `SPECIAL_REQUEST` or `LPLPO` and an active destination. LPLPO destinations must be active Puskesmas. Enter `tanggal_permintaan` and `tanggal_distribusi` from the original documents. Both columns accept `DD/MM/YYYY` (for example, `05/02/2026`) or `YYYY-MM-DD` (for example, `2026-02-05`). The delivery date must be on or after the request date and no later than today.
+
+Use the signed SBBK and stock records to identify the opening-balance or receiving layer that supplied each line. Copy the item, location, batch, funding source, and IMS source document number from the same row in **Daftar Stok** or its **Unduh CSV** download. The whole file must fit available stock. Confirmation posts `DISTRIBUTED` documents and their `OUT` movements. Record facility receipt separately through the normal Puskesmas flow.
 
 Find imported SBBKs by original number and actual delivery date in **Riwayat Pengeluaran**. **Laporan Pengeluaran** uses the delivery date for imported rows and the request date for other rows. Both the web report and Excel show the date under **Tanggal Acuan**.
 
