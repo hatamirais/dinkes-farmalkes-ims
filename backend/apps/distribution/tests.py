@@ -2244,9 +2244,9 @@ class DistributionWorkflowTest(SecureClientDefaultsMixin, TestCase):
         self.assertNotContains(response, reverse("distribution:manual_lplpo_create"))
         self.assertNotContains(response, "Buat Distribusi LPLPO")
 
-    def test_distribution_list_orders_active_queue_by_created_date(self):
+    def test_history_shows_newest_first_and_special_request_queue_prioritizes_active(self):
         active_recent = Distribution.objects.create(
-            distribution_type=Distribution.DistributionType.LPLPO,
+            distribution_type=Distribution.DistributionType.SPECIAL_REQUEST,
             document_number="QUEUE-RECENT",
             request_date=date(2026, 1, 1),
             facility=self.facility,
@@ -2290,14 +2290,15 @@ class DistributionWorkflowTest(SecureClientDefaultsMixin, TestCase):
         self.assertContains(response, "Dibuat")
         self.assertContains(response, "Tanggal Dokumen")
         self.assertContains(response, "17/07/2026")
-        content = response.content.decode()
-        self.assertLess(
-            content.index("QUEUE-RECENT"),
-            content.index("QUEUE-OLDER"),
+        self.assertEqual(
+            list(response.context["distributions"]),
+            [distributed_newer, active_recent, active_older],
         )
-        self.assertLess(
-            content.index("QUEUE-OLDER"),
-            content.index("QUEUE-DISTRIBUTED"),
+
+        queue_response = self.client.get(reverse("distribution:special_request_list"))
+        self.assertEqual(queue_response.status_code, 200)
+        self.assertEqual(
+            list(queue_response.context["distributions"]), [active_recent, distributed_newer],
         )
 
     def test_edit_distribution_updates_assigned_staff(self):

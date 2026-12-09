@@ -509,11 +509,9 @@ def sync_distribution_staff_assignments(distribution, staff_users):
 @login_required
 @perm_required("distribution.view_distribution")
 def distribution_list(request):
-    queryset = _order_distribution_queue(
-        Distribution.objects.select_related("facility", "created_by").exclude(
-            distribution_type__in=["BORROW_RS", "SWAP_RS"]
-        )
-    )
+    queryset = Distribution.objects.select_related("facility", "created_by").exclude(
+        distribution_type__in=["BORROW_RS", "SWAP_RS"]
+    ).order_by("-created_at", "-request_date", "-pk")
     can_view_reports = _can_view_reports(request.user)
 
     return _render_distribution_list(
