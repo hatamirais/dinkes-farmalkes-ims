@@ -901,13 +901,22 @@ def render_pengeluaran_report(
         )
 
         qs = DistributionItem.objects.filter(
-            distribution__status='DISTRIBUTED',
-            distribution__request_date__range=[start_date, end_date],
+            distribution__status=Distribution.Status.DISTRIBUTED,
+        ).annotate(
+            report_date=Case(
+                When(
+                    distribution__import_batch__isnull=False,
+                    then=F('distribution__distributed_date'),
+                ),
+                default=F('distribution__request_date'),
+            ),
+        ).filter(
+            report_date__range=(start_date, end_date),
         ).select_related(
             'distribution', 'distribution__facility',
             'item', 'item__satuan', 'stock', 'stock__sumber_dana',
         ).order_by(
-            'distribution__request_date', 'distribution__document_number', 'item__nama_barang',
+            'report_date', 'distribution__document_number', 'item__nama_barang',
         )
 
         if facility:
@@ -923,7 +932,7 @@ def render_pengeluaran_report(
             unit_price = di.stock.unit_price if di.stock else 0
             report_data.append({
                 'document_number': di.distribution.document_number,
-                'request_date': di.distribution.request_date,
+                'report_date': di.report_date,
                 'facility_name': di.distribution.facility.name if di.distribution.facility else '-',
                 'nama_barang': di.item.nama_barang,
                 'satuan': di.item.satuan.name if di.item.satuan else '-',

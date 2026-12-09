@@ -17,7 +17,7 @@ App-specific guidance for outbound distribution workflows.
 
 ## Reservation And Stock Deduction
 
-- `/distribution/import/` posts already documented standalone Permintaan Khusus and manual LPLPO deliveries. Active superusers and `KEPALA` with distribution scope `APPROVE` can preview and confirm. Confirmation issues numbers from the original request dates, locks exact stock layers and validates total CSV demand against available quantities, then records fulfillment and ledger entries atomically. Imported delivery dates and paper references remain on the documents. The import records actor/time in its own batch and does not infer historical signatories.
+- `/distribution/import/` posts already documented standalone Permintaan Khusus and manual LPLPO deliveries. Riwayat Pengeluaran and Permintaan Khusus both expose this importer to active superusers and `KEPALA` with distribution scope `APPROVE`. Confirmation issues numbers from the original request dates, locks exact stock layers and validates total CSV demand against available quantities, then records fulfillment and ledger entries atomically. Imported delivery dates and paper references remain on the documents. The import records actor/time in its own batch and does not infer historical signatories.
 
 - Verification reserves the selected batch quantities on `Stock`.
 - Verification and rejection lock and re-check the distribution status so repeated or stale approval actions cannot apply twice.
@@ -71,3 +71,4 @@ Allocation approval snapshots all parent assigned staff into each generated chil
 - The combined outbound report remains on `/reports/pengeluaran/`.
 - Distribution owns dedicated route-based report variants at `/distribution/report/`, `/distribution/report/special-requests/`, `/distribution/report/allocation/`, and `/distribution/report/lplpo/`.
 - The Special Request report includes standalone and Allocation-generated children; the allocation route additionally filters `allocation_id IS NOT NULL`.
+- Riwayat Pengeluaran shows the original SBBK reference and filters on actual delivery dates. Pengeluaran HTML and Excel use the actual delivery date for imported rows and the request date for other rows. The ledger keeps the confirmation timestamp for stock cards and Rekap.

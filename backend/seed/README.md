@@ -77,7 +77,7 @@ Import behavior summary:
 
 ### Warehouse movement imports
 
-From the main app, open **Import Penerimaan** on the Penerimaan list or **Import Distribusi** on Riwayat Pengeluaran. An active Super Admin or Kepala Instalasi with the relevant approval scope can open **Unduh Template dan Panduan CSV** for the template and field guide, then enter the reason and upload the file in **Impor Data**. Review the preview and confirm within 15 minutes. Import only movements that are still missing from the IMS balance. Stock is added or deducted and recorded in Rekap and stock cards on the confirmation date.
+From the main app, open **Import Penerimaan** on the Penerimaan list or **Import Distribusi** on Riwayat Pengeluaran or Permintaan Khusus. An active Super Admin or Kepala Instalasi with the relevant approval scope can open **Unduh Template dan Panduan CSV** for the template and field guide, then enter the reason and upload the file in **Impor Data**. Review the preview and confirm within 15 minutes. Import only movements that are still missing from the IMS balance. Stock is added or deducted and recorded in Rekap and stock cards on the confirmation date.
 
 Use UTF-8 with optional BOM, commas or semicolons, and files up to 2 MiB. Include all template headers. The downloadable templates and their guides use Indonesian headers. Previous English headers are still accepted, with one header per field. Use a stable, unique `grup_impor` per original document within each module and put its `nomor_dokumen_asli` on every line. The two values may match if the paper number is unique within the module. Repeat document-level fields consistently or leave subsequent occurrences blank, except for `grup_impor` and `nomor_dokumen_asli`. Dates accept the receiving formats below. Quantities are positive, finite, with up to two decimal places.
 
@@ -95,7 +95,9 @@ Use active master data and a non-future `tanggal_penerimaan`. A blank `tipe_pene
 grup_impor,nomor_dokumen_asli,tipe_distribusi,kode_fasilitas,tanggal_permintaan,tanggal_distribusi,kode_barang,kode_lokasi,nomor_batch,kode_sumber_dana,nomor_dokumen_sumber,jumlah_diminta,jumlah_disetujui
 ```
 
-Use `SPECIAL_REQUEST` or `LPLPO`, an active destination, and both original dates. LPLPO destinations must be active Puskesmas. The delivery date must fall between the request date and today. Copy the exact item, location, batch, funding, and source document from the warehouse stock layer. The whole file must fit available stock. Confirmation posts `DISTRIBUTED` documents and their `OUT` movements. Record facility receipt separately through the normal Puskesmas flow.
+Use `SPECIAL_REQUEST` or `LPLPO`, an active destination, and both original dates. LPLPO destinations must be active Puskesmas. The delivery date must fall between the request date and today. Use the signed SBBK and stock records to identify the opening-balance or receiving layer that supplied each line. Copy the item, location, batch, funding source, and IMS source document number from the same row in **Daftar Stok** or its **Unduh CSV** download. The whole file must fit available stock. Confirmation posts `DISTRIBUTED` documents and their `OUT` movements. Record facility receipt separately through the normal Puskesmas flow.
+
+Find imported SBBKs by original number and actual delivery date in **Riwayat Pengeluaran**. **Laporan Pengeluaran** uses the delivery date for imported rows and the request date for other rows. Both the web report and Excel show the date under **Tanggal Acuan**.
 
 ### Dedicated opening balance import
 

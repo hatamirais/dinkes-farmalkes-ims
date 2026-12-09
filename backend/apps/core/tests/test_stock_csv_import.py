@@ -12,6 +12,7 @@ from django.db import connections
 from django.test import TestCase, TransactionTestCase
 from django.urls import reverse
 from django.utils import timezone
+from openpyxl import load_workbook
 
 from apps.core.models import DocumentNumberIssue, DocumentNumberRule, StockImportBatch
 from apps.core.stock_csv_import import confirm_stock_import
@@ -202,14 +203,69 @@ class StockCSVImportTests(StockCSVImportFixture, SecureClientDefaultsMixin, Test
                     self.assertContains(page, "ims-opening-upload")
                     for column in headers:
                         self.assertContains(page, f"<code>{column}</code>", html=True)
+                    if module == "distribution":
+                        special_requests = self.client.get(reverse("distribution:special_request_list"))
+                        self.assertContains(special_requests, reverse("distribution:import_csv"))
             self.gudang.module_accesses.filter(module=module).update(scope=ModuleAccess.Scope.MANAGE)
             self.client.force_login(self.gudang)
             self.assertEqual(self.client.get(reverse(f"{module}:import_csv")).status_code, 403)
             self.assertEqual(self.client.get(reverse(f"{module}:import_csv_template")).status_code, 403)
             self.assertEqual(self.client.post(reverse(f"{module}:import_csv"), {"action": "confirm"}).status_code, 403)
+            if module == "distribution":
+                special_requests = self.client.get(reverse("distribution:special_request_list"))
+                self.assertNotContains(special_requests, reverse("distribution:import_csv"))
         User.objects.filter(pk=self.gudang.pk).update(is_staff=True)
         self.gudang.user_permissions.add(Permission.objects.get(codename="add_receiving"))
         self.assertEqual(self.client.get(reverse("admin:receiving_import_csv")).status_code, 403)
+
+    def test_imported_sbbk_uses_delivery_date_in_history_and_pengeluaran(self):
+        self.client.force_login(self.admin)
+        stock = self._stock()
+        delivery_date = self.paper_date.replace(day=1)
+        request_date = delivery_date - timedelta(days=1)
+        row = self._distribution(
+            stock, request_date=request_date.isoformat(), distributed_date=delivery_date.isoformat(),
+        )
+        preview = self._upload("distribution", DISTRIBUTION_HEADERS, [row])
+        batch = preview.context["batch"]
+        self.assertFalse(Transaction.objects.exists())
+        self.assertContains(self._confirm("distribution", batch), "1 dokumen berhasil diposting")
+        self.assertContains(self._confirm("distribution", batch), "sudah digunakan")
+        self.assertContains(
+            self._upload("distribution", DISTRIBUTION_HEADERS, [row]), "sudah diposting",
+        )
+        dist = Distribution.objects.get(import_group=row["import_group"])
+        stock.refresh_from_db()
+        self.assertEqual(stock.quantity, 4)
+        movement = Transaction.objects.get(reference_type=Transaction.ReferenceType.DISTRIBUTION)
+        self.assertEqual(movement.reference_id, dist.pk)
+        self.assertEqual(timezone.localdate(movement.created_at), self.today)
+
+        history_url = reverse("distribution:distribution_list")
+        listing = self.client.get(history_url, {
+            "q": row["paper_reference"], "delivered_from": delivery_date, "delivered_to": delivery_date,
+        })
+        self.assertContains(listing, dist.document_number)
+        self.assertContains(listing, row["paper_reference"])
+        self.assertNotContains(self.client.get(history_url, {"delivered_to": request_date}), dist.document_number)
+        invalid = self.client.get(history_url, {"delivered_from": delivery_date, "delivered_to": request_date})
+        self.assertContains(invalid, "Tanggal akhir tidak boleh sebelum tanggal awal.")
+        self.assertNotContains(invalid, dist.document_number)
+
+        report_url = reverse("distribution:distribution_report_lplpo")
+        report = self.client.get(report_url, {"start_date": request_date, "end_date": request_date})
+        self.assertNotContains(report, dist.document_number)
+        dates = {"start_date": delivery_date, "end_date": delivery_date}
+        report = self.client.get(report_url, dates)
+        self.assertContains(report, dist.document_number)
+        self.assertContains(report, delivery_date.strftime("%d/%m/%Y"))
+        excel = self.client.get(report_url, {**dates, "format": "excel"})
+        workbook = load_workbook(io.BytesIO(excel.content))
+        sheet = workbook.active
+        self.assertEqual(sheet["B5"].value, dist.document_number)
+        self.assertEqual(sheet["L4"].value, "Tanggal Acuan")
+        self.assertEqual(sheet["L5"].value, delivery_date.strftime("%d/%m/%Y"))
+        workbook.close()
 
     def test_preview_is_actor_bound_expiring_and_rechecks_module_scope(self):
         self.client.force_login(self.kepala)
