@@ -6,7 +6,7 @@ from decimal import Decimal
 from threading import Barrier
 
 from django.contrib.auth.models import Permission
-from django.core.exceptions import ValidationError
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import connections
 from django.test import TestCase, TransactionTestCase
@@ -24,7 +24,7 @@ from apps.items.models import Category, Facility, FundingSource, Item, Location,
 from apps.receiving.csv_import import APP_RECEIVING_CSV_HEADERS
 from apps.receiving.models import Receiving
 from apps.stock.models import Stock, Transaction
-from apps.users.models import ModuleAccess, User
+from apps.users.models import AuthorityDelegation, AuthorityExercise, ModuleAccess, User
 
 
 RECEIVING_COLUMNS_ID = (
@@ -190,6 +190,9 @@ class StockCSVImportTests(StockCSVImportFixture, SecureClientDefaultsMixin, Test
         self.assertContains(current, receipt.document_number)
 
     def test_role_gate_covers_templates_direct_requests_and_legacy_admin(self):
+        legacy_admin = User.objects.create_superuser(username="csv-role-admin")
+        User.objects.filter(pk=legacy_admin.pk).update(is_superuser=False, is_staff=False)
+        legacy_admin.refresh_from_db()
         for module, headers in (("receiving", RECEIVING_COLUMNS_ID), ("distribution", DISTRIBUTION_COLUMNS_ID)):
             for actor in (self.kepala, self.admin):
                 with self.subTest(module=module, actor=actor.username):
@@ -214,9 +217,85 @@ class StockCSVImportTests(StockCSVImportFixture, SecureClientDefaultsMixin, Test
             if module == "distribution":
                 special_requests = self.client.get(reverse("distribution:special_request_list"))
                 self.assertNotContains(special_requests, reverse("distribution:import_csv"))
+            self.client.force_login(legacy_admin)
+            self.assertEqual(self.client.get(reverse(f"{module}:import_csv")).status_code, 403)
+        self.client.force_login(self.gudang)
         User.objects.filter(pk=self.gudang.pk).update(is_staff=True)
         self.gudang.user_permissions.add(Permission.objects.get(codename="add_receiving"))
         self.assertEqual(self.client.get(reverse("admin:receiving_import_csv")).status_code, 403)
+
+    def test_acting_kepala_can_import_distributions_and_audits_each_document(self):
+        self.client.force_login(self.gudang)
+        distribution = ModuleAccess.Module.DISTRIBUTION
+        self.gudang.module_accesses.filter(module=distribution).update(scope=ModuleAccess.Scope.VIEW)
+        grant_fields = {
+            "delegate": self.gudang,
+            "starts_at": timezone.now() - timedelta(minutes=10),
+            "reason": "Penugasan Plh. Kepala Instalasi",
+            "granted_by": self.kepala,
+        }
+        AuthorityDelegation.objects.create(module=ModuleAccess.Module.RECEIVING, **grant_fields)
+        self.assertEqual(self.client.get(reverse("distribution:import_csv")).status_code, 403)
+        self.assertEqual(self.client.get(reverse("receiving:import_csv_template")).status_code, 403)
+        grant = AuthorityDelegation.objects.create(module=distribution, **grant_fields)
+
+        import_url = reverse("distribution:import_csv")
+        for name in ("distribution:distribution_list", "distribution:special_request_list"):
+            self.assertContains(self.client.get(reverse(name)), import_url)
+        self.assertContains(self.client.get(import_url), "Impor Data Distribusi")
+        self.assertContains(self.client.get(reverse("distribution:import_csv_template")), "grup_impor")
+        stock = self._stock()
+        preview = self._upload("distribution", DISTRIBUTION_HEADERS, [
+            self._distribution(stock, quantity_approved="2"),
+            self._distribution(stock, import_group="second", paper_reference="SBBK/024", quantity_approved="2"),
+        ])
+        batch = preview.context["batch"]
+        self.assertFalse(AuthorityExercise.objects.exists())
+        self.assertContains(self._confirm("distribution", batch), "2 dokumen berhasil diposting")
+        self.assertContains(self._confirm("distribution", batch), "sudah digunakan")
+        batch.refresh_from_db()
+        exercises = AuthorityExercise.objects.filter(delegation=grant, action="import_csv")
+        self.assertEqual(exercises.count(), 2)
+        self.assertEqual(
+            {exercise.content_object for exercise in exercises},
+            set(Distribution.objects.filter(import_batch=batch, approved_by=self.gudang)),
+        )
+        for exercise in exercises:
+            self.assertEqual(exercise.actor, self.gudang)
+            self.assertEqual(exercise.module, distribution)
+            self.assertEqual(exercise.exercised_at, batch.confirmed_at)
+
+    def test_distribution_confirmation_rechecks_expired_or_revoked_delegation(self):
+        self.client.force_login(self.gudang)
+        grant = AuthorityDelegation.objects.create(
+            module=ModuleAccess.Module.DISTRIBUTION,
+            delegate=self.gudang,
+            starts_at=timezone.now() - timedelta(minutes=10),
+            reason="Penugasan Plh. Kepala Instalasi",
+            granted_by=self.kepala,
+        )
+        stock = self._stock()
+        preview = self._upload("distribution", DISTRIBUTION_HEADERS, [self._distribution(stock)])
+        batch = preview.context["batch"]
+        now = timezone.now()
+        AuthorityDelegation.objects.filter(pk=grant.pk).update(ends_at=now)
+        self.assertEqual(self._confirm("distribution", batch).status_code, 403)
+        AuthorityDelegation.objects.filter(pk=grant.pk).update(
+            ends_at=None, revoked_at=now, revoked_by=self.kepala,
+        )
+        self.assertEqual(self._confirm("distribution", batch).status_code, 403)
+        with self.assertRaises(PermissionDenied):
+            confirm_stock_import(
+                self.gudang, ModuleAccess.Module.DISTRIBUTION, batch.pk,
+                prepare_distribution_csv, post_distribution_csv,
+            )
+        batch.refresh_from_db()
+        stock.refresh_from_db()
+        self.assertIsNone(batch.confirmed_at)
+        self.assertEqual(stock.quantity, 10)
+        self.assertFalse(Distribution.objects.exists())
+        self.assertFalse(Transaction.objects.exists())
+        self.assertFalse(AuthorityExercise.objects.exists())
 
     def test_imported_sbbk_uses_delivery_date_in_history_and_pengeluaran(self):
         self.client.force_login(self.admin)
