@@ -27,7 +27,7 @@ THIN_BORDER = Border(
     bottom=Side(style="thin"),
 )
 IDR_FORMAT = '#,##0.00'
-PRECISE_DECIMAL_FORMAT = '#,##0.##########'
+WHOLE_QUANTITY_FORMAT = '#,##0'
 TEXT_FORMAT = '@'
 
 
@@ -175,7 +175,7 @@ def export_rincian_excel(report_data, start_date, end_date):
             if col_idx == 9:
                 _set_decimal_text(cell, val, decimal_places=SOURCE_PRICE_DECIMAL_PLACES)
             elif col_idx >= 10:
-                cell.number_format = PRECISE_DECIMAL_FORMAT
+                cell.number_format = WHOLE_QUANTITY_FORMAT
                 cell.alignment = Alignment(horizontal="right")
             elif col_idx == 1:
                 cell.alignment = Alignment(horizontal="center")

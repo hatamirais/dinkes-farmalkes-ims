@@ -798,14 +798,14 @@ class RekapOpeningBalanceReportTests(TestCase):
 		self.assertIn("SALDO-AWAL-SOURCE-A", source_values)
 		self.assertIn("SALDO-AWAL-SOURCE-B", source_values)
 
-	def test_detailed_report_displays_two_decimal_unit_prices(self):
+	def test_detailed_report_displays_whole_quantities_and_two_decimal_unit_prices(self):
 		Transaction.objects.create(
 			transaction_type=Transaction.TransactionType.IN,
 			item=self.item,
 			location=self.location,
 			batch_lot="RO-BATCH-EXACT-PRICE",
 			source_document_number="RCV-EXACT-PRICE-A",
-			quantity=Decimal("5"),
+			quantity=Decimal("40000"),
 			unit_price=Decimal("1000.1234567890"),
 			sumber_dana=self.funding,
 			reference_type=Transaction.ReferenceType.RECEIVING,
@@ -818,7 +818,7 @@ class RekapOpeningBalanceReportTests(TestCase):
 			location=self.location,
 			batch_lot="RO-BATCH-EXACT-PRICE",
 			source_document_number="RCV-EXACT-PRICE-B",
-			quantity=Decimal("7"),
+			quantity=Decimal("7.50"),
 			unit_price=Decimal("1000.1240000000"),
 			sumber_dana=self.funding,
 			reference_type=Transaction.ReferenceType.RECEIVING,
@@ -826,15 +826,30 @@ class RekapOpeningBalanceReportTests(TestCase):
 			user=self.user,
 		)
 
-		response = self.client.get(
-			reverse("reports:index"),
-			{"start_date": "2026-01-01", "end_date": "2026-12-31"},
-		)
+		url = reverse("reports:index")
+		period = {"start_date": "2026-01-01", "end_date": "2026-12-31"}
+		response = self.client.get(url, period)
 
 		self.assertEqual(response.status_code, 200)
+		self.assertContains(response, "<th>Nama Barang</th>", html=True)
+		self.assertContains(response, "<th>Stok Akhir</th>", html=True)
+		self.assertContains(response, '<td class="text-end">40.000</td>', html=True)
+		self.assertContains(response, '<td class="text-end font-bold">8</td>', html=True)
+		self.assertNotContains(response, "40.000,00")
 		self.assertContains(response, "1.000,12")
 		self.assertNotContains(response, "1.000,123456789")
 		self.assertNotContains(response, "1.000,124")
+
+		export_response = self.client.get(url, {**period, "format": "excel"})
+		workbook = load_workbook(BytesIO(export_response.content))
+		self.addCleanup(workbook.close)
+		exported_row = next(
+			row for row in workbook.active.iter_rows(min_row=5)
+			if row[5].value == "RCV-EXACT-PRICE-B"
+		)
+		self.assertEqual(exported_row[8].value, "1000.124")
+		self.assertEqual(exported_row[10].value, 7.5)
+		self.assertEqual([cell.number_format for cell in exported_row[9:]], ["#,##0"] * 7)
 
 	def test_detailed_report_nets_receiving_reversal_rows(self):
 		Transaction.objects.create(
@@ -1093,8 +1108,8 @@ class RekapOpeningBalanceReportTests(TestCase):
 		self.assertEqual(rows["RO-LOC - Gudang Rekap"]["ending_stock"], Decimal("6"))
 		self.assertEqual(rows["RO-LOC-TRANSFER - Gudang Transfer"]["transfer_in"], Decimal("4"))
 		self.assertEqual(rows["RO-LOC-TRANSFER - Gudang Transfer"]["ending_stock"], Decimal("4"))
-		self.assertContains(response, "Transfer In")
-		self.assertContains(response, "Transfer Out")
+		self.assertContains(response, "<th>Transfer Masuk</th>", html=True)
+		self.assertContains(response, "<th>Transfer Keluar</th>", html=True)
 
 	def test_rekap_next_year_carries_prior_year_ending_balance_without_reimport(self):
 		Transaction.objects.create(

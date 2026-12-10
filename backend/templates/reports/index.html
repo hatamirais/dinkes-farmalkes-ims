@@ -173,21 +173,21 @@
                         <thead class="ims-table-heading text-center">
                             <tr>
                                 <th style="width: 50px;">No</th>
-                                <th>Item Name</th>
-                                <th>Unit</th>
-                                <th>Location</th>
+                                <th>Nama Barang</th>
+                                <th>Satuan</th>
+                                <th>Lokasi</th>
                                 <th>Batch</th>
-                                <th>Source Document</th>
-                                <th>Expiry Date</th>
-                                <th>Funding Source</th>
-                                <th>Unit Price</th>
-                                <th>Initial Stock</th>
-                                <th>Total Received</th>
-                                <th>Transfer In</th>
-                                <th>Total Distributed</th>
-                                <th>Transfer Out</th>
-                                <th>Expired/Damaged</th>
-                                <th>Ending Stock</th>
+                                <th>Dokumen Sumber</th>
+                                <th>Kedaluwarsa</th>
+                                <th>Sumber Dana</th>
+                                <th>Harga Satuan</th>
+                                <th>Stok Awal</th>
+                                <th>Diterima</th>
+                                <th>Transfer Masuk</th>
+                                <th>Didistribusi</th>
+                                <th>Transfer Keluar</th>
+                                <th>ED/Rusak</th>
+                                <th>Stok Akhir</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -208,13 +208,13 @@
                                     <td>{% if row.expiry_date %}{{ row.expiry_date|date:"d M Y" }}{% else %}-{% endif %}</td>
                                     <td>{{ row.sumber_dana__name }}</td>
                                     <td class="text-end">{{ row.unit_price|id_decimal:2 }}</td>
-                                    <td class="text-end">{{ row.initial_stock|floatformat:2 }}</td>
-                                    <td class="text-end">{{ row.received|floatformat:2 }}</td>
-                                    <td class="text-end">{{ row.transfer_in|floatformat:2 }}</td>
-                                    <td class="text-end">{{ row.distributed|floatformat:2 }}</td>
-                                    <td class="text-end">{{ row.transfer_out|floatformat:2 }}</td>
-                                    <td class="text-end">{{ row.expired|floatformat:2 }}</td>
-                                    <td class="text-end font-bold">{{ row.ending_stock|floatformat:2 }}</td>
+                                    <td class="text-end">{{ row.initial_stock|floatformat:"0g" }}</td>
+                                    <td class="text-end">{{ row.received|floatformat:"0g" }}</td>
+                                    <td class="text-end">{{ row.transfer_in|floatformat:"0g" }}</td>
+                                    <td class="text-end">{{ row.distributed|floatformat:"0g" }}</td>
+                                    <td class="text-end">{{ row.transfer_out|floatformat:"0g" }}</td>
+                                    <td class="text-end">{{ row.expired|floatformat:"0g" }}</td>
+                                    <td class="text-end font-bold">{{ row.ending_stock|floatformat:"0g" }}</td>
                                 </tr>
                                 {% endfor %}
                                 {% endfor %}
