@@ -322,6 +322,100 @@ class RekapOpeningBalanceReportTests(TestCase):
 	def _category_row(self, response):
 		return response.context["rekap_data"][0]["categories"][0]
 
+	def test_allocation_delivery_reconciles_both_reports_and_excel(self):
+		delivery = Transaction.objects.create(
+			transaction_type=Transaction.TransactionType.OUT,
+			reference_type=Transaction.ReferenceType.ALLOCATION,
+			item=self.item,
+			location=self.location,
+			batch_lot="RO-BATCH-001",
+			quantity=Decimal("2.50"),
+			unit_price=Decimal("100"),
+			sumber_dana=self.funding,
+			user=self.user,
+		)
+		Transaction.objects.filter(pk=delivery.pk).update(
+			created_at=timezone.make_aware(datetime(2026, 1, 31, 23, 59))
+		)
+		period = {"start_date": "2026-01-01", "end_date": "2026-01-31"}
+		next_period = {"start_date": "2026-02-01", "end_date": "2026-02-28"}
+		for route, get_row, fields, expected, export_cells in (
+			(
+				"reports:index",
+				lambda response: response.context["report_data"][0],
+				("initial_stock", "distributed", "ending_stock"),
+				(Decimal("10"), Decimal("2.50"), Decimal("7.50")),
+				{"M6": 2.5, "P6": 7.5},
+			),
+			(
+				"reports:rekap",
+				self._category_row,
+				("saldo_awal", "nilai_distribusi", "saldo_akhir"),
+				(Decimal("1000"), Decimal("250"), Decimal("750")),
+				{"E6": "250", "G6": "750"},
+			),
+		):
+			with self.subTest(route=route):
+				url = reverse(route)
+				row = get_row(self.client.get(url, period))
+				self.assertEqual(tuple(row[field] for field in fields), expected)
+				next_row = get_row(self.client.get(url, next_period))
+				self.assertEqual(next_row[fields[0]], expected[-1])
+				self.assertEqual(next_row[fields[1]], 0)
+				response = self.client.get(url, {**period, "format": "excel"})
+				workbook = load_workbook(BytesIO(response.content))
+				self.addCleanup(workbook.close)
+				self.assertEqual(
+					{cell: workbook.active[cell].value for cell in export_cells},
+					export_cells,
+				)
+
+	def test_same_names_do_not_merge_stock_layers_or_funding_subtotals(self):
+		same_name_item = Item.objects.create(
+			kode_barang="RO-ITEM-002",
+			nama_barang=self.item.nama_barang,
+			satuan=self.unit,
+			kategori=self.category,
+		)
+		same_name_funding = FundingSource.objects.create(
+			code="RO-FUND-2", name=self.funding.name
+		)
+		for item, funding, quantity in (
+			(self.item, self.funding, 2),
+			(same_name_item, self.funding, 3),
+			(self.item, same_name_funding, 5),
+		):
+			receipt = Transaction.objects.create(
+				transaction_type=Transaction.TransactionType.IN,
+				reference_type=Transaction.ReferenceType.RECEIVING,
+				item=item,
+				location=self.location,
+				batch_lot="RO-BATCH-SAME-NAMES",
+				source_document_number="RO-SOURCE-SAME-NAMES",
+				quantity=quantity,
+				unit_price=Decimal("100"),
+				sumber_dana=funding,
+				user=self.user,
+			)
+			Transaction.objects.filter(pk=receipt.pk).update(
+				created_at=timezone.make_aware(datetime(2026, 1, 15, 8))
+			)
+		period = {"start_date": "2026-01-01", "end_date": "2026-01-31"}
+		with self.subTest(report="Rincian"):
+			response = self.client.get(reverse("reports:index"), period)
+			rows = [
+				row["received"] for row in response.context["report_data"]
+				if row["batch_lot"] == "RO-BATCH-SAME-NAMES"
+			]
+			self.assertCountEqual(rows, [Decimal("2"), Decimal("3"), Decimal("5")])
+		with self.subTest(report="Rekap"):
+			response = self.client.get(reverse("reports:rekap"), period)
+			self.assertCountEqual(
+				[(group["sd_id"], group["subtotal_nilai_terima"])
+				 for group in response.context["rekap_data"]],
+				[(self.funding.pk, Decimal("500")), (same_name_funding.pk, Decimal("500"))],
+			)
+
 	def test_rekap_classifies_effective_opening_import_as_saldo_awal(self):
 		response = self.client.get(
 			reverse("reports:rekap"),
