@@ -148,6 +148,7 @@
                             <tr>
                                 <th style="width: 50px;">NO</th>
                                 <th style="width: 160px;">NO. DOKUMEN</th>
+                                <th style="width: 110px;">TANGGAL ACUAN</th>
                                 <th style="width: 180px;">FASILITAS</th>
                                 <th>NAMA BARANG</th>
                                 <th style="width: 80px;">SATUAN</th>
@@ -165,6 +166,7 @@
                                 <tr>
                                     <td class="text-center">{{ forloop.counter }}</td>
                                     <td>{{ row.document_number }}</td>
+                                    <td class="text-center">{{ row.report_date|date:"d/m/Y" }}</td>
                                     <td>{{ row.facility_name }}</td>
                                     <td>{{ row.nama_barang }}</td>
                                     <td class="text-center">{{ row.satuan }}</td>
@@ -177,13 +179,13 @@
                                 </tr>
                                 {% endfor %}
                                 <tr class="table-warning font-bold">
-                                    <td colspan="9" class="text-center">TOTAL</td>
+                                    <td colspan="10" class="text-center">TOTAL</td>
                                     <td class="text-end">{{ total_quantity|id_decimal:0 }}</td>
                                     <td class="text-end">Rp {{ total_value|id_decimal:2 }}</td>
                                 </tr>
                             {% else %}
                             <tr>
-                                <td colspan="11" class="text-center text-muted py-4">
+                                <td colspan="12" class="text-center text-muted py-4">
                                     <i class="bi bi-inbox block mb-2" style="font-size: 2rem;"></i>
                                     Tidak ada data pengeluaran {{ selected_distribution_type_label|lower }} untuk periode ini.
                                 </td>

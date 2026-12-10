@@ -14,7 +14,13 @@ from django.http import HttpResponse
 from django.shortcuts import render
 from django.utils import timezone
 
-from apps.users.access import has_module_scope, lock_authority_user_state
+from apps.users.access import (
+    AuthorityDecision,
+    has_module_scope,
+    lock_authority_user_state,
+    record_authority_exercise,
+    resolve_approval_authority,
+)
 from apps.users.models import ModuleAccess, User
 
 from .decimal_validation import parse_decimal_input, validate_decimal_precision
@@ -78,20 +84,37 @@ class StockCSVConfirmationForm(forms.Form):
     batch_id = forms.UUIDField()
 
 
-def can_import_stock(user, module):
-    return bool(
-        user and user.is_authenticated and user.is_active
-        and (
-            user.is_superuser
-            or (user.role == User.Role.KEPALA
-                and has_module_scope(user, module, ModuleAccess.Scope.APPROVE))
+def _resolve_stock_import_authority(user, module, *, for_update=False):
+    if module == ModuleAccess.Module.DISTRIBUTION:
+        decision = resolve_approval_authority(
+            user, module, role_gated=True, for_update=for_update,
         )
-    )
+        if decision.allowed and decision.actor.is_active and (
+            decision.basis in {"superuser", "delegation"}
+            or decision.actor.role == User.Role.KEPALA
+        ):
+            return decision
+        return AuthorityDecision(False)
+
+    if for_update:
+        user = lock_authority_user_state(user, module)
+    if user and user.is_authenticated and user.is_active:
+        if user.is_superuser:
+            return AuthorityDecision(True, "superuser", actor=user)
+        if user.role == User.Role.KEPALA and has_module_scope(user, module, ModuleAccess.Scope.APPROVE):
+            return AuthorityDecision(True, "role", actor=user)
+    return AuthorityDecision(False)
 
 
-def require_stock_import_access(user, module):
-    if not can_import_stock(user, module):
+def can_import_stock(user, module):
+    return _resolve_stock_import_authority(user, module).allowed
+
+
+def require_stock_import_access(user, module, *, for_update=False):
+    decision = _resolve_stock_import_authority(user, module, for_update=for_update)
+    if not decision.allowed:
         raise PermissionDenied("Anda tidak memiliki izin untuk mengimpor transaksi stok.")
+    return decision
 
 
 def stock_csv_template(request, *, module, headers):
@@ -104,7 +127,7 @@ def stock_csv_template(request, *, module, headers):
     return response
 
 
-def read_stock_csv(upload, headers):
+def read_stock_csv(upload, headers, *, legacy_headers=()):
     try:
         content = upload.read(MAX_CSV_SIZE + 1)
         if len(content) > MAX_CSV_SIZE:
@@ -119,12 +142,14 @@ def read_stock_csv(upload, headers):
     delimiter = ";" if first_line.count(";") > first_line.count(",") else ","
     reader = csv.reader(io.StringIO(decoded, newline=""), delimiter=delimiter, strict=True)
     rows, errors = [], []
-    aliases = {CSV_COLUMN_NAMES[field]: field for field in headers}
+    aliases = {CSV_COLUMN_NAMES[field]: field for field in (*headers, *legacy_headers)}
     try:
         submitted_columns = [cell.strip().lower() for cell in next(reader)]
         columns = [aliases.get(column, column) for column in submitted_columns]
-        if len(columns) != len(headers) or set(columns) != set(headers):
-            raise ValidationError("Gunakan judul kolom dari template: " + ", ".join(aliases))
+        column_set = set(columns)
+        if len(columns) != len(column_set) or not set(headers) <= column_set <= set(aliases.values()):
+            template_columns = ", ".join(CSV_COLUMN_NAMES[field] for field in headers)
+            raise ValidationError("Gunakan judul kolom dari template: " + template_columns)
         for cells in reader:
             if not cells or not any(cell.strip() for cell in cells):
                 continue
@@ -278,8 +303,8 @@ def check_group_fields(rows, fields):
 
 @transaction.atomic
 def confirm_stock_import(actor, module, batch_id, prepare, post):
-    actor = lock_authority_user_state(actor, module)
-    require_stock_import_access(actor, module)
+    decision = require_stock_import_access(actor, module, for_update=True)
+    actor = decision.actor
     batch = StockImportBatch.objects.select_for_update().filter(
         pk=batch_id, actor=actor, module=module,
     ).first()
@@ -290,12 +315,22 @@ def confirm_stock_import(actor, module, batch_id, prepare, post):
     documents = prepare(batch.rows, actor)
     post(documents, actor, batch)
     batch.confirmed_at = timezone.now()
+    if decision.basis == "delegation":
+        for prepared in documents:
+            record_authority_exercise(
+                decision,
+                actor=actor,
+                module=module,
+                action="import_csv",
+                target=prepared.document,
+                exercised_at=batch.confirmed_at,
+            )
     batch.rows = []
     batch.save(update_fields=["confirmed_at", "rows"])
     return len(documents)
 
 
-def stock_csv_import(request, *, module, headers, prepare, post):
+def stock_csv_import(request, *, module, headers, prepare, post, legacy_headers=()):
     require_stock_import_access(request.user, module)
     receiving = module == ModuleAccess.Module.RECEIVING
     url_prefix = f"{module}:"
@@ -316,7 +351,7 @@ def stock_csv_import(request, *, module, headers, prepare, post):
                 context["form"] = form
                 if form.is_valid():
                     upload = form.cleaned_data["file"]
-                    rows = read_stock_csv(upload, headers)
+                    rows = read_stock_csv(upload, headers, legacy_headers=legacy_headers)
                     documents = prepare(rows, request.user)
                     StockImportBatch.objects.filter(
                         confirmed_at__isnull=True, expires_at__lte=timezone.now(),

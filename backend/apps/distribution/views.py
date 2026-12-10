@@ -46,8 +46,10 @@ from apps.users.access import (
 from apps.users.models import ModuleAccess, User
 
 from .csv_import import HEADERS as DISTRIBUTION_CSV_HEADERS
+from .csv_import import LEGACY_HEADERS as DISTRIBUTION_CSV_LEGACY_HEADERS
 from .csv_import import post_distribution_csv, prepare_distribution_csv
 from .forms import (
+    DistributionDeliveryDateFilterForm,
     DistributionForm,
     DistributionItemFormSet,
     LockedLPLPODistributionItemFormSet,
@@ -156,6 +158,7 @@ def _render_distribution_list(
     create_url_name=None,
     create_button_label=None,
     show_type_filter=True,
+    show_delivery_dates=False,
     report_url_name=None,
     report_button_label=None,
 ):
@@ -178,6 +181,19 @@ def _render_distribution_list(
     else:
         d_type = ""
 
+    delivery_dates = None
+    if show_delivery_dates:
+        delivery_dates = DistributionDeliveryDateFilterForm(request.GET)
+        if delivery_dates.is_valid():
+            delivered_from = delivery_dates.cleaned_data["delivered_from"]
+            delivered_to = delivery_dates.cleaned_data["delivered_to"]
+            if delivered_from:
+                queryset = queryset.filter(distributed_date__gte=delivered_from)
+            if delivered_to:
+                queryset = queryset.filter(distributed_date__lte=delivered_to)
+        else:
+            queryset = queryset.none()
+
     paginator = Paginator(queryset, 25)
     distributions = paginator.get_page(request.GET.get("page"))
 
@@ -189,6 +205,7 @@ def _render_distribution_list(
             "search": search,
             "selected_status": status or "",
             "selected_type": d_type or "",
+            "delivery_dates": delivery_dates,
             "status_choices": Distribution.Status.choices,
             "type_choices": Distribution.DistributionType.choices,
             "page_title": page_title,
@@ -203,10 +220,7 @@ def _render_distribution_list(
             "report_url_name": report_url_name,
             "report_button_label": report_button_label,
             "active_pengeluaran_submenu": active_pengeluaran_submenu,
-            "can_import_csv": (
-                reset_url_name == "distribution:distribution_list"
-                and can_import_stock(request.user, ModuleAccess.Module.DISTRIBUTION)
-            ),
+            "can_import_csv": can_import_stock(request.user, ModuleAccess.Module.DISTRIBUTION),
         },
     )
 
@@ -495,11 +509,9 @@ def sync_distribution_staff_assignments(distribution, staff_users):
 @login_required
 @perm_required("distribution.view_distribution")
 def distribution_list(request):
-    queryset = _order_distribution_queue(
-        Distribution.objects.select_related("facility", "created_by").exclude(
-            distribution_type__in=["BORROW_RS", "SWAP_RS"]
-        )
-    )
+    queryset = Distribution.objects.select_related("facility", "created_by").exclude(
+        distribution_type__in=["BORROW_RS", "SWAP_RS"]
+    ).order_by("-created_at", "-request_date", "-pk")
     can_view_reports = _can_view_reports(request.user)
 
     return _render_distribution_list(
@@ -511,6 +523,7 @@ def distribution_list(request):
         empty_state_text="Belum ada riwayat pengeluaran",
         active_pengeluaran_submenu="distribution_history",
         show_type_filter=True,
+        show_delivery_dates=True,
         report_url_name="distribution:distribution_report" if can_view_reports else None,
         report_button_label="Laporan Pengeluaran" if can_view_reports else None,
     )
@@ -523,6 +536,7 @@ def import_csv(request):
     return stock_csv_import(
         request, module=ModuleAccess.Module.DISTRIBUTION, headers=DISTRIBUTION_CSV_HEADERS,
         prepare=prepare_distribution_csv, post=post_distribution_csv,
+        legacy_headers=DISTRIBUTION_CSV_LEGACY_HEADERS,
     )
 
 

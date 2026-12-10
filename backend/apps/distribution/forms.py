@@ -1,4 +1,7 @@
+from datetime import date
+
 from django import forms
+from django.core.validators import MinValueValidator
 from django.db.models import F
 from django.forms import BaseInlineFormSet, inlineformset_factory
 
@@ -7,6 +10,31 @@ from apps.users.models import User
 
 from .models import Distribution, DistributionItem
 from apps.stock.models import Stock
+
+
+class DistributionDeliveryDateFilterForm(forms.Form):
+    delivered_from = forms.DateField(
+        label="Distribusi dari",
+        required=False,
+        input_formats=["%Y-%m-%d"],
+        widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date", "min": "1000-01-01"}),
+        validators=[MinValueValidator(date(1000, 1, 1), message="Tahun tanggal tidak valid.")],
+    )
+    delivered_to = forms.DateField(
+        label="Distribusi sampai",
+        required=False,
+        input_formats=["%Y-%m-%d"],
+        widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date", "min": "1000-01-01"}),
+        validators=[MinValueValidator(date(1000, 1, 1), message="Tahun tanggal tidak valid.")],
+    )
+
+    def clean(self):
+        cleaned_data = super().clean()
+        start = cleaned_data.get("delivered_from")
+        end = cleaned_data.get("delivered_to")
+        if start and end and start > end:
+            self.add_error("delivered_to", "Tanggal akhir tidak boleh sebelum tanggal awal.")
+        return cleaned_data
 
 
 class StockByItemSelect(forms.Select):

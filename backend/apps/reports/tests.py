@@ -1175,6 +1175,8 @@ class PengeluaranReportTests(TestCase):
 			Distribution.DistributionType.LPLPO,
 			document_number="LPLPO-REP-ALL",
 		)
+		lplpo_dist.distributed_date = date(2026, 5, 1)
+		lplpo_dist.save(update_fields=["distributed_date"])
 
 		response = self.client.get(
 			reverse('reports:pengeluaran'),
@@ -1188,6 +1190,9 @@ class PengeluaranReportTests(TestCase):
 		self.assertEqual(response.status_code, 200)
 		self.assertContains(response, allocation_dist.document_number)
 		self.assertContains(response, lplpo_dist.document_number)
+		self.assertEqual(
+			{row["report_date"] for row in response.context["report_data"]}, {date(2026, 4, 15)},
+		)
 		self.assertContains(response, 'Semua Distribusi')
 		self.assertContains(response, 'Permintaan Khusus')
 		self.assertContains(response, 'Alokasi')

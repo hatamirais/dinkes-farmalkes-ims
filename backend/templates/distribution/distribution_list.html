@@ -1,4 +1,5 @@
 {% extends "base_tailwind.html" %}
+{% load tailwind_forms %}
 
 {% block title %}{{ page_title|default:"Distribusi Barang" }} - Healthcare IMS{% endblock %}
 {% block page_title %}{{ page_title|default:"Distribusi Barang" }}{% endblock %}
@@ -41,9 +42,13 @@
                 {% endfor %}
             </select>
             {% endif %}
+            {% if delivery_dates %}
+                {% tailwind_field delivery_dates.delivered_from %}
+                {% tailwind_field delivery_dates.delivered_to %}
+            {% endif %}
             <div class="flex gap-2">
                 <button type="submit" class="ims-btn ims-btn--neutral ims-btn--sm ims-btn ims-btn--sm ims-btn--neutral"><i class="bi bi-search"></i></button>
-                {% if search or selected_status or selected_type %}
+                {% if search or selected_status or selected_type or delivery_dates.delivered_from.value or delivery_dates.delivered_to.value %}
                 <a href="{% url reset_url_name|default:'distribution:distribution_list' %}" class="ims-btn ims-btn--danger-outline ims-btn--sm ims-btn ims-btn--sm ims-btn--danger"><i class="bi bi-x-lg"></i></a>
                 {% endif %}
             </div>
@@ -63,6 +68,7 @@
                     <th>No. Dokumen</th>
                     <th>Dibuat</th>
                     <th>Tanggal Dokumen</th>
+                    {% if delivery_dates %}<th>Tanggal Distribusi</th>{% endif %}
                     <th>Tipe</th>
                     <th>Program</th>
                     <th>Faskes Tujuan</th>
@@ -74,9 +80,15 @@
             <tbody>
                 {% for d in distributions %}
                 <tr>
-                    <td><a href="{% url detail_url_name|default:'distribution:distribution_detail' d.pk %}" class="fw-semibold no-underline">{{ d.document_number|default:"Belum diterbitkan" }}</a></td>
+                    <td>
+                        <a href="{% url detail_url_name|default:'distribution:distribution_detail' d.pk %}" class="fw-semibold no-underline">{{ d.document_number|default:"Belum diterbitkan" }}</a>
+                        {% if delivery_dates and d.paper_reference %}
+                            <span class="block text-muted">No. SBBK {{ d.paper_reference }}</span>
+                        {% endif %}
+                    </td>
                     <td>{{ d.created_at|date:"d/m/Y" }}</td>
                     <td>{{ d.request_date|date:"d/m/Y" }}</td>
+                    {% if delivery_dates %}<td>{{ d.distributed_date|date:"d/m/Y"|default:"–" }}</td>{% endif %}
                     <td>{{ d.get_distribution_type_display }}</td>
                     <td>{{ d.program|default:"-" }}</td>
                     <td>{{ d.facility.name }}</td>
@@ -92,7 +104,7 @@
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="9">
+                    <td colspan="{% if delivery_dates %}10{% else %}9{% endif %}">
                         <div class="empty-state">
                             <i class="bi {% if module_icon %}{{ module_icon }}{% else %}bi-send{% endif %} block"></i>
                             <p>{{ empty_state_text|default:"Belum ada data distribusi" }}</p>
@@ -110,15 +122,15 @@
         <nav>
             <ul class="ims-pagination ims-pagination--compact mb-0">
                 {% if distributions.has_previous %}
-                <li class="ims-page-item"><a class="ims-page-link ims-page-link" href="?page={{ distributions.previous_page_number }}">&laquo;</a></li>
+                <li class="ims-page-item"><a class="ims-page-link ims-page-link" href="{% querystring page=distributions.previous_page_number %}">&laquo;</a></li>
                 {% endif %}
                 {% for num in distributions.paginator.page_range %}
                     <li class="ims-page-item {% if distributions.number == num %}active{% endif %}">
-                        <a class="ims-page-link ims-page-link" href="?page={{ num }}{% if search %}&q={{ search }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}{% if selected_type %}&type={{ selected_type }}{% endif %}">{{ num }}</a>
+                        <a class="ims-page-link ims-page-link" href="{% querystring page=num %}">{{ num }}</a>
                     </li>
                 {% endfor %}
                 {% if distributions.has_next %}
-                <li class="ims-page-item"><a class="ims-page-link ims-page-link" href="?page={{ distributions.next_page_number }}{% if search %}&q={{ search }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}{% if selected_type %}&type={{ selected_type }}{% endif %}">&raquo;</a></li>
+                <li class="ims-page-item"><a class="ims-page-link ims-page-link" href="{% querystring page=distributions.next_page_number %}">&raquo;</a></li>
                 {% endif %}
             </ul>
         </nav>

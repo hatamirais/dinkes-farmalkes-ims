@@ -7,6 +7,10 @@ The format is based on Keep a Changelog and follows Semantic Versioning (`MAJOR.
 
 ## [Unreleased]
 
+### Changed
+
+- Simplified Distribution CSV imports by resolving the warehouse location from the stock layer and accepting active Distribution-specific Acting Kepala delegations. Riwayat Pengeluaran sorts by creation time and filters by delivery date. Pengeluaran reports use the actual delivery date for imported SBBKs.
+
 ## [2.4.2] - 2026-12-02
 
 ### Changed

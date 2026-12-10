@@ -23,15 +23,16 @@ from .services import execute_stock_distribution, issue_distribution_number
 
 
 LAYER_FIELDS = (
-    "item_code", "location_code", "batch_lot", "sumber_dana_code", "source_document_number",
+    "item_code", "batch_lot", "sumber_dana_code", "source_document_number",
 )
 HEADERS = (
     "import_group", "paper_reference", "distribution_type", "facility_code",
     "request_date", "distributed_date", *LAYER_FIELDS,
     "quantity_requested", "quantity_approved",
 )
+LEGACY_HEADERS = ("location_code",)
 STOCK_FIELDS = (
-    "item__kode_barang", "location__code", "batch_lot", "sumber_dana__code",
+    "item__kode_barang", "batch_lot", "sumber_dana__code",
     "source_document_number",
 )
 
@@ -45,7 +46,7 @@ class PreparedDistribution:
 
 def _stock_key(stock):
     return (
-        stock.item.kode_barang, stock.location.code, stock.batch_lot, stock.sumber_dana.code,
+        stock.item.kode_barang, stock.batch_lot, stock.sumber_dana.code,
         stock.source_document_number,
     )
 
@@ -77,12 +78,26 @@ def _prepare_distribution(group, rows, actor, facilities, stocks):
     lines = []
     for line, row in rows:
         layer_key = tuple(row[field] for field in LAYER_FIELDS)
-        stock = stocks.get(layer_key)
+        matches = stocks.get(layer_key, {})
+        location_code = row.get("location_code")
+        if location_code:
+            stock = matches.get(location_code)
+        else:
+            if len(matches) > 1:
+                locations = ", ".join(sorted(matches))
+                raise ValueError(
+                    f"Baris {line}: lapisan stok cocok di beberapa lokasi ({locations}). "
+                    "Periksa lokasi asal di catatan stok."
+                )
+            stock = next(iter(matches.values()), None)
         if not all(layer_key) or stock is None:
             raise ValueError(
-                f"Baris {line}: lapisan stok tidak ditemukan. Periksa item, lokasi, "
-                "batch, sumber dana, dan nomor dokumen sumber."
+                f"Baris {line}: lapisan stok tidak ditemukan. Periksa item, batch, sumber dana, "
+                "nomor dokumen sumber, dan kode lokasi jika diisi pada CSV lama."
             )
+        # Keep the preview tied to the same stock row when confirmation resolves it again.
+        if row.setdefault("resolved_stock_id", stock.pk) != stock.pk:
+            raise ValueError(f"Baris {line}: lapisan stok berubah. Unggah kembali CSV.")
         quantities = {
             field: parse_stock_csv_decimal(
                 row[field], line, CSV_COLUMN_NAMES[field], required=True, must_be_positive=True,
@@ -99,8 +114,13 @@ def _check_available_stock(documents, stocks):
     for prepared in documents:
         for item in prepared.lines:
             stock = stocks.get(item.stock_id)
-            if stock is None or _stock_key(stock) != _stock_key(item.stock) or (
-                stock.expiry_date != item.stock.expiry_date or stock.unit_price != item.stock.unit_price
+            if (
+                stock is None
+                or _stock_key(stock) != _stock_key(item.stock)
+                or stock.location_id != item.stock.location_id
+                or stock.location.code != item.stock.location.code
+                or stock.expiry_date != item.stock.expiry_date
+                or stock.unit_price != item.stock.unit_price
             ):
                 raise ValidationError(f"Grup {prepared.document.import_group}: lapisan stok berubah. Unggah kembali CSV.")
             demand[stock.pk] += item.quantity_approved
@@ -116,7 +136,7 @@ def prepare_distribution_csv(rows, actor):
     groups = group_stock_import_rows(rows, Distribution)
     facility_codes = {row["facility_code"] for _, row in rows if row["facility_code"]}
     facilities = Facility.objects.filter(is_active=True).in_bulk(facility_codes, field_name="code")
-    # Restrict SQL by the layer attributes and match the full tuple in memory.
+    # Restrict SQL by the CSV's layer fields and retain every matching location.
     filters = {
         f"{lookup}__in": {row[field] for _, row in rows}
         for field, lookup in zip(LAYER_FIELDS, STOCK_FIELDS)
@@ -125,7 +145,11 @@ def prepare_distribution_csv(rows, actor):
         "item", "location", "sumber_dana",
     )
     requested_layers = {tuple(row[field] for field in LAYER_FIELDS) for _, row in rows}
-    stocks = {_stock_key(stock): stock for stock in stock_rows if _stock_key(stock) in requested_layers}
+    stocks = defaultdict(dict)
+    for stock in stock_rows:
+        key = _stock_key(stock)
+        if key in requested_layers:
+            stocks[key][stock.location.code] = stock
     documents, errors = [], []
     for group, group_rows in groups.items():
         try:
@@ -134,7 +158,9 @@ def prepare_distribution_csv(rows, actor):
             errors.extend(exc.messages if isinstance(exc, ValidationError) else [str(exc)])
     if errors:
         raise ValidationError(errors)
-    _check_available_stock(documents, {stock.pk: stock for stock in stocks.values()})
+    _check_available_stock(documents, {
+        item.stock_id: item.stock for prepared in documents for item in prepared.lines
+    })
     return documents
 
 

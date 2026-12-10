@@ -538,10 +538,12 @@ def export_pengeluaran_excel(
 
     headers = [
         "No", "No. Dokumen", "Fasilitas", "Nama Barang", "Satuan", "Batch",
-        "Kedaluwarsa", "Sumber Dana", "Harga Satuan (Rp)", "Jumlah", "Total Nilai (Rp)"
+        "Kedaluwarsa", "Sumber Dana", "Harga Satuan (Rp)", "Jumlah", "Total Nilai (Rp)",
+        "Tanggal Acuan",
     ]
-    col_widths = [6, 22, 24, 30, 10, 15, 14, 18, 20, 14, 22]
+    col_widths = [6, 22, 24, 30, 10, 15, 14, 18, 20, 14, 22, 16]
     col_count = len(headers)
+    unit_price_col, quantity_col, total_value_col = 9, 10, 11
     last_col = get_column_letter(col_count)
 
     # Title rows
@@ -578,6 +580,7 @@ def export_pengeluaran_excel(
             expiry = expiry.strftime("%d/%m/%Y")
         else:
             expiry = "-"
+        report_date = row.get('report_date')
         values = [
             idx,
             row.get('document_number', ''),
@@ -590,15 +593,16 @@ def export_pengeluaran_excel(
             row.get('unit_price', 0),
             row.get('quantity', 0),
             row.get('total_price', 0),
+            report_date.strftime("%d/%m/%Y") if report_date else "-",
         ]
         for col_idx, val in enumerate(values, 1):
             cell = ws.cell(row=row_num, column=col_idx, value=_cell_value(val))
             cell.border = THIN_BORDER
-            if col_idx == col_count - 2:
+            if col_idx == unit_price_col:
                 _set_decimal_text(cell, val, decimal_places=SOURCE_PRICE_DECIMAL_PLACES)
-            elif col_idx == col_count:
+            elif col_idx == total_value_col:
                 _set_decimal_text(cell, val, decimal_places=SOURCE_VALUE_DECIMAL_PLACES)
-            elif col_idx == col_count - 1:
+            elif col_idx == quantity_col:
                 cell.number_format = IDR_FORMAT
                 cell.alignment = Alignment(horizontal="right")
             elif col_idx == 1:
@@ -614,10 +618,10 @@ def export_pengeluaran_excel(
         cell.fill = TOTAL_FILL
         cell.border = THIN_BORDER
     ws.cell(row=row_num, column=2, value=_cell_value("TOTAL")).font = Font(bold=True)
-    qty_cell = ws.cell(row=row_num, column=col_count - 1, value=total_qty)
+    qty_cell = ws.cell(row=row_num, column=quantity_col, value=total_qty)
     qty_cell.number_format = IDR_FORMAT
     qty_cell.alignment = Alignment(horizontal="right")
-    val_cell = ws.cell(row=row_num, column=col_count, value=total_value)
+    val_cell = ws.cell(row=row_num, column=total_value_col, value=total_value)
     _set_decimal_text(val_cell, total_value, decimal_places=SOURCE_VALUE_DECIMAL_PLACES)
 
     safe_distribution_type = distribution_type_label.replace(' ', '_').replace('/', '_')
