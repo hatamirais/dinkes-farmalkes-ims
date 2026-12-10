@@ -1,8 +1,12 @@
+from unicodedata import normalize
+
 from django import forms
 from django.utils import timezone
-import datetime
 
 from apps.distribution.models import Distribution
+from apps.items.models import Category, FundingSource, Location
+
+from .inventory import RINCIAN_LAYOUTS, RINCIAN_SORTS, UNKNOWN_FUNDING
 
 ALLOCATION_ORIGIN_FILTER = "ALLOCATION"
 
@@ -34,6 +38,62 @@ class InventoryReportFilterForm(forms.Form):
             'start_date': start_date,
             'end_date': now
         }
+
+
+class RincianReportFilterForm(InventoryReportFilterForm):
+    start_date = forms.DateField(
+        label="Tanggal Mulai", widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"})
+    )
+    end_date = forms.DateField(
+        label="Tanggal Akhir", widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"})
+    )
+    q = forms.CharField(
+        label="Pencarian", max_length=255, required=False,
+        widget=forms.SearchInput(attrs={"placeholder": "Nama, kode barang, batch, atau dokumen"}),
+    )
+    location = forms.ModelChoiceField(
+        label="Lokasi", queryset=Location.objects.order_by("code"),
+        required=False, empty_label="Semua Lokasi",
+    )
+    sumber_dana = forms.ChoiceField(label="Sumber Dana", required=False)
+    category = forms.ModelChoiceField(
+        label="Kategori", queryset=Category.objects.all(), required=False, empty_label="Semua Kategori",
+    )
+    layout = forms.ChoiceField(
+        label="Tampilan", choices=[(key, value[0]) for key, value in RINCIAN_LAYOUTS.items()],
+    )
+    sort = forms.ChoiceField(
+        label="Urutkan", choices=[(key, value[0]) for key, value in RINCIAN_SORTS.items()],
+    )
+    page_size = forms.TypedChoiceField(
+        label="Baris per halaman", choices=[(size, size) for size in (25, 50, 100, 200)], coerce=int,
+    )
+
+    def __init__(self, data):
+        defaults = {"layout": "operasional", "sort": "kategori", "page_size": 50}
+        if "start_date" not in data and "end_date" not in data:
+            today = timezone.localdate()
+            defaults.update(start_date=today.replace(day=1), end_date=today)
+        data = data.copy()
+        for name, value in defaults.items():
+            data.setdefault(name, value)
+        super().__init__(data)
+        self.funding_labels = {
+            "": "Semua Dana",
+            UNKNOWN_FUNDING: "Tanpa Sumber Dana",
+            **{str(source.pk): str(source) for source in FundingSource.objects.order_by("code")},
+        }
+        self.fields["sumber_dana"].choices = list(self.funding_labels.items())
+
+    def clean_q(self):
+        return self.fields["q"].clean(normalize("NFC", self.cleaned_data["q"]))
+
+    def clean(self):
+        data = super().clean()
+        for name in ("start_date", "end_date"):
+            if data.get(name) and data[name].year < 1000:
+                self.add_error(name, "Tahun harus antara 1000 dan 9999.")
+        return data
 
 
 class PengeluaranReportFilterForm(InventoryReportFilterForm):

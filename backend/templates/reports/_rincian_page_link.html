@@ -1,0 +1,4 @@
+{% querystring applied_query page=page_number as page_query %}
+<a class="ims-page-link" href="{{ page_query }}"{% if aria_label %} aria-label="{{ aria_label }}"{% endif %}
+   hx-boost="true" hx-target="#rincian-results" hx-swap="outerHTML" hx-push-url="true"
+   hx-sync="#rincian-workspace:replace" hx-indicator="#rincian-loading">{{ page_label }}</a>

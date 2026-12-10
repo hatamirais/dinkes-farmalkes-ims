@@ -768,6 +768,15 @@ The allocation wizard posts matrix cells as `alloc_<form_row_index>_<facility_id
   price of each layer. Rekap values each movement at its recorded unit price
   and calculates separate subtotals for each funding source ID. HTML, print,
   and Excel use the resulting report rows.
+  Rincian accepts `q`, `location`, `sumber_dana`, `category`, `layout`, `sort`,
+  `page_size`, and `page` alongside the reporting dates. Django validates the
+  filters and sorts the full result before pagination. htmx updates the results
+  section through the same authenticated report view. `format=excel`,
+  `format=excel-analysis`, and `format=print` use all matching rows. The formatted
+  workbook and print view retain category grouping. The flat analysis workbook
+  follows the screen sort. Both workbooks record the period and applied criteria.
+  Rekap funding and category rows link to Rincian with the same period and
+  corresponding IDs, including the explicit filter for unknown funding.
 - `reports`: Contains views, templates, and services for inventory, expiry, receiving, outbound, and document-numbering-history reporting with Excel export capabilities. Report HTML displays monetary amounts to two Indonesian decimal digits while Decimal calculations and Excel exports retain their existing precision. Numbering history reads the immutable `DocumentNumberIssue` ledger, including complete VOID reason/actor/time metadata with explicit unknown fallbacks, rather than inferring issuance from current workflow tables. The procurement receiving report includes `Receiving.contract.document_number` so realized receipts can be traced back to SPJ contracts. The combined outbound recap remains available on `/reports/pengeluaran/`; the distribution module exposes route-based variants for all distributions, `SPECIAL_REQUEST`, allocation origin (`allocation_id IS NOT NULL`), and `LPLPO` under `/distribution/report/*`. Reporting aggregates data from other apps. `reports.ReportPermission` is an unmanaged permission marker used to provision the `reports.view_reports` Django permission.
 - `stock` also exposes an Instalasi Farmasi-facing read-only `/stock/puskesmas-stock/` page that computes current Puskesmas stock from the latest usable yearly LPLPO baseline plus later same-year `CONFIRMED` receipt confirmations minus later same-year detailed consumption. The page is intentionally non-CRUD and hidden from `PUSKESMAS` role users.
   Outside verified inventory coverage, Puskesmas-side `Rincian Persediaan` retains this historical source model. Within coverage, Persediaan/Rincian/Rekap share original-layer journal accounting as described in the Feature 2 section; an LPLPO is not required.

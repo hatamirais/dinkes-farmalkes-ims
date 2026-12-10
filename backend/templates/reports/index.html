@@ -1,10 +1,11 @@
 {% extends "base_tailwind.html" %}
-{% load number_format %}
+{% load number_format static tailwind_forms %}
 
 {% block title %}Laporan — Healthcare IMS{% endblock %}
 {% block page_title %}Laporan Persediaan/Stok{% endblock %}
 
 {% block extra_css %}
+{% if not print_mode %}<meta name="htmx-config" content='{"noSwap":[204,304,"4xx","5xx"]}'>{% endif %}
 <style>
     .report-print-sheet {
         color: #111;
@@ -102,40 +103,23 @@
 </style>
 {% endblock %}
 
+{% block extra_js %}
+    {% if not print_mode %}
+    <script src="{% static 'vendor/htmx/htmx.min.js' %}?v=4.0.2" defer></script>
+    <script src="{% static 'js/rincian-report.js' %}?v={{ app_version }}" defer></script>
+    {% endif %}
+{% endblock %}
+
 {% block content %}
 <div class="ims-workflow ims-report ims-report-index">
-<div class="ims-layout-row mb-4 d-print-none">
-    <div class="ims-layout-col-12">
-        <div class="ims-panel shadow-sm border-0">
-            <div class="ims-panel-body bg-light">
-                <form method="get" id="rincianFilterForm" class="ims-layout-row ims-layout-g-3 items-end ims-report-filters">
-                    <div class="ims-layout-col-md-auto">
-                        {{ form.start_date.label_tag }}
-                        {{ form.start_date }}
-                    </div>
-                    <div class="ims-layout-col-md-auto">
-                        {{ form.end_date.label_tag }}
-                        {{ form.end_date }}
-                    </div>
-                    <div class="ims-layout-col flex flex-wrap items-end gap-2">
-                        <button type="submit" class="ims-btn ims-btn--primary ims-btn ims-btn--primary">
-                            <i class="bi bi-filter"></i> Terapkan Filter
-                        </button>
-                        <a href="{% url 'reports:index' %}" class="ims-btn ims-btn--neutral ims-btn ims-btn--neutral">Reset</a>
-                        <button type="button" class="ims-btn ims-btn--ink ims-btn ims-btn--neutral" data-action="print">
-                            <i class="bi bi-printer"></i> Cetak Laporan
-                        </button>
-                        <button type="submit" name="format" value="excel" class="ims-btn ims-btn--confirm ims-btn ims-btn--secondary">
-                            <i class="bi bi-file-earmark-excel"></i> Export Excel
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
+{% if print_mode %}
+<div class="flex flex-wrap gap-2 mb-4 d-print-none">
+    <a class="ims-btn ims-btn--neutral" href="{% querystring applied_query %}">Kembali ke Rincian</a>
+    <button type="button" class="ims-btn ims-btn--primary" data-action="print">
+        <i class="bi bi-printer" aria-hidden="true"></i> Cetak
+    </button>
 </div>
-
-<div class="d-none d-print-block report-print-sheet">
+<div class="report-print-sheet">
     <div class="report-print-header">
         <div class="report-print-logo" style="border: none; background: transparent;">
             {% if system_settings and system_settings.logo %}
@@ -160,79 +144,18 @@
     
     <div class="report-print-meta">
         LAPORAN PERSEDIAAN OBAT DAN PERBEKALAN KESEHATAN<br>
-        PERIODE: {{ form.start_date.value|default:"-" }} s/d {{ form.end_date.value|default:"-" }}
+        PERIODE: {{ report_start|date:"d/m/Y" }} s/d {{ report_end|date:"d/m/Y" }}
     </div>
 </div>
 
-<div class="ims-layout-row">
-    <div class="ims-layout-col-12">
-        <div class="ims-panel shadow-sm border-0">
-            <div class="ims-panel-body">
-                <div class="table-responsive ims-table-scroll" role="region" aria-label="Tabel laporan" tabindex="0">
-                    <table class="table ims-table ims-table--hover ims-table--ruled align-middle">
-                        <thead class="ims-table-heading text-center">
-                            <tr>
-                                <th style="width: 50px;">No</th>
-                                <th>Nama Barang</th>
-                                <th>Satuan</th>
-                                <th>Lokasi</th>
-                                <th>Batch</th>
-                                <th>Dokumen Sumber</th>
-                                <th>Kedaluwarsa</th>
-                                <th>Sumber Dana</th>
-                                <th>Harga Satuan</th>
-                                <th>Stok Awal</th>
-                                <th>Diterima</th>
-                                <th>Transfer Masuk</th>
-                                <th>Didistribusi</th>
-                                <th>Transfer Keluar</th>
-                                <th>ED/Rusak</th>
-                                <th>Stok Akhir</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% if report_data %}
-                                {% regroup report_data by item__kategori__name as category_list %}
-                                {% for category in category_list %}
-                                <tr class="ims-table-summary font-bold">
-                                    <td colspan="16">{{ category.grouper|default:"KATEGORI TIDAK DIKETAHUI" }}</td>
-                                </tr>
-                                {% for row in category.list %}
-                                <tr>
-                                    <td class="text-center">{{ forloop.counter }}</td>
-                                    <td>{{ row.item__nama_barang }}</td>
-                                    <td>{{ row.item__satuan__name }}</td>
-                                    <td>{{ row.location_label }}</td>
-                                    <td>{{ row.batch_lot }}</td>
-                                    <td>{{ row.source_document_number }}</td>
-                                    <td>{% if row.expiry_date %}{{ row.expiry_date|date:"d M Y" }}{% else %}-{% endif %}</td>
-                                    <td>{{ row.sumber_dana__name }}</td>
-                                    <td class="text-end">{{ row.unit_price|id_decimal:2 }}</td>
-                                    <td class="text-end">{{ row.initial_stock|floatformat:"0g" }}</td>
-                                    <td class="text-end">{{ row.received|floatformat:"0g" }}</td>
-                                    <td class="text-end">{{ row.transfer_in|floatformat:"0g" }}</td>
-                                    <td class="text-end">{{ row.distributed|floatformat:"0g" }}</td>
-                                    <td class="text-end">{{ row.transfer_out|floatformat:"0g" }}</td>
-                                    <td class="text-end">{{ row.expired|floatformat:"0g" }}</td>
-                                    <td class="text-end font-bold">{{ row.ending_stock|floatformat:"0g" }}</td>
-                                </tr>
-                                {% endfor %}
-                                {% endfor %}
-                            {% else %}
-                            <tr>
-                                <td colspan="16" class="text-center text-muted py-4">
-                                    <i class="bi bi-inbox block mb-2" style="font-size: 2rem;"></i>
-                                    Tidak ada data untuk periode ini.
-                                </td>
-                            </tr>
-                            {% endif %}
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
+<dl class="ims-rincian-print-criteria">
+    {% for label, value in criteria.items %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}
+</dl>
+{% if report_data %}
+    {% include "reports/_rincian_table.html" %}
+{% else %}
+    <p>Tidak ada data untuk filter dan periode ini.</p>
+{% endif %}
 
 <div class="d-none d-print-flex report-print-sheet justify-between mt-5" style="page-break-inside: avoid;">
     <div class="report-sign-box">
@@ -248,5 +171,38 @@
         <div>NIP. ........................................</div>
     </div>
 </div>
+{% else %}
+<div id="rincian-workspace">
+    <div class="ims-panel mb-4 d-print-none">
+        <div class="ims-panel-body bg-light">
+            <form method="get" action="{% url 'reports:index' %}" id="rincianFilterForm"
+                  hx-get="{% url 'reports:index' %}" hx-target="#rincian-results" hx-swap="outerHTML"
+                  hx-sync="#rincian-workspace:replace" hx-indicator="#rincian-loading" hx-push-url="true"
+                  hx-trigger="submit, input changed delay:450ms from:#id_q, search from:#id_q, change from:#id_location, change from:#id_sumber_dana, change from:#id_category, change from:#id_layout, change from:#id_sort, change from:#id_page_size">
+                <div class="ims-rincian-filters">
+                    {% tailwind_field form.start_date %}
+                    {% tailwind_field form.end_date %}
+                    <div class="ims-rincian-search">{% tailwind_field form.q %}</div>
+                    {% tailwind_field form.location %}
+                    {% tailwind_field form.sumber_dana %}
+                    {% tailwind_field form.category %}
+                    {% tailwind_field form.layout %}
+                    {% tailwind_field form.sort %}
+                    {% tailwind_field form.page_size %}
+                </div>
+                <div class="flex flex-wrap items-center gap-2 mt-3">
+                    <button type="submit" class="ims-btn ims-btn--primary">
+                        <i class="bi bi-filter" aria-hidden="true"></i> Terapkan Filter
+                    </button>
+                    <a href="{% url 'reports:index' %}" class="ims-btn ims-btn--neutral">Reset</a>
+                    <span id="rincian-loading" class="htmx-indicator text-ims-muted" role="status">Memuat laporan…</span>
+                </div>
+            </form>
+        </div>
+    </div>
+    <p id="rincian-request-error" class="ims-alert ims-alert--danger" role="alert" hidden>Hasil laporan gagal dimuat. Coba terapkan filter kembali.</p>
+    {% include "reports/_rincian_results.html" %}
+</div>
+{% endif %}
 </div>
 {% endblock %}

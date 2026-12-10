@@ -1,0 +1,60 @@
+{% load number_format %}
+<section id="rincian-results" aria-label="Hasil rincian persediaan">
+    {% if form.errors %}
+    <div class="ims-alert ims-alert--danger" role="alert">
+        {{ form.non_field_errors }}
+        {% for field in form %}
+            {% if field.errors %}<div>{{ field.label }}{{ field.errors }}</div>{% endif %}
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="ims-rincian-toolbar mb-3 d-print-none">
+        <div role="status">
+            {% if page_obj.paginator.count %}
+            {{ page_obj.start_index|id_decimal:0 }}–{{ page_obj.end_index|id_decimal:0 }} dari {{ page_obj.paginator.count|id_decimal:0 }} baris
+            {% else %}0 baris{% endif %}
+        </div>
+        <div class="flex flex-wrap gap-2">
+            <a class="ims-btn ims-btn--neutral" href="{% querystring applied_query format='print' %}" target="_blank" rel="noopener">
+                <i class="bi bi-printer" aria-hidden="true"></i> Cetak Laporan
+            </a>
+            <a class="ims-btn ims-btn--secondary" href="{% querystring applied_query format='excel' %}">
+                <i class="bi bi-file-earmark-excel" aria-hidden="true"></i> Excel – Format Laporan
+            </a>
+            <a class="ims-btn ims-btn--secondary" href="{% querystring applied_query format='excel-analysis' %}">
+                <i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i> Excel – Data Analisis
+            </a>
+        </div>
+    </div>
+    {% if report_data %}
+        {% include "reports/_rincian_table.html" %}
+    {% else %}
+        <p class="ims-panel ims-rincian-empty text-ims-muted">Tidak ada data untuk filter dan periode ini.</p>
+    {% endif %}
+    {% if page_obj.has_other_pages %}
+    <div class="ims-table-pagination d-print-none mt-3">
+        <nav aria-label="Paginasi rincian persediaan">
+            <ul class="ims-pagination">
+                <li{% if not page_obj.has_previous %} class="disabled"{% endif %}>
+                    {% if page_obj.has_previous %}
+                        {% include "reports/_rincian_page_link.html" with page_number=page_obj.previous_page_number page_label="Sebelumnya" %}
+                    {% else %}<span class="ims-page-link" aria-disabled="true">Sebelumnya</span>{% endif %}
+                </li>
+                {% for page_number in page_range %}
+                    <li{% if page_number == page_obj.number %} class="active"{% endif %}>
+                        {% if page_number == page_obj.paginator.ELLIPSIS %}<span class="ims-page-link">{{ page_number }}</span>
+                        {% elif page_number == page_obj.number %}<span class="ims-page-link" aria-current="page">{{ page_number }}</span>
+                        {% else %}{% include "reports/_rincian_page_link.html" with page_label=page_number %}{% endif %}
+                    </li>
+                {% endfor %}
+                <li{% if not page_obj.has_next %} class="disabled"{% endif %}>
+                    {% if page_obj.has_next %}
+                        {% include "reports/_rincian_page_link.html" with page_number=page_obj.next_page_number page_label="Berikutnya" %}
+                    {% else %}<span class="ims-page-link" aria-disabled="true">Berikutnya</span>{% endif %}
+                </li>
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+    {% endif %}
+</section>

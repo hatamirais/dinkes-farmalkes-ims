@@ -32,6 +32,24 @@
   .ims-report .d-print-block, .ims-report .d-print-flex { display: none; }
   .ims-numbering-history .ims-table { min-width: 1180px; }
   .ims-report-index .ims-table { min-width: 1680px; }
+  .ims-report-index .ims-rincian-table[data-layout="operasional"],
+  .ims-report-index .ims-rincian-table[data-layout="audit"] { min-width: 1050px; }
+  .ims-rincian-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr)); gap: 12px; align-items: end; }
+  .ims-rincian-filters .ims-control { width: 100%; }
+  .ims-rincian-search { grid-column: span 2; }
+  #rincian-loading:not(.htmx-request) { display: none; }
+  .ims-rincian-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+  .ims-rincian-empty { padding: 20px; }
+  .ims-rincian-print-criteria { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-bottom: 14px; font-size: 0.875rem; }
+  .ims-rincian-print-criteria div { display: flex; gap: 6px; }
+  .ims-rincian-print-criteria dt { font-weight: 600; }
+  .ims-report-detail-link { color: var(--color-ims-primary); text-decoration: underline; text-underline-offset: 3px; }
+  @media screen {
+    #rincian-results .ims-rincian-frozen { position: sticky; left: 0; background: var(--color-ims-surface); }
+    #rincian-results th.ims-rincian-frozen { background: var(--color-ims-surface-muted); }
+    #rincian-results .ims-rincian-frozen::after { content: ""; position: absolute; inset: 0 0 0 auto; border-right: 1px solid var(--color-ims-border); pointer-events: none; }
+  }
+  @media (max-width: 639px) { .ims-rincian-search { grid-column: 1 / -1; } }
   .ims-report-pengeluaran .ims-table, .ims-report-pengadaan .ims-table { min-width: 1200px; }
   .ims-report-puskesmas-penerimaan .ims-table { min-width: 1450px; }
   .ims-report-puskesmas-pemakaian .ims-table { min-width: 1080px; }
@@ -51,5 +69,7 @@
     .ims-report .table-responsive { overflow: visible; }
     .ims-report .ims-table { min-width: 0; font-size: 9px; }
     .ims-report .ims-table th, .ims-report .ims-table td { padding: 3px 4px; }
+    .ims-rincian-print-criteria { font-size: 9px; }
+    .ims-report-detail-link { color: inherit; text-decoration: none; }
   }
 }

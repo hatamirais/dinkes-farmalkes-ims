@@ -1,22 +1,31 @@
+from itertools import groupby
+from operator import itemgetter
+
 from django.contrib.auth.decorators import login_required
-from django.db.models import Case, F, OuterRef, Subquery, When
+from django.core.paginator import Paginator
+from django.db.models import Case, F, When
 from django.db.models.functions import Coalesce, TruncDate
 from django.shortcuts import render
 from django.urls import reverse
+from django.views.decorators.vary import vary_on_headers
 
 from apps.core.decimal_validation import multiply_decimals, sum_decimals
 from apps.core.decorators import perm_required
 from apps.core.models import DocumentNumberIssue
 from apps.distribution.models import Distribution
-from apps.stock.models import Stock, Transaction
+from apps.stock.models import Transaction
 
 from .exports import (
     export_numbering_history_excel,
     export_rekap_excel,
+    export_rincian_analysis_excel,
     export_rincian_excel,
 )
-from .forms import InventoryReportFilterForm, NumberingHistoryFilterForm
-from .inventory import annotate_inventory_totals
+from .forms import InventoryReportFilterForm, NumberingHistoryFilterForm, RincianReportFilterForm
+from .inventory import (
+    RINCIAN_COLUMNS, RINCIAN_LAYOUTS, RINCIAN_SORTS, UNKNOWN_FUNDING,
+    annotate_inventory_totals, rincian_inventory_rows,
+)
 
 
 _PENGELUARAN_REPORT_TAB_URL_NAMES = {
@@ -28,86 +37,83 @@ _PENGELUARAN_REPORT_TAB_URL_NAMES = {
 
 
 @login_required
-@perm_required('reports.view_reports')
+@perm_required("reports.view_reports")
+@vary_on_headers("HX-Request", "HX-Target")
 def reports_index(request):
-    form = InventoryReportFilterForm(request.GET or InventoryReportFilterForm.get_default_initial())
-    
-    report_data = []
-    
+    form = RincianReportFilterForm(request.GET)
+    context = {"form": form, "report_data": [], "report_groups": []}
+    output = request.GET.get("format")
     if form.is_valid():
-        start_date = form.cleaned_data.get('start_date')
-        end_date = form.cleaned_data.get('end_date')
+        filters = form.cleaned_data
+        start_date, end_date = filters["start_date"], filters["end_date"]
+        criteria = {
+            "Pencarian": filters["q"] or "—",
+            "Lokasi": str(filters["location"] or "Semua Lokasi"),
+            "Sumber Dana": form.funding_labels[filters["sumber_dana"]],
+            "Kategori": str(filters["category"] or "Semua Kategori"),
+            "Urutan": RINCIAN_SORTS[filters["sort"]][0],
+        }
+        grouped = output in {"excel", "print"} or filters["sort"] == "kategori"
+        rows = rincian_inventory_rows(filters, grouped=grouped)
+        if output == "excel":
+            return export_rincian_excel(rows.iterator(), start_date, end_date, criteria=criteria)
+        if output == "excel-analysis":
+            return export_rincian_analysis_excel(rows.iterator(), start_date, end_date, criteria)
 
-        expiry_sq = Stock.objects.filter(
-            item_id=OuterRef('item_id'),
-            location_id=OuterRef('location_id'),
-            batch_lot=OuterRef('batch_lot'),
-            sumber_dana_id=OuterRef('sumber_dana_id'),
-            source_document_number=OuterRef('source_document_number'),
-        ).values('expiry_date')[:1]
-        layers = Transaction.objects.values(
-            'item_id',
-            'item__kategori__name',
-            'item__kategori__sort_order',
-            'item__nama_barang',
-            'item__satuan__name',
-            'location_id',
-            'location__code',
-            'location__name',
-            'batch_lot',
-            'source_document_number',
-            'sumber_dana_id',
-            'sumber_dana__name',
-            'unit_price',
-        ).annotate(expiry_date=Subquery(expiry_sq))
-        qs = annotate_inventory_totals(layers, start_date, end_date).order_by(
-            'item__kategori__sort_order',
-            'item__kategori__name',
-            'item__nama_barang',
-            'location__code',
-            'location__name',
-            'batch_lot',
-            'item_id',
-            'location_id',
-            'sumber_dana_id',
-            'source_document_number',
-            'unit_price',
+        applied_query = {
+            "start_date": start_date.isoformat(),
+            "end_date": end_date.isoformat(),
+            "sort": filters["sort"],
+            "layout": filters["layout"],
+            "page_size": filters["page_size"],
+        }
+        if filters["location"]:
+            applied_query["location"] = filters["location"].pk
+        if filters["category"]:
+            applied_query["category"] = filters["category"].pk
+        if filters["q"]:
+            applied_query["q"] = filters["q"]
+        if filters["sumber_dana"]:
+            applied_query["sumber_dana"] = filters["sumber_dana"]
+        context.update(
+            applied_query=applied_query, report_start=start_date, report_end=end_date,
+            criteria=criteria, layout=filters["layout"],
         )
 
-        for row in qs:
-            row['location_label'] = (
-                f"{row['location__code']} - {row['location__name']}"
-                if row.get('location__code')
-                else row.get('location__name', '')
-            )
-            row['ending_stock'] = (
-                row['initial_stock'] 
-                + row['received'] 
-                + row['transfer_in']
-                - row['distributed'] 
-                - row['transfer_out']
-                - row['expired']
-            )
-            # Only include rows that have actual movement or stock
-            if (row['initial_stock'] != 0 or 
-                row['received'] != 0 or 
-                row['transfer_in'] != 0 or
-                row['distributed'] != 0 or 
-                row['transfer_out'] != 0 or
-                row['expired'] != 0):
-                report_data.append(row)
+        if output == "print":
+            context.update(print_mode=True, layout="lengkap")
+            report_data = list(rows)
+            columns = RINCIAN_COLUMNS
+            first_row = 1
+        else:
+            paginator = Paginator(rows, filters["page_size"])
+            page = paginator.get_page(request.GET.get("page"))
+            context.update(page_obj=page, page_range=paginator.get_elided_page_range(page.number))
+            report_data = list(page.object_list)
+            layout_types = RINCIAN_LAYOUTS[filters["layout"]][1]
+            columns = [
+                column for column in RINCIAN_COLUMNS
+                if column[2] in layout_types or column[0] == "ending_stock"
+            ]
+            first_row = page.start_index()
 
-    # Excel export path
-    if request.GET.get('format') == 'excel' and report_data:
-        start_date = form.cleaned_data.get('start_date')
-        end_date = form.cleaned_data.get('end_date')
-        return export_rincian_excel(report_data, start_date, end_date)
+        for row_number, row in enumerate(report_data, first_row):
+            row["row_number"] = row_number
+            row["cells"] = [(kind, row[key], key) for key, _, kind in columns]
+        report_groups = (
+            [(category or "KATEGORI TIDAK DIKETAHUI", list(group))
+             for category, group in groupby(report_data, itemgetter("item__kategori__name"))]
+            if grouped else [(None, report_data)]
+        )
+        context.update(
+            report_data=report_data, report_groups=report_groups,
+            columns=columns, column_count=len(columns) + 1,
+        )
 
-    context = {
-        'form': form,
-        'report_data': report_data
-    }
-    return render(request, 'reports/index.html', context)
+    target = request.headers.get("HX-Target", "").removeprefix("section#")
+    if request.headers.get("HX-Request") == "true" and target == "rincian-results":
+        return render(request, "reports/_rincian_results.html", context)
+    return render(request, "reports/index.html", context)
 
 
 def _numbering_status_badge(status):
@@ -278,6 +284,7 @@ def reports_rekap(request):
         categories = base_qs.values(
             'sumber_dana_id',
             'sumber_dana__name',
+            'item__kategori_id',
             'item__kategori__name',
             'item__kategori__sort_order',
         )
@@ -290,10 +297,17 @@ def reports_rekap(request):
         for row in qs:
             sd_name = row['sumber_dana__name'] or 'TIDAK DIKETAHUI'
             sd_id = row['sumber_dana_id']
+            detail_query = {
+                'start_date': start_date.isoformat(),
+                'end_date': end_date.isoformat(),
+                'sumber_dana': sd_id if sd_id is not None else UNKNOWN_FUNDING,
+                'layout': 'audit',
+            }
             if sd_id not in sd_groups:
                 sd_groups[sd_id] = {
                     'sd_id': sd_id,
                     'sd_name': sd_name,
+                    'detail_url': reverse('reports:index', query=detail_query),
                     'categories': [],
                     'subtotal_saldo_awal': Decimal('0'),
                     'subtotal_nilai_terima': Decimal('0'),
@@ -320,6 +334,9 @@ def reports_rekap(request):
 
             category_row = {
                 'kategori': row['item__kategori__name'] or 'Lainnya',
+                'detail_url': reverse('reports:index', query={
+                    **detail_query, 'category': row['item__kategori_id'],
+                }),
                 'saldo_awal': saldo_awal,
                 'nilai_terima': nilai_terima,
                 'nilai_distribusi': nilai_distribusi,

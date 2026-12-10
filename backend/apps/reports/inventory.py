@@ -1,6 +1,96 @@
-from django.db.models import Case, DecimalField, F, OuterRef, Q, Subquery, Sum, When
+from django.db.models import Case, DecimalField, F, OuterRef, Q, Subquery, Sum, Value, When
+from django.db.models.functions import Concat
 
-from apps.stock.models import OpeningBalanceImportItem, Transaction
+from apps.stock.models import OpeningBalanceImportItem, Stock, Transaction
+
+
+RINCIAN_COLUMNS = (
+    ("item__nama_barang", "Nama Barang", "item"),
+    ("item__satuan__name", "Satuan", "text"),
+    ("location_label", "Lokasi", "text"),
+    ("batch_lot", "Batch", "audit"),
+    ("source_document_number", "Dokumen Sumber", "audit"),
+    ("expiry_date", "Kedaluwarsa", "date"),
+    ("sumber_dana__name", "Sumber Dana", "audit"),
+    ("unit_price", "Harga Satuan", "price"),
+    ("initial_stock", "Stok Awal", "quantity"),
+    ("received", "Diterima", "quantity"),
+    ("transfer_in", "Transfer Masuk", "quantity"),
+    ("distributed", "Didistribusi", "quantity"),
+    ("transfer_out", "Transfer Keluar", "quantity"),
+    ("expired", "ED/Rusak", "quantity"),
+    ("ending_stock", "Stok Akhir", "quantity"),
+)
+RINCIAN_LAYOUTS = {
+    "operasional": ("Operasional", {"item", "text", "quantity"}),
+    "audit": ("Audit Batch", {"item", "text", "audit", "date", "price"}),
+    "lengkap": ("Semua Kolom", {column[2] for column in RINCIAN_COLUMNS}),
+}
+RINCIAN_SORTS = {
+    "kategori": ("Kategori & nama", ()),
+    "nama": ("Nama barang A–Z", ("item__nama_barang",)),
+    "nama_desc": ("Nama barang Z–A", ("-item__nama_barang",)),
+    "lokasi": ("Lokasi A–Z", ("location__name",)),
+    "batch": ("Batch A–Z", ("batch_lot",)),
+    "kedaluwarsa": ("Kedaluwarsa terdekat", (F("expiry_date").asc(nulls_last=True),)),
+    "stok_akhir_desc": ("Stok akhir tertinggi", ("-ending_stock",)),
+    "stok_akhir": ("Stok akhir terendah", ("ending_stock",)),
+}
+UNKNOWN_FUNDING = "unknown"
+
+
+def rincian_inventory_rows(filters, *, grouped=False):
+    """Return filtered, ordered stock layers before the screen applies pagination."""
+    transactions = Transaction.objects.all()
+    if filters["q"]:
+        term = filters["q"]
+        transactions = transactions.filter(
+            Q(item__nama_barang__icontains=term)
+            | Q(item__kode_barang__icontains=term)
+            | Q(batch_lot__icontains=term)
+            | Q(source_document_number__icontains=term)
+        )
+    if filters["location"]:
+        transactions = transactions.filter(location=filters["location"])
+    if filters["category"]:
+        transactions = transactions.filter(item__kategori=filters["category"])
+    if filters["sumber_dana"] == UNKNOWN_FUNDING:
+        transactions = transactions.filter(sumber_dana__isnull=True)
+    elif filters["sumber_dana"]:
+        transactions = transactions.filter(sumber_dana_id=filters["sumber_dana"])
+
+    stock_layer = Stock.objects.filter(
+        item_id=OuterRef("item_id"),
+        location_id=OuterRef("location_id"),
+        batch_lot=OuterRef("batch_lot"),
+        sumber_dana_id=OuterRef("sumber_dana_id"),
+        source_document_number=OuterRef("source_document_number"),
+    ).order_by()
+    layers = transactions.values(
+        "item_id", "item__kode_barang", "item__nama_barang", "item__satuan__name",
+        "item__kategori__name", "item__kategori__sort_order", "location_id",
+        "location__code", "location__name", "batch_lot", "source_document_number",
+        "sumber_dana_id", "sumber_dana__code", "sumber_dana__name", "unit_price",
+    ).annotate(
+        location_label=Case(
+            When(location__code="", then=F("location__name")),
+            default=Concat("location__code", Value(" - "), "location__name"),
+        ),
+        expiry_date=Subquery(stock_layer.values("expiry_date")[:1]),
+    )
+    rows = annotate_inventory_totals(layers, filters["start_date"], filters["end_date"])
+    rows = rows.exclude(
+        initial_stock=0, received=0, transfer_in=0, distributed=0, transfer_out=0, expired=0,
+    ).annotate(
+        ending_stock=F("initial_stock") + F("received") + F("transfer_in")
+        - F("distributed") - F("transfer_out") - F("expired"),
+    )
+    sort = RINCIAN_SORTS[filters["sort"]][1]
+    category_order = ("item__kategori__sort_order", "item__kategori__name") if grouped else ()
+    return rows.order_by(
+        *category_order, *sort, "item__nama_barang", "location__code", "location__name",
+        "batch_lot", "item_id", "location_id", "sumber_dana_id", "source_document_number", "unit_price",
+    )
 
 
 def annotate_inventory_totals(queryset, start_date, end_date, *, by_value=False):

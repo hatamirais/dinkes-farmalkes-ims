@@ -226,7 +226,7 @@
                                 <!-- Sumber Dana Header -->
                                 <tr class="rekap-sd-header">
                                     <td></td>
-                                    <td>{{ sd_group.sd_name }}</td>
+                                    <td><a class="ims-report-detail-link" href="{{ sd_group.detail_url }}">{{ sd_group.sd_name }}</a></td>
                                     <td class="text-end">Rp {{ sd_group.subtotal_saldo_awal|id_decimal:2 }}</td>
                                     <td class="text-end">Rp {{ sd_group.subtotal_nilai_terima|id_decimal:2 }}</td>
                                     <td class="text-end">Rp {{ sd_group.subtotal_nilai_distribusi|id_decimal:2 }}</td>
@@ -237,7 +237,7 @@
                                 {% for cat in sd_group.categories %}
                                 <tr>
                                     <td class="text-center">{{ forloop.counter }}</td>
-                                    <td>{{ cat.kategori }}</td>
+                                    <td><a class="ims-report-detail-link" href="{{ cat.detail_url }}">{{ cat.kategori }}</a></td>
                                     <td class="text-end">Rp {{ cat.saldo_awal|id_decimal:2 }}</td>
                                     <td class="text-end">Rp {{ cat.nilai_terima|id_decimal:2 }}</td>
                                     <td class="text-end">Rp {{ cat.nilai_distribusi|id_decimal:2 }}</td>
