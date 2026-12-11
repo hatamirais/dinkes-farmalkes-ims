@@ -182,8 +182,8 @@
                 {% tailwind_field form.start_date %}
                 {% tailwind_field form.end_date %}
             </div>
-            {% tailwind_field form.q %}
-            {% tailwind_field form.location %}
+            {% tailwind_field form.sumber_dana %}
+            {% tailwind_field form.category %}
             <div class="ims-rincian-actions">
                 <button type="submit" class="ims-btn ims-btn--primary">
                     <i class="bi bi-filter" aria-hidden="true"></i> Terapkan Filter
@@ -192,11 +192,11 @@
             </div>
         </div>
         <div class="ims-rincian-secondary">
-            <details{% if form.sumber_dana.errors or form.category.errors %} open{% endif %}>
+            <details{% if form.q.errors or form.location.errors %} open{% endif %}>
                 <summary>Filter Lanjutan</summary>
                 <div class="ims-rincian-advanced">
-                    {% tailwind_field form.sumber_dana %}
-                    {% tailwind_field form.category %}
+                    {% tailwind_field form.q %}
+                    {% tailwind_field form.location %}
                 </div>
             </details>
             <span id="rincian-loading" class="htmx-indicator text-ims-muted" role="status">Memuat laporan…</span>

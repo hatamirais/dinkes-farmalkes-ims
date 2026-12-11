@@ -114,11 +114,11 @@
     #rincian-results .ims-table-summary th > span { position: sticky; left: 8px; }
     #rincian-results .ims-rincian-table thead .ims-rincian-cell-item { z-index: 4; }
     @container rincian (min-width: 36rem) {
-      .ims-rincian-filters { grid-template-columns: minmax(15rem, auto) minmax(11rem, 1fr) minmax(9rem, .75fr); }
+      .ims-rincian-filters { grid-template-columns: minmax(15rem, auto) repeat(2, minmax(9rem, 1fr)); }
       .ims-rincian-dates { grid-column: auto; grid-template-columns: repeat(2, minmax(0, 8rem)); }
     }
     @container rincian (min-width: 54rem) {
-      .ims-rincian-filters { grid-template-columns: auto minmax(11rem, 1fr) minmax(9.5rem, 14rem) auto; }
+      .ims-rincian-filters { grid-template-columns: max-content repeat(2, minmax(0, 18rem)) max-content; justify-content: start; }
       .ims-rincian-filters > .ims-rincian-actions { grid-column: auto; align-self: end; }
       #rincian-results .ims-rincian-table { --rincian-item-width: 11.25rem; --rincian-identity-width: 15.5rem; }
       #rincian-results .ims-rincian-table .ims-rincian-cell-identity { position: sticky; left: var(--rincian-item-width); z-index: 1; }
@@ -133,9 +133,6 @@
       .ims-rincian-scroll { min-height: min(12rem, 35dvh); max-block-size: none; }
     }
     @container rincian (max-width: 27rem) {
-      .ims-rincian-filters { grid-template-columns: minmax(0, 1fr) auto; }
-      .ims-rincian-filters > #div_id_q { grid-column: 1 / -1; }
-      .ims-rincian-filters > .ims-rincian-actions { grid-column: auto; align-self: end; }
       .ims-rincian-filters .ims-rincian-actions .ims-btn { padding-inline: 8px; }
       .ims-rincian-filters .ims-rincian-actions .bi { display: none; }
       .ims-rincian-toolbar { display: grid; grid-template-columns: minmax(6.75rem, 1fr) minmax(0, 1.55fr) auto; column-gap: 6px; }
