@@ -1,5 +1,8 @@
-{% load number_format %}
+{% load l10n number_format tailwind_forms %}
 <section id="rincian-results" aria-label="Hasil rincian persediaan">
+    {% if not form.layout.errors %}<input type="hidden" name="layout" value="{{ form.layout.value }}" form="rincianFilterForm">{% endif %}
+    {% if not form.sort.errors %}<input type="hidden" name="sort" value="{{ form.sort.value }}" form="rincianFilterForm">{% endif %}
+    {% if not form.page_size.errors %}<input type="hidden" name="page_size" value="{{ form.page_size.value|unlocalize }}" form="rincianFilterForm">{% endif %}
     {% if form.errors %}
     <div class="ims-alert ims-alert--danger" role="alert">
         {{ form.non_field_errors }}
@@ -8,53 +11,110 @@
         {% endfor %}
     </div>
     {% else %}
-    <div class="ims-rincian-toolbar mb-3 d-print-none">
-        <div role="status">
-            {% if page_obj.paginator.count %}
-            {{ page_obj.start_index|id_decimal:0 }}–{{ page_obj.end_index|id_decimal:0 }} dari {{ page_obj.paginator.count|id_decimal:0 }} baris
-            {% else %}0 baris{% endif %}
+    <div class="ims-rincian-summary">
+        <div class="ims-rincian-context">
+            <div class="ims-rincian-context-line">
+                <span><strong>Periode</strong> <time datetime="{{ report_start|date:'Y-m-d' }}">{{ report_start|date:"d/m/Y" }}</time>–<time datetime="{{ report_end|date:'Y-m-d' }}">{{ report_end|date:"d/m/Y" }}</time></span>
+                <span role="status"><strong>
+                    {% if page_obj.paginator.count %}{{ page_obj.start_index|id_decimal:0 }}–{{ page_obj.end_index|id_decimal:0 }} dari {{ page_obj.paginator.count|id_decimal:0 }} baris{% else %}0 baris{% endif %}
+                </strong></span>
+            </div>
+            <div class="ims-rincian-context-line">
+                <span><strong>Lokasi</strong>
+                    {% with location=form.cleaned_data.location %}
+                        {% if location %}{% include "reports/_rincian_code_name.html" with code=location.code name=location.name only %}{% else %}Semua Lokasi{% endif %}
+                    {% endwith %}
+                </span>
+                {% for label, value in criteria.items %}
+                    {% if label == 'Sumber Dana' or label == 'Kategori' %}<span><strong>{{ label }}</strong> {{ value }}</span>{% endif %}
+                {% endfor %}
+                {% if applied_query.q %}<span><strong>Pencarian</strong> {{ applied_query.q }}</span>{% endif %}
+            </div>
         </div>
-        <div class="flex flex-wrap gap-2">
+        <div class="ims-rincian-actions">
             <a class="ims-btn ims-btn--neutral" href="{% querystring applied_query format='print' %}" target="_blank" rel="noopener">
                 <i class="bi bi-printer" aria-hidden="true"></i> Cetak Laporan
             </a>
-            <a class="ims-btn ims-btn--secondary" href="{% querystring applied_query format='excel' %}">
-                <i class="bi bi-file-earmark-excel" aria-hidden="true"></i> Excel – Format Laporan
-            </a>
-            <a class="ims-btn ims-btn--secondary" href="{% querystring applied_query format='excel-analysis' %}">
-                <i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i> Excel – Data Analisis
-            </a>
+            <div class="dropdown ims-rincian-export">
+                <button type="button" class="ims-btn ims-btn--secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="bi bi-file-earmark-excel" aria-hidden="true"></i> Ekspor Excel <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" href="{% querystring applied_query format='excel' %}">Format Laporan</a></li>
+                    <li><a class="dropdown-item" href="{% querystring applied_query format='excel-analysis' %}">Data Analisis</a></li>
+                </ul>
+            </div>
+            <noscript>
+                <a class="ims-btn ims-btn--secondary" href="{% querystring applied_query format='excel' %}">Excel – Format Laporan</a>
+                <a class="ims-btn ims-btn--secondary" href="{% querystring applied_query format='excel-analysis' %}">Excel – Data Analisis</a>
+            </noscript>
         </div>
     </div>
-    {% if report_data %}
-        {% include "reports/_rincian_table.html" %}
-    {% else %}
-        <p class="ims-panel ims-rincian-empty text-ims-muted">Tidak ada data untuk filter dan periode ini.</p>
-    {% endif %}
-    {% if page_obj.has_other_pages %}
-    <div class="ims-table-pagination d-print-none mt-3">
-        <nav aria-label="Paginasi rincian persediaan">
-            <ul class="ims-pagination">
-                <li{% if not page_obj.has_previous %} class="disabled"{% endif %}>
-                    {% if page_obj.has_previous %}
-                        {% include "reports/_rincian_page_link.html" with page_number=page_obj.previous_page_number page_label="Sebelumnya" %}
-                    {% else %}<span class="ims-page-link" aria-disabled="true">Sebelumnya</span>{% endif %}
-                </li>
-                {% for page_number in page_range %}
-                    <li{% if page_number == page_obj.number %} class="active"{% endif %}>
-                        {% if page_number == page_obj.paginator.ELLIPSIS %}<span class="ims-page-link">{{ page_number }}</span>
-                        {% elif page_number == page_obj.number %}<span class="ims-page-link" aria-current="page">{{ page_number }}</span>
-                        {% else %}{% include "reports/_rincian_page_link.html" with page_label=page_number %}{% endif %}
+    <form class="ims-panel ims-rincian-table-panel" method="get" action="{% url 'reports:index' %}"
+          hx-get="{% url 'reports:index' %}" hx-target="#rincian-results" hx-swap="outerHTML"
+          hx-sync="#rincian-workspace:replace" hx-indicator="#rincian-loading" hx-push-url="true"
+          hx-trigger="submit, change">
+        {% for name, value in applied_query.items %}
+            {% if name != 'layout' and name != 'sort' and name != 'page_size' %}
+                <input type="hidden" name="{{ name }}" value="{{ value|unlocalize }}">
+            {% endif %}
+        {% endfor %}
+        <div class="ims-rincian-toolbar">
+            <div class="ims-rincian-option">
+                <label class="ims-label" for="{{ form.layout.id_for_label }}">Tampilan</label>
+                {% tailwind_widget form.layout %}
+            </div>
+            <div class="ims-rincian-option">
+                <label class="ims-label" for="{{ form.sort.id_for_label }}">Urutkan</label>
+                {% tailwind_widget form.sort %}
+            </div>
+            <noscript><button class="ims-btn ims-btn--neutral" type="submit">Terapkan tampilan</button></noscript>
+            {% if report_data %}
+            <div class="ims-rincian-scroll-actions" role="group" aria-label="Gulir tabel secara horizontal" hidden>
+                <button class="ims-btn ims-btn--neutral" type="button" data-rincian-pan="-1" aria-controls="rincian-table-scroll" aria-label="Gulir tabel ke kiri" title="Gulir tabel ke kiri">
+                    <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                </button>
+                <button class="ims-btn ims-btn--neutral" type="button" data-rincian-pan="1" aria-controls="rincian-table-scroll" aria-label="Gulir tabel ke kanan" title="Gulir tabel ke kanan">
+                    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                </button>
+            </div>
+            {% endif %}
+        </div>
+        {% if report_data %}
+            {% include "reports/_rincian_screen_table.html" %}
+        {% else %}
+            <p class="ims-rincian-empty text-ims-muted">Tidak ada data untuk filter dan periode ini.</p>
+        {% endif %}
+        <div class="ims-table-pagination ims-rincian-footer">
+            <div class="ims-table-pagination__size ims-rincian-option">
+                <label class="ims-label" for="{{ form.page_size.id_for_label }}">Baris per halaman</label>
+                {% tailwind_widget form.page_size %}
+            </div>
+            <noscript><button class="ims-btn ims-btn--neutral" type="submit">Terapkan ukuran</button></noscript>
+            {% if page_obj.has_other_pages %}
+            <nav aria-label="Paginasi rincian persediaan">
+                <ul class="ims-pagination">
+                    <li{% if not page_obj.has_previous %} class="disabled"{% endif %}>
+                        {% if page_obj.has_previous %}
+                            {% include "reports/_rincian_page_link.html" with page_number=page_obj.previous_page_number page_label="Sebelumnya" %}
+                        {% else %}<span class="ims-page-link" aria-disabled="true">Sebelumnya</span>{% endif %}
                     </li>
-                {% endfor %}
-                <li{% if not page_obj.has_next %} class="disabled"{% endif %}>
-                    {% if page_obj.has_next %}
-                        {% include "reports/_rincian_page_link.html" with page_number=page_obj.next_page_number page_label="Berikutnya" %}
-                    {% else %}<span class="ims-page-link" aria-disabled="true">Berikutnya</span>{% endif %}
-                </li>
-            </ul>
-        </nav>
-    </div>
-    {% endif %}
+                    {% for page_number in page_range %}
+                        <li{% if page_number == page_obj.number %} class="active"{% endif %}>
+                            {% if page_number == page_obj.paginator.ELLIPSIS %}<span class="ims-page-link">{{ page_number }}</span>
+                            {% elif page_number == page_obj.number %}<span class="ims-page-link" aria-current="page" tabindex="-1">{{ page_number }}</span>
+                            {% else %}{% include "reports/_rincian_page_link.html" with page_label=page_number %}{% endif %}
+                        </li>
+                    {% endfor %}
+                    <li{% if not page_obj.has_next %} class="disabled"{% endif %}>
+                        {% if page_obj.has_next %}
+                            {% include "reports/_rincian_page_link.html" with page_number=page_obj.next_page_number page_label="Berikutnya" %}
+                        {% else %}<span class="ims-page-link" aria-disabled="true">Berikutnya</span>{% endif %}
+                    </li>
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+    </form>
     {% endif %}
 </section>

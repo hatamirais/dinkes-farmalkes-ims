@@ -172,34 +172,36 @@
     </div>
 </div>
 {% else %}
-<div id="rincian-workspace">
-    <div class="ims-panel mb-4 d-print-none">
-        <div class="ims-panel-body bg-light">
-            <form method="get" action="{% url 'reports:index' %}" id="rincianFilterForm"
-                  hx-get="{% url 'reports:index' %}" hx-target="#rincian-results" hx-swap="outerHTML"
-                  hx-sync="#rincian-workspace:replace" hx-indicator="#rincian-loading" hx-push-url="true"
-                  hx-trigger="submit, input changed delay:450ms from:#id_q, search from:#id_q, change from:#id_location, change from:#id_sumber_dana, change from:#id_category, change from:#id_layout, change from:#id_sort, change from:#id_page_size">
-                <div class="ims-rincian-filters">
-                    {% tailwind_field form.start_date %}
-                    {% tailwind_field form.end_date %}
-                    <div class="ims-rincian-search">{% tailwind_field form.q %}</div>
-                    {% tailwind_field form.location %}
+<div id="rincian-workspace" class="d-print-none">
+    <form class="ims-panel ims-rincian-filter-panel" method="get" action="{% url 'reports:index' %}" id="rincianFilterForm"
+          hx-get="{% url 'reports:index' %}" hx-target="#rincian-results" hx-swap="outerHTML"
+          hx-sync="#rincian-workspace:replace" hx-indicator="#rincian-loading" hx-push-url="true"
+          hx-trigger="submit, input changed delay:450ms from:#id_q, search from:#id_q, change from:#id_location, change from:#id_sumber_dana, change from:#id_category">
+        <div class="ims-rincian-filters">
+            <div class="ims-rincian-dates">
+                {% tailwind_field form.start_date %}
+                {% tailwind_field form.end_date %}
+            </div>
+            {% tailwind_field form.q %}
+            {% tailwind_field form.location %}
+            <div class="ims-rincian-actions">
+                <button type="submit" class="ims-btn ims-btn--primary">
+                    <i class="bi bi-filter" aria-hidden="true"></i> Terapkan Filter
+                </button>
+                <a href="{% url 'reports:index' %}" class="ims-btn ims-btn--neutral">Reset</a>
+            </div>
+        </div>
+        <div class="ims-rincian-secondary">
+            <details{% if form.sumber_dana.errors or form.category.errors %} open{% endif %}>
+                <summary>Filter Lanjutan</summary>
+                <div class="ims-rincian-advanced">
                     {% tailwind_field form.sumber_dana %}
                     {% tailwind_field form.category %}
-                    {% tailwind_field form.layout %}
-                    {% tailwind_field form.sort %}
-                    {% tailwind_field form.page_size %}
                 </div>
-                <div class="flex flex-wrap items-center gap-2 mt-3">
-                    <button type="submit" class="ims-btn ims-btn--primary">
-                        <i class="bi bi-filter" aria-hidden="true"></i> Terapkan Filter
-                    </button>
-                    <a href="{% url 'reports:index' %}" class="ims-btn ims-btn--neutral">Reset</a>
-                    <span id="rincian-loading" class="htmx-indicator text-ims-muted" role="status">Memuat laporan…</span>
-                </div>
-            </form>
+            </details>
+            <span id="rincian-loading" class="htmx-indicator text-ims-muted" role="status">Memuat laporan…</span>
         </div>
-    </div>
+    </form>
     <p id="rincian-request-error" class="ims-alert ims-alert--danger" role="alert" hidden>Hasil laporan gagal dimuat. Coba terapkan filter kembali.</p>
     {% include "reports/_rincian_results.html" %}
 </div>

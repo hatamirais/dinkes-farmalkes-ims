@@ -22,7 +22,7 @@ RINCIAN_COLUMNS = (
     ("ending_stock", "Stok Akhir", "quantity"),
 )
 RINCIAN_LAYOUTS = {
-    "operasional": ("Operasional", {"item", "text", "quantity"}),
+    "operasional": ("Mutasi Stok", {"item", "price", "quantity"}),
     "audit": ("Audit Batch", {"item", "text", "audit", "date", "price"}),
     "lengkap": ("Semua Kolom", {column[2] for column in RINCIAN_COLUMNS}),
 }

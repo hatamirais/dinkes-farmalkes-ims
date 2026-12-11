@@ -95,6 +95,8 @@ def reports_index(request):
                 column for column in RINCIAN_COLUMNS
                 if column[2] in layout_types or column[0] == "ending_stock"
             ]
+            if filters["layout"] == "operasional":
+                columns.insert(1, ("batch_lot", "Identitas Persediaan", "identity"))
             first_row = page.start_index()
 
         for row_number, row in enumerate(report_data, first_row):

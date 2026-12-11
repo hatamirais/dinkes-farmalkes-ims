@@ -1,0 +1,71 @@
+{% load number_format %}
+<div id="rincian-table-scroll" class="ims-table-scroll ims-rincian-scroll" role="region" aria-label="Tabel rincian persediaan" tabindex="0">
+    <table class="ims-table ims-rincian-table" data-layout="{{ layout }}">
+        <colgroup>
+            <col class="ims-rincian-number-col">
+            {% for key, label, kind in columns %}
+                <col class="ims-rincian-col-{{ kind }}{% if key == 'ending_stock' %} ims-rincian-closing-col{% elif key == 'distributed' %} ims-rincian-distribution-col{% endif %}">
+            {% endfor %}
+        </colgroup>
+        <thead>
+            <tr>
+                <th scope="col">No</th>
+                {% for key, label, kind in columns %}
+                <th scope="col" class="ims-rincian-cell-{{ kind }}{% if key == 'ending_stock' %} ims-rincian-closing{% endif %}">{{ label }}</th>
+                {% endfor %}
+            </tr>
+        </thead>
+        {% for category, rows in report_groups %}
+        <tbody>
+            {% if category %}
+                <tr class="ims-table-summary">
+                    <th scope="rowgroup" colspan="{{ column_count }}"><span>{{ category }}</span></th>
+                </tr>
+            {% endif %}
+            {% for row in rows %}
+            <tr class="ims-rincian-record">
+                <td class="ims-rincian-row-number">{{ row.row_number }}</td>
+                {% for kind, value, key in row.cells %}
+                    {% if kind == 'item' %}
+                        <th scope="row" class="ims-rincian-cell-item">
+                            {{ value }}
+                            <span class="ims-rincian-meta">
+                                {{ row.item__kode_barang|default:"—" }}{% if layout == 'operasional' %} · {{ row.item__satuan__name|default:"—" }}{% endif %}
+                            </span>
+                        </th>
+                    {% elif kind == 'identity' %}
+                        <td class="ims-rincian-cell-identity">
+                            <div class="ims-rincian-context-line">
+                                <strong>Batch {{ value|default:"—" }}</strong>
+                                <span>ED {% if row.expiry_date %}<time datetime="{{ row.expiry_date|date:'Y-m-d' }}">{{ row.expiry_date|date:"d/m/Y" }}</time>{% else %}—{% endif %}</span>
+                            </div>
+                            <div class="ims-rincian-meta">
+                                <span class="sr-only">Sumber Dana</span>
+                                {% include "reports/_rincian_code_name.html" with code=row.sumber_dana__code name=row.sumber_dana__name only %}
+                                {% if not applied_query.location %}
+                                    · <span class="sr-only">Lokasi</span>
+                                    {% include "reports/_rincian_code_name.html" with code=row.location__code name=row.location__name only %}
+                                {% endif %}
+                            </div>
+                            <div class="ims-rincian-meta">Dok. {{ row.source_document_number|default:"—" }}</div>
+                        </td>
+                    {% elif kind == 'quantity' %}
+                        <td class="ims-rincian-cell-quantity{% if key == 'ending_stock' %} ims-rincian-closing{% elif not value and key != 'initial_stock' %} ims-rincian-zero{% endif %}">{{ value|floatformat:"0g" }}</td>
+                    {% elif kind == 'price' %}
+                        <td class="ims-rincian-cell-price">{{ value|id_decimal:2 }}</td>
+                    {% elif kind == 'date' %}
+                        <td>{{ value|date:"d/m/Y"|default:"—" }}</td>
+                    {% elif key == 'location_label' %}
+                        <td>{% include "reports/_rincian_code_name.html" with code=row.location__code name=row.location__name only %}</td>
+                    {% elif key == 'sumber_dana__name' %}
+                        <td>{% include "reports/_rincian_code_name.html" with code=row.sumber_dana__code name=row.sumber_dana__name only %}</td>
+                    {% else %}
+                        <td>{{ value|default:"—" }}</td>
+                    {% endif %}
+                {% endfor %}
+            </tr>
+            {% endfor %}
+        </tbody>
+        {% endfor %}
+    </table>
+</div>

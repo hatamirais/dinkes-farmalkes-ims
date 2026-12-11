@@ -32,24 +32,125 @@
   .ims-report .d-print-block, .ims-report .d-print-flex { display: none; }
   .ims-numbering-history .ims-table { min-width: 1180px; }
   .ims-report-index .ims-table { min-width: 1680px; }
-  .ims-report-index .ims-rincian-table[data-layout="operasional"],
-  .ims-report-index .ims-rincian-table[data-layout="audit"] { min-width: 1050px; }
-  .ims-rincian-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr)); gap: 12px; align-items: end; }
-  .ims-rincian-filters .ims-control { width: 100%; }
-  .ims-rincian-search { grid-column: span 2; }
-  #rincian-loading:not(.htmx-request) { display: none; }
-  .ims-rincian-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
-  .ims-rincian-empty { padding: 20px; }
   .ims-rincian-print-criteria { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-bottom: 14px; font-size: 0.875rem; }
   .ims-rincian-print-criteria div { display: flex; gap: 6px; }
   .ims-rincian-print-criteria dt { font-weight: 600; }
   .ims-report-detail-link { color: var(--color-ims-primary); text-decoration: underline; text-underline-offset: 3px; }
   @media screen {
-    #rincian-results .ims-rincian-frozen { position: sticky; left: 0; background: var(--color-ims-surface); }
-    #rincian-results th.ims-rincian-frozen { background: var(--color-ims-surface-muted); }
-    #rincian-results .ims-rincian-frozen::after { content: ""; position: absolute; inset: 0 0 0 auto; border-right: 1px solid var(--color-ims-border); pointer-events: none; }
+    #rincian-workspace { container: rincian / inline-size; display: flex; flex-direction: column; gap: 10px; }
+    #rincian-results, .ims-rincian-table-panel { display: flex; min-height: 0; flex-direction: column; }
+    #rincian-results { gap: 10px; }
+    .ims-rincian-filter-panel { padding: 10px 12px; }
+    .ims-rincian-filters, .ims-rincian-dates, .ims-rincian-advanced { display: grid; gap: 8px 12px; align-items: start; }
+    .ims-rincian-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ims-rincian-dates { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ims-rincian-filters > *, .ims-rincian-dates > *, .ims-rincian-advanced > * { min-width: 0; }
+    #rincian-workspace .ims-label { margin-bottom: 3px; }
+    #rincian-workspace .ims-control, #rincian-workspace .ims-btn { min-height: 34px; padding-block: 5px; }
+    .ims-rincian-filter-panel .ims-control { width: 100%; min-width: 0; }
+    .ims-rincian-secondary { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 6px; }
+    .ims-rincian-secondary summary { width: fit-content; padding: 3px 0; color: var(--color-ims-primary); font-size: var(--text-ims-sm); font-weight: 600; cursor: pointer; }
+    .ims-rincian-secondary summary:focus-visible { outline: 2px solid var(--color-ims-focus); outline-offset: 2px; }
+    .ims-rincian-advanced { grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(28rem, 100%); margin-top: 6px; }
+    #rincian-loading { align-self: flex-start; font-size: var(--text-ims-sm); }
+    #rincian-loading:not(.htmx-request) { display: none; }
+    .ims-rincian-actions, .ims-rincian-summary, .ims-rincian-toolbar, .ims-rincian-context-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+    .ims-rincian-actions { gap: 6px; }
+    .ims-rincian-filters > .ims-rincian-actions { align-self: start; grid-column: 1 / -1; }
+    .ims-rincian-summary { justify-content: space-between; min-width: 0; }
+    .ims-rincian-context { flex: 1 1 30rem; min-width: 0; color: var(--color-ims-muted); font-size: var(--text-ims-sm); overflow-wrap: anywhere; }
+    .ims-rincian-context-line { gap: 2px 12px; }
+    .ims-rincian-context strong { color: var(--color-ims-ink); font-weight: 600; }
+    .ims-rincian-export { position: relative; }
+    .ims-rincian-toolbar, .ims-rincian-footer { flex: none; padding: 7px 10px; }
+    .ims-rincian-toolbar { border-bottom: 1px solid var(--color-ims-border); }
+    .ims-rincian-scroll-actions:not([hidden]) { display: flex; gap: 4px; margin-inline-start: auto; }
+    .ims-rincian-scroll-actions .ims-btn { min-width: 34px; padding-inline: 6px; }
+    .ims-rincian-scroll-actions .ims-btn[aria-disabled="true"] { color: var(--color-ims-muted); background: var(--color-ims-surface-muted); cursor: default; }
+    .ims-rincian-option { display: flex; align-items: center; gap: 6px; }
+    #rincian-workspace .ims-rincian-option .ims-label { margin: 0; }
+    .ims-rincian-option .ims-control { width: auto; max-width: 100%; }
+    .ims-rincian-footer { justify-content: space-between; gap: 6px 12px; }
+    .ims-rincian-footer .ims-page-link { min-height: 32px; padding: 4px 9px; }
+    .ims-rincian-footer .ims-table-pagination__size .ims-control { min-width: 64px; }
+    .ims-rincian-empty { margin: 0; padding: 20px; }
+
+    .ims-rincian-scroll { max-block-size: min(44dvh, 38rem); overflow: auto; background: var(--color-ims-surface); }
+    .ims-rincian-scroll:focus-visible { outline-offset: -2px; }
+    #rincian-results .ims-rincian-table {
+      --rincian-item-width: 8rem;
+      --rincian-identity-width: 12rem;
+      min-width: 98rem;
+      border-collapse: separate;
+      border-spacing: 0;
+      table-layout: fixed;
+      font-size: var(--text-ims-sm);
+      line-height: 1.35;
+    }
+    #rincian-results .ims-rincian-table[data-layout="operasional"] { min-width: 72rem; }
+    #rincian-results .ims-rincian-table[data-layout="audit"] { min-width: 66rem; }
+    .ims-rincian-number-col { width: 2.75rem; }
+    .ims-rincian-col-item { width: var(--rincian-item-width); }
+    .ims-rincian-col-identity { width: var(--rincian-identity-width); }
+    .ims-rincian-col-price { width: 7rem; }
+    .ims-rincian-distribution-col { width: 5.5rem; }
+    .ims-rincian-closing-col { width: 6rem; }
+    #rincian-results .ims-rincian-table th, #rincian-results .ims-rincian-table td { padding: 6px 8px; border-width: 0 1px 1px 0; vertical-align: middle; overflow-wrap: anywhere; }
+    #rincian-results .ims-rincian-table th { white-space: normal; }
+    #rincian-results .ims-rincian-table thead th { position: sticky; top: 0; z-index: 3; background: var(--color-ims-surface-muted); }
+    #rincian-results .ims-rincian-table .ims-rincian-cell-item { position: sticky; left: 0; z-index: 2; font-weight: 600; }
+    .ims-rincian-record { --rincian-row-bg: var(--color-ims-surface); background: var(--rincian-row-bg); }
+    .ims-rincian-record:hover { --rincian-row-bg: var(--color-ims-surface-muted); }
+    #rincian-results .ims-rincian-record th { background: var(--rincian-row-bg); }
+    .ims-rincian-meta { display: block; color: var(--color-ims-muted); font-size: var(--text-ims-xs); font-weight: 400; }
+    .ims-rincian-cell-identity .ims-rincian-context-line { gap: 0 8px; }
+    .ims-rincian-cell-identity strong { font-weight: 600; }
+    .ims-rincian-cell-identity time { white-space: nowrap; }
+    #rincian-results .ims-rincian-table .ims-rincian-cell-quantity,
+    #rincian-results .ims-rincian-table .ims-rincian-cell-price { text-align: right; font-variant-numeric: tabular-nums; }
+    .ims-rincian-row-number { text-align: center; font-variant-numeric: tabular-nums; color: var(--color-ims-muted); }
+    .ims-rincian-zero { color: var(--color-ims-muted); }
+    #rincian-results .ims-rincian-closing { background: var(--color-ims-surface-muted); font-weight: 700; }
+    #rincian-results .ims-table-summary th > span { position: sticky; left: 8px; }
+    #rincian-results .ims-rincian-table thead .ims-rincian-cell-item { z-index: 4; }
+    @container rincian (min-width: 36rem) {
+      .ims-rincian-filters { grid-template-columns: minmax(15rem, auto) minmax(11rem, 1fr) minmax(9rem, .75fr); }
+      .ims-rincian-dates { grid-column: auto; grid-template-columns: repeat(2, minmax(0, 8rem)); }
+    }
+    @container rincian (min-width: 54rem) {
+      .ims-rincian-filters { grid-template-columns: auto minmax(11rem, 1fr) minmax(9.5rem, 14rem) auto; }
+      .ims-rincian-filters > .ims-rincian-actions { grid-column: auto; align-self: end; }
+      #rincian-results .ims-rincian-table { --rincian-item-width: 11.25rem; --rincian-identity-width: 15.5rem; }
+      #rincian-results .ims-rincian-table .ims-rincian-cell-identity { position: sticky; left: var(--rincian-item-width); z-index: 1; }
+      #rincian-results .ims-rincian-record .ims-rincian-cell-identity { background: var(--rincian-row-bg); }
+      #rincian-results .ims-rincian-table .ims-rincian-closing { position: sticky; right: 0; z-index: 2; box-shadow: -1px 0 var(--color-ims-border); }
+      #rincian-results .ims-rincian-table thead .ims-rincian-cell-identity { z-index: 4; }
+      #rincian-results .ims-rincian-table thead .ims-rincian-closing { z-index: 4; }
+    }
+    @media (min-width: 992px) and (min-height: 650px) {
+      /* Allow for the 65px app header and 24px main-content padding at each edge. */
+      #rincian-workspace { max-height: calc(100dvh - 113px); }
+      .ims-rincian-scroll { min-height: min(12rem, 35dvh); max-block-size: none; }
+    }
+    @container rincian (max-width: 27rem) {
+      .ims-rincian-filters { grid-template-columns: minmax(0, 1fr) auto; }
+      .ims-rincian-filters > #div_id_q { grid-column: 1 / -1; }
+      .ims-rincian-filters > .ims-rincian-actions { grid-column: auto; align-self: end; }
+      .ims-rincian-filters .ims-rincian-actions .ims-btn { padding-inline: 8px; }
+      .ims-rincian-filters .ims-rincian-actions .bi { display: none; }
+      .ims-rincian-toolbar { display: grid; grid-template-columns: minmax(6.75rem, 1fr) minmax(0, 1.55fr) auto; column-gap: 6px; }
+      .ims-rincian-scroll-actions { align-self: end; }
+      .ims-rincian-toolbar .ims-rincian-option { display: grid; min-width: 0; gap: 3px; }
+      .ims-rincian-toolbar .ims-control { width: 100%; min-width: 0; }
+      .ims-rincian-toolbar .ims-control, .ims-rincian-filter-panel select { padding-inline: 6px; font-size: var(--text-ims-sm); }
+      .ims-rincian-advanced { grid-template-columns: minmax(0, 1fr); }
+    }
+    @container rincian (max-width: 19rem) {
+      .ims-rincian-filters { grid-template-columns: minmax(0, 1fr); }
+      .ims-rincian-toolbar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+      .ims-rincian-scroll-actions { grid-column: 1 / -1; }
+    }
   }
-  @media (max-width: 639px) { .ims-rincian-search { grid-column: 1 / -1; } }
   .ims-report-pengeluaran .ims-table, .ims-report-pengadaan .ims-table { min-width: 1200px; }
   .ims-report-puskesmas-penerimaan .ims-table { min-width: 1450px; }
   .ims-report-puskesmas-pemakaian .ims-table { min-width: 1080px; }

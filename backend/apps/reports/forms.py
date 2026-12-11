@@ -49,7 +49,7 @@ class RincianReportFilterForm(InventoryReportFilterForm):
     )
     q = forms.CharField(
         label="Pencarian", max_length=255, required=False,
-        widget=forms.SearchInput(attrs={"placeholder": "Nama, kode barang, batch, atau dokumen"}),
+        widget=forms.SearchInput(attrs={"placeholder": "Nama, kode, batch, dokumen"}),
     )
     location = forms.ModelChoiceField(
         label="Lokasi", queryset=Location.objects.order_by("code"),

@@ -370,6 +370,9 @@ class RekapOpeningBalanceReportTests(TestCase):
 		self.assertContains(response, "FILTER-DOC-29")
 		self.assertNotContains(response, "FILTER-DOC-01")
 		self.assertNotContains(response, "FILTER-DOC-OTHER-LOCATION")
+		self.assertContains(response, "01/01/2026")
+		self.assertContains(response, "RO-LOC – Gudang Rekap")
+		self.assertContains(response, "RO-FUND - Dana Rekap")
 
 		fragment = self.client.get(url, {**filters, "page": 2}, headers={
 			"HX-Request": "true", "HX-Target": "section#rincian-results",
@@ -891,7 +894,7 @@ class RekapOpeningBalanceReportTests(TestCase):
 
 		response = self.client.get(
 			reverse("reports:index"),
-			{"start_date": "2026-01-01", "end_date": "2026-12-31", "layout": "lengkap"},
+			{"start_date": "2026-01-01", "end_date": "2026-12-31"},
 		)
 
 		self.assertEqual(response.status_code, 200)
@@ -913,6 +916,10 @@ class RekapOpeningBalanceReportTests(TestCase):
 		)
 		self.assertContains(response, "SALDO-AWAL-SOURCE-A")
 		self.assertContains(response, "SALDO-AWAL-SOURCE-B")
+		self.assertContains(response, "Identitas Persediaan")
+		self.assertContains(response, "Batch RO-BATCH-SOURCE-SPLIT", count=2)
+		self.assertContains(response, '<time datetime="2030-01-01">01/01/2030</time>', html=True)
+		self.assertContains(response, '<time datetime="2031-01-01">01/01/2031</time>', html=True)
 
 		export_response = self.client.get(
 			reverse("reports:index"),
@@ -967,10 +974,10 @@ class RekapOpeningBalanceReportTests(TestCase):
 		response = self.client.get(url, period)
 
 		self.assertEqual(response.status_code, 200)
-		self.assertContains(response, '<th scope="col" class="ims-rincian-frozen">Nama Barang</th>', html=True)
-		self.assertContains(response, '<th scope="col">Stok Akhir</th>', html=True)
-		self.assertContains(response, '<td class="text-end">40.000</td>', html=True)
-		self.assertContains(response, '<td class="text-end font-bold">8</td>', html=True)
+		self.assertContains(response, '<th scope="col" class="ims-rincian-cell-item">Nama Barang</th>', html=True)
+		self.assertContains(response, '<th scope="col" class="ims-rincian-cell-quantity ims-rincian-closing">Stok Akhir</th>', html=True)
+		self.assertContains(response, '<td class="ims-rincian-cell-quantity">40.000</td>', html=True)
+		self.assertContains(response, '<td class="ims-rincian-cell-quantity ims-rincian-closing">8</td>', html=True)
 		self.assertNotContains(response, "40.000,00")
 		self.assertContains(response, "1.000,12")
 		self.assertNotContains(response, "1.000,123456789")
@@ -1244,8 +1251,8 @@ class RekapOpeningBalanceReportTests(TestCase):
 		self.assertEqual(rows["RO-LOC - Gudang Rekap"]["ending_stock"], Decimal("6"))
 		self.assertEqual(rows["RO-LOC-TRANSFER - Gudang Transfer"]["transfer_in"], Decimal("4"))
 		self.assertEqual(rows["RO-LOC-TRANSFER - Gudang Transfer"]["ending_stock"], Decimal("4"))
-		self.assertContains(response, '<th scope="col">Transfer Masuk</th>', html=True)
-		self.assertContains(response, '<th scope="col">Transfer Keluar</th>', html=True)
+		self.assertContains(response, '<th scope="col" class="ims-rincian-cell-quantity">Transfer Masuk</th>', html=True)
+		self.assertContains(response, '<th scope="col" class="ims-rincian-cell-quantity">Transfer Keluar</th>', html=True)
 
 	def test_rekap_next_year_carries_prior_year_ending_balance_without_reimport(self):
 		Transaction.objects.create(

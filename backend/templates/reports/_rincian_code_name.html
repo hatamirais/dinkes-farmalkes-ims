@@ -1,0 +1,1 @@
+{% if code and name and code|lower != name|lower %}{{ code }} – {{ name }}{% else %}{{ name|default:code|default:"—" }}{% endif %}
