@@ -70,6 +70,16 @@ Use the current functional icon vocabulary and the exact repository logo. Icons 
 
 The SBBK reference is a white A4 sheet with a centered document heading, metadata, a dense seven-column ruled table, total row, and two signature blocks. Favor black or dark ink, thin rules, adequate margins, and legible small type. Never print app navigation or decorative chrome. Preserve the actual document data and conditional sections from the Django template.
 
+### Print preview reference
+
+**Rincian Persediaan** is the reference for previewing an existing printable report or document. In Rincian, **Cetak Laporan** opens a dedicated preview in a new tab using the applied report criteria. The reader can inspect the document, select **Cetak** to open the browser print dialog, or use **Kembali ke Rincian** to return to the applied report. [Report action](backend/templates/reports/_rincian_results.html) · [Preview template](backend/templates/reports/index.html)
+
+When auditing a module with an existing print action, check that:
+
+- **The preview is available before printing.** Provide a clearly labeled back link and print button. Use the shared `data-action="print"` hook to open the browser dialog on request. [Print hook](backend/static/js/confirm-actions.js)
+- **The document is easy to check on screen.** Show the institutional heading where required, the document title, the applied period or document identifiers, and the report or document body. For a paginated report, verify that the preview includes all records in the applied report scope. Preserve each module’s existing permissions and document sections. [Rincian report view](backend/apps/reports/views.py)
+- **The printed output is checked separately.** Open the browser print preview and verify that navigation and preview controls are hidden, tables fit the module’s paper size and orientation, and required signature blocks, totals, and document details appear. Check a multi-page example for readable page breaks and repeated table headings where applicable. [Shared print styles](backend/static_src/css/print.css) · [Report print styles](backend/static_src/css/reports.css)
+
 ## Migration boundary
 
 The generated `backend/static/css/app.tailwind.css` styles every IMS desktop, mobile and standalone print surface. `base.html` is a compatibility alias to `base_tailwind.html`. Bootstrap CSS, legacy desktop/mobile CSS, the Tom Select Bootstrap theme, Crispy packages, helpers and settings are removed. Forms render existing bound fields with the project-owned renderer; grouped radio/checkbox controls retain native semantics, field IDs, descriptions and errors. Bootstrap JavaScript, `data-bs-*` and their state bridge remain on desktop; Bootstrap Icons, Flatpickr, native Django Admin styling and CSP remain unchanged. Do not load Bootstrap CSS or introduce Alpine.js.
