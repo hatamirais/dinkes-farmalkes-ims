@@ -271,6 +271,20 @@ def parse_stock_csv_decimal(
     return decimal_value
 
 
+def posted_import_group_errors(groups, model, label=None):
+    """Return one error per import group that already exists on ``model``."""
+    label = label or CSV_COLUMN_NAMES["import_group"]
+    existing = (
+        model.objects.filter(import_group__in=groups)
+        .order_by("import_group")
+        .values_list("import_group", flat=True)
+    )
+    return [
+        f"Baris {groups[group][0][0]}: {label} '{group}' sudah diposting."
+        for group in existing
+    ]
+
+
 def group_stock_import_rows(rows, model):
     groups = defaultdict(list)
     errors = []
@@ -282,22 +296,23 @@ def group_stock_import_rows(rows, model):
                     f"Baris {line}: {CSV_COLUMN_NAMES[key]} wajib diisi, maksimal {max_length} karakter."
                 )
         groups[row["import_group"]].append((line, row))
-    existing = model.objects.filter(import_group__in=groups).values_list("import_group", flat=True)
-    for group in existing:
-        errors.append(f"Baris {groups[group][0][0]}: grup_impor '{group}' sudah diposting.")
+    errors.extend(posted_import_group_errors(groups, model))
     if errors:
         raise ValidationError(errors)
     # Stable document order also gives concurrent imports a consistent lock order.
     return dict(sorted(groups.items()))
 
 
-def check_group_fields(rows, fields):
+def check_group_fields(rows, fields, labels=None):
+    labels = CSV_COLUMN_NAMES if labels is None else labels
     first_row = rows[0][1]
     for line, row in rows[1:]:
         for field in fields:
-            if row[field] and row[field] != first_row[field]:
+            value = row.get(field)
+            if value and value != first_row.get(field):
+                label = labels.get(field, field)
                 raise ValidationError(
-                    f"Baris {line}: {CSV_COLUMN_NAMES[field]} berbeda dalam grup impor yang sama."
+                    f"Baris {line}: {label} berbeda dalam grup impor yang sama."
                 )
 
 
