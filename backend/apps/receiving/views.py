@@ -221,6 +221,7 @@ def _get_original_receiving_stock(receiving, item):
         Stock.objects.select_for_update(of=("self",))
         .select_related("sumber_dana")
         .filter(receiving_ref=receiving, **stock_filters)
+        .order_by("pk")
     )
     if not candidates:
         transaction_layers = list(
@@ -241,6 +242,7 @@ def _get_original_receiving_stock(receiving, item):
                     **stock_filters,
                     sumber_dana_id=funding_id,
                 )
+                .order_by("pk")
             )
 
     stock = _select_single_stock_candidate(receiving, item, candidates)

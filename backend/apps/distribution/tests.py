@@ -1003,9 +1003,11 @@ class DistributionWorkflowTest(SecureClientDefaultsMixin, TestCase):
         self.assertEqual(self.stock.reserved, Decimal("40"))
 
     def test_distribute_insufficient_stock_fails(self):
-        self.stock.quantity = Decimal("10")
-        self.stock.save()
         dist = self._create_distribution(status=Distribution.Status.VERIFIED)
+        # reserved must never exceed physical quantity (database constraint).
+        self.stock.quantity = Decimal("10")
+        self.stock.reserved = Decimal("10")
+        self.stock.save()
         response = self.client.post(
             reverse("distribution:distribution_distribute", args=[dist.pk])
         )

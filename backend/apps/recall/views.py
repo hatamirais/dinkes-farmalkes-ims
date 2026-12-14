@@ -226,8 +226,20 @@ def recall_verify(request, pk):
                 )
                 return redirect("recall:recall_detail", pk=pk)
             recall_items = list(recall.items.select_related("item", "stock"))
+            # Lock every affected stock row in one query ordered by primary key
+            # so concurrent workflows acquire row locks in the same order.
+            locked_stocks = {
+                locked.pk: locked
+                for locked in Stock.objects.select_for_update()
+                .filter(pk__in={recall_item.stock_id for recall_item in recall_items})
+                .order_by("pk")
+            }
             for recall_item in recall_items:
-                stock = Stock.objects.select_for_update().get(pk=recall_item.stock_id)
+                stock = locked_stocks.get(recall_item.stock_id)
+                if stock is None:
+                    raise Stock.DoesNotExist(
+                        f"Batch stok untuk {recall_item.item.nama_barang} tidak ditemukan."
+                    )
 
                 if stock.item_id != recall_item.item_id:
                     raise ValueError(

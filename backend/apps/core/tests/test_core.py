@@ -1,3 +1,4 @@
+from apps.core.tests.ledger import unguarded_ledger
 import json
 from io import BytesIO
 from pathlib import Path
@@ -670,8 +671,8 @@ class DashboardViewTests(TestCase):
             user=actor,
         )
         fixed_now = timezone.now().replace(hour=11, minute=0, second=0, microsecond=0)
-        Transaction.objects.filter(pk=normal_tx.pk).update(created_at=fixed_now)
-        Transaction.objects.filter(pk=transfer_tx.pk).update(
+        unguarded_ledger().filter(pk=normal_tx.pk).update(created_at=fixed_now)
+        unguarded_ledger().filter(pk=transfer_tx.pk).update(
             created_at=fixed_now + timedelta(minutes=1)
         )
 

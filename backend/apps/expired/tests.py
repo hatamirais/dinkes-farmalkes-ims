@@ -3,7 +3,10 @@ from html.parser import HTMLParser
 from pathlib import Path
 from unittest.mock import patch
 
+from apps.core.tests.ledger import unguarded_ledger
 from django.contrib import admin
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 from django.test import RequestFactory, TestCase
 from django.urls import reverse
 from django.utils import timezone
@@ -293,6 +296,25 @@ class ExpiredWorkflowTest(SecureClientDefaultsMixin, TestCase):
         self.assertEqual(txn.transaction_type, Transaction.TransactionType.OUT)
         self.assertEqual(txn.quantity, Decimal("5"))
         self.assertEqual(txn.item, self.item)
+
+    def test_verify_locks_stock_rows_ordered_by_pk(self):
+        expired_doc = self._create_expired(status=Expired.Status.SUBMITTED)
+
+        with CaptureQueriesContext(connection) as queries:
+            response = self.client.post(
+                reverse("expired:expired_verify", args=[expired_doc.pk]),
+                secure=True,
+            )
+
+        self.assertEqual(response.status_code, 302)
+        stock_locks = [
+            q["sql"]
+            for q in queries.captured_queries
+            if 'FROM "stock"' in q["sql"] and "FOR UPDATE" in q["sql"]
+        ]
+        self.assertTrue(stock_locks)
+        for sql in stock_locks:
+            self.assertIn('ORDER BY "stock"."id"', sql)
 
     def test_verify_insufficient_stock_fails(self):
         self.stock.quantity = Decimal("3")
@@ -914,7 +936,7 @@ class ExpiredWorkflowTest(SecureClientDefaultsMixin, TestCase):
             user=self.user,
             notes="Distribusi darurat",
         )
-        Transaction.objects.filter(pk=out_transaction.pk).update(
+        unguarded_ledger().filter(pk=out_transaction.pk).update(
             created_at=timezone.make_aware(timezone.datetime(2026, 3, 15, 8, 0, 0))
         )
 
@@ -1008,7 +1030,7 @@ class ExpiredWorkflowTest(SecureClientDefaultsMixin, TestCase):
             user=self.user,
             notes="Distribusi uji",
         )
-        Transaction.objects.filter(pk=out_transaction.pk).update(
+        unguarded_ledger().filter(pk=out_transaction.pk).update(
             created_at=timezone.make_aware(timezone.datetime(2026, 3, 12, 8, 0, 0))
         )
         expired_doc = self._create_expired(status=Expired.Status.DISPOSED)
