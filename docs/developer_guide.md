@@ -281,6 +281,26 @@ bun run css:check
 
 Kontrak visual ada di root `DESIGN.md`, daftar kelas fondasi di `docs/css-refactoring/DESIGN_SYSTEM.md`, dan status halaman di `docs/css-refactoring/MIGRATION_LEDGER.md`. Pratinjau statis `docs/css-refactoring/foundation-preview.html` dipakai untuk QA komponen; halaman itu bukan bagian dari aplikasi. Bila konten, kontrol, tindakan, atau perilaku UI saat ini bertentangan dengan dokumentasi di luar perubahan visual yang disetujui, tanyakan kepada pengguna sebelum mengubah UI tersebut.
 
+## CI dan Keamanan Rantai Pasok
+
+Workflow GitHub Actions berada di `.github/workflows/`:
+
+| Workflow | Pemicu | Isi |
+| --- | --- | --- |
+| `django-tests.yml` | pull request, push ke `main`, manual | PostgreSQL 16, Python 3.13, `python manage.py check`, `makemigrations --check --dry-run`, lalu seluruh suite (`python manage.py test -t . apps/<app> ... --noinput --parallel`). |
+| `css-check.yml` | perubahan sumber CSS/template | `bun ci` dan `bun run css:check` (Linux dan Windows). |
+| `dependency-audit.yml` | push/PR ke `main` dan `develop`, jadwal mingguan (Senin 03:17 UTC), manual | `pip-audit` untuk `backend/requirements.txt` dan `bun audit` untuk `bun.lock` (Bun 1.3.14). |
+| `release-on-version-change.yml` | perubahan `VERSION` di `main`, manual | Verifikasi versi, tag, dan GitHub Release. Izin `contents: write` hanya untuk job `release`, dan kedua job hanya berjalan di `main` walau dipicu manual dari branch lain. |
+
+Aturan untuk workflow:
+
+- Izin default `contents: read`; berikan izin tulis hanya pada job yang membutuhkannya.
+- Setiap `uses:` pihak ketiga dipin ke SHA commit 40 karakter dengan komentar versi (`# vX.Y.Z`). Untuk memperbarui, resolusikan tag ke SHA (`gh api repos/<owner>/<repo>/git/ref/tags/<tag>`, dereferensi tag beranotasi) dan ganti SHA beserta komentarnya. `.github/dependabot.yml` membuka PR mingguan terkelompok untuk `github-actions`, `pip` (`/backend`), dan `bun` (`/`).
+- `.github/CODEOWNERS` menetapkan pemilik repositori sebagai reviewer default.
+- Branch protection untuk `main` (wajib lolos `django-tests`, `css-check`, `dependency-audit`, dan review CODEOWNERS) diatur oleh admin repositori di pengaturan GitHub; konfigurasinya tidak dapat dikomit.
+
+Menjalankan perintah test CI secara lokal: dari `backend/`, jalankan `python manage.py test -t . $(ls -d apps/*/ | sed 's#/$##') --noinput --parallel` dengan variabel `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=True` (dengan DEBUG mati, `SECURE_SSL_REDIRECT` membuat request test client menjadi 301), dan `DB_*` yang mengarah ke PostgreSQL.
+
 ## Versioning
 
 Rilis 2.0.0 menandai kontrak presentasi Tailwind setelah implementasi migrasi CSS Wave 1–9 digabung. Audit penutupan dan pengecualian penerimaan PWA/perangkat tercatat di [MIGRATION_CLOSEOUT.md](css-refactoring/MIGRATION_CLOSEOUT.md); jangan menandai issue #309 atau pemeriksaan perangkat lulus tanpa bukti.
