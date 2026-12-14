@@ -1,0 +1,5510 @@
+{
+  "meta": {
+    "app": "dinkes-farmalkes-ims",
+    "version": "2.5.0",
+    "commit": "2f66d91",
+    "status": "DRAFT perencanaan; selector adalah saran dan harus diverifikasi pada tampilan nyata",
+    "note": "Data sintetis saja: akun (contoh), domain example.*, IP 203.0.113.0/24. Sistem file tangkap: nama berkas = id + .png. Label kotak 2 sampai 6 per layar.",
+    "viewports": {
+      "desktop": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "mobile": {
+        "name": "mobile",
+        "width": 390,
+        "height": 844,
+        "scale": 2
+      }
+    },
+    "screen_count": 141
+  },
+  "roles": {
+    "ANON": "Tanpa login",
+    "ADMIN": "admin.contoh (Admin)",
+    "KEPALA": "kepala.contoh (Kepala Instalasi)",
+    "ADMIN_UMUM": "adminumum.contoh (Admin Umum)",
+    "GUDANG": "gudang.contoh (Petugas Gudang)",
+    "AUDITOR": "auditor.contoh (Auditor)",
+    "PUSKESMAS": "puskesmas.a.contoh (Operator Puskesmas)"
+  },
+  "data_states": {
+    "alokasi_diajukan": "Alokasi Diajukan bernomor.",
+    "alokasi_disetujui": "Alokasi Disetujui dengan 2 distribusi anak Terverifikasi.",
+    "alokasi_draft": "Alokasi Draft: 3 barang, 2 Puskesmas.",
+    "base": "Data dasar sintetis: 1 akun per jabatan (contoh), 2 Puskesmas contoh (A, B) + 1 Pustu contoh, master barang 12 item contoh, 2 sumber dana, 1 pemasok, 2 lokasi gudang, satuan/kategori/program contoh.",
+    "csv_penerimaan": "Berkas CSV penerimaan sintetis sudah diunggah dan lolos validasi.",
+    "csv_pengguna_diunggah": "Berkas CSV 2 pengguna contoh sudah diunggah, pratinjau tampil.",
+    "delegasi_aktif": "Satu delegasi aktif (Plh.) untuk modul Distribusi pada Petugas Gudang contoh.",
+    "dist_draft": "Distribusi Permintaan Khusus Draft untuk Puskesmas A, 2 baris, stok cukup.",
+    "dist_prepared": "Distribusi Permintaan Khusus berstatus Siap untuk Diajukan dengan batch terpilih.",
+    "dist_selesai": "Distribusi Didistribusikan (stok berkurang) dengan SBBK dapat dicetak.",
+    "dist_submitted": "Distribusi berstatus Diajukan.",
+    "dist_verified": "Distribusi Terverifikasi, stok tercadangkan.",
+    "distribusi_selesai": "Distribusi ke Puskesmas A Didistribusikan dan belum dikonfirmasi.",
+    "expired_diajukan": "Dokumen kedaluwarsa Diajukan.",
+    "expired_draft": "Dokumen kedaluwarsa Draft untuk 2 batch kedaluwarsa contoh.",
+    "expired_verified": "Dokumen kedaluwarsa Terverifikasi.",
+    "items_stok": "Stok pada 2 lokasi, sebagian mendekati kedaluwarsa (90 hari), 1 barang di bawah minimum, transaksi penerimaan sintetis.",
+    "kdl_ada": "Satu dokumen penarikan kedaluwarsa Puskesmas tersimpan.",
+    "lplpo_approved": "LPLPO Siap Distribusi dengan distribusi draft.",
+    "lplpo_diajukan": "LPLPO Diajukan.",
+    "lplpo_draft": "LPLPO Draft bulan berjalan untuk Puskesmas A.",
+    "lplpo_pic_verified": "LPLPO Terverifikasi PIC.",
+    "mutasi_draft": "Satu mutasi lokasi Draft dengan 1 baris.",
+    "opname_berjalan": "Opname IFK Sedang Berjalan dengan baris stok sistem.",
+    "opname_draft": "Opname IFK Draft untuk 1 lokasi.",
+    "opname_pkm_counting": "Opname Puskesmas fase Penghitungan dengan 2 lokasi.",
+    "opname_pkm_ditutup": "Opname Puskesmas ditutup revisi 1.",
+    "opname_pkm_selisih": "Opname Puskesmas Ditutup dengan selisih.",
+    "opname_pkm_tindakan": "Opname Puskesmas dengan 1 permintaan tindakan menunggu keputusan.",
+    "opname_selesai": "Opname IFK Selesai dengan 1 selisih.",
+    "pemakaian_draft": "Dokumen pemakaian bulan berjalan Draft dengan matriks termuat.",
+    "pemakaian_final": "Pemakaian bulan berjalan terfinalisasi.",
+    "penerimaan": "Satu penerimaan Terverifikasi dengan 2 baris dan 1 lampiran contoh.",
+    "pkm_dasar": "Puskesmas contoh A dengan Operator Puskesmas (contoh), Petugas Gudang peninjau berbeda dari penyusun, saldo awal terverifikasi, penerimaan terkonfirmasi.",
+    "pkm_tanpa_saldo": "Puskesmas contoh C tanpa saldo awal terverifikasi.",
+    "recall_diajukan": "Recall Diajukan.",
+    "recall_draft": "Recall Draft untuk 1 barang.",
+    "recall_verified": "Recall Terverifikasi.",
+    "req_diajukan": "Permintaan Barang Puskesmas Diajukan.",
+    "req_disetujui": "Permintaan Disetujui dengan distribusi Draft terbentuk.",
+    "req_draft": "Permintaan Barang Puskesmas Draft.",
+    "saldo_diajukan": "Saldo awal Menunggu verifikasi (dibuat penyusun berbeda dari peninjau).",
+    "saldo_posted": "Saldo awal Diposting.",
+    "saldo_pratinjau": "Pratinjau saldo awal valid (belum diajukan).",
+    "spj_diajukan": "SPJ berstatus Diajukan.",
+    "spj_disetujui": "SPJ Disetujui dengan rencana penerimaan terbuka (2 baris).",
+    "spj_sebagian": "SPJ Disetujui dengan rencana Diterima Sebagian."
+  },
+  "fixture_tokens": {
+    "@alokasi_1": "pk alokasi contoh",
+    "@delegasi_aktif": "pk delegasi aktif contoh",
+    "@dist_khusus": "pk distribusi Permintaan Khusus contoh",
+    "@expired_1": "pk dokumen kedaluwarsa contoh",
+    "@item_1": "pk barang contoh pertama",
+    "@kdl_1": "pk penarikan kedaluwarsa Puskesmas contoh",
+    "@lokasi_1": "location_key lokasi contoh",
+    "@lplpo_1": "pk LPLPO contoh",
+    "@mutasi_draft": "pk mutasi Draft contoh",
+    "@opn_pkm_1": "pk hitungan opname Puskesmas contoh",
+    "@opname_1": "pk opname IFK contoh",
+    "@pemakaian_1": "pk dokumen pemakaian contoh",
+    "@penerimaan_1": "pk penerimaan contoh",
+    "@recall_1": "pk recall contoh",
+    "@rencana_1": "pk rencana penerimaan contoh",
+    "@req_1": "pk permintaan Puskesmas contoh",
+    "@saldo_1": "pk saldo awal contoh",
+    "@spj_1": "pk SPJ contoh",
+    "@tindakan_1": "pk permintaan tindakan opname contoh",
+    "@user_gudang": "pk akun Petugas Gudang contoh"
+  },
+  "screens": [
+    {
+      "id": "UI-001-login",
+      "slug": "login",
+      "url_name": "login",
+      "args": {},
+      "query": {},
+      "role": "ANON",
+      "role_user": "Tanpa login",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "core",
+      "title": "Masuk",
+      "description": "Halaman Masuk dengan kolom Nama Pengguna dan Kata Sandi.",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Kolom Nama Pengguna",
+          "selector": "#id_username"
+        },
+        {
+          "label": "Kolom Kata Sandi",
+          "selector": "#id_password"
+        },
+        {
+          "label": "Tombol tampilkan kata sandi",
+          "selector": "#passwordToggle"
+        },
+        {
+          "label": "Tombol Masuk",
+          "selector": "role=button[name=\"Masuk\"]"
+        }
+      ],
+      "chapters": [
+        "T-GEN-01"
+      ]
+    },
+    {
+      "id": "UI-002-login-gagal",
+      "slug": "login-gagal",
+      "url_name": "login",
+      "args": {},
+      "query": {},
+      "role": "ANON",
+      "role_user": "Tanpa login",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "core",
+      "title": "Masuk (gagal)",
+      "description": "Halaman Masuk setelah satu percobaan dengan kata sandi salah; pesan galat tampil di atas formulir.",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Pesan galat masuk",
+          "selector": ".auth-alert"
+        },
+        {
+          "label": "Tombol Masuk",
+          "selector": "role=button[name=\"Masuk\"]"
+        }
+      ],
+      "chapters": [
+        "T-GEN-01"
+      ]
+    },
+    {
+      "id": "UI-003-akun-terkunci",
+      "slug": "akun-terkunci",
+      "url_name": "login",
+      "args": {},
+      "query": {},
+      "role": "ANON",
+      "role_user": "Tanpa login",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "core",
+      "title": "Akun Terkunci",
+      "description": "Halaman Akun Terkunci setelah 5 percobaan masuk yang gagal (opsional; hanya bila penangkap layar boleh memicu penguncian pada basis data tangkap).",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Keterangan status terkunci",
+          "selector": ".auth-card-lockout"
+        },
+        {
+          "label": "Keterangan durasi",
+          "selector": ".auth-card-lockout"
+        }
+      ],
+      "chapters": [
+        "T-GEN-01"
+      ]
+    },
+    {
+      "id": "UI-004-dasbor-gudang",
+      "slug": "dasbor-gudang",
+      "url_name": "dashboard",
+      "args": {},
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "core",
+      "title": "Dashboard",
+      "description": "Dashboard petugas gudang: transaksi terakhir, aksi cepat, dan stok mendekati kedaluwarsa.",
+      "data_state": [
+        "base",
+        "items_stok"
+      ],
+      "labels": [
+        {
+          "label": "Menu samping",
+          "selector": "#sidebar"
+        },
+        {
+          "label": "Tabel Transaksi Terakhir",
+          "selector": "text=Transaksi Terakhir"
+        },
+        {
+          "label": "Kartu Aksi Cepat",
+          "selector": "text=Aksi Cepat"
+        },
+        {
+          "label": "Lonceng notifikasi",
+          "selector": "[aria-label=\"Notifikasi\"]"
+        },
+        {
+          "label": "Menu pengguna",
+          "selector": ".user-dropdown"
+        }
+      ],
+      "chapters": [
+        "T-GEN-01",
+        "T-GEN-03"
+      ]
+    },
+    {
+      "id": "UI-005-dasbor-puskesmas",
+      "slug": "dasbor-puskesmas",
+      "url_name": "dashboard",
+      "args": {},
+      "query": {},
+      "role": "PUSKESMAS",
+      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "core",
+      "title": "Dashboard Puskesmas",
+      "description": "Dashboard operator Puskesmas: ringkasan LPLPO dan permintaan barang fasilitas sendiri.",
+      "data_state": [
+        "base",
+        "lplpo_draft"
+      ],
+      "labels": [
+        {
+          "label": "Tombol Buat LPLPO",
+          "selector": "role=link[name=\"Buat LPLPO\"]"
+        },
+        {
+          "label": "Tombol Buat Permintaan",
+          "selector": "role=link[name=\"Buat Permintaan\"]"
+        },
+        {
+          "label": "Ringkasan LPLPO Puskesmas",
+          "selector": "text=LPLPO Puskesmas"
+        },
+        {
+          "label": "Ringkasan Permintaan Barang",
+          "selector": "text=Permintaan Barang"
+        }
+      ],
+      "chapters": [
+        "T-GEN-03"
+      ]
+    },
+    {
+      "id": "UI-006-menu-pengguna",
+      "slug": "menu-pengguna",
+      "url_name": "dashboard",
+      "args": {},
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "core",
+      "title": "Menu pengguna",
+      "description": "Menu pengguna terbuka (Jabatan, Ubah Kata Sandi, Keluar).",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Menu pengguna",
+          "selector": ".user-dropdown"
+        },
+        {
+          "label": "Menu Ubah Kata Sandi",
+          "selector": "role=link[name=\"Ubah Kata Sandi\"]"
+        },
+        {
+          "label": "Menu Keluar",
+          "selector": "role=button[name=\"Keluar\"]"
+        }
+      ],
+      "chapters": [
+        "T-GEN-01",
+        "T-GEN-02"
+      ]
+    },
+    {
+      "id": "UI-007-ubah-sandi",
+      "slug": "ubah-sandi",
+      "url_name": "password_change",
+      "args": {},
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "core",
+      "title": "Ubah Kata Sandi",
+      "description": "Formulir ubah kata sandi (tiga kolom).",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Kolom Kata Sandi Lama",
+          "selector": "#id_old_password"
+        },
+        {
+          "label": "Kolom Kata Sandi Baru",
+          "selector": "#id_new_password1"
+        },
+        {
+          "label": "Kolom Konfirmasi Kata Sandi Baru",
+          "selector": "#id_new_password2"
+        },
+        {
+          "label": "Tombol Simpan Kata Sandi Baru",
+          "selector": "role=button[name=\"Simpan Kata Sandi Baru\"]"
+        }
+      ],
+      "chapters": [
+        "T-GEN-02"
+      ]
+    },
+    {
+      "id": "UI-008-ubah-sandi-selesai",
+      "slug": "ubah-sandi-selesai",
+      "url_name": "password_change_done",
+      "args": {},
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "core",
+      "title": "Kata Sandi Berhasil Diubah",
+      "description": "Halaman konfirmasi setelah kata sandi diubah.",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Pesan sukses",
+          "selector": "text=Kata Sandi Berhasil Diubah"
+        },
+        {
+          "label": "Tombol Kembali ke Dashboard",
+          "selector": "role=link[name=\"Kembali ke Dashboard\"]"
+        }
+      ],
+      "chapters": [
+        "T-GEN-02"
+      ]
+    },
+    {
+      "id": "UI-009-pengaturan-umum",
+      "slug": "pengaturan-umum",
+      "url_name": "settings",
+      "args": {},
+      "query": {},
+      "role": "KEPALA",
+      "role_user": "kepala.contoh (Kepala Instalasi)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "core",
+      "title": "Pengaturan Umum",
+      "description": "Formulir identitas sistem: label platform, nama fasilitas, alamat, telepon, judul header, logo.",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Kolom Platform label",
+          "selector": "#id_platform_label"
+        },
+        {
+          "label": "Kolom Facility name",
+          "selector": "#id_facility_name"
+        },
+        {
+          "label": "Kolom Header title",
+          "selector": "#id_header_title"
+        },
+        {
+          "label": "Kolom Logo",
+          "selector": "#id_logo"
+        },
+        {
+          "label": "Tombol Simpan Pengaturan Umum",
+          "selector": "role=button[name=\"Simpan Pengaturan Umum\"]"
+        }
+      ],
+      "chapters": [
+        "T-SET-01"
+      ]
+    },
+    {
+      "id": "UI-010-pengaturan-penomoran",
+      "slug": "pengaturan-penomoran",
+      "url_name": "numbering_settings",
+      "args": {},
+      "query": {},
+      "role": "KEPALA",
+      "role_user": "kepala.contoh (Kepala Instalasi)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "core",
+      "title": "Pengaturan Penomoran",
+      "description": "Daftar aturan penomoran 10 jenis dokumen dengan template, reset urutan, dan minimum digit.",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Baris aturan Penerimaan",
+          "selector": "tr:has-text(\"Penerimaan\")"
+        },
+        {
+          "label": "Kolom Template",
+          "selector": "[name$=\"-template\"]"
+        },
+        {
+          "label": "Pilihan Reset urutan",
+          "selector": "[name$=\"-reset_period\"]"
+        },
+        {
+          "label": "Kolom Minimum digit urutan",
+          "selector": "[name$=\"-padding\"]"
+        },
+        {
+          "label": "Tombol Simpan Pengaturan Penomoran",
+          "selector": "role=button[name=\"Simpan Pengaturan Penomoran\"]"
+        }
+      ],
+      "chapters": [
+        "T-SET-02"
+      ]
+    },
+    {
+      "id": "UI-011-pengguna-daftar",
+      "slug": "pengguna-daftar",
+      "url_name": "users:user_list",
+      "args": {},
+      "query": {},
+      "role": "ADMIN",
+      "role_user": "admin.contoh (Admin)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "users",
+      "title": "Manajemen Pengguna",
+      "description": "Daftar pengguna dengan tombol Export, Import CSV, dan Tambah Pengguna.",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Tombol Tambah Pengguna",
+          "selector": "role=link[name=\"Tambah Pengguna\"]"
+        },
+        {
+          "label": "Tombol Import CSV",
+          "selector": "role=link[name=\"Import CSV\"]"
+        },
+        {
+          "label": "Tombol Export",
+          "selector": "role=link[name=\"Export\"]"
+        },
+        {
+          "label": "Tabel pengguna",
+          "selector": "table"
+        }
+      ],
+      "chapters": [
+        "T-USR-01",
+        "T-USR-02",
+        "T-USR-03"
+      ]
+    },
+    {
+      "id": "UI-012-pengguna-tambah",
+      "slug": "pengguna-tambah",
+      "url_name": "users:user_create",
+      "args": {},
+      "query": {},
+      "role": "ADMIN",
+      "role_user": "admin.contoh (Admin)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "users",
+      "title": "Tambah Pengguna",
+      "description": "Formulir Tambah Pengguna: Info Akun, Profil, Akses Modul, Panduan Jabatan.",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Kolom Nama pengguna",
+          "selector": "#id_username"
+        },
+        {
+          "label": "Pilihan Jabatan",
+          "selector": "#id_role"
+        },
+        {
+          "label": "Pilihan Facility",
+          "selector": "#id_facility"
+        },
+        {
+          "label": "Kolom Password",
+          "selector": "#id_password1"
+        },
+        {
+          "label": "Bagian Akses Modul",
+          "selector": "text=Akses Modul"
+        },
+        {
+          "label": "Tombol Simpan",
+          "selector": "role=button[name=\"Simpan\"]"
+        }
+      ],
+      "chapters": [
+        "T-USR-01"
+      ]
+    },
+    {
+      "id": "UI-013-pengguna-detail",
+      "slug": "pengguna-detail",
+      "url_name": "users:user_detail",
+      "args": {
+        "pk": "@user_gudang"
+      },
+      "query": {},
+      "role": "ADMIN",
+      "role_user": "admin.contoh (Admin)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "users",
+      "title": "Detail Pengguna",
+      "description": "Detail pengguna: profil, akses modul (UAC), riwayat delegasi wewenang.",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Tombol Edit",
+          "selector": "role=link[name=\"Edit\"]"
+        },
+        {
+          "label": "Bagian Akses Modul",
+          "selector": "text=Akses Modul (UAC)"
+        },
+        {
+          "label": "Bagian Riwayat Delegasi Wewenang",
+          "selector": "text=Riwayat Delegasi Wewenang"
+        }
+      ],
+      "chapters": [
+        "T-USR-02"
+      ]
+    },
+    {
+      "id": "UI-014-pengguna-edit",
+      "slug": "pengguna-edit",
+      "url_name": "users:user_update",
+      "args": {
+        "pk": "@user_gudang"
+      },
+      "query": {},
+      "role": "ADMIN",
+      "role_user": "admin.contoh (Admin)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "users",
+      "title": "Ubah Pengguna",
+      "description": "Formulir ubah pengguna dengan tombol Reset Password dan kolom Akses Modul.",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Tombol Reset Password",
+          "selector": "role=button[name=\"Reset Password\"]"
+        },
+        {
+          "label": "Bagian Akses Modul",
+          "selector": "text=Akses Modul"
+        },
+        {
+          "label": "Tombol Reset ke Default",
+          "selector": "role=button[name=\"Reset ke Default\"]"
+        },
+        {
+          "label": "Tombol Simpan",
+          "selector": "role=button[name=\"Simpan\"]"
+        }
+      ],
+      "chapters": [
+        "T-USR-02"
+      ]
+    },
+    {
+      "id": "UI-015-pengguna-reset-sandi",
+      "slug": "pengguna-reset-sandi",
+      "url_name": "users:user_update",
+      "args": {
+        "pk": "@user_gudang"
+      },
+      "query": {},
+      "role": "ADMIN",
+      "role_user": "admin.contoh (Admin)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "users",
+      "title": "Reset Password (dialog)",
+      "description": "Dialog Reset Password dengan kolom Password Baru dan Konfirmasi Password.",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Kolom Password Baru",
+          "selector": "#id_new_password"
+        },
+        {
+          "label": "Kolom Konfirmasi Password",
+          "selector": "#id_confirm_password"
+        },
+        {
+          "label": "Tombol Reset Password",
+          "selector": "role=button[name=\"Reset Password\"]"
+        }
+      ],
+      "chapters": [
+        "T-USR-02"
+      ]
+    },
+    {
+      "id": "UI-016-pengguna-pilih-massal",
+      "slug": "pengguna-pilih-massal",
+      "url_name": "users:user_list",
+      "args": {},
+      "query": {},
+      "role": "ADMIN",
+      "role_user": "admin.contoh (Admin)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "users",
+      "title": "Aksi massal pengguna",
+      "description": "Daftar pengguna dengan beberapa baris dicentang sehingga tombol Aktifkan, Nonaktifkan, Hapus muncul.",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Tombol Aktifkan",
+          "selector": "role=button[name=\"Aktifkan\"]"
+        },
+        {
+          "label": "Tombol Nonaktifkan",
+          "selector": "role=button[name=\"Nonaktifkan\"]"
+        },
+        {
+          "label": "Tombol Hapus",
+          "selector": "role=button[name=\"Hapus\"]"
+        }
+      ],
+      "chapters": [
+        "T-USR-02"
+      ]
+    },
+    {
+      "id": "UI-017-pengguna-import",
+      "slug": "pengguna-import",
+      "url_name": "users:user_import_csv",
+      "args": {},
+      "query": {},
+      "role": "ADMIN",
+      "role_user": "admin.contoh (Admin)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "users",
+      "title": "Import Pengguna CSV",
+      "description": "Halaman Import Pengguna CSV dengan panduan kolom dan kolom unggah.",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Tautan unduh template",
+          "selector": "role=link[name=/template/i]"
+        },
+        {
+          "label": "Kolom unggah file CSV",
+          "selector": "input[type=file]"
+        },
+        {
+          "label": "Tombol Validasi dan Pratinjau",
+          "selector": "role=button[name=\"Validasi dan Pratinjau\"]"
+        }
+      ],
+      "chapters": [
+        "T-USR-03"
+      ]
+    },
+    {
+      "id": "UI-018-pengguna-import-pratinjau",
+      "slug": "pengguna-import-pratinjau",
+      "url_name": "users:user_import_csv",
+      "args": {},
+      "query": {},
+      "role": "ADMIN",
+      "role_user": "admin.contoh (Admin)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "users",
+      "title": "Pratinjau import pengguna",
+      "description": "Pratinjau 2 pengguna contoh dengan tombol Konfirmasi Import dan Batalkan Import.",
+      "data_state": [
+        "base",
+        "csv_pengguna_diunggah"
+      ],
+      "labels": [
+        {
+          "label": "Judul pratinjau",
+          "selector": "text=/Pratinjau: \\d+ pengguna/"
+        },
+        {
+          "label": "Tombol Konfirmasi Import",
+          "selector": "role=button[name=\"Konfirmasi Import\"]"
+        },
+        {
+          "label": "Tombol Batalkan Import",
+          "selector": "role=button[name=\"Batalkan Import\"]"
+        }
+      ],
+      "chapters": [
+        "T-USR-03"
+      ]
+    },
+    {
+      "id": "UI-019-delegasi-daftar",
+      "slug": "delegasi-daftar",
+      "url_name": "users:authority_delegation_list",
+      "args": {},
+      "query": {},
+      "role": "KEPALA",
+      "role_user": "kepala.contoh (Kepala Instalasi)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "users",
+      "title": "Delegasi Wewenang",
+      "description": "Daftar delegasi wewenang (aktif, terjadwal, berakhir, dicabut).",
+      "data_state": [
+        "base",
+        "delegasi_aktif"
+      ],
+      "labels": [
+        {
+          "label": "Tombol Buat Delegasi",
+          "selector": "role=link[name=\"Buat Delegasi\"]"
+        },
+        {
+          "label": "Tombol Cabut",
+          "selector": "role=link[name=\"Cabut\"]"
+        },
+        {
+          "label": "Tabel delegasi",
+          "selector": "table"
+        }
+      ],
+      "chapters": [
+        "T-USR-04",
+        "T-USR-05"
+      ]
+    },
+    {
+      "id": "UI-020-delegasi-buat",
+      "slug": "delegasi-buat",
+      "url_name": "users:authority_delegation_create",
+      "args": {},
+      "query": {},
+      "role": "KEPALA",
+      "role_user": "kepala.contoh (Kepala Instalasi)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "users",
+      "title": "Buat Delegasi Wewenang",
+      "description": "Formulir Penugasan Plh. Kepala Instalasi: Pelaksana Harian, Modul, Durasi, Mulai Berlaku, Berakhir, Alasan.",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Pilihan Pelaksana Harian",
+          "selector": "#id_delegate"
+        },
+        {
+          "label": "Pilihan Modul yang Didelegasikan",
+          "selector": "[name=\"modules\"]"
+        },
+        {
+          "label": "Pilihan Durasi",
+          "selector": "[name=\"duration_mode\"]"
+        },
+        {
+          "label": "Kolom Mulai Berlaku",
+          "selector": "#id_starts_at"
+        },
+        {
+          "label": "Kolom Alasan",
+          "selector": "#id_reason"
+        },
+        {
+          "label": "Tombol Simpan Delegasi",
+          "selector": "role=button[name=\"Simpan Delegasi\"]"
+        }
+      ],
+      "chapters": [
+        "T-USR-04"
+      ]
+    },
+    {
+      "id": "UI-021-delegasi-cabut",
+      "slug": "delegasi-cabut",
+      "url_name": "users:authority_delegation_revoke",
+      "args": {
+        "pk": "@delegasi_aktif"
+      },
+      "query": {},
+      "role": "KEPALA",
+      "role_user": "kepala.contoh (Kepala Instalasi)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "users",
+      "title": "Cabut Delegasi Wewenang",
+      "description": "Konfirmasi pencabutan delegasi dengan kolom Alasan Pencabutan.",
+      "data_state": [
+        "base",
+        "delegasi_aktif"
+      ],
+      "labels": [
+        {
+          "label": "Kolom Alasan Pencabutan",
+          "selector": "#id_revocation_reason"
+        },
+        {
+          "label": "Tombol Cabut Delegasi",
+          "selector": "role=button[name=\"Cabut Delegasi\"]"
+        }
+      ],
+      "chapters": [
+        "T-USR-05"
+      ]
+    },
+    {
+      "id": "UI-022-barang-daftar",
+      "slug": "barang-daftar",
+      "url_name": "items:item_list",
+      "args": {},
+      "query": {},
+      "role": "ADMIN",
+      "role_user": "admin.contoh (Admin)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "items",
+      "title": "Daftar Barang",
+      "description": "Daftar master barang dengan pencarian, filter, Export, dan tombol tambah.",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Tombol Tambah Barang",
+          "selector": "role=link[name=\"Tambah Barang\"]"
+        },
+        {
+          "label": "Tombol Export",
+          "selector": "role=button[name=\"Export\"]"
+        },
+        {
+          "label": "Kolom pencarian",
+          "selector": "input[name=q]"
+        },
+        {
+          "label": "Tabel barang",
+          "selector": "table"
+        }
+      ],
+      "chapters": [
+        "T-ITM-01",
+        "T-ITM-02",
+        "T-ITM-03"
+      ]
+    },
+    {
+      "id": "UI-023-barang-tambah",
+      "slug": "barang-tambah",
+      "url_name": "items:item_create",
+      "args": {},
+      "query": {},
+      "role": "ADMIN",
+      "role_user": "admin.contoh (Admin)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "items",
+      "title": "Tambah Barang",
+      "description": "Formulir barang baru: Nama barang, Satuan, Kategori, Program, Terapi Obat, Minimum stock, dst.",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Kolom Nama barang",
+          "selector": "#id_nama_barang"
+        },
+        {
+          "label": "Pilihan Satuan",
+          "selector": "#id_satuan"
+        },
+        {
+          "label": "Pilihan Kategori",
+          "selector": "#id_kategori"
+        },
+        {
+          "label": "Kolom Minimum stock",
+          "selector": "#id_minimum_stock"
+        },
+        {
+          "label": "Tombol Simpan",
+          "selector": "role=button[name=\"Simpan\"]"
+        }
+      ],
+      "chapters": [
+        "T-ITM-02"
+      ]
+    },
+    {
+      "id": "UI-024-barang-edit",
+      "slug": "barang-edit",
+      "url_name": "items:item_update",
+      "args": {
+        "pk": "@item_1"
+      },
+      "query": {},
+      "role": "ADMIN",
+      "role_user": "admin.contoh (Admin)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "items",
+      "title": "Ubah Barang",
+      "description": "Formulir ubah barang yang sama dengan tambah, terisi data.",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Kolom Nama barang",
+          "selector": "#id_nama_barang"
+        },
+        {
+          "label": "Tombol Simpan",
+          "selector": "role=button[name=\"Simpan\"]"
+        }
+      ],
+      "chapters": [
+        "T-ITM-03"
+      ]
+    },
+    {
+      "id": "UI-025-barang-hapus",
+      "slug": "barang-hapus",
+      "url_name": "items:item_delete",
+      "args": {
+        "pk": "@item_1"
+      },
+      "query": {},
+      "role": "ADMIN",
+      "role_user": "admin.contoh (Admin)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "items",
+      "title": "Nonaktifkan Barang",
+      "description": "Halaman konfirmasi hapus (nonaktifkan) barang.",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Pertanyaan konfirmasi",
+          "selector": "text=Hapus"
+        },
+        {
+          "label": "Tombol Hapus",
+          "selector": "role=button[name=\"Hapus\"]"
+        }
+      ],
+      "chapters": [
+        "T-ITM-03"
+      ]
+    },
+    {
+      "id": "UI-026-barang-auditor",
+      "slug": "barang-auditor",
+      "url_name": "items:item_list",
+      "args": {},
+      "query": {},
+      "role": "AUDITOR",
+      "role_user": "auditor.contoh (Auditor)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "items",
+      "title": "Daftar Barang (Auditor)",
+      "description": "Daftar barang tanpa tombol tambah, ubah, hapus.",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Tabel barang",
+          "selector": "table"
+        },
+        {
+          "label": "Kolom pencarian",
+          "selector": "input[name=q]"
+        }
+      ],
+      "chapters": [
+        "T-ITM-01"
+      ]
+    },
+    {
+      "id": "UI-027-stok-daftar",
+      "slug": "stok-daftar",
+      "url_name": "stock:stock_list",
+      "args": {},
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "stock",
+      "title": "Daftar Stok",
+      "description": "Daftar stok per barang, lokasi, batch dengan filter dan Export CSV.",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Kolom pencarian",
+          "selector": "input[name=q]"
+        },
+        {
+          "label": "Filter lokasi",
+          "selector": "select[name=location]"
+        },
+        {
+          "label": "Tabel stok",
+          "selector": "table"
+        },
+        {
+          "label": "Tombol Export CSV",
+          "selector": "role=button[name=\"Export CSV\"]"
+        }
+      ],
+      "chapters": [
+        "T-STK-01"
+      ]
+    },
+    {
+      "id": "UI-028-kartu-stok-pilih",
+      "slug": "kartu-stok-pilih",
+      "url_name": "stock:stock_card_select",
+      "args": {},
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "stock",
+      "title": "Kartu Stok (pilih barang)",
+      "description": "Halaman pilih barang untuk melihat kartu stok.",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Kolom cari barang",
+          "selector": "input[type=search]"
+        },
+        {
+          "label": "Daftar barang",
+          "selector": "table"
+        }
+      ],
+      "chapters": [
+        "T-STK-02"
+      ]
+    },
+    {
+      "id": "UI-029-kartu-stok-detail",
+      "slug": "kartu-stok-detail",
+      "url_name": "stock:stock_card_detail",
+      "args": {
+        "item_id": "@item_1"
+      },
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "stock",
+      "title": "Kartu Stok (rincian)",
+      "description": "Kartu stok satu barang: saldo awal, mutasi masuk/keluar, saldo.",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Judul barang",
+          "selector": "h1"
+        },
+        {
+          "label": "Tabel mutasi",
+          "selector": "table"
+        },
+        {
+          "label": "Tombol Cetak",
+          "selector": "role=link[name=\"Cetak\"]"
+        }
+      ],
+      "chapters": [
+        "T-STK-02"
+      ]
+    },
+    {
+      "id": "UI-030-log-transaksi",
+      "slug": "log-transaksi",
+      "url_name": "stock:transaction_list",
+      "args": {},
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "stock",
+      "title": "Log Transaksi",
+      "description": "Daftar transaksi stok (Kartu Stok) dengan filter jenis, tanggal, dan barang.",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Filter jenis transaksi",
+          "selector": "select[name=transaction_type]"
+        },
+        {
+          "label": "Filter tanggal",
+          "selector": "input[name=date_from]"
+        },
+        {
+          "label": "Tabel transaksi",
+          "selector": "table"
+        }
+      ],
+      "chapters": [
+        "T-STK-03"
+      ]
+    },
+    {
+      "id": "UI-031-mutasi-daftar",
+      "slug": "mutasi-daftar",
+      "url_name": "stock:transfer_list",
+      "args": {},
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "stock",
+      "title": "Daftar Mutasi Lokasi",
+      "description": "Daftar mutasi lokasi dengan status Draft/Selesai.",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Tombol Buat Mutasi",
+          "selector": "role=link[name=\"Buat Mutasi\"]"
+        },
+        {
+          "label": "Tabel mutasi",
+          "selector": "table"
+        }
+      ],
+      "chapters": [
+        "T-STK-04"
+      ]
+    },
+    {
+      "id": "UI-032-mutasi-buat",
+      "slug": "mutasi-buat",
+      "url_name": "stock:transfer_create",
+      "args": {},
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "stock",
+      "title": "Buat Mutasi Lokasi",
+      "description": "Formulir mutasi: lokasi asal, lokasi tujuan, tanggal, catatan, baris barang/batch/jumlah.",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Pilihan lokasi asal",
+          "selector": "#id_source_location"
+        },
+        {
+          "label": "Pilihan lokasi tujuan",
+          "selector": "#id_destination_location"
+        },
+        {
+          "label": "Baris barang",
+          "selector": "#transfer-items"
+        },
+        {
+          "label": "Tombol Simpan Draft",
+          "selector": "role=button[name=\"Simpan Draft\"]"
+        }
+      ],
+      "chapters": [
+        "T-STK-04"
+      ]
+    },
+    {
+      "id": "UI-033-mutasi-detail",
+      "slug": "mutasi-detail",
+      "url_name": "stock:transfer_detail",
+      "args": {
+        "transfer_id": "@mutasi_draft"
+      },
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "stock",
+      "title": "Detail Mutasi Lokasi (Draft)",
+      "description": "Detail mutasi draft dengan tombol Selesaikan Mutasi.",
+      "data_state": [
+        "items_stok",
+        "mutasi_draft"
+      ],
+      "labels": [
+        {
+          "label": "Tombol Selesaikan Mutasi",
+          "selector": "role=button[name=\"Selesaikan Mutasi\"]"
+        },
+        {
+          "label": "Tabel barang mutasi",
+          "selector": "table"
+        }
+      ],
+      "chapters": [
+        "T-STK-04"
+      ]
+    },
+    {
+      "id": "UI-034-stok-puskesmas-ifk",
+      "slug": "stok-puskesmas-ifk",
+      "url_name": "stock:puskesmas_stock",
+      "args": {},
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "stock",
+      "title": "Stok Puskesmas (tampilan Instalasi)",
+      "description": "Tampilan stok Puskesmas bagi petugas Instalasi (hanya baca).",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Filter Puskesmas",
+          "selector": "select[name=facility]"
+        },
+        {
+          "label": "Tabel stok",
+          "selector": "table"
+        }
+      ],
+      "chapters": [
+        "T-STK-05"
+      ]
+    },
+    {
+      "id": "UI-035-admin-saldo-awal",
+      "slug": "admin-saldo-awal",
+      "url_name": "admin:stock_opening_balance_import_csv",
+      "args": {},
+      "query": {},
+      "role": "ADMIN",
+      "role_user": "admin.contoh (Admin)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "stock",
+      "title": "Import Saldo Awal Stok (Admin Django)",
+      "description": "Halaman admin untuk import CSV saldo awal gudang IFK, dengan tabel format kolom.",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Format CSV",
+          "selector": "text=Format CSV"
+        },
+        {
+          "label": "Kolom unggah",
+          "selector": "input[type=file]"
+        }
+      ],
+      "chapters": [
+        "T-STK-06"
+      ]
+    },
+    {
+      "id": "UI-036-terima-daftar",
+      "slug": "terima-daftar",
+      "url_name": "receiving:receiving_list",
+      "args": {},
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "receiving",
+      "title": "Penerimaan Barang",
+      "description": "Daftar penerimaan dengan tombol Buat Penerimaan dan Import Penerimaan (bila berhak).",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Tombol Buat Penerimaan",
+          "selector": "role=link[name=\"Buat Penerimaan\"]"
+        },
+        {
+          "label": "Filter tipe",
+          "selector": "select[name=type]"
+        },
+        {
+          "label": "Tabel penerimaan",
+          "selector": "table"
+        }
+      ],
+      "chapters": [
+        "T-RCV-01",
+        "T-RCV-03"
+      ]
+    },
+    {
+      "id": "UI-037-terima-buat",
+      "slug": "terima-buat",
+      "url_name": "receiving:receiving_create",
+      "args": {},
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "receiving",
+      "title": "Buat Penerimaan",
+      "description": "Formulir penerimaan: tanggal, tipe, supplier, sumber dana, nomor dokumen, lampiran, baris barang.",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Kolom tanggal penerimaan",
+          "selector": "#id_receiving_date"
+        },
+        {
+          "label": "Pilihan tipe penerimaan",
+          "selector": "#id_receiving_type"
+        },
+        {
+          "label": "Pilihan sumber dana",
+          "selector": "#id_sumber_dana"
+        },
+        {
+          "label": "Tabel baris barang",
+          "selector": "#items-table"
+        },
+        {
+          "label": "Tombol Simpan",
+          "selector": "role=button[name=\"Simpan\"]"
+        }
+      ],
+      "chapters": [
+        "T-RCV-01"
+      ]
+    },
+    {
+      "id": "UI-038-terima-detail",
+      "slug": "terima-detail",
+      "url_name": "receiving:receiving_detail",
+      "args": {
+        "pk": "@penerimaan_1"
+      },
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "receiving",
+      "title": "Detail Penerimaan",
+      "description": "Detail penerimaan terverifikasi dengan baris barang, lampiran, dan tombol Edit/Batalkan.",
+      "data_state": [
+        "items_stok",
+        "penerimaan"
+      ],
+      "labels": [
+        {
+          "label": "Nomor dokumen",
+          "selector": "h1"
+        },
+        {
+          "label": "Tabel barang",
+          "selector": "table"
+        },
+        {
+          "label": "Tombol Edit",
+          "selector": "role=link[name=\"Edit\"]"
+        }
+      ],
+      "chapters": [
+        "T-RCV-01",
+        "T-RCV-02"
+      ]
+    },
+    {
+      "id": "UI-039-terima-impor",
+      "slug": "terima-impor",
+      "url_name": "receiving:import_csv",
+      "args": {},
+      "query": {},
+      "role": "KEPALA",
+      "role_user": "kepala.contoh (Kepala Instalasi)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "receiving",
+      "title": "Import Penerimaan CSV",
+      "description": "Halaman impor penerimaan: panduan, unduh templat, unggah, alasan.",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Tautan template CSV",
+          "selector": "role=link[name=\"Unduh template CSV\"]"
+        },
+        {
+          "label": "Kolom unggah",
+          "selector": "input[type=file]"
+        },
+        {
+          "label": "Kolom Alasan",
+          "selector": "textarea"
+        },
+        {
+          "label": "Tombol Validasi dan Pratinjau",
+          "selector": "role=button[name=\"Validasi dan Pratinjau\"]"
+        }
+      ],
+      "chapters": [
+        "T-RCV-03"
+      ]
+    },
+    {
+      "id": "UI-040-terima-impor-pratinjau",
+      "slug": "terima-impor-pratinjau",
+      "url_name": "receiving:import_csv",
+      "args": {},
+      "query": {},
+      "role": "KEPALA",
+      "role_user": "kepala.contoh (Kepala Instalasi)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "receiving",
+      "title": "Pratinjau Import Penerimaan",
+      "description": "Pratinjau valid dengan tombol Konfirmasi dan Posting Stok.",
+      "data_state": [
+        "items_stok",
+        "csv_penerimaan"
+      ],
+      "labels": [
+        {
+          "label": "Tombol Konfirmasi dan Posting Stok",
+          "selector": "role=button[name=\"Konfirmasi dan Posting Stok\"]"
+        },
+        {
+          "label": "Tabel pratinjau",
+          "selector": "table"
+        }
+      ],
+      "chapters": [
+        "T-RCV-03"
+      ]
+    },
+    {
+      "id": "UI-041-rencana-daftar",
+      "slug": "rencana-daftar",
+      "url_name": "receiving:receiving_plan_list",
+      "args": {},
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "receiving",
+      "title": "Rencana Penerimaan",
+      "description": "Daftar rencana penerimaan dari SPJ disetujui.",
+      "data_state": [
+        "items_stok",
+        "spj_disetujui"
+      ],
+      "labels": [
+        {
+          "label": "Tabel rencana",
+          "selector": "table"
+        },
+        {
+          "label": "Kolom Status",
+          "selector": "th:has-text(\"Status\")"
+        }
+      ],
+      "chapters": [
+        "T-RCV-04"
+      ]
+    },
+    {
+      "id": "UI-042-rencana-detail",
+      "slug": "rencana-detail",
+      "url_name": "receiving:receiving_plan_detail",
+      "args": {
+        "pk": "@rencana_1"
+      },
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "receiving",
+      "title": "Detail Rencana Penerimaan",
+      "description": "Detail rencana dengan tombol Terima Barang dan Tutup Sisa.",
+      "data_state": [
+        "items_stok",
+        "spj_disetujui"
+      ],
+      "labels": [
+        {
+          "label": "Tombol Terima Barang",
+          "selector": "role=button[name=\"Terima Barang\"]"
+        },
+        {
+          "label": "Tombol Tutup Sisa",
+          "selector": "role=link[name=\"Tutup Sisa\"]"
+        },
+        {
+          "label": "Tabel item pesanan",
+          "selector": "table"
+        }
+      ],
+      "chapters": [
+        "T-RCV-04",
+        "T-RCV-05"
+      ]
+    },
+    {
+      "id": "UI-043-rencana-terima",
+      "slug": "rencana-terima",
+      "url_name": "receiving:receiving_plan_receive",
+      "args": {
+        "pk": "@rencana_1"
+      },
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "receiving",
+      "title": "Terima Barang dari Rencana",
+      "description": "Formulir penerimaan dari rencana: Kuantitas Diterima, Batch/Lot, Tanggal Kedaluwarsa, Harga Satuan, Lokasi.",
+      "data_state": [
+        "items_stok",
+        "spj_disetujui"
+      ],
+      "labels": [
+        {
+          "label": "Kolom Sisa Rencana",
+          "selector": "[name$=planned_quantity]"
+        },
+        {
+          "label": "Kolom Kuantitas Diterima",
+          "selector": "[name$=-quantity]"
+        },
+        {
+          "label": "Kolom Batch/Lot",
+          "selector": "[name$=batch_lot]"
+        },
+        {
+          "label": "Kolom Tanggal Kedaluwarsa",
+          "selector": "[name$=expiry_date]"
+        },
+        {
+          "label": "Tombol Simpan Penerimaan",
+          "selector": "role=button[name=\"Simpan Penerimaan\"]"
+        }
+      ],
+      "chapters": [
+        "T-RCV-04"
+      ]
+    },
+    {
+      "id": "UI-044-rencana-tutup-sisa",
+      "slug": "rencana-tutup-sisa",
+      "url_name": "receiving:receiving_plan_close_items",
+      "args": {
+        "pk": "@rencana_1"
+      },
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "receiving",
+      "title": "Tutup Sisa Rencana",
+      "description": "Formulir tutup sisa per baris dengan Alasan Pembatalan.",
+      "data_state": [
+        "items_stok",
+        "spj_sebagian"
+      ],
+      "labels": [
+        {
+          "label": "Kolom Sisa",
+          "selector": "table"
+        },
+        {
+          "label": "Kolom Alasan Pembatalan",
+          "selector": "[name$=cancel_reason]"
+        },
+        {
+          "label": "Tombol Simpan",
+          "selector": "role=button[name=\"Simpan\"]"
+        }
+      ],
+      "chapters": [
+        "T-RCV-05"
+      ]
+    },
+    {
+      "id": "UI-045-spj-daftar",
+      "slug": "spj-daftar",
+      "url_name": "procurement:contract_list",
+      "args": {},
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "procurement",
+      "title": "SPJ / Pengadaan",
+      "description": "Daftar SPJ / pengadaan dengan status.",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Tombol Buat SPJ",
+          "selector": "role=link[name=\"Buat SPJ\"]"
+        },
+        {
+          "label": "Tabel SPJ",
+          "selector": "table"
+        }
+      ],
+      "chapters": [
+        "T-SPJ-01"
+      ]
+    },
+    {
+      "id": "UI-046-spj-buat",
+      "slug": "spj-buat",
+      "url_name": "procurement:contract_create",
+      "args": {},
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "procurement",
+      "title": "Buat SPJ",
+      "description": "Formulir SPJ: tanggal, supplier, sumber dana, nomor dokumen eksternal, baris barang.",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Pilihan supplier",
+          "selector": "#id_supplier"
+        },
+        {
+          "label": "Pilihan sumber dana",
+          "selector": "#id_sumber_dana"
+        },
+        {
+          "label": "Nomor Dokumen Eksternal",
+          "selector": "#id_external_document_number"
+        },
+        {
+          "label": "Baris barang",
+          "selector": "table"
+        },
+        {
+          "label": "Tombol Simpan",
+          "selector": "role=button[name=\"Simpan\"]"
+        }
+      ],
+      "chapters": [
+        "T-SPJ-01"
+      ]
+    },
+    {
+      "id": "UI-047-spj-detail",
+      "slug": "spj-detail",
+      "url_name": "procurement:contract_detail",
+      "args": {
+        "pk": "@spj_1"
+      },
+      "query": {},
+      "role": "KEPALA",
+      "role_user": "kepala.contoh (Kepala Instalasi)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "procurement",
+      "title": "Detail SPJ (diajukan)",
+      "description": "Detail SPJ berstatus Diajukan dengan tombol Setujui.",
+      "data_state": [
+        "items_stok",
+        "spj_diajukan"
+      ],
+      "labels": [
+        {
+          "label": "Tombol Setujui",
+          "selector": "role=button[name=\"Setujui\"]"
+        },
+        {
+          "label": "Tabel barang",
+          "selector": "table"
+        }
+      ],
+      "chapters": [
+        "T-SPJ-02"
+      ]
+    },
+    {
+      "id": "UI-048-spj-amandemen",
+      "slug": "spj-amandemen",
+      "url_name": "procurement:amendment_create",
+      "args": {
+        "pk": "@spj_1"
+      },
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "procurement",
+      "title": "Buat Amandemen SPJ",
+      "description": "Formulir amandemen SPJ disetujui.",
+      "data_state": [
+        "items_stok",
+        "spj_disetujui"
+      ],
+      "labels": [
+        {
+          "label": "Alasan amandemen",
+          "selector": "textarea"
+        },
+        {
+          "label": "Baris barang",
+          "selector": "table"
+        },
+        {
+          "label": "Tombol Simpan",
+          "selector": "role=button[name=\"Simpan\"]"
+        }
+      ],
+      "chapters": [
+        "T-SPJ-03"
+      ]
+    },
+    {
+      "id": "UI-049-dist-daftar",
+      "slug": "dist-daftar",
+      "url_name": "distribution:distribution_list",
+      "args": {},
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "distribution",
+      "title": "Riwayat Distribusi",
+      "description": "Daftar distribusi semua tipe dengan filter status dan tanggal.",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Tombol Buat Distribusi",
+          "selector": "role=link[name=\"Buat Distribusi\"]"
+        },
+        {
+          "label": "Filter Distribusi dari",
+          "selector": "[name=date_from]"
+        },
+        {
+          "label": "Tabel distribusi",
+          "selector": "table"
+        }
+      ],
+      "chapters": [
+        "T-DST-02"
+      ]
+    },
+    {
+      "id": "UI-050-dist-khusus-daftar",
+      "slug": "dist-khusus-daftar",
+      "url_name": "distribution:special_request_list",
+      "args": {},
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "distribution",
+      "title": "Permintaan Khusus",
+      "description": "Daftar distribusi tipe Permintaan Khusus.",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Tombol Buat Permintaan Khusus",
+          "selector": "role=link[name=\"Buat Permintaan Khusus\"]"
+        },
+        {
+          "label": "Tabel permintaan khusus",
+          "selector": "table"
+        }
+      ],
+      "chapters": [
+        "T-DST-01"
+      ]
+    },
+    {
+      "id": "UI-051-dist-khusus-buat",
+      "slug": "dist-khusus-buat",
+      "url_name": "distribution:special_request_create",
+      "args": {},
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "distribution",
+      "title": "Buat Permintaan Khusus",
+      "description": "Formulir distribusi: tanggal, fasilitas tujuan, petugas, catatan, baris barang dan batch.",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Pilihan Fasilitas tujuan",
+          "selector": "#id_facility"
+        },
+        {
+          "label": "Pilihan Petugas",
+          "selector": "[name=staff]"
+        },
+        {
+          "label": "Tabel baris barang",
+          "selector": "table"
+        },
+        {
+          "label": "Tombol Simpan",
+          "selector": "role=button[name=\"Simpan\"]"
+        }
+      ],
+      "chapters": [
+        "T-DST-01"
+      ]
+    },
+    {
+      "id": "UI-052-dist-detail-draft",
+      "slug": "dist-detail-draft",
+      "url_name": "distribution:distribution_detail",
+      "args": {
+        "pk": "@dist_khusus"
+      },
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "distribution",
+      "title": "Detail Distribusi (Draft)",
+      "description": "Detail distribusi Draft dengan tombol Siap untuk Diajukan.",
+      "data_state": [
+        "items_stok",
+        "dist_draft"
+      ],
+      "labels": [
+        {
+          "label": "Tombol Siap untuk Diajukan",
+          "selector": "role=button[name=\"Siap untuk Diajukan\"]"
+        },
+        {
+          "label": "Tombol Edit",
+          "selector": "role=link[name=\"Edit\"]"
+        },
+        {
+          "label": "Tabel barang",
+          "selector": "table"
+        }
+      ],
+      "chapters": [
+        "T-DST-02"
+      ]
+    },
+    {
+      "id": "UI-053-dist-detail-prepared",
+      "slug": "dist-detail-prepared",
+      "url_name": "distribution:distribution_detail",
+      "args": {
+        "pk": "@dist_khusus"
+      },
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "distribution",
+      "title": "Detail Distribusi (Siap diajukan)",
+      "description": "Detail distribusi PREPARED dengan tombol Ajukan ke Kepala.",
+      "data_state": [
+        "items_stok",
+        "dist_prepared"
+      ],
+      "labels": [
+        {
+          "label": "Tombol Ajukan ke Kepala",
+          "selector": "role=button[name=\"Ajukan ke Kepala\"]"
+        },
+        {
+          "label": "Kolom status",
+          "selector": "text=Status"
+        }
+      ],
+      "chapters": [
+        "T-DST-02",
+        "T-DST-05"
+      ]
+    },
+    {
+      "id": "UI-054-dist-detail-diajukan",
+      "slug": "dist-detail-diajukan",
+      "url_name": "distribution:distribution_detail",
+      "args": {
+        "pk": "@dist_khusus"
+      },
+      "query": {},
+      "role": "KEPALA",
+      "role_user": "kepala.contoh (Kepala Instalasi)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "distribution",
+      "title": "Detail Distribusi (Diajukan)",
+      "description": "Detail distribusi Diajukan dengan tombol Setujui dan Kembalikan ke Petugas.",
+      "data_state": [
+        "items_stok",
+        "dist_submitted"
+      ],
+      "labels": [
+        {
+          "label": "Tombol Setujui",
+          "selector": "role=button[name=\"Setujui\"]"
+        },
+        {
+          "label": "Tombol Kembalikan ke Petugas",
+          "selector": "role=button[name=\"Kembalikan ke Petugas\"]"
+        },
+        {
+          "label": "Tabel barang",
+          "selector": "table"
+        }
+      ],
+      "chapters": [
+        "T-DST-03"
+      ]
+    },
+    {
+      "id": "UI-055-dist-detail-verified",
+      "slug": "dist-detail-verified",
+      "url_name": "distribution:distribution_detail",
+      "args": {
+        "pk": "@dist_khusus"
+      },
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "distribution",
+      "title": "Detail Distribusi (Terverifikasi)",
+      "description": "Detail distribusi Terverifikasi dengan tombol Distribusikan.",
+      "data_state": [
+        "items_stok",
+        "dist_verified"
+      ],
+      "labels": [
+        {
+          "label": "Tombol Distribusikan",
+          "selector": "role=button[name=\"Distribusikan\"]"
+        },
+        {
+          "label": "Tombol Cetak SBBK",
+          "selector": "role=link[name=\"Cetak SBBK\"]"
+        }
+      ],
+      "chapters": [
+        "T-DST-04"
+      ]
+    },
+    {
+      "id": "UI-056-dist-konfirmasi",
+      "slug": "dist-konfirmasi",
+      "url_name": "distribution:distribution_detail",
+      "args": {
+        "pk": "@dist_khusus"
+      },
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "distribution",
+      "title": "Konfirmasi Distribusi (dialog)",
+      "description": "Dialog Konfirmasi Distribusi dengan tombol Ya, Distribusikan.",
+      "data_state": [
+        "items_stok",
+        "dist_verified"
+      ],
+      "labels": [
+        {
+          "label": "Judul dialog",
+          "selector": "text=Konfirmasi Distribusi"
+        },
+        {
+          "label": "Tombol Ya, Distribusikan",
+          "selector": "role=button[name=\"Ya, Distribusikan\"]"
+        }
+      ],
+      "chapters": [
+        "T-DST-04"
+      ]
+    },
+    {
+      "id": "UI-057-dist-detail-selesai",
+      "slug": "dist-detail-selesai",
+      "url_name": "distribution:distribution_detail",
+      "args": {
+        "pk": "@dist_khusus"
+      },
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "distribution",
+      "title": "Detail Distribusi (Didistribusikan)",
+      "description": "Detail distribusi selesai dan tombol Cetak SBBK.",
+      "data_state": [
+        "items_stok",
+        "dist_selesai"
+      ],
+      "labels": [
+        {
+          "label": "Tombol Cetak SBBK",
+          "selector": "role=link[name=\"Cetak SBBK\"]"
+        },
+        {
+          "label": "Kolom status",
+          "selector": "text=Status"
+        }
+      ],
+      "chapters": [
+        "T-DST-04"
+      ]
+    },
+    {
+      "id": "UI-058-dist-impor",
+      "slug": "dist-impor",
+      "url_name": "distribution:import_csv",
+      "args": {},
+      "query": {},
+      "role": "KEPALA",
+      "role_user": "kepala.contoh (Kepala Instalasi)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "distribution",
+      "title": "Import Distribusi CSV",
+      "description": "Halaman impor distribusi.",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Tautan template CSV",
+          "selector": "role=link[name=\"Unduh template CSV\"]"
+        },
+        {
+          "label": "Kolom unggah",
+          "selector": "input[type=file]"
+        },
+        {
+          "label": "Tombol Validasi dan Pratinjau",
+          "selector": "role=button[name=\"Validasi dan Pratinjau\"]"
+        }
+      ],
+      "chapters": [
+        "T-DST-06"
+      ]
+    },
+    {
+      "id": "UI-059-dist-laporan",
+      "slug": "dist-laporan",
+      "url_name": "distribution:distribution_report",
+      "args": {},
+      "query": {},
+      "role": "KEPALA",
+      "role_user": "kepala.contoh (Kepala Instalasi)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "distribution",
+      "title": "Laporan Distribusi",
+      "description": "Laporan distribusi dengan filter periode dan jenis.",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Filter periode",
+          "selector": "form"
+        },
+        {
+          "label": "Tabel laporan",
+          "selector": "table"
+        }
+      ],
+      "chapters": [
+        "T-DST-08"
+      ]
+    },
+    {
+      "id": "UI-060-dist-lplpo-manual",
+      "slug": "dist-lplpo-manual",
+      "url_name": "distribution:manual_lplpo_create",
+      "args": {},
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "distribution",
+      "title": "Buat Distribusi LPLPO Manual",
+      "description": "Formulir distribusi LPLPO manual.",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Pilihan fasilitas",
+          "selector": "#id_facility"
+        },
+        {
+          "label": "Tabel baris barang",
+          "selector": "table"
+        },
+        {
+          "label": "Tombol Simpan",
+          "selector": "role=button[name=\"Simpan\"]"
+        }
+      ],
+      "chapters": [
+        "T-DST-07"
+      ]
+    },
+    {
+      "id": "UI-061-alokasi-daftar",
+      "slug": "alokasi-daftar",
+      "url_name": "allocation:allocation_list",
+      "args": {},
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "allocation",
+      "title": "Daftar Alokasi",
+      "description": "Daftar alokasi dengan status.",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Tombol Buat Alokasi",
+          "selector": "role=link[name=\"Buat Alokasi\"]"
+        },
+        {
+          "label": "Tabel alokasi",
+          "selector": "table"
+        }
+      ],
+      "chapters": [
+        "T-ALK-01"
+      ]
+    },
+    {
+      "id": "UI-062-alokasi-langkah1",
+      "slug": "alokasi-langkah1",
+      "url_name": "allocation:allocation_create",
+      "args": {},
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "allocation",
+      "title": "Alokasi: Info Umum",
+      "description": "Langkah 1 Info Umum pada wizard alokasi.",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Penunjuk langkah",
+          "selector": "text=Info Umum"
+        },
+        {
+          "label": "Kolom tanggal",
+          "selector": "#id_allocation_date"
+        },
+        {
+          "label": "Pilihan sumber dana",
+          "selector": "#id_sumber_dana"
+        }
+      ],
+      "chapters": [
+        "T-ALK-01"
+      ]
+    },
+    {
+      "id": "UI-063-alokasi-langkah2",
+      "slug": "alokasi-langkah2",
+      "url_name": "allocation:allocation_create",
+      "args": {},
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "allocation",
+      "title": "Alokasi: Pilih Item",
+      "description": "Langkah 2 Pilih Item.",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Penunjuk langkah",
+          "selector": "text=Pilih Item"
+        },
+        {
+          "label": "Daftar pilihan barang",
+          "selector": "table"
+        }
+      ],
+      "chapters": [
+        "T-ALK-01"
+      ]
+    },
+    {
+      "id": "UI-064-alokasi-langkah3",
+      "slug": "alokasi-langkah3",
+      "url_name": "allocation:allocation_create",
+      "args": {},
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "allocation",
+      "title": "Alokasi: Alokasi per Fasilitas",
+      "description": "Langkah 3 matriks barang kali fasilitas.",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Penunjuk langkah",
+          "selector": "text=Alokasi per Fasilitas"
+        },
+        {
+          "label": "Matriks alokasi",
+          "selector": "table"
+        }
+      ],
+      "chapters": [
+        "T-ALK-01"
+      ]
+    },
+    {
+      "id": "UI-065-alokasi-langkah4",
+      "slug": "alokasi-langkah4",
+      "url_name": "allocation:allocation_create",
+      "args": {},
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "allocation",
+      "title": "Alokasi: Review & Simpan",
+      "description": "Langkah 4 tinjauan dan simpan.",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Penunjuk langkah",
+          "selector": "text=Review & Simpan"
+        },
+        {
+          "label": "Tombol Simpan",
+          "selector": "role=button[name=\"Simpan\"]"
+        }
+      ],
+      "chapters": [
+        "T-ALK-01"
+      ]
+    },
+    {
+      "id": "UI-066-alokasi-detail-draft",
+      "slug": "alokasi-detail-draft",
+      "url_name": "allocation:allocation_detail",
+      "args": {
+        "pk": "@alokasi_1"
+      },
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "allocation",
+      "title": "Detail Alokasi (Draft)",
+      "description": "Detail alokasi Draft dengan tombol Ajukan.",
+      "data_state": [
+        "items_stok",
+        "alokasi_draft"
+      ],
+      "labels": [
+        {
+          "label": "Tombol Ajukan",
+          "selector": "role=button[name=\"Ajukan\"]"
+        },
+        {
+          "label": "Tombol Edit",
+          "selector": "role=link[name=\"Edit\"]"
+        },
+        {
+          "label": "Matriks alokasi",
+          "selector": "table"
+        }
+      ],
+      "chapters": [
+        "T-ALK-02",
+        "T-ALK-04"
+      ]
+    },
+    {
+      "id": "UI-067-alokasi-detail-diajukan",
+      "slug": "alokasi-detail-diajukan",
+      "url_name": "allocation:allocation_detail",
+      "args": {
+        "pk": "@alokasi_1"
+      },
+      "query": {},
+      "role": "KEPALA",
+      "role_user": "kepala.contoh (Kepala Instalasi)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "allocation",
+      "title": "Detail Alokasi (Diajukan)",
+      "description": "Detail alokasi Diajukan dengan Setujui dan Tolak.",
+      "data_state": [
+        "items_stok",
+        "alokasi_diajukan"
+      ],
+      "labels": [
+        {
+          "label": "Tombol Setujui",
+          "selector": "role=button[name=\"Setujui\"]"
+        },
+        {
+          "label": "Tombol Tolak",
+          "selector": "role=button[name=\"Tolak\"]"
+        },
+        {
+          "label": "Matriks alokasi",
+          "selector": "table"
+        }
+      ],
+      "chapters": [
+        "T-ALK-02"
+      ]
+    },
+    {
+      "id": "UI-068-alokasi-detail-anak",
+      "slug": "alokasi-detail-anak",
+      "url_name": "allocation:allocation_detail",
+      "args": {
+        "pk": "@alokasi_1"
+      },
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "allocation",
+      "title": "Detail Alokasi (Disetujui, distribusi anak)",
+      "description": "Alokasi Disetujui dengan daftar distribusi per Puskesmas dan tombol Siapkan.",
+      "data_state": [
+        "items_stok",
+        "alokasi_disetujui"
+      ],
+      "labels": [
+        {
+          "label": "Daftar distribusi anak",
+          "selector": "table"
+        },
+        {
+          "label": "Tombol Siapkan",
+          "selector": "role=button[name=\"Siapkan\"]"
+        }
+      ],
+      "chapters": [
+        "T-ALK-03"
+      ]
+    },
+    {
+      "id": "UI-069-recall-daftar",
+      "slug": "recall-daftar",
+      "url_name": "recall:recall_list",
+      "args": {},
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "recall",
+      "title": "Recall / Retur",
+      "description": "Daftar recall dengan status.",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Tombol Buat Recall",
+          "selector": "role=link[name=\"Buat Recall\"]"
+        },
+        {
+          "label": "Tabel recall",
+          "selector": "table"
+        }
+      ],
+      "chapters": [
+        "T-RCL-01"
+      ]
+    },
+    {
+      "id": "UI-070-recall-buat",
+      "slug": "recall-buat",
+      "url_name": "recall:recall_create",
+      "args": {},
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "recall",
+      "title": "Buat Recall",
+      "description": "Formulir recall: tanggal, jenis, alasan, baris barang/batch.",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Pilihan jenis recall",
+          "selector": "#id_recall_type"
+        },
+        {
+          "label": "Kolom alasan",
+          "selector": "#id_reason"
+        },
+        {
+          "label": "Baris barang",
+          "selector": "table"
+        },
+        {
+          "label": "Tombol Simpan",
+          "selector": "role=button[name=\"Simpan\"]"
+        }
+      ],
+      "chapters": [
+        "T-RCL-01"
+      ]
+    },
+    {
+      "id": "UI-071-recall-detail-draft",
+      "slug": "recall-detail-draft",
+      "url_name": "recall:recall_detail",
+      "args": {
+        "pk": "@recall_1"
+      },
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "recall",
+      "title": "Detail Recall (Draft)",
+      "description": "Detail recall Draft dengan tombol Ajukan.",
+      "data_state": [
+        "items_stok",
+        "recall_draft"
+      ],
+      "labels": [
+        {
+          "label": "Tombol Ajukan",
+          "selector": "role=button[name=\"Ajukan\"]"
+        },
+        {
+          "label": "Tabel barang",
+          "selector": "table"
+        }
+      ],
+      "chapters": [
+        "T-RCL-01"
+      ]
+    },
+    {
+      "id": "UI-072-recall-detail-diajukan",
+      "slug": "recall-detail-diajukan",
+      "url_name": "recall:recall_detail",
+      "args": {
+        "pk": "@recall_1"
+      },
+      "query": {},
+      "role": "KEPALA",
+      "role_user": "kepala.contoh (Kepala Instalasi)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "recall",
+      "title": "Detail Recall (Diajukan)",
+      "description": "Detail recall Diajukan dengan tombol Verifikasi.",
+      "data_state": [
+        "items_stok",
+        "recall_diajukan"
+      ],
+      "labels": [
+        {
+          "label": "Tombol Verifikasi",
+          "selector": "role=button[name=\"Verifikasi\"]"
+        },
+        {
+          "label": "Tabel barang",
+          "selector": "table"
+        }
+      ],
+      "chapters": [
+        "T-RCL-02"
+      ]
+    },
+    {
+      "id": "UI-073-recall-detail-verifikasi",
+      "slug": "recall-detail-verifikasi",
+      "url_name": "recall:recall_detail",
+      "args": {
+        "pk": "@recall_1"
+      },
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "recall",
+      "title": "Detail Recall (Terverifikasi)",
+      "description": "Detail recall Terverifikasi dengan tombol Tandai Selesai.",
+      "data_state": [
+        "items_stok",
+        "recall_verified"
+      ],
+      "labels": [
+        {
+          "label": "Tombol Tandai Selesai",
+          "selector": "role=button[name=\"Tandai Selesai\"]"
+        },
+        {
+          "label": "Kolom status",
+          "selector": "text=Status"
+        }
+      ],
+      "chapters": [
+        "T-RCL-02"
+      ]
+    },
+    {
+      "id": "UI-074-exp-pantau",
+      "slug": "exp-pantau",
+      "url_name": "expired:expired_alerts",
+      "args": {},
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "expired",
+      "title": "Pemantauan Kedaluwarsa",
+      "description": "Pemantauan kedaluwarsa dengan filter dan tombol Buat Dokumen dari Pilihan.",
+      "data_state": [
+        "items_stok"
+      ],
+      "labels": [
+        {
+          "label": "Filter horizon",
+          "selector": "[name=days]"
+        },
+        {
+          "label": "Tabel batch",
+          "selector": "table"
+        },
+        {
+          "label": "Tombol Buat Dokumen dari Pilihan",
+          "selector": "role=button[name=\"Buat Dokumen dari Pilihan\"]"
+        }
+      ],
+      "chapters": [
+        "T-EXP-01"
+      ]
+    },
+    {
+      "id": "UI-075-exp-daftar",
+      "slug": "exp-daftar",
+      "url_name": "expired:expired_list",
+      "args": {},
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "expired",
+      "title": "Daftar Dokumen Kedaluwarsa",
+      "description": "Daftar dokumen kedaluwarsa dengan status.",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Tombol Buat Dokumen",
+          "selector": "role=link[name=\"Buat Dokumen\"]"
+        },
+        {
+          "label": "Tabel dokumen",
+          "selector": "table"
+        }
+      ],
+      "chapters": [
+        "T-EXP-02"
+      ]
+    },
+    {
+      "id": "UI-076-exp-buat",
+      "slug": "exp-buat",
+      "url_name": "expired:expired_create",
+      "args": {},
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "expired",
+      "title": "Buat Dokumen Kedaluwarsa",
+      "description": "Formulir dokumen kedaluwarsa dengan baris stok.",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Kolom tanggal laporan",
+          "selector": "#id_report_date"
+        },
+        {
+          "label": "Baris barang",
+          "selector": "table"
+        },
+        {
+          "label": "Tombol Simpan",
+          "selector": "role=button[name=\"Simpan\"]"
+        }
+      ],
+      "chapters": [
+        "T-EXP-02"
+      ]
+    },
+    {
+      "id": "UI-077-exp-detail-draft",
+      "slug": "exp-detail-draft",
+      "url_name": "expired:expired_detail",
+      "args": {
+        "pk": "@expired_1"
+      },
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "expired",
+      "title": "Detail Kedaluwarsa (Draft)",
+      "description": "Detail Draft dengan tombol Ajukan.",
+      "data_state": [
+        "items_stok",
+        "expired_draft"
+      ],
+      "labels": [
+        {
+          "label": "Tombol Ajukan",
+          "selector": "role=button[name=\"Ajukan\"]"
+        },
+        {
+          "label": "Tabel barang",
+          "selector": "table"
+        }
+      ],
+      "chapters": [
+        "T-EXP-02"
+      ]
+    },
+    {
+      "id": "UI-078-exp-detail-diajukan",
+      "slug": "exp-detail-diajukan",
+      "url_name": "expired:expired_detail",
+      "args": {
+        "pk": "@expired_1"
+      },
+      "query": {},
+      "role": "KEPALA",
+      "role_user": "kepala.contoh (Kepala Instalasi)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "expired",
+      "title": "Detail Kedaluwarsa (Diajukan)",
+      "description": "Detail Diajukan dengan tombol Verifikasi.",
+      "data_state": [
+        "items_stok",
+        "expired_diajukan"
+      ],
+      "labels": [
+        {
+          "label": "Tombol Verifikasi",
+          "selector": "role=button[name=\"Verifikasi\"]"
+        },
+        {
+          "label": "Tabel barang",
+          "selector": "table"
+        }
+      ],
+      "chapters": [
+        "T-EXP-03"
+      ]
+    },
+    {
+      "id": "UI-079-exp-detail-verified",
+      "slug": "exp-detail-verified",
+      "url_name": "expired:expired_detail",
+      "args": {
+        "pk": "@expired_1"
+      },
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "expired",
+      "title": "Detail Kedaluwarsa (Terverifikasi)",
+      "description": "Detail Terverifikasi dengan tombol Tandai Dimusnahkan.",
+      "data_state": [
+        "items_stok",
+        "expired_verified"
+      ],
+      "labels": [
+        {
+          "label": "Tombol Tandai Dimusnahkan",
+          "selector": "role=button[name=\"Tandai Dimusnahkan\"]"
+        },
+        {
+          "label": "Tombol Cetak",
+          "selector": "role=link[name=\"Cetak\"]"
+        }
+      ],
+      "chapters": [
+        "T-EXP-03"
+      ]
+    },
+    {
+      "id": "UI-080-exp-audit",
+      "slug": "exp-audit",
+      "url_name": "expired:expired_audit_report",
+      "args": {},
+      "query": {},
+      "role": "AUDITOR",
+      "role_user": "auditor.contoh (Auditor)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "expired",
+      "title": "Laporan Audit Kedaluwarsa",
+      "description": "Laporan audit kedaluwarsa dengan CSV dan Cetak.",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Tabel laporan",
+          "selector": "table"
+        },
+        {
+          "label": "Tombol CSV",
+          "selector": "role=link[name=\"CSV\"]"
+        },
+        {
+          "label": "Tombol Cetak",
+          "selector": "role=link[name=\"Cetak\"]"
+        }
+      ],
+      "chapters": [
+        "T-EXP-04"
+      ]
+    },
+    {
+      "id": "UI-081-opn-daftar",
+      "slug": "opn-daftar",
+      "url_name": "stock_opname:opname_list",
+      "args": {},
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "stock_opname",
+      "title": "Stock Opname",
+      "description": "Daftar stock opname dengan status.",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Tombol Buat Opname",
+          "selector": "role=link[name=\"Buat Opname\"]"
+        },
+        {
+          "label": "Tabel opname",
+          "selector": "table"
+        }
+      ],
+      "chapters": [
+        "T-OPN-01"
+      ]
+    },
+    {
+      "id": "UI-082-opn-buat",
+      "slug": "opn-buat",
+      "url_name": "stock_opname:opname_create",
+      "args": {},
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "stock_opname",
+      "title": "Buat Stock Opname",
+      "description": "Formulir opname: periode, lokasi, petugas, catatan.",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Kolom periode",
+          "selector": "#id_period_end"
+        },
+        {
+          "label": "Pilihan lokasi",
+          "selector": "#id_location"
+        },
+        {
+          "label": "Tombol Simpan",
+          "selector": "role=button[name=\"Simpan\"]"
+        }
+      ],
+      "chapters": [
+        "T-OPN-01"
+      ]
+    },
+    {
+      "id": "UI-083-opn-detail-draft",
+      "slug": "opn-detail-draft",
+      "url_name": "stock_opname:opname_detail",
+      "args": {
+        "pk": "@opname_1"
+      },
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "stock_opname",
+      "title": "Detail Opname (Draft)",
+      "description": "Detail Draft dengan tombol Mulai Opname.",
+      "data_state": [
+        "items_stok",
+        "opname_draft"
+      ],
+      "labels": [
+        {
+          "label": "Tombol Mulai Opname",
+          "selector": "role=button[name=\"Mulai Opname\"]"
+        },
+        {
+          "label": "Kolom status",
+          "selector": "text=Status"
+        }
+      ],
+      "chapters": [
+        "T-OPN-01"
+      ]
+    },
+    {
+      "id": "UI-084-opn-input",
+      "slug": "opn-input",
+      "url_name": "stock_opname:opname_input",
+      "args": {
+        "pk": "@opname_1"
+      },
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "stock_opname",
+      "title": "Input Hitung Opname",
+      "description": "Formulir hasil hitung fisik per baris.",
+      "data_state": [
+        "items_stok",
+        "opname_berjalan"
+      ],
+      "labels": [
+        {
+          "label": "Kolom Stok Sistem",
+          "selector": "table"
+        },
+        {
+          "label": "Kolom Hitung Fisik",
+          "selector": "[name$=physical_quantity]"
+        },
+        {
+          "label": "Tombol Simpan",
+          "selector": "role=button[name=\"Simpan\"]"
+        }
+      ],
+      "chapters": [
+        "T-OPN-02"
+      ]
+    },
+    {
+      "id": "UI-085-opn-detail-berjalan",
+      "slug": "opn-detail-berjalan",
+      "url_name": "stock_opname:opname_detail",
+      "args": {
+        "pk": "@opname_1"
+      },
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "stock_opname",
+      "title": "Detail Opname (Sedang Berjalan)",
+      "description": "Detail Sedang Berjalan dengan tombol Input Hitung dan Selesaikan.",
+      "data_state": [
+        "items_stok",
+        "opname_berjalan"
+      ],
+      "labels": [
+        {
+          "label": "Tombol Input Hitung",
+          "selector": "role=button[name=\"Input Hitung\"]"
+        },
+        {
+          "label": "Tombol Selesaikan",
+          "selector": "role=button[name=\"Selesaikan\"]"
+        }
+      ],
+      "chapters": [
+        "T-OPN-02",
+        "T-OPN-03"
+      ]
+    },
+    {
+      "id": "UI-086-opn-detail-selesai",
+      "slug": "opn-detail-selesai",
+      "url_name": "stock_opname:opname_detail",
+      "args": {
+        "pk": "@opname_1"
+      },
+      "query": {},
+      "role": "KEPALA",
+      "role_user": "kepala.contoh (Kepala Instalasi)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "stock_opname",
+      "title": "Detail Opname (Selesai)",
+      "description": "Opname Selesai dengan Cetak Opname dan Cetak Selisih.",
+      "data_state": [
+        "items_stok",
+        "opname_selesai"
+      ],
+      "labels": [
+        {
+          "label": "Tombol Cetak Opname",
+          "selector": "role=link[name=\"Cetak Opname\"]"
+        },
+        {
+          "label": "Tombol Cetak Selisih",
+          "selector": "role=link[name=\"Cetak Selisih\"]"
+        }
+      ],
+      "chapters": [
+        "T-OPN-03"
+      ]
+    },
+    {
+      "id": "UI-087-lap-indeks",
+      "slug": "lap-indeks",
+      "url_name": "reports:index",
+      "args": {},
+      "query": {},
+      "role": "AUDITOR",
+      "role_user": "auditor.contoh (Auditor)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "reports",
+      "title": "Laporan: Persediaan (Rincian)",
+      "description": "Halaman laporan persediaan rincian dengan filter dan hasil HTMX.",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Filter periode",
+          "selector": "form"
+        },
+        {
+          "label": "Tabel laporan",
+          "selector": "table"
+        }
+      ],
+      "chapters": [
+        "T-RPT-01"
+      ]
+    },
+    {
+      "id": "UI-088-lap-rekap",
+      "slug": "lap-rekap",
+      "url_name": "reports:rekap",
+      "args": {},
+      "query": {},
+      "role": "AUDITOR",
+      "role_user": "auditor.contoh (Auditor)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "reports",
+      "title": "Laporan: Persediaan (Rekap)",
+      "description": "Rekap persediaan.",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Filter periode",
+          "selector": "form"
+        },
+        {
+          "label": "Tabel rekap",
+          "selector": "table"
+        }
+      ],
+      "chapters": [
+        "T-RPT-01"
+      ]
+    },
+    {
+      "id": "UI-089-lap-penomoran",
+      "slug": "lap-penomoran",
+      "url_name": "reports:numbering_history",
+      "args": {},
+      "query": {},
+      "role": "ADMIN",
+      "role_user": "admin.contoh (Admin)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "reports",
+      "title": "Riwayat Penomoran",
+      "description": "Riwayat nomor dokumen yang terbit.",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Tabel riwayat",
+          "selector": "table"
+        },
+        {
+          "label": "Filter jenis",
+          "selector": "select"
+        }
+      ],
+      "chapters": [
+        "T-RPT-03"
+      ]
+    },
+    {
+      "id": "UI-090-lap-hibah",
+      "slug": "lap-hibah",
+      "url_name": "reports:penerimaan_hibah",
+      "args": {},
+      "query": {},
+      "role": "AUDITOR",
+      "role_user": "auditor.contoh (Auditor)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "reports",
+      "title": "Laporan Penerimaan Hibah",
+      "description": "Laporan penerimaan hibah.",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Filter periode",
+          "selector": "form"
+        },
+        {
+          "label": "Tabel laporan",
+          "selector": "table"
+        }
+      ],
+      "chapters": [
+        "T-RPT-02"
+      ]
+    },
+    {
+      "id": "UI-091-lap-pengadaan",
+      "slug": "lap-pengadaan",
+      "url_name": "reports:pengadaan",
+      "args": {},
+      "query": {},
+      "role": "AUDITOR",
+      "role_user": "auditor.contoh (Auditor)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "reports",
+      "title": "Laporan Pengadaan",
+      "description": "Laporan pengadaan.",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Filter periode",
+          "selector": "form"
+        },
+        {
+          "label": "Tabel laporan",
+          "selector": "table"
+        }
+      ],
+      "chapters": [
+        "T-RPT-02"
+      ]
+    },
+    {
+      "id": "UI-092-lap-kadaluarsa",
+      "slug": "lap-kadaluarsa",
+      "url_name": "reports:kadaluarsa",
+      "args": {},
+      "query": {},
+      "role": "AUDITOR",
+      "role_user": "auditor.contoh (Auditor)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "reports",
+      "title": "Laporan Kadaluarsa",
+      "description": "Laporan kadaluarsa.",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Filter periode",
+          "selector": "form"
+        },
+        {
+          "label": "Tabel laporan",
+          "selector": "table"
+        }
+      ],
+      "chapters": [
+        "T-RPT-02"
+      ]
+    },
+    {
+      "id": "UI-093-lap-pengeluaran",
+      "slug": "lap-pengeluaran",
+      "url_name": "reports:pengeluaran",
+      "args": {},
+      "query": {},
+      "role": "AUDITOR",
+      "role_user": "auditor.contoh (Auditor)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "reports",
+      "title": "Laporan Pengeluaran",
+      "description": "Laporan pengeluaran.",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Filter periode",
+          "selector": "form"
+        },
+        {
+          "label": "Tabel laporan",
+          "selector": "table"
+        }
+      ],
+      "chapters": [
+        "T-RPT-02"
+      ]
+    },
+    {
+      "id": "UI-094-mob-stok",
+      "slug": "mob-stok",
+      "url_name": "mobile:stock_list",
+      "args": {},
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "mobile",
+        "width": 390,
+        "height": 844,
+        "scale": 2
+      },
+      "module": "mobile",
+      "title": "IMS Mobile: Stok Barang",
+      "description": "Daftar stok pada ponsel dengan chip Expired, Aman, dan filter.",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Kolom Cari stok",
+          "selector": "input[type=search]"
+        },
+        {
+          "label": "Tombol Filter detail",
+          "selector": "text=Filter detail"
+        },
+        {
+          "label": "Hitungan Expired",
+          "selector": "text=Expired"
+        },
+        {
+          "label": "Menu bawah Stok",
+          "selector": "nav >> text=Stok"
+        }
+      ],
+      "chapters": [
+        "T-MOB-01"
+      ]
+    },
+    {
+      "id": "UI-095-mob-kartu",
+      "slug": "mob-kartu",
+      "url_name": "mobile:stock_card",
+      "args": {
+        "item_id": "@item_1"
+      },
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "mobile",
+        "width": 390,
+        "height": 844,
+        "scale": 2
+      },
+      "module": "mobile",
+      "title": "IMS Mobile: Kartu Stok",
+      "description": "Kartu stok satu barang pada ponsel.",
+      "data_state": [
+        "base"
+      ],
+      "labels": [
+        {
+          "label": "Ringkasan Fisik",
+          "selector": "text=Fisik"
+        },
+        {
+          "label": "Ringkasan Tersedia",
+          "selector": "text=Tersedia"
+        },
+        {
+          "label": "Daftar batch",
+          "selector": "article"
+        }
+      ],
+      "chapters": [
+        "T-MOB-01"
+      ]
+    },
+    {
+      "id": "UI-096-mob-setuju-inbox",
+      "slug": "mob-setuju-inbox",
+      "url_name": "mobile:approval_inbox",
+      "args": {},
+      "query": {},
+      "role": "KEPALA",
+      "role_user": "kepala.contoh (Kepala Instalasi)",
+      "viewport": {
+        "name": "mobile",
+        "width": 390,
+        "height": 844,
+        "scale": 2
+      },
+      "module": "mobile",
+      "title": "IMS Mobile: Persetujuan",
+      "description": "Kotak persetujuan dengan distribusi dan kedaluwarsa menunggu.",
+      "data_state": [
+        "items_stok",
+        "dist_submitted"
+      ],
+      "labels": [
+        {
+          "label": "Jumlah menunggu",
+          "selector": "text=dokumen menunggu tindakan"
+        },
+        {
+          "label": "Kartu Distribusi",
+          "selector": "text=Distribusi"
+        },
+        {
+          "label": "Tombol Tinjau distribusi",
+          "selector": "text=Tinjau distribusi"
+        }
+      ],
+      "chapters": [
+        "T-MOB-02"
+      ]
+    },
+    {
+      "id": "UI-097-mob-setuju-detail",
+      "slug": "mob-setuju-detail",
+      "url_name": "mobile:distribution_approval_detail",
+      "args": {
+        "pk": "@dist_khusus"
+      },
+      "query": {},
+      "role": "KEPALA",
+      "role_user": "kepala.contoh (Kepala Instalasi)",
+      "viewport": {
+        "name": "mobile",
+        "width": 390,
+        "height": 844,
+        "scale": 2
+      },
+      "module": "mobile",
+      "title": "IMS Mobile: Persetujuan Distribusi",
+      "description": "Detail distribusi dengan tombol Kembalikan dan Setujui.",
+      "data_state": [
+        "items_stok",
+        "dist_submitted"
+      ],
+      "labels": [
+        {
+          "label": "Rincian barang",
+          "selector": "text=Rincian Barang"
+        },
+        {
+          "label": "Tombol Kembalikan",
+          "selector": "role=button[name=\"Kembalikan\"]"
+        },
+        {
+          "label": "Tombol Setujui",
+          "selector": "role=button[name=\"Setujui\"]"
+        }
+      ],
+      "chapters": [
+        "T-MOB-02"
+      ]
+    },
+    {
+      "id": "UI-098-mob-exp-detail",
+      "slug": "mob-exp-detail",
+      "url_name": "mobile:expired_approval_detail",
+      "args": {
+        "pk": "@expired_1"
+      },
+      "query": {},
+      "role": "KEPALA",
+      "role_user": "kepala.contoh (Kepala Instalasi)",
+      "viewport": {
+        "name": "mobile",
+        "width": 390,
+        "height": 844,
+        "scale": 2
+      },
+      "module": "mobile",
+      "title": "IMS Mobile: Verifikasi Kedaluwarsa",
+      "description": "Detail kedaluwarsa dengan tombol Verifikasi & Keluarkan dari Stok.",
+      "data_state": [
+        "items_stok",
+        "expired_diajukan"
+      ],
+      "labels": [
+        {
+          "label": "Rincian barang",
+          "selector": "text=Rincian Barang"
+        },
+        {
+          "label": "Tombol Verifikasi & Keluarkan dari Stok",
+          "selector": "role=button[name=\"Verifikasi & Keluarkan dari Stok\"]"
+        }
+      ],
+      "chapters": [
+        "T-MOB-02"
+      ]
+    },
+    {
+      "id": "UI-099-pkm-subunit-daftar",
+      "slug": "pkm-subunit-daftar",
+      "url_name": "puskesmas:subunit_list",
+      "args": {},
+      "query": {},
+      "role": "PUSKESMAS",
+      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "puskesmas",
+      "title": "Poli/Pustu Puskesmas",
+      "description": "Daftar subunit (Ruang Tindakan, Puskesmas Pembantu).",
+      "data_state": [
+        "pkm_dasar"
+      ],
+      "labels": [
+        {
+          "label": "Tombol Tambah",
+          "selector": "role=link[name=\"Tambah Poli/Pustu\"]"
+        },
+        {
+          "label": "Tabel subunit",
+          "selector": "table"
+        }
+      ],
+      "chapters": [
+        "T-PKM-01"
+      ]
+    },
+    {
+      "id": "UI-100-pkm-subunit-buat",
+      "slug": "pkm-subunit-buat",
+      "url_name": "puskesmas:subunit_create",
+      "args": {},
+      "query": {},
+      "role": "PUSKESMAS",
+      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "puskesmas",
+      "title": "Tambah Poli/Pustu",
+      "description": "Formulir subunit: nama, jenis.",
+      "data_state": [
+        "pkm_dasar"
+      ],
+      "labels": [
+        {
+          "label": "Kolom Nama",
+          "selector": "#id_name"
+        },
+        {
+          "label": "Pilihan Jenis",
+          "selector": "#id_subunit_type"
+        },
+        {
+          "label": "Tombol Simpan",
+          "selector": "role=button[name=\"Simpan\"]"
+        }
+      ],
+      "chapters": [
+        "T-PKM-01"
+      ]
+    },
+    {
+      "id": "UI-101-pkm-minta-daftar",
+      "slug": "pkm-minta-daftar",
+      "url_name": "puskesmas:request_list",
+      "args": {},
+      "query": {},
+      "role": "PUSKESMAS",
+      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "puskesmas",
+      "title": "Permintaan Barang",
+      "description": "Daftar permintaan barang Puskesmas.",
+      "data_state": [
+        "pkm_dasar"
+      ],
+      "labels": [
+        {
+          "label": "Tombol Buat Permintaan",
+          "selector": "role=link[name=\"Buat Permintaan\"]"
+        },
+        {
+          "label": "Tabel permintaan",
+          "selector": "table"
+        }
+      ],
+      "chapters": [
+        "T-PKM-02"
+      ]
+    },
+    {
+      "id": "UI-102-pkm-minta-buat",
+      "slug": "pkm-minta-buat",
+      "url_name": "puskesmas:request_create",
+      "args": {},
+      "query": {},
+      "role": "PUSKESMAS",
+      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "puskesmas",
+      "title": "Buat Permintaan Barang",
+      "description": "Formulir permintaan: baris barang dan jumlah.",
+      "data_state": [
+        "pkm_dasar"
+      ],
+      "labels": [
+        {
+          "label": "Kolom catatan",
+          "selector": "textarea"
+        },
+        {
+          "label": "Baris barang",
+          "selector": "table"
+        },
+        {
+          "label": "Tombol Simpan",
+          "selector": "role=button[name=\"Simpan\"]"
+        }
+      ],
+      "chapters": [
+        "T-PKM-02"
+      ]
+    },
+    {
+      "id": "UI-103-pkm-minta-detail-draft",
+      "slug": "pkm-minta-detail-draft",
+      "url_name": "puskesmas:request_detail",
+      "args": {
+        "pk": "@req_1"
+      },
+      "query": {},
+      "role": "PUSKESMAS",
+      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "puskesmas",
+      "title": "Detail Permintaan (Draft)",
+      "description": "Detail Draft dengan tombol Ajukan.",
+      "data_state": [
+        "pkm_dasar",
+        "req_draft"
+      ],
+      "labels": [
+        {
+          "label": "Tombol Ajukan",
+          "selector": "role=button[name=\"Ajukan\"]"
+        },
+        {
+          "label": "Tabel barang",
+          "selector": "table"
+        }
+      ],
+      "chapters": [
+        "T-PKM-02"
+      ]
+    },
+    {
+      "id": "UI-104-pkm-minta-detail-diajukan",
+      "slug": "pkm-minta-detail-diajukan",
+      "url_name": "puskesmas:request_detail",
+      "args": {
+        "pk": "@req_1"
+      },
+      "query": {},
+      "role": "KEPALA",
+      "role_user": "kepala.contoh (Kepala Instalasi)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "puskesmas",
+      "title": "Detail Permintaan (Diajukan)",
+      "description": "Detail Diajukan dengan Setujui Permintaan dan Tolak.",
+      "data_state": [
+        "pkm_dasar",
+        "req_diajukan"
+      ],
+      "labels": [
+        {
+          "label": "Tombol Setujui Permintaan",
+          "selector": "role=button[name=\"Setujui Permintaan\"]"
+        },
+        {
+          "label": "Tombol Tolak",
+          "selector": "role=button[name=\"Tolak\"]"
+        },
+        {
+          "label": "Tabel barang",
+          "selector": "table"
+        }
+      ],
+      "chapters": [
+        "T-PKM-03"
+      ]
+    },
+    {
+      "id": "UI-105-pkm-minta-detail-setuju",
+      "slug": "pkm-minta-detail-setuju",
+      "url_name": "puskesmas:request_detail",
+      "args": {
+        "pk": "@req_1"
+      },
+      "query": {},
+      "role": "KEPALA",
+      "role_user": "kepala.contoh (Kepala Instalasi)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "puskesmas",
+      "title": "Detail Permintaan (Disetujui)",
+      "description": "Detail Disetujui dengan tautan Lihat Distribusi.",
+      "data_state": [
+        "pkm_dasar",
+        "req_disetujui"
+      ],
+      "labels": [
+        {
+          "label": "Tombol Lihat Distribusi",
+          "selector": "role=link[name=\"Lihat Distribusi\"]"
+        },
+        {
+          "label": "Kolom status",
+          "selector": "text=Status"
+        }
+      ],
+      "chapters": [
+        "T-PKM-03"
+      ]
+    },
+    {
+      "id": "UI-106-pkm-terima-daftar",
+      "slug": "pkm-terima-daftar",
+      "url_name": "puskesmas:receiving_list",
+      "args": {},
+      "query": {},
+      "role": "PUSKESMAS",
+      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "puskesmas",
+      "title": "Konfirmasi Penerimaan",
+      "description": "Daftar konfirmasi penerimaan dengan Draft/Terkonfirmasi.",
+      "data_state": [
+        "pkm_dasar",
+        "distribusi_selesai"
+      ],
+      "labels": [
+        {
+          "label": "Tombol Buat Konfirmasi",
+          "selector": "role=link[name=\"Buat Konfirmasi\"]"
+        },
+        {
+          "label": "Tabel konfirmasi",
+          "selector": "table"
+        }
+      ],
+      "chapters": [
+        "T-PKM-04"
+      ]
+    },
+    {
+      "id": "UI-107-pkm-terima-buat",
+      "slug": "pkm-terima-buat",
+      "url_name": "puskesmas:receiving_create",
+      "args": {},
+      "query": {},
+      "role": "PUSKESMAS",
+      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "puskesmas",
+      "title": "Buat Konfirmasi Penerimaan",
+      "description": "Formulir dengan tombol Muat Checklist, baris diterima, Simpan Draft, Simpan Konfirmasi.",
+      "data_state": [
+        "pkm_dasar",
+        "distribusi_selesai"
+      ],
+      "labels": [
+        {
+          "label": "Tombol Muat Checklist",
+          "selector": "role=button[name=\"Muat Checklist\"]"
+        },
+        {
+          "label": "Daftar checklist",
+          "selector": "table"
+        },
+        {
+          "label": "Tombol Simpan Draft",
+          "selector": "role=button[name=\"Simpan Draft\"]"
+        },
+        {
+          "label": "Tombol Simpan Konfirmasi",
+          "selector": "role=button[name=\"Simpan Konfirmasi\"]"
+        }
+      ],
+      "chapters": [
+        "T-PKM-04"
+      ]
+    },
+    {
+      "id": "UI-108-pkm-pakai-daftar",
+      "slug": "pkm-pakai-daftar",
+      "url_name": "puskesmas:consumption_list",
+      "args": {},
+      "query": {},
+      "role": "PUSKESMAS",
+      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "puskesmas",
+      "title": "Pemakaian Rinci Puskesmas",
+      "description": "Daftar dokumen pemakaian per bulan.",
+      "data_state": [
+        "pkm_dasar"
+      ],
+      "labels": [
+        {
+          "label": "Tombol Buat Dokumen",
+          "selector": "role=link[name=\"Buat Dokumen\"]"
+        },
+        {
+          "label": "Tabel pemakaian",
+          "selector": "table"
+        }
+      ],
+      "chapters": [
+        "T-PKM-05"
+      ]
+    },
+    {
+      "id": "UI-109-pkm-pakai-detail",
+      "slug": "pkm-pakai-detail",
+      "url_name": "puskesmas:consumption_detail",
+      "args": {
+        "pk": "@pemakaian_1"
+      },
+      "query": {},
+      "role": "PUSKESMAS",
+      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "puskesmas",
+      "title": "Detail Pemakaian",
+      "description": "Matriks pemakaian per hari/subunit dengan Muat Matriks dan Finalisasi.",
+      "data_state": [
+        "pkm_dasar",
+        "pemakaian_draft"
+      ],
+      "labels": [
+        {
+          "label": "Tombol Muat Matriks",
+          "selector": "role=button[name=\"Muat Matriks\"]"
+        },
+        {
+          "label": "Matriks pemakaian",
+          "selector": "table"
+        },
+        {
+          "label": "Tombol Finalisasi",
+          "selector": "role=button[name=\"Finalisasi\"]"
+        }
+      ],
+      "chapters": [
+        "T-PKM-05"
+      ]
+    },
+    {
+      "id": "UI-110-pkm-kdl-daftar",
+      "slug": "pkm-kdl-daftar",
+      "url_name": "puskesmas:expiry_list",
+      "args": {},
+      "query": {},
+      "role": "PUSKESMAS",
+      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "puskesmas",
+      "title": "Kedaluwarsa Puskesmas",
+      "description": "Daftar penarikan kedaluwarsa Puskesmas.",
+      "data_state": [
+        "pkm_dasar"
+      ],
+      "labels": [
+        {
+          "label": "Tombol Catat penarikan",
+          "selector": "role=link[name=\"Catat penarikan\"]"
+        },
+        {
+          "label": "Tabel penarikan",
+          "selector": "table"
+        }
+      ],
+      "chapters": [
+        "T-PKM-07"
+      ]
+    },
+    {
+      "id": "UI-111-pkm-kdl-buat",
+      "slug": "pkm-kdl-buat",
+      "url_name": "puskesmas:expiry_create",
+      "args": {},
+      "query": {},
+      "role": "PUSKESMAS",
+      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "puskesmas",
+      "title": "Catat Penarikan Kedaluwarsa",
+      "description": "Formulir penarikan kedaluwarsa per lapisan stok.",
+      "data_state": [
+        "pkm_dasar"
+      ],
+      "labels": [
+        {
+          "label": "Kolom tanggal penarikan",
+          "selector": "#id_withdrawal_date"
+        },
+        {
+          "label": "Daftar lapisan",
+          "selector": "table"
+        },
+        {
+          "label": "Tombol Simpan dan kurangi stok",
+          "selector": "role=button[name=\"Simpan dan kurangi stok\"]"
+        }
+      ],
+      "chapters": [
+        "T-PKM-07"
+      ]
+    },
+    {
+      "id": "UI-112-pkm-kdl-koreksi",
+      "slug": "pkm-kdl-koreksi",
+      "url_name": "puskesmas:expiry_edit",
+      "args": {
+        "pk": "@kdl_1"
+      },
+      "query": {},
+      "role": "PUSKESMAS",
+      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "puskesmas",
+      "title": "Koreksi / batalkan penarikan",
+      "description": "Formulir koreksi dengan alasan wajib.",
+      "data_state": [
+        "pkm_dasar",
+        "kdl_ada"
+      ],
+      "labels": [
+        {
+          "label": "Kolom alasan",
+          "selector": "#id_reason"
+        },
+        {
+          "label": "Tombol Koreksi / batalkan dengan alasan",
+          "selector": "role=button[name=\"Koreksi / batalkan dengan alasan\"]"
+        }
+      ],
+      "chapters": [
+        "T-PKM-07"
+      ]
+    },
+    {
+      "id": "UI-113-pkm-stok",
+      "slug": "pkm-stok",
+      "url_name": "puskesmas:stock_current",
+      "args": {},
+      "query": {},
+      "role": "PUSKESMAS",
+      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "puskesmas",
+      "title": "Stok Puskesmas (cek mandiri)",
+      "description": "Stok Puskesmas hasil perhitungan dari jurnal.",
+      "data_state": [
+        "pkm_dasar"
+      ],
+      "labels": [
+        {
+          "label": "Filter",
+          "selector": "form"
+        },
+        {
+          "label": "Tabel stok",
+          "selector": "table"
+        }
+      ],
+      "chapters": [
+        "T-PKM-08"
+      ]
+    },
+    {
+      "id": "UI-114-pkm-saldo-list",
+      "slug": "pkm-saldo-list",
+      "url_name": "puskesmas:opening_list",
+      "args": {},
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "puskesmas",
+      "title": "Saldo Awal Puskesmas",
+      "description": "Daftar Puskesmas dengan status saldo awal dan tombol Siapkan Saldo Awal Pertama.",
+      "data_state": [
+        "pkm_tanpa_saldo"
+      ],
+      "labels": [
+        {
+          "label": "Tombol Siapkan Saldo Awal Pertama",
+          "selector": "role=button[name=\"Siapkan Saldo Awal Pertama\"]"
+        },
+        {
+          "label": "Tabel Puskesmas",
+          "selector": "table"
+        }
+      ],
+      "chapters": [
+        "T-PKM-06"
+      ]
+    },
+    {
+      "id": "UI-115-pkm-saldo-buat",
+      "slug": "pkm-saldo-buat",
+      "url_name": "puskesmas:opening_create",
+      "args": {},
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "puskesmas",
+      "title": "Siapkan Saldo Awal",
+      "description": "Halaman unggah CSV saldo awal: Unduh template CSV dan Validasi dan Pratinjau.",
+      "data_state": [
+        "pkm_tanpa_saldo"
+      ],
+      "labels": [
+        {
+          "label": "Tombol Unduh template CSV",
+          "selector": "role=link[name=\"Unduh template CSV\"]"
+        },
+        {
+          "label": "Kolom unggah",
+          "selector": "input[type=file]"
+        },
+        {
+          "label": "Tombol Validasi dan Pratinjau",
+          "selector": "role=button[name=\"Validasi dan Pratinjau\"]"
+        }
+      ],
+      "chapters": [
+        "T-PKM-06"
+      ]
+    },
+    {
+      "id": "UI-116-pkm-saldo-pratinjau",
+      "slug": "pkm-saldo-pratinjau",
+      "url_name": "puskesmas:opening_detail",
+      "args": {
+        "pk": "@saldo_1"
+      },
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "puskesmas",
+      "title": "Pratinjau Saldo Awal",
+      "description": "Pratinjau dengan Ajukan untuk Verifikasi dan Batalkan Pratinjau.",
+      "data_state": [
+        "pkm_tanpa_saldo",
+        "saldo_pratinjau"
+      ],
+      "labels": [
+        {
+          "label": "Tabel pratinjau",
+          "selector": "table"
+        },
+        {
+          "label": "Tombol Ajukan untuk Verifikasi",
+          "selector": "role=button[name=\"Ajukan untuk Verifikasi\"]"
+        },
+        {
+          "label": "Tombol Batalkan Pratinjau",
+          "selector": "role=button[name=\"Batalkan Pratinjau\"]"
+        }
+      ],
+      "chapters": [
+        "T-PKM-06"
+      ]
+    },
+    {
+      "id": "UI-117-pkm-saldo-verif",
+      "slug": "pkm-saldo-verif",
+      "url_name": "puskesmas:opening_detail",
+      "args": {
+        "pk": "@saldo_1"
+      },
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "puskesmas",
+      "title": "Verifikasi Saldo Awal (peninjau)",
+      "description": "Peninjau berbeda dengan penyusun: Verifikasi dan Posting atau Tolak Pengajuan.",
+      "data_state": [
+        "pkm_tanpa_saldo",
+        "saldo_diajukan"
+      ],
+      "labels": [
+        {
+          "label": "Tabel saldo",
+          "selector": "table"
+        },
+        {
+          "label": "Tombol Verifikasi dan Posting",
+          "selector": "role=button[name=\"Verifikasi dan Posting\"]"
+        },
+        {
+          "label": "Tombol Tolak Pengajuan",
+          "selector": "role=button[name=\"Tolak Pengajuan\"]"
+        }
+      ],
+      "chapters": [
+        "T-PKM-06"
+      ]
+    },
+    {
+      "id": "UI-118-pkm-opn-daftar",
+      "slug": "pkm-opn-daftar",
+      "url_name": "puskesmas:opname_list",
+      "args": {},
+      "query": {},
+      "role": "PUSKESMAS",
+      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "puskesmas",
+      "title": "Stock Opname Puskesmas",
+      "description": "Daftar hitungan stock opname per batas bulan.",
+      "data_state": [
+        "pkm_dasar"
+      ],
+      "labels": [
+        {
+          "label": "Tombol Mulai hitung",
+          "selector": "role=link[name=\"Mulai hitung\"]"
+        },
+        {
+          "label": "Tabel hitungan",
+          "selector": "table"
+        }
+      ],
+      "chapters": [
+        "T-PKM-09"
+      ]
+    },
+    {
+      "id": "UI-119-pkm-opn-mulai",
+      "slug": "pkm-opn-mulai",
+      "url_name": "puskesmas:opname_start",
+      "args": {},
+      "query": {},
+      "role": "PUSKESMAS",
+      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "puskesmas",
+      "title": "Mulai Stock Opname",
+      "description": "Formulir pilih tahun, bulan, dan lokasi nonaktif.",
+      "data_state": [
+        "pkm_dasar"
+      ],
+      "labels": [
+        {
+          "label": "Pilihan tahun",
+          "selector": "#id_year"
+        },
+        {
+          "label": "Pilihan bulan",
+          "selector": "#id_month"
+        },
+        {
+          "label": "Tombol Simpan",
+          "selector": "role=button[name=\"Simpan\"]"
+        }
+      ],
+      "chapters": [
+        "T-PKM-09"
+      ]
+    },
+    {
+      "id": "UI-120-pkm-opn-detail",
+      "slug": "pkm-opn-detail",
+      "url_name": "puskesmas:opname_detail",
+      "args": {
+        "pk": "@opn_pkm_1"
+      },
+      "query": {},
+      "role": "PUSKESMAS",
+      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "puskesmas",
+      "title": "Detail Stock Opname",
+      "description": "Detail hitungan: cakupan lokasi, perbandingan, tombol Tutup hasil hitung.",
+      "data_state": [
+        "pkm_dasar",
+        "opname_pkm_counting"
+      ],
+      "labels": [
+        {
+          "label": "Cakupan lokasi",
+          "selector": "text=Cakupan lokasi"
+        },
+        {
+          "label": "Tabel perbandingan",
+          "selector": "table"
+        },
+        {
+          "label": "Tombol Tutup hasil hitung",
+          "selector": "role=button[name=\"Tutup hasil hitung\"]"
+        }
+      ],
+      "chapters": [
+        "T-PKM-09",
+        "T-PKM-10"
+      ]
+    },
+    {
+      "id": "UI-121-pkm-opn-lokasi",
+      "slug": "pkm-opn-lokasi",
+      "url_name": "puskesmas:opname_location",
+      "args": {
+        "pk": "@opn_pkm_1",
+        "location_key": "@lokasi_1"
+      },
+      "query": {},
+      "role": "PUSKESMAS",
+      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "puskesmas",
+      "title": "Hitungan per Lokasi",
+      "description": "Daftar hasil hitung per lokasi dengan Tambah hasil hitung.",
+      "data_state": [
+        "pkm_dasar",
+        "opname_pkm_counting"
+      ],
+      "labels": [
+        {
+          "label": "Tombol Tambah hasil hitung",
+          "selector": "role=link[name=\"Tambah hasil hitung\"]"
+        },
+        {
+          "label": "Tabel hasil hitung",
+          "selector": "table"
+        },
+        {
+          "label": "Tombol Simpan lokasi",
+          "selector": "role=button[name=\"Simpan lokasi\"]"
+        }
+      ],
+      "chapters": [
+        "T-PKM-09"
+      ]
+    },
+    {
+      "id": "UI-122-pkm-opn-barang",
+      "slug": "pkm-opn-barang",
+      "url_name": "puskesmas:opname_observation",
+      "args": {
+        "pk": "@opn_pkm_1",
+        "location_key": "@lokasi_1"
+      },
+      "query": {},
+      "role": "PUSKESMAS",
+      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "puskesmas",
+      "title": "Tambah Hasil Hitung",
+      "description": "Formulir hasil hitung barang/batch.",
+      "data_state": [
+        "pkm_dasar",
+        "opname_pkm_counting"
+      ],
+      "labels": [
+        {
+          "label": "Pilihan barang",
+          "selector": "#id_item"
+        },
+        {
+          "label": "Kolom jumlah terhitung",
+          "selector": "#id_observed_quantity"
+        },
+        {
+          "label": "Pilihan kondisi",
+          "selector": "#id_condition"
+        },
+        {
+          "label": "Tombol Simpan",
+          "selector": "role=button[name=\"Simpan\"]"
+        }
+      ],
+      "chapters": [
+        "T-PKM-09"
+      ]
+    },
+    {
+      "id": "UI-123-pkm-opn-tindakan",
+      "slug": "pkm-opn-tindakan",
+      "url_name": "puskesmas:opname_action",
+      "args": {
+        "pk": "@opn_pkm_1"
+      },
+      "query": {},
+      "role": "PUSKESMAS",
+      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "puskesmas",
+      "title": "Ajukan Tindakan Rekonsiliasi",
+      "description": "Formulir tindakan: Pengurangan karena hilang atau rusak, Koreksi kelebihan penerimaan, dst.",
+      "data_state": [
+        "pkm_dasar",
+        "opname_pkm_selisih"
+      ],
+      "labels": [
+        {
+          "label": "Pilihan jenis tindakan",
+          "selector": "#id_kind"
+        },
+        {
+          "label": "Kolom alasan",
+          "selector": "#id_reason"
+        },
+        {
+          "label": "Tombol Simpan",
+          "selector": "role=button[name=\"Simpan\"]"
+        }
+      ],
+      "chapters": [
+        "T-PKM-10"
+      ]
+    },
+    {
+      "id": "UI-124-pkm-opn-putus",
+      "slug": "pkm-opn-putus",
+      "url_name": "puskesmas:opname_decide",
+      "args": {
+        "pk": "@opn_pkm_1",
+        "action_id": "@tindakan_1"
+      },
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "puskesmas",
+      "title": "Tinjau Permintaan Tindakan",
+      "description": "Peninjau Gudang memutuskan permintaan tindakan.",
+      "data_state": [
+        "pkm_dasar",
+        "opname_pkm_tindakan"
+      ],
+      "labels": [
+        {
+          "label": "Rincian permintaan",
+          "selector": "form"
+        },
+        {
+          "label": "Tombol Simpan",
+          "selector": "role=button[name=\"Simpan\"]"
+        }
+      ],
+      "chapters": [
+        "T-PKM-10"
+      ]
+    },
+    {
+      "id": "UI-125-pkm-opn-cetak",
+      "slug": "pkm-opn-cetak",
+      "url_name": "puskesmas:opname_print",
+      "args": {
+        "pk": "@opn_pkm_1",
+        "number": "1"
+      },
+      "query": {},
+      "role": "PUSKESMAS",
+      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "puskesmas",
+      "title": "Cetak Revisi Stock Opname",
+      "description": "Halaman cetak revisi hitungan.",
+      "data_state": [
+        "pkm_dasar",
+        "opname_pkm_ditutup"
+      ],
+      "labels": [
+        {
+          "label": "Judul cetak",
+          "selector": "text=Stock Opname"
+        },
+        {
+          "label": "Tabel perbandingan",
+          "selector": "table"
+        }
+      ],
+      "chapters": [
+        "T-PKM-10"
+      ]
+    },
+    {
+      "id": "UI-126-pkm-lap-terima",
+      "slug": "pkm-lap-terima",
+      "url_name": "puskesmas:report_penerimaan",
+      "args": {},
+      "query": {},
+      "role": "PUSKESMAS",
+      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "puskesmas",
+      "title": "Laporan: Riwayat Penerimaan",
+      "description": "Riwayat penerimaan Puskesmas.",
+      "data_state": [
+        "pkm_dasar"
+      ],
+      "labels": [
+        {
+          "label": "Filter",
+          "selector": "form"
+        },
+        {
+          "label": "Tabel laporan",
+          "selector": "table"
+        }
+      ],
+      "chapters": [
+        "T-PKM-11"
+      ]
+    },
+    {
+      "id": "UI-127-pkm-lap-pakai",
+      "slug": "pkm-lap-pakai",
+      "url_name": "puskesmas:report_pemakaian",
+      "args": {},
+      "query": {},
+      "role": "PUSKESMAS",
+      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "puskesmas",
+      "title": "Laporan: Riwayat Pemakaian",
+      "description": "Riwayat pemakaian.",
+      "data_state": [
+        "pkm_dasar"
+      ],
+      "labels": [
+        {
+          "label": "Filter",
+          "selector": "form"
+        },
+        {
+          "label": "Tabel laporan",
+          "selector": "table"
+        }
+      ],
+      "chapters": [
+        "T-PKM-11"
+      ]
+    },
+    {
+      "id": "UI-128-pkm-lap-persediaan",
+      "slug": "pkm-lap-persediaan",
+      "url_name": "puskesmas:report_persediaan",
+      "args": {},
+      "query": {},
+      "role": "PUSKESMAS",
+      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "puskesmas",
+      "title": "Laporan: Rincian Laporan Persediaan",
+      "description": "Rincian persediaan.",
+      "data_state": [
+        "pkm_dasar"
+      ],
+      "labels": [
+        {
+          "label": "Filter",
+          "selector": "form"
+        },
+        {
+          "label": "Tabel laporan",
+          "selector": "table"
+        }
+      ],
+      "chapters": [
+        "T-PKM-11"
+      ]
+    },
+    {
+      "id": "UI-129-pkm-lap-rekap",
+      "slug": "pkm-lap-rekap",
+      "url_name": "puskesmas:report_rekap_persediaan",
+      "args": {},
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "puskesmas",
+      "title": "Laporan: Rekap Laporan Persediaan",
+      "description": "Rekap persediaan lintas Puskesmas (staf berhak agregat).",
+      "data_state": [
+        "pkm_dasar"
+      ],
+      "labels": [
+        {
+          "label": "Filter",
+          "selector": "form"
+        },
+        {
+          "label": "Tabel rekap",
+          "selector": "table"
+        }
+      ],
+      "chapters": [
+        "T-PKM-11"
+      ]
+    },
+    {
+      "id": "UI-130-pkm-persediaan",
+      "slug": "pkm-persediaan",
+      "url_name": "puskesmas:inventory_report",
+      "args": {},
+      "query": {},
+      "role": "PUSKESMAS",
+      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "puskesmas",
+      "title": "Persediaan Puskesmas",
+      "description": "Laporan Stok Akhir Digital.",
+      "data_state": [
+        "pkm_dasar"
+      ],
+      "labels": [
+        {
+          "label": "Filter",
+          "selector": "form"
+        },
+        {
+          "label": "Tabel persediaan",
+          "selector": "table"
+        }
+      ],
+      "chapters": [
+        "T-PKM-11"
+      ]
+    },
+    {
+      "id": "UI-131-lplpo-daftar",
+      "slug": "lplpo-daftar",
+      "url_name": "lplpo:lplpo_list",
+      "args": {},
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "lplpo",
+      "title": "Daftar LPLPO",
+      "description": "Daftar LPLPO lintas Puskesmas untuk PIC Gudang.",
+      "data_state": [
+        "pkm_dasar",
+        "lplpo_diajukan"
+      ],
+      "labels": [
+        {
+          "label": "Filter status",
+          "selector": "select[name=status]"
+        },
+        {
+          "label": "Tabel LPLPO",
+          "selector": "table"
+        }
+      ],
+      "chapters": [
+        "T-LPL-03"
+      ]
+    },
+    {
+      "id": "UI-132-lplpo-saya",
+      "slug": "lplpo-saya",
+      "url_name": "lplpo:lplpo_my_list",
+      "args": {},
+      "query": {},
+      "role": "PUSKESMAS",
+      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "lplpo",
+      "title": "LPLPO Saya",
+      "description": "Daftar LPLPO fasilitas sendiri.",
+      "data_state": [
+        "pkm_dasar"
+      ],
+      "labels": [
+        {
+          "label": "Tombol Buat LPLPO",
+          "selector": "role=link[name=\"Buat LPLPO\"]"
+        },
+        {
+          "label": "Tabel LPLPO",
+          "selector": "table"
+        }
+      ],
+      "chapters": [
+        "T-LPL-01"
+      ]
+    },
+    {
+      "id": "UI-133-lplpo-buat",
+      "slug": "lplpo-buat",
+      "url_name": "lplpo:lplpo_create",
+      "args": {},
+      "query": {},
+      "role": "PUSKESMAS",
+      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "lplpo",
+      "title": "Buat LPLPO",
+      "description": "Formulir buat LPLPO bulanan: pilih periode (bulan berurutan dari Januari).",
+      "data_state": [
+        "pkm_dasar",
+        "pemakaian_final"
+      ],
+      "labels": [
+        {
+          "label": "Pilihan bulan",
+          "selector": "#id_month"
+        },
+        {
+          "label": "Pilihan tahun",
+          "selector": "#id_year"
+        },
+        {
+          "label": "Tombol Simpan",
+          "selector": "role=button[name=\"Simpan\"]"
+        }
+      ],
+      "chapters": [
+        "T-LPL-01"
+      ]
+    },
+    {
+      "id": "UI-134-lplpo-edit",
+      "slug": "lplpo-edit",
+      "url_name": "lplpo:lplpo_edit",
+      "args": {
+        "pk": "@lplpo_1"
+      },
+      "query": {},
+      "role": "PUSKESMAS",
+      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "lplpo",
+      "title": "Ubah LPLPO (Draft)",
+      "description": "Tabel LPLPO yang diisi Puskesmas, dengan Export XLSX dan Import XLSX.",
+      "data_state": [
+        "pkm_dasar",
+        "lplpo_draft"
+      ],
+      "labels": [
+        {
+          "label": "Tabel barang LPLPO",
+          "selector": "table"
+        },
+        {
+          "label": "Tombol Export XLSX",
+          "selector": "role=button[name=\"Export XLSX\"]"
+        },
+        {
+          "label": "Tombol Import XLSX",
+          "selector": "role=button[name=\"Import XLSX\"]"
+        },
+        {
+          "label": "Tombol Simpan",
+          "selector": "role=button[name=\"Simpan\"]"
+        }
+      ],
+      "chapters": [
+        "T-LPL-02"
+      ]
+    },
+    {
+      "id": "UI-135-lplpo-detail-draft",
+      "slug": "lplpo-detail-draft",
+      "url_name": "lplpo:lplpo_detail",
+      "args": {
+        "pk": "@lplpo_1"
+      },
+      "query": {},
+      "role": "PUSKESMAS",
+      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "lplpo",
+      "title": "Detail LPLPO (Draft)",
+      "description": "Detail Draft dengan tombol Ajukan.",
+      "data_state": [
+        "pkm_dasar",
+        "lplpo_draft"
+      ],
+      "labels": [
+        {
+          "label": "Tombol Ajukan",
+          "selector": "role=button[name=\"Ajukan\"]"
+        },
+        {
+          "label": "Tabel barang",
+          "selector": "table"
+        }
+      ],
+      "chapters": [
+        "T-LPL-02"
+      ]
+    },
+    {
+      "id": "UI-136-lplpo-detail-diajukan",
+      "slug": "lplpo-detail-diajukan",
+      "url_name": "lplpo:lplpo_detail",
+      "args": {
+        "pk": "@lplpo_1"
+      },
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "lplpo",
+      "title": "Detail LPLPO (Diajukan)",
+      "description": "Detail Diajukan dengan Verifikasi Awal PIC dan Tolak ke Puskesmas.",
+      "data_state": [
+        "pkm_dasar",
+        "lplpo_diajukan"
+      ],
+      "labels": [
+        {
+          "label": "Tombol Verifikasi Awal PIC",
+          "selector": "role=button[name=\"Verifikasi Awal PIC\"]"
+        },
+        {
+          "label": "Tombol Tolak ke Puskesmas",
+          "selector": "role=button[name=\"Tolak ke Puskesmas\"]"
+        },
+        {
+          "label": "Tabel barang",
+          "selector": "table"
+        }
+      ],
+      "chapters": [
+        "T-LPL-03"
+      ]
+    },
+    {
+      "id": "UI-137-lplpo-tolak",
+      "slug": "lplpo-tolak",
+      "url_name": "lplpo:lplpo_reject",
+      "args": {
+        "pk": "@lplpo_1"
+      },
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "lplpo",
+      "title": "Tolak ke Puskesmas",
+      "description": "Dialog penolakan dengan alasan wajib.",
+      "data_state": [
+        "pkm_dasar",
+        "lplpo_diajukan"
+      ],
+      "labels": [
+        {
+          "label": "Kolom alasan",
+          "selector": "textarea"
+        },
+        {
+          "label": "Tombol Tolak ke Puskesmas",
+          "selector": "role=button[name=\"Tolak ke Puskesmas\"]"
+        }
+      ],
+      "chapters": [
+        "T-LPL-03"
+      ]
+    },
+    {
+      "id": "UI-138-lplpo-review",
+      "slug": "lplpo-review",
+      "url_name": "lplpo:lplpo_review",
+      "args": {
+        "pk": "@lplpo_1"
+      },
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "lplpo",
+      "title": "Tinjau & Isi Pemberian",
+      "description": "Formulir PIC mengisi pemberian per barang.",
+      "data_state": [
+        "pkm_dasar",
+        "lplpo_pic_verified"
+      ],
+      "labels": [
+        {
+          "label": "Kolom Pemberian",
+          "selector": "[name$=quantity_given]"
+        },
+        {
+          "label": "Tabel barang",
+          "selector": "table"
+        },
+        {
+          "label": "Tombol Simpan & Buat Distribusi",
+          "selector": "role=button[name=\"Simpan & Buat Distribusi\"]"
+        }
+      ],
+      "chapters": [
+        "T-LPL-04"
+      ]
+    },
+    {
+      "id": "UI-139-lplpo-detail-siap",
+      "slug": "lplpo-detail-siap",
+      "url_name": "lplpo:lplpo_detail",
+      "args": {
+        "pk": "@lplpo_1"
+      },
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "lplpo",
+      "title": "Detail LPLPO (Siap Distribusi)",
+      "description": "Detail Siap Distribusi dengan tautan ke dokumen distribusi.",
+      "data_state": [
+        "pkm_dasar",
+        "lplpo_approved"
+      ],
+      "labels": [
+        {
+          "label": "Kolom status",
+          "selector": "text=Status"
+        },
+        {
+          "label": "Tautan distribusi",
+          "selector": "role=link[name=\"Lihat Distribusi\"]"
+        }
+      ],
+      "chapters": [
+        "T-LPL-04"
+      ]
+    },
+    {
+      "id": "UI-140-lplpo-adopsi",
+      "slug": "lplpo-adopsi",
+      "url_name": "puskesmas:opening_adoption",
+      "args": {
+        "pk": "@lplpo_1"
+      },
+      "query": {},
+      "role": "GUDANG",
+      "role_user": "gudang.contoh (Petugas Gudang)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "lplpo",
+      "title": "Adopsi Saldo Awal untuk LPLPO",
+      "description": "Perbandingan saldo LPLPO dan saldo awal terverifikasi dengan tombol Bandingkan / Adopsi Saldo Awal Terverifikasi.",
+      "data_state": [
+        "pkm_dasar",
+        "lplpo_draft",
+        "saldo_posted"
+      ],
+      "labels": [
+        {
+          "label": "Tombol Bandingkan / Adopsi Saldo Awal Terverifikasi",
+          "selector": "role=button[name=\"Bandingkan / Adopsi Saldo Awal Terverifikasi\"]"
+        },
+        {
+          "label": "Tabel perbandingan",
+          "selector": "table"
+        }
+      ],
+      "chapters": [
+        "T-LPL-05"
+      ]
+    },
+    {
+      "id": "UI-141-lplpo-cetak",
+      "slug": "lplpo-cetak",
+      "url_name": "lplpo:lplpo_print",
+      "args": {
+        "pk": "@lplpo_1"
+      },
+      "query": {},
+      "role": "PUSKESMAS",
+      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "lplpo",
+      "title": "Cetak LPLPO",
+      "description": "Halaman cetak LPLPO.",
+      "data_state": [
+        "pkm_dasar",
+        "lplpo_approved"
+      ],
+      "labels": [
+        {
+          "label": "Judul",
+          "selector": "text=LPLPO"
+        },
+        {
+          "label": "Tabel barang",
+          "selector": "table"
+        }
+      ],
+      "chapters": [
+        "T-LPL-06"
+      ]
+    }
+  ]
+}
