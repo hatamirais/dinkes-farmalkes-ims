@@ -7,9 +7,30 @@ The format is based on Keep a Changelog and follows Semantic Versioning (`MAJOR.
 
 ## [Unreleased]
 
+## [2.5.0] - 2026-12-14
+
+### Added
+
+- Added **Import Penerimaan** and **Import Distribusi** with downloadable templates and guides, a validation preview, and atomic stock posting on confirmation. Imports retain the original document number and dates alongside the IMS number and record who confirmed the import and why. Distribution imports support active Distribution-specific Acting Kepala delegations and resolve the warehouse location when the stock identifiers match a single layer. [CSV guide](backend/seed/README.md#warehouse-movement-imports) [#334](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/334) [#336](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/336)
+- Added **Unduh CSV** to Stok Barang. It exports all rows matching the current filters across every page, preserving individual stock layers and full quantity precision. [#335](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/335)
+- Added **Mutasi Stok**, **Audit Batch**, and **Semua Kolom** views to Rincian Persediaan Instalasi Farmasi, with advanced filters, sorting, and pagination. Rekap funding-source and category totals link to Audit Batch for the same period. Both Excel formats and the print preview include every filtered row. The Excel files include report criteria, and the print preview identifies the printing user by name and NIP. [#339](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/339)
+
 ### Changed
 
-- Simplified Distribution CSV imports by resolving the warehouse location from the stock layer and accepting active Distribution-specific Acting Kepala delegations. Riwayat Pengeluaran sorts by creation time and filters by delivery date. Pengeluaran reports use the actual delivery date for imported SBBKs.
+- Riwayat Pengeluaran shows the newest records first, supports searching by original SBBK number, and filters by delivery date. **Tanggal Acuan** in Laporan Pengeluaran and its Excel export uses the actual delivery date for imported SBBKs and the request date for other distributions. [#336](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/336)
+- Rincian displays whole quantities on screen, in print, and in Excel while preserving the original precision in calculations and Excel cell values. [#339](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/339)
+
+### Fixed
+
+- Reconciled Rincian and Rekap against the same stock ledger rules. Confirmed Alokasi deliveries now count as outbound distributions, and items and funding sources with identical names stay distinct. Rincian also shows an error when an in-page report request fails. [#339](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/339)
+
+### Security
+
+- Updated Django from 6.0.8 to 6.0.11, which includes upstream security fixes. [Django release notes](https://docs.djangoproject.com/en/6.0/releases/6.0.11/) [#339](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/339)
+
+### Deployment
+
+- Apply core migration `0017_stock_csv_import`, receiving migration `0024_stock_csv_import`, and distribution migration `0016_stock_csv_import` before serving. Run `collectstatic` to publish the updated report assets. [#334](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/334) [#339](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/339)
 
 ## [2.4.2] - 2026-12-02
 
