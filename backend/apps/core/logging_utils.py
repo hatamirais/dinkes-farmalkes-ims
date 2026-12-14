@@ -49,7 +49,7 @@ def sanitize_for_log(value, max_length=None):
     """Return ``value`` as a single-line string safe to embed in a log line.
 
     CR, LF, tab, NUL and other control characters (including the Unicode line
-    and paragraph separators) are replaced by visible escape sequences.
+    and paragraph separators) are replaced by printable escape sequences.
     ``max_length`` optionally truncates the result.
     """
     text = "" if value is None else str(value)

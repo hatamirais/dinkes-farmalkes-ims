@@ -466,7 +466,7 @@ LOGGING = {
             "propagate": False,
         },
         # Project modules log through logging.getLogger(__name__), i.e.
-        # ``apps.<app>.<module>``; this logger makes their records visible.
+        # ``apps.<app>.<module>``; this logger makes their records reach a handler.
         "apps": {
             "handlers": ["console"],
             "level": APP_LOG_LEVEL,
