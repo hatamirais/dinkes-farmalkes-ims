@@ -322,6 +322,255 @@ class RekapOpeningBalanceReportTests(TestCase):
 	def _category_row(self, response):
 		return response.context["rekap_data"][0]["categories"][0]
 
+	def test_rincian_applies_filters_and_sort_across_pages_and_exports(self):
+		alt_location = Location.objects.create(code="RO-ALT", name="Gudang Lain")
+		alt_funding = FundingSource.objects.create(code="RO-ALT", name="Dana Lain")
+		alt_category = Category.objects.create(code="RO-ALT", name="Kategori Lain")
+		alt_item = Item.objects.create(
+			kode_barang="RO-ALT", nama_barang="Barang Lain", satuan=self.unit, kategori=alt_category,
+		)
+		price = Decimal("100.123456789012345")
+		matching = [
+			Transaction(
+				transaction_type=Transaction.TransactionType.IN, reference_type=Transaction.ReferenceType.RECEIVING,
+				item=self.item, location=self.location, sumber_dana=self.funding, user=self.user,
+				batch_lot="FILTERED-BATCH", source_document_number=f"FILTER-DOC-{quantity:02}",
+				quantity=Decimal(quantity) + Decimal("0.25"), unit_price=price,
+			)
+			for quantity in range(1, 30)
+		]
+		excluded = [
+			Transaction(
+				transaction_type=Transaction.TransactionType.IN, reference_type=Transaction.ReferenceType.RECEIVING,
+				item=item, location=location, sumber_dana=funding, user=self.user,
+				batch_lot="FILTERED-BATCH", source_document_number=number,
+				quantity=Decimal("100"), unit_price=price,
+			)
+			for item, location, funding, number in (
+				(self.item, alt_location, self.funding, "FILTER-DOC-OTHER-LOCATION"),
+				(self.item, self.location, alt_funding, "FILTER-DOC-OTHER-FUNDING"),
+				(alt_item, self.location, self.funding, "FILTER-DOC-OTHER-CATEGORY"),
+				(self.item, self.location, self.funding, "DIFFERENT-DOCUMENT"),
+			)
+		]
+		created = Transaction.objects.bulk_create(matching + excluded)
+		Transaction.objects.filter(pk__in=[row.pk for row in created]).update(
+			created_at=timezone.make_aware(datetime(2026, 1, 15, 8))
+		)
+		url = reverse("reports:index")
+		filters = {
+			"start_date": "2026-01-01", "end_date": "2026-01-31", "q": "filter-doc",
+			"location": self.location.pk, "sumber_dana": self.funding.pk, "category": self.category.pk,
+			"layout": "audit", "sort": "stok_akhir_desc", "page_size": 25,
+		}
+		response = self.client.get(url, filters)
+		self.assertEqual(response.status_code, 200)
+		self.assertEqual(response.context["page_obj"].paginator.count, 29)
+		self.assertEqual(len(response.context["report_data"]), 25)
+		self.assertContains(response, "FILTER-DOC-29")
+		self.assertNotContains(response, "FILTER-DOC-01")
+		self.assertNotContains(response, "FILTER-DOC-OTHER-LOCATION")
+		self.assertContains(response, "01/01/2026")
+		self.assertContains(response, "RO-LOC – Gudang Rekap")
+		self.assertContains(response, "RO-FUND - Dana Rekap")
+
+		fragment = self.client.get(url, {**filters, "page": 2}, headers={
+			"HX-Request": "true", "HX-Target": "section#rincian-results",
+		})
+		self.assertTemplateUsed(fragment, "reports/_rincian_results.html")
+		self.assertTemplateNotUsed(fragment, "base_tailwind.html")
+		self.assertEqual(
+			[row["source_document_number"] for row in fragment.context["report_data"]],
+			[f"FILTER-DOC-{quantity:02}" for quantity in range(4, 0, -1)],
+		)
+		self.assertContains(fragment, "26–29 dari 29 baris")
+		self.assertIn("HX-Target", fragment["Vary"])
+
+		print_view = self.client.get(url, {**filters, "page": 2, "format": "print"})
+		self.assertEqual(len(print_view.context["report_data"]), 29)
+		self.assertContains(print_view, "FILTER-DOC-29")
+		self.assertContains(print_view, "FILTER-DOC-01")
+		self.assertContains(print_view, "Kepala Instalasi Farmasi")
+		self.assertContains(print_view, "Dicetak oleh")
+		self.assertContains(print_view, f'<div class="report-sign-name">{self.user.username}</div>', html=True)
+
+		for export_format, header_row in (("excel", 4), ("excel-analysis", 1)):
+			with self.subTest(format=export_format):
+				export = self.client.get(url, {**filters, "page": 2, "format": export_format})
+				workbook = load_workbook(BytesIO(export.content))
+				self.addCleanup(workbook.close)
+				sheet = workbook.active
+				headings = [cell.value for cell in sheet[header_row]]
+				document_col = headings.index("Dokumen Sumber")
+				price_col = headings.index("Harga Satuan")
+				closing_col = headings.index("Stok Akhir")
+				exported = [row for row in sheet.iter_rows(min_row=header_row + 1, values_only=True) if row[document_col]]
+				self.assertEqual(
+					[row[document_col] for row in exported],
+					[f"FILTER-DOC-{quantity:02}" for quantity in range(29, 0, -1)],
+				)
+				self.assertEqual(exported[0][price_col], str(price))
+				self.assertEqual(exported[0][closing_col], 29.25)
+				criteria = dict(workbook["Kriteria Laporan"].iter_rows(min_row=2, values_only=True))
+				self.assertEqual(criteria["Jumlah Baris"], 29)
+				self.assertEqual(criteria["Lokasi"], str(self.location))
+
+	def test_rekap_links_to_audit_details_for_the_same_period_and_category(self):
+		period = {"start_date": "2026-01-01", "end_date": "2026-01-31"}
+		rekap = self.client.get(reverse("reports:rekap"), period)
+		group = rekap.context["rekap_data"][0]
+		category_url = group["categories"][0]["detail_url"]
+		self.assertContains(rekap, 'class="ims-report-detail-link"')
+		detail = self.client.get(category_url)
+		self.assertEqual(detail.context["applied_query"], {
+			**period, "category": self.category.pk, "sumber_dana": str(self.funding.pk),
+			"layout": "audit", "sort": "kategori", "page_size": 50,
+		})
+		self.assertContains(detail, "Dokumen Sumber")
+		self.assertNotContains(detail, "Transfer Masuk")
+		self.assertEqual(detail.context["report_data"][0]["ending_stock"], Decimal("10"))
+
+	def test_rincian_print_identifies_kepala_as_the_printing_user(self):
+		kepala = User.objects.create_user(
+			username="rincian-print-kepala", role=User.Role.KEPALA,
+			full_name="Kepala Uji Rincian", nip="12345",
+		)
+		self.client.force_login(kepala)
+
+		response = self.client.get(reverse("reports:index"), {"format": "print"})
+
+		self.assertContains(response, "Dicetak oleh")
+		self.assertContains(response, '<div class="report-sign-name">Kepala Uji Rincian</div>', html=True, count=1)
+		self.assertContains(response, "<div>NIP. 12345</div>", html=True, count=1)
+		self.assertContains(response, '<div class="report-sign-name">[Nama Kepala Instalasi]</div>', html=True)
+
+	def test_rincian_rejects_invalid_filters_before_downloading(self):
+		url = reverse("reports:index")
+		for query, field in (({"sumber_dana": "invalid"}, "sumber_dana"),
+							 ({"start_date": "0999-01-01", "end_date": "2026-01-01"}, "start_date")):
+			with self.subTest(query=query):
+				response = self.client.get(url, {**query, "format": "excel-analysis"})
+				self.assertNotIn("Content-Disposition", response)
+				self.assertIn(field, response.context["form"].errors)
+
+	def test_rekap_unknown_funding_drilldown_keeps_legacy_ledger_rows(self):
+		layer = {
+			"item": self.item, "location": self.location, "sumber_dana": None,
+			"batch_lot": "RO-UNKNOWN", "source_document_number": "RO-UNKNOWN-SOURCE",
+			"quantity": Decimal("2"), "unit_price": Decimal("100"),
+		}
+		movement = Transaction.objects.create(
+			**layer, transaction_type=Transaction.TransactionType.IN,
+			reference_type=Transaction.ReferenceType.RECEIVING, user=self.user,
+		)
+		Transaction.objects.filter(pk=movement.pk).update(
+			created_at=timezone.make_aware(datetime(2026, 1, 15, 8))
+		)
+		rekap = self.client.get(reverse("reports:rekap"), {
+			"start_date": "2026-01-01", "end_date": "2026-01-31",
+		})
+		unknown = next(group for group in rekap.context["rekap_data"] if group["sd_id"] is None)
+		response = self.client.get(unknown["detail_url"])
+		self.assertEqual(response.context["applied_query"]["sumber_dana"], "unknown")
+		rows = response.context["report_data"]
+		self.assertEqual(len(rows), 1)
+		self.assertEqual(rows[0]["source_document_number"], "RO-UNKNOWN-SOURCE")
+		self.assertIsNone(rows[0]["expiry_date"])
+
+	def test_allocation_delivery_reconciles_both_reports_and_excel(self):
+		delivery = Transaction.objects.create(
+			transaction_type=Transaction.TransactionType.OUT,
+			reference_type=Transaction.ReferenceType.ALLOCATION,
+			item=self.item,
+			location=self.location,
+			batch_lot="RO-BATCH-001",
+			quantity=Decimal("2.50"),
+			unit_price=Decimal("100"),
+			sumber_dana=self.funding,
+			user=self.user,
+		)
+		Transaction.objects.filter(pk=delivery.pk).update(
+			created_at=timezone.make_aware(datetime(2026, 1, 31, 23, 59))
+		)
+		period = {"start_date": "2026-01-01", "end_date": "2026-01-31"}
+		next_period = {"start_date": "2026-02-01", "end_date": "2026-02-28"}
+		for route, get_row, fields, expected, export_cells in (
+			(
+				"reports:index",
+				lambda response: response.context["report_data"][0],
+				("initial_stock", "distributed", "ending_stock"),
+				(Decimal("10"), Decimal("2.50"), Decimal("7.50")),
+				{"M6": 2.5, "P6": 7.5},
+			),
+			(
+				"reports:rekap",
+				self._category_row,
+				("saldo_awal", "nilai_distribusi", "saldo_akhir"),
+				(Decimal("1000"), Decimal("250"), Decimal("750")),
+				{"E6": "250", "G6": "750"},
+			),
+		):
+			with self.subTest(route=route):
+				url = reverse(route)
+				row = get_row(self.client.get(url, period))
+				self.assertEqual(tuple(row[field] for field in fields), expected)
+				next_row = get_row(self.client.get(url, next_period))
+				self.assertEqual(next_row[fields[0]], expected[-1])
+				self.assertEqual(next_row[fields[1]], 0)
+				response = self.client.get(url, {**period, "format": "excel"})
+				workbook = load_workbook(BytesIO(response.content))
+				self.addCleanup(workbook.close)
+				self.assertEqual(
+					{cell: workbook.active[cell].value for cell in export_cells},
+					export_cells,
+				)
+
+	def test_same_names_do_not_merge_stock_layers_or_funding_subtotals(self):
+		same_name_item = Item.objects.create(
+			kode_barang="RO-ITEM-002",
+			nama_barang=self.item.nama_barang,
+			satuan=self.unit,
+			kategori=self.category,
+		)
+		same_name_funding = FundingSource.objects.create(
+			code="RO-FUND-2", name=self.funding.name
+		)
+		for item, funding, quantity in (
+			(self.item, self.funding, 2),
+			(same_name_item, self.funding, 3),
+			(self.item, same_name_funding, 5),
+		):
+			receipt = Transaction.objects.create(
+				transaction_type=Transaction.TransactionType.IN,
+				reference_type=Transaction.ReferenceType.RECEIVING,
+				item=item,
+				location=self.location,
+				batch_lot="RO-BATCH-SAME-NAMES",
+				source_document_number="RO-SOURCE-SAME-NAMES",
+				quantity=quantity,
+				unit_price=Decimal("100"),
+				sumber_dana=funding,
+				user=self.user,
+			)
+			Transaction.objects.filter(pk=receipt.pk).update(
+				created_at=timezone.make_aware(datetime(2026, 1, 15, 8))
+			)
+		period = {"start_date": "2026-01-01", "end_date": "2026-01-31"}
+		with self.subTest(report="Rincian"):
+			response = self.client.get(reverse("reports:index"), period)
+			rows = [
+				row["received"] for row in response.context["report_data"]
+				if row["batch_lot"] == "RO-BATCH-SAME-NAMES"
+			]
+			self.assertCountEqual(rows, [Decimal("2"), Decimal("3"), Decimal("5")])
+		with self.subTest(report="Rekap"):
+			response = self.client.get(reverse("reports:rekap"), period)
+			self.assertCountEqual(
+				[(group["sd_id"], group["subtotal_nilai_terima"])
+				 for group in response.context["rekap_data"]],
+				[(self.funding.pk, Decimal("500")), (same_name_funding.pk, Decimal("500"))],
+			)
+
 	def test_rekap_classifies_effective_opening_import_as_saldo_awal(self):
 		response = self.client.get(
 			reverse("reports:rekap"),
@@ -683,6 +932,10 @@ class RekapOpeningBalanceReportTests(TestCase):
 		)
 		self.assertContains(response, "SALDO-AWAL-SOURCE-A")
 		self.assertContains(response, "SALDO-AWAL-SOURCE-B")
+		self.assertContains(response, "Identitas Persediaan")
+		self.assertContains(response, "Batch RO-BATCH-SOURCE-SPLIT", count=2)
+		self.assertContains(response, '<time datetime="2030-01-01">01/01/2030</time>', html=True)
+		self.assertContains(response, '<time datetime="2031-01-01">01/01/2031</time>', html=True)
 
 		export_response = self.client.get(
 			reverse("reports:index"),
@@ -704,14 +957,14 @@ class RekapOpeningBalanceReportTests(TestCase):
 		self.assertIn("SALDO-AWAL-SOURCE-A", source_values)
 		self.assertIn("SALDO-AWAL-SOURCE-B", source_values)
 
-	def test_detailed_report_displays_two_decimal_unit_prices(self):
+	def test_detailed_report_displays_whole_quantities_and_two_decimal_unit_prices(self):
 		Transaction.objects.create(
 			transaction_type=Transaction.TransactionType.IN,
 			item=self.item,
 			location=self.location,
 			batch_lot="RO-BATCH-EXACT-PRICE",
 			source_document_number="RCV-EXACT-PRICE-A",
-			quantity=Decimal("5"),
+			quantity=Decimal("40000"),
 			unit_price=Decimal("1000.1234567890"),
 			sumber_dana=self.funding,
 			reference_type=Transaction.ReferenceType.RECEIVING,
@@ -724,7 +977,7 @@ class RekapOpeningBalanceReportTests(TestCase):
 			location=self.location,
 			batch_lot="RO-BATCH-EXACT-PRICE",
 			source_document_number="RCV-EXACT-PRICE-B",
-			quantity=Decimal("7"),
+			quantity=Decimal("7.50"),
 			unit_price=Decimal("1000.1240000000"),
 			sumber_dana=self.funding,
 			reference_type=Transaction.ReferenceType.RECEIVING,
@@ -732,15 +985,30 @@ class RekapOpeningBalanceReportTests(TestCase):
 			user=self.user,
 		)
 
-		response = self.client.get(
-			reverse("reports:index"),
-			{"start_date": "2026-01-01", "end_date": "2026-12-31"},
-		)
+		url = reverse("reports:index")
+		period = {"start_date": "2026-01-01", "end_date": "2026-12-31", "layout": "lengkap"}
+		response = self.client.get(url, period)
 
 		self.assertEqual(response.status_code, 200)
+		self.assertContains(response, '<th scope="col" class="ims-rincian-cell-item">Nama Barang</th>', html=True)
+		self.assertContains(response, '<th scope="col" class="ims-rincian-cell-quantity ims-rincian-closing">Stok Akhir</th>', html=True)
+		self.assertContains(response, '<td class="ims-rincian-cell-quantity">40.000</td>', html=True)
+		self.assertContains(response, '<td class="ims-rincian-cell-quantity ims-rincian-closing">8</td>', html=True)
+		self.assertNotContains(response, "40.000,00")
 		self.assertContains(response, "1.000,12")
 		self.assertNotContains(response, "1.000,123456789")
 		self.assertNotContains(response, "1.000,124")
+
+		export_response = self.client.get(url, {**period, "format": "excel"})
+		workbook = load_workbook(BytesIO(export_response.content))
+		self.addCleanup(workbook.close)
+		exported_row = next(
+			row for row in workbook.active.iter_rows(min_row=5)
+			if row[5].value == "RCV-EXACT-PRICE-B"
+		)
+		self.assertEqual(exported_row[8].value, "1000.124")
+		self.assertEqual(exported_row[10].value, 7.5)
+		self.assertEqual([cell.number_format for cell in exported_row[9:]], ["#,##0"] * 7)
 
 	def test_detailed_report_nets_receiving_reversal_rows(self):
 		Transaction.objects.create(
@@ -999,8 +1267,8 @@ class RekapOpeningBalanceReportTests(TestCase):
 		self.assertEqual(rows["RO-LOC - Gudang Rekap"]["ending_stock"], Decimal("6"))
 		self.assertEqual(rows["RO-LOC-TRANSFER - Gudang Transfer"]["transfer_in"], Decimal("4"))
 		self.assertEqual(rows["RO-LOC-TRANSFER - Gudang Transfer"]["ending_stock"], Decimal("4"))
-		self.assertContains(response, "Transfer In")
-		self.assertContains(response, "Transfer Out")
+		self.assertContains(response, '<th scope="col" class="ims-rincian-cell-quantity">Transfer Masuk</th>', html=True)
+		self.assertContains(response, '<th scope="col" class="ims-rincian-cell-quantity">Transfer Keluar</th>', html=True)
 
 	def test_rekap_next_year_carries_prior_year_ending_balance_without_reimport(self):
 		Transaction.objects.create(

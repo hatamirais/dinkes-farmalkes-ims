@@ -1,21 +1,31 @@
-from django.shortcuts import render
+from itertools import groupby
+from operator import itemgetter
+
 from django.contrib.auth.decorators import login_required
-from apps.core.decorators import perm_required
-from django.db import models
-from django.db.models import Sum, Q, F, Case, When, OuterRef, Subquery, Count, Exists
+from django.core.paginator import Paginator
+from django.db.models import Case, F, When
 from django.db.models.functions import Coalesce, TruncDate
+from django.shortcuts import render
 from django.urls import reverse
+from django.views.decorators.vary import vary_on_headers
 
 from apps.core.decimal_validation import multiply_decimals, sum_decimals
+from apps.core.decorators import perm_required
 from apps.core.models import DocumentNumberIssue
-from .forms import InventoryReportFilterForm, NumberingHistoryFilterForm
+from apps.distribution.models import Distribution
+from apps.stock.models import Transaction
+
 from .exports import (
     export_numbering_history_excel,
-    export_rincian_excel,
     export_rekap_excel,
+    export_rincian_analysis_excel,
+    export_rincian_excel,
 )
-from apps.stock.models import OpeningBalanceImportItem, Transaction, Stock
-from apps.distribution.models import Distribution
+from .forms import InventoryReportFilterForm, NumberingHistoryFilterForm, RincianReportFilterForm
+from .inventory import (
+    RINCIAN_COLUMNS, RINCIAN_LAYOUTS, RINCIAN_SORTS, UNKNOWN_FUNDING,
+    annotate_inventory_totals, rincian_inventory_rows,
+)
 
 
 _PENGELUARAN_REPORT_TAB_URL_NAMES = {
@@ -27,254 +37,85 @@ _PENGELUARAN_REPORT_TAB_URL_NAMES = {
 
 
 @login_required
-@perm_required('reports.view_reports')
+@perm_required("reports.view_reports")
+@vary_on_headers("HX-Request", "HX-Target")
 def reports_index(request):
-    form = InventoryReportFilterForm(request.GET or InventoryReportFilterForm.get_default_initial())
-    
-    report_data = []
-    
+    form = RincianReportFilterForm(request.GET)
+    context = {"form": form, "report_data": [], "report_groups": []}
+    output = request.GET.get("format")
     if form.is_valid():
-        start_date = form.cleaned_data.get('start_date')
-        end_date = form.cleaned_data.get('end_date')
-        initial_import_as_opening_balance = (
-            Q(reference_type='INITIAL_IMPORT')
-            & Q(transaction_type='IN')
-            & (
-                Q(has_effective_opening_balance_item=True)
-                | (
-                    Q(created_at__date__lte=start_date)
-                    & Q(has_any_opening_balance_item=False)
-                )
-            )
+        filters = form.cleaned_data
+        start_date, end_date = filters["start_date"], filters["end_date"]
+        criteria = {
+            "Pencarian": filters["q"] or "—",
+            "Lokasi": str(filters["location"] or "Semua Lokasi"),
+            "Sumber Dana": form.funding_labels[filters["sumber_dana"]],
+            "Kategori": str(filters["category"] or "Semua Kategori"),
+            "Urutan": RINCIAN_SORTS[filters["sort"]][0],
+        }
+        grouped = output in {"excel", "print"} or filters["sort"] == "kategori"
+        rows = rincian_inventory_rows(filters, grouped=grouped)
+        if output == "excel":
+            return export_rincian_excel(rows.iterator(), start_date, end_date, criteria=criteria)
+        if output == "excel-analysis":
+            return export_rincian_analysis_excel(rows.iterator(), start_date, end_date, criteria)
+
+        applied_query = {
+            "start_date": start_date.isoformat(),
+            "end_date": end_date.isoformat(),
+            "sort": filters["sort"],
+            "layout": filters["layout"],
+            "page_size": filters["page_size"],
+        }
+        if filters["location"]:
+            applied_query["location"] = filters["location"].pk
+        if filters["category"]:
+            applied_query["category"] = filters["category"].pk
+        if filters["q"]:
+            applied_query["q"] = filters["q"]
+        if filters["sumber_dana"]:
+            applied_query["sumber_dana"] = filters["sumber_dana"]
+        context.update(
+            applied_query=applied_query, report_start=start_date, report_end=end_date,
+            criteria=criteria, layout=filters["layout"],
         )
-        initial_import_as_period_receiving = (
-            Q(reference_type='INITIAL_IMPORT')
-            & Q(transaction_type='IN')
-            & (
-                Q(has_in_period_opening_balance_item=True)
-                | (
-                    Q(created_at__date__gt=start_date)
-                    & Q(created_at__date__lte=end_date)
-                    & Q(has_any_opening_balance_item=False)
-                )
-            )
+
+        if output == "print":
+            context.update(print_mode=True, layout="lengkap")
+            report_data = list(rows)
+            columns = RINCIAN_COLUMNS
+            first_row = 1
+        else:
+            paginator = Paginator(rows, filters["page_size"])
+            page = paginator.get_page(request.GET.get("page"))
+            context.update(page_obj=page, page_range=paginator.get_elided_page_range(page.number))
+            report_data = list(page.object_list)
+            layout_types = RINCIAN_LAYOUTS[filters["layout"]][1]
+            columns = [
+                column for column in RINCIAN_COLUMNS
+                if column[2] in layout_types or column[0] == "ending_stock"
+            ]
+            if filters["layout"] == "operasional":
+                columns.insert(1, ("batch_lot", "Identitas Persediaan", "identity"))
+            first_row = page.start_index()
+
+        for row_number, row in enumerate(report_data, first_row):
+            row["row_number"] = row_number
+            row["cells"] = [(kind, row[key], key) for key, _, kind in columns]
+        report_groups = (
+            [(category or "KATEGORI TIDAK DIKETAHUI", list(group))
+             for category, group in groupby(report_data, itemgetter("item__kategori__name"))]
+            if grouped else [(None, report_data)]
+        )
+        context.update(
+            report_data=report_data, report_groups=report_groups,
+            columns=columns, column_count=len(columns) + 1,
         )
 
-        # Subquery to get expiry_date from Stock
-        # A specific batch of an item from a specific funding source usually has a consistent expiry_date.
-        expiry_sq = Stock.objects.filter(
-            item=OuterRef('item'),
-            location=OuterRef('location'),
-            batch_lot=OuterRef('batch_lot'),
-            sumber_dana=OuterRef('sumber_dana'),
-            source_document_number=OuterRef('source_document_number'),
-        ).values('expiry_date')[:1]
-
-        # First level query to annotate initial balances and period flows
-        qs = Transaction.objects.annotate(
-            has_effective_opening_balance_item=Exists(
-                OpeningBalanceImportItem.objects.filter(
-                    opening_balance_id=OuterRef('reference_id'),
-                    opening_balance__created_at__lte=OuterRef('created_at'),
-                    opening_balance__effective_date__lte=start_date,
-                    item=OuterRef('item'),
-                    location=OuterRef('location'),
-                    batch_lot=OuterRef('batch_lot'),
-                    sumber_dana=OuterRef('sumber_dana'),
-                    quantity=OuterRef('quantity'),
-                    unit_price=OuterRef('unit_price'),
-                )
-            ),
-            has_any_opening_balance_item=Exists(
-                OpeningBalanceImportItem.objects.filter(
-                    opening_balance_id=OuterRef('reference_id'),
-                    opening_balance__created_at__lte=OuterRef('created_at'),
-                    item=OuterRef('item'),
-                    location=OuterRef('location'),
-                    batch_lot=OuterRef('batch_lot'),
-                    sumber_dana=OuterRef('sumber_dana'),
-                    quantity=OuterRef('quantity'),
-                    unit_price=OuterRef('unit_price'),
-                )
-            ),
-            has_in_period_opening_balance_item=Exists(
-                OpeningBalanceImportItem.objects.filter(
-                    opening_balance_id=OuterRef('reference_id'),
-                    opening_balance__created_at__lte=OuterRef('created_at'),
-                    opening_balance__effective_date__gt=start_date,
-                    opening_balance__effective_date__lte=end_date,
-                    item=OuterRef('item'),
-                    location=OuterRef('location'),
-                    batch_lot=OuterRef('batch_lot'),
-                    sumber_dana=OuterRef('sumber_dana'),
-                    quantity=OuterRef('quantity'),
-                    unit_price=OuterRef('unit_price'),
-                )
-            ),
-        ).values(
-            'item__kategori__name',
-            'item__kategori__sort_order',
-            'item__nama_barang',
-            'item__satuan__name',
-            'location_id',
-            'location__code',
-            'location__name',
-            'batch_lot',
-            'source_document_number',
-            'sumber_dana__name',
-            'unit_price'
-        ).annotate(
-            expiry_date=Subquery(expiry_sq),
-            initial_stock=Coalesce(
-                Sum(
-                    Case(
-                        When(
-                            initial_import_as_opening_balance,
-                            then=F('quantity'),
-                        ),
-                        When(
-                            Q(created_at__date__lt=start_date)
-                            & Q(transaction_type='IN')
-                            & ~Q(reference_type='INITIAL_IMPORT'),
-                            then=F('quantity'),
-                        ),
-                        When(created_at__date__lt=start_date, transaction_type='OUT', then=-F('quantity')),
-                        default=0,
-                        output_field=models.DecimalField()
-                    )
-                ), 
-                0, output_field=models.DecimalField()
-            ),
-            received=Coalesce(
-                Sum(
-                    Case(
-                        When(
-                            created_at__date__range=[start_date, end_date], 
-                            reference_type='RECEIVING',
-                            transaction_type='IN',
-                            then=F('quantity')
-                        ),
-                        When(
-                            created_at__date__range=[start_date, end_date],
-                            reference_type='RECEIVING',
-                            transaction_type='OUT',
-                            then=-F('quantity')
-                        ),
-                        When(
-                            initial_import_as_period_receiving,
-                            then=F('quantity')
-                        ),
-                        default=0,
-                        output_field=models.DecimalField()
-                    )
-                ),
-                0, output_field=models.DecimalField()
-            ),
-            transfer_in=Coalesce(
-                Sum(
-                    Case(
-                        When(
-                            created_at__date__range=[start_date, end_date],
-                            reference_type='TRANSFER',
-                            transaction_type='IN',
-                            then=F('quantity'),
-                        ),
-                        default=0,
-                        output_field=models.DecimalField(),
-                    )
-                ),
-                0, output_field=models.DecimalField()
-            ),
-            distributed=Coalesce(
-                Sum(
-                    Case(
-                        When(
-                            created_at__date__range=[start_date, end_date], 
-                            reference_type__in=['DISTRIBUTION', 'RECALL'],
-                            transaction_type='OUT',
-                            then=F('quantity')
-                        ),
-                        default=0,
-                        output_field=models.DecimalField()
-                    )
-                ),
-                0, output_field=models.DecimalField()
-            ),
-            transfer_out=Coalesce(
-                Sum(
-                    Case(
-                        When(
-                            created_at__date__range=[start_date, end_date],
-                            reference_type='TRANSFER',
-                            transaction_type='OUT',
-                            then=F('quantity'),
-                        ),
-                        default=0,
-                        output_field=models.DecimalField(),
-                    )
-                ),
-                0, output_field=models.DecimalField()
-            ),
-            expired=Coalesce(
-                Sum(
-                    Case(
-                        When(
-                            created_at__date__range=[start_date, end_date], 
-                            reference_type='EXPIRED',
-                            transaction_type='OUT',
-                            then=F('quantity')
-                        ),
-                        default=0,
-                        output_field=models.DecimalField()
-                    )
-                ),
-                0, output_field=models.DecimalField()
-            )
-        ).order_by(
-            'item__kategori__sort_order',
-            'item__kategori__name',
-            'item__nama_barang',
-            'location__code',
-            'location__name',
-            'batch_lot',
-        )
-        
-        # We need a second annotate step (or list comprehension) to properly add ending_stock safely.
-        # F-expressions mapped over coalesced outputs in annotate chaining sometimes act up on PostgreSQL.
-        for row in qs:
-            row['location_label'] = (
-                f"{row['location__code']} - {row['location__name']}"
-                if row.get('location__code')
-                else row.get('location__name', '')
-            )
-            row['ending_stock'] = (
-                row['initial_stock'] 
-                + row['received'] 
-                + row['transfer_in']
-                - row['distributed'] 
-                - row['transfer_out']
-                - row['expired']
-            )
-            # Only include rows that have actual movement or stock
-            if (row['initial_stock'] != 0 or 
-                row['received'] != 0 or 
-                row['transfer_in'] != 0 or
-                row['distributed'] != 0 or 
-                row['transfer_out'] != 0 or
-                row['expired'] != 0):
-                report_data.append(row)
-
-    # Excel export path
-    if request.GET.get('format') == 'excel' and report_data:
-        start_date = form.cleaned_data.get('start_date')
-        end_date = form.cleaned_data.get('end_date')
-        return export_rincian_excel(report_data, start_date, end_date)
-
-    context = {
-        'form': form,
-        'report_data': report_data
-    }
-    return render(request, 'reports/index.html', context)
+    target = request.headers.get("HX-Target", "").removeprefix("section#")
+    if request.headers.get("HX-Request") == "true" and target == "rincian-results":
+        return render(request, "reports/_rincian_results.html", context)
+    return render(request, "reports/index.html", context)
 
 
 def _numbering_status_badge(status):
@@ -438,170 +279,37 @@ def reports_rekap(request):
     if form.is_valid():
         start_date = form.cleaned_data.get('start_date')
         end_date = form.cleaned_data.get('end_date')
-        initial_import_as_opening_balance = (
-            Q(reference_type='INITIAL_IMPORT')
-            & Q(transaction_type='IN')
-            & (
-                Q(has_effective_opening_balance_item=True)
-                | (
-                    Q(created_at__date__lte=start_date)
-                    & Q(has_any_opening_balance_item=False)
-                )
-            )
-        )
-        initial_import_as_period_receiving = (
-            Q(reference_type='INITIAL_IMPORT')
-            & Q(transaction_type='IN')
-            & (
-                Q(has_in_period_opening_balance_item=True)
-                | (
-                    Q(created_at__date__gt=start_date)
-                    & Q(created_at__date__lte=end_date)
-                    & Q(has_any_opening_balance_item=False)
-                )
-            )
-        )
 
-        # Base queryset: filter by sumber_dana if selected
         base_qs = Transaction.objects.all()
         if selected_sd_ids:
             base_qs = base_qs.filter(sumber_dana_id__in=selected_sd_ids)
-        money_field = models.DecimalField(max_digits=38, decimal_places=12)
-
-        # Aggregate by sumber_dana + kategori
-        qs = base_qs.annotate(
-            has_effective_opening_balance_item=Exists(
-                OpeningBalanceImportItem.objects.filter(
-                    opening_balance_id=OuterRef('reference_id'),
-                    opening_balance__created_at__lte=OuterRef('created_at'),
-                    opening_balance__effective_date__lte=start_date,
-                    item=OuterRef('item'),
-                    location=OuterRef('location'),
-                    batch_lot=OuterRef('batch_lot'),
-                    sumber_dana=OuterRef('sumber_dana'),
-                    quantity=OuterRef('quantity'),
-                    unit_price=OuterRef('unit_price'),
-                )
-            ),
-            has_any_opening_balance_item=Exists(
-                OpeningBalanceImportItem.objects.filter(
-                    opening_balance_id=OuterRef('reference_id'),
-                    opening_balance__created_at__lte=OuterRef('created_at'),
-                    item=OuterRef('item'),
-                    location=OuterRef('location'),
-                    batch_lot=OuterRef('batch_lot'),
-                    sumber_dana=OuterRef('sumber_dana'),
-                    quantity=OuterRef('quantity'),
-                    unit_price=OuterRef('unit_price'),
-                )
-            ),
-            has_in_period_opening_balance_item=Exists(
-                OpeningBalanceImportItem.objects.filter(
-                    opening_balance_id=OuterRef('reference_id'),
-                    opening_balance__created_at__lte=OuterRef('created_at'),
-                    opening_balance__effective_date__gt=start_date,
-                    opening_balance__effective_date__lte=end_date,
-                    item=OuterRef('item'),
-                    location=OuterRef('location'),
-                    batch_lot=OuterRef('batch_lot'),
-                    sumber_dana=OuterRef('sumber_dana'),
-                    quantity=OuterRef('quantity'),
-                    unit_price=OuterRef('unit_price'),
-                )
-            ),
-        ).values(
-            'sumber_dana__id',
+        categories = base_qs.values(
+            'sumber_dana_id',
             'sumber_dana__name',
+            'item__kategori_id',
             'item__kategori__name',
             'item__kategori__sort_order',
-        ).annotate(
-            saldo_awal=Coalesce(
-                Sum(
-                    Case(
-                        When(
-                            initial_import_as_opening_balance,
-                            then=F('quantity') * F('unit_price')
-                        ),
-                        When(
-                            Q(created_at__date__lt=start_date)
-                            & Q(transaction_type='IN')
-                            & ~Q(reference_type='INITIAL_IMPORT'),
-                            then=F('quantity') * F('unit_price')
-                        ),
-                        When(created_at__date__lt=start_date, transaction_type='OUT',
-                             then=-F('quantity') * F('unit_price')),
-                        default=0,
-                        output_field=money_field
-                    )
-                ),
-                0, output_field=money_field
-            ),
-            nilai_terima=Coalesce(
-                Sum(
-                    Case(
-                        When(
-                            created_at__date__range=[start_date, end_date],
-                            reference_type='RECEIVING',
-                            transaction_type='IN',
-                            then=F('quantity') * F('unit_price')
-                        ),
-                        When(
-                            created_at__date__range=[start_date, end_date],
-                            reference_type='RECEIVING',
-                            transaction_type='OUT',
-                            then=-F('quantity') * F('unit_price')
-                        ),
-                        When(
-                            initial_import_as_period_receiving,
-                            then=F('quantity') * F('unit_price')
-                        ),
-                        default=0,
-                        output_field=money_field
-                    )
-                ),
-                0, output_field=money_field
-            ),
-            nilai_distribusi=Coalesce(
-                Sum(
-                    Case(
-                        When(
-                            created_at__date__range=[start_date, end_date],
-                            reference_type__in=['DISTRIBUTION', 'RECALL'],
-                            transaction_type='OUT',
-                            then=F('quantity') * F('unit_price')
-                        ),
-                        default=0,
-                        output_field=money_field
-                    )
-                ),
-                0, output_field=money_field
-            ),
-            nilai_ed=Coalesce(
-                Sum(
-                    Case(
-                        When(
-                            created_at__date__range=[start_date, end_date],
-                            reference_type='EXPIRED',
-                            transaction_type='OUT',
-                            then=F('quantity') * F('unit_price')
-                        ),
-                        default=0,
-                        output_field=money_field
-                    )
-                ),
-                0, output_field=money_field
-            ),
-        ).order_by('sumber_dana__name', 'item__kategori__sort_order', 'item__kategori__name')
+        )
+        qs = annotate_inventory_totals(categories, start_date, end_date, by_value=True).order_by(
+            'sumber_dana__name', 'sumber_dana_id', 'item__kategori__sort_order', 'item__kategori__name'
+        )
 
         # Group data by sumber_dana for template rendering
         sd_groups = {}
         for row in qs:
             sd_name = row['sumber_dana__name'] or 'TIDAK DIKETAHUI'
-            sd_id = row['sumber_dana__id']
-            if sd_name not in sd_groups:
-                sd_groups[sd_name] = {
+            sd_id = row['sumber_dana_id']
+            detail_query = {
+                'start_date': start_date.isoformat(),
+                'end_date': end_date.isoformat(),
+                'sumber_dana': sd_id if sd_id is not None else UNKNOWN_FUNDING,
+                'layout': 'audit',
+            }
+            if sd_id not in sd_groups:
+                sd_groups[sd_id] = {
                     'sd_id': sd_id,
                     'sd_name': sd_name,
+                    'detail_url': reverse('reports:index', query=detail_query),
                     'categories': [],
                     'subtotal_saldo_awal': Decimal('0'),
                     'subtotal_nilai_terima': Decimal('0'),
@@ -610,10 +318,10 @@ def reports_rekap(request):
                     'subtotal_saldo_akhir': Decimal('0'),
                 }
 
-            saldo_awal = row['saldo_awal'] or Decimal('0')
-            nilai_terima = row['nilai_terima'] or Decimal('0')
-            nilai_distribusi = row['nilai_distribusi'] or Decimal('0')
-            nilai_ed = row['nilai_ed'] or Decimal('0')
+            saldo_awal = row['initial_stock'] or Decimal('0')
+            nilai_terima = row['received'] or Decimal('0')
+            nilai_distribusi = row['distributed'] or Decimal('0')
+            nilai_ed = row['expired'] or Decimal('0')
             negative_nilai_distribusi = multiply_decimals(
                 nilai_distribusi, Decimal("-1")
             )
@@ -628,33 +336,37 @@ def reports_rekap(request):
 
             category_row = {
                 'kategori': row['item__kategori__name'] or 'Lainnya',
+                'detail_url': reverse('reports:index', query={
+                    **detail_query, 'category': row['item__kategori_id'],
+                }),
                 'saldo_awal': saldo_awal,
                 'nilai_terima': nilai_terima,
                 'nilai_distribusi': nilai_distribusi,
                 'nilai_ed': nilai_ed,
                 'saldo_akhir': saldo_akhir,
             }
-            sd_groups[sd_name]['categories'].append(category_row)
+            group = sd_groups[sd_id]
+            group['categories'].append(category_row)
 
             # Accumulate subtotals
-            sd_groups[sd_name]['subtotal_saldo_awal'] = sum_decimals(
-                [sd_groups[sd_name]['subtotal_saldo_awal'], saldo_awal]
+            group['subtotal_saldo_awal'] = sum_decimals(
+                [group['subtotal_saldo_awal'], saldo_awal]
             )
-            sd_groups[sd_name]['subtotal_nilai_terima'] = sum_decimals(
-                [sd_groups[sd_name]['subtotal_nilai_terima'], nilai_terima]
+            group['subtotal_nilai_terima'] = sum_decimals(
+                [group['subtotal_nilai_terima'], nilai_terima]
             )
-            sd_groups[sd_name]['subtotal_nilai_distribusi'] = sum_decimals(
-                [sd_groups[sd_name]['subtotal_nilai_distribusi'], nilai_distribusi]
+            group['subtotal_nilai_distribusi'] = sum_decimals(
+                [group['subtotal_nilai_distribusi'], nilai_distribusi]
             )
-            sd_groups[sd_name]['subtotal_nilai_ed'] = sum_decimals(
-                [sd_groups[sd_name]['subtotal_nilai_ed'], nilai_ed]
+            group['subtotal_nilai_ed'] = sum_decimals(
+                [group['subtotal_nilai_ed'], nilai_ed]
             )
-            sd_groups[sd_name]['subtotal_saldo_akhir'] = sum_decimals(
-                [sd_groups[sd_name]['subtotal_saldo_akhir'], saldo_akhir]
+            group['subtotal_saldo_akhir'] = sum_decimals(
+                [group['subtotal_saldo_akhir'], saldo_akhir]
             )
 
         # Build final list and grand totals
-        for sd_name, group in sd_groups.items():
+        for group in sd_groups.values():
             if group['categories']:
                 rekap_data.append(group)
                 grand_totals['saldo_awal'] = sum_decimals(

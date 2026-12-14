@@ -1,0 +1,44 @@
+{% load number_format %}
+<div class="ims-panel shadow-sm border-0">
+    <div class="ims-panel-body">
+        <div class="table-responsive ims-table-scroll" role="region" aria-label="Tabel rincian persediaan" tabindex="0">
+            <table class="table ims-table ims-table--hover ims-table--ruled align-middle ims-rincian-table" data-layout="{{ layout }}">
+                <thead class="ims-table-heading text-center">
+                    <tr>
+                        <th scope="col">No</th>
+                        {% for key, label, kind in columns %}
+                        <th scope="col"{% if kind == 'item' %} class="ims-rincian-frozen"{% endif %}>{{ label }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for category, rows in report_groups %}
+                        {% if category %}
+                        <tr class="ims-table-summary font-bold">
+                            <td colspan="{{ column_count }}">{{ category }}</td>
+                        </tr>
+                        {% endif %}
+                        {% for row in rows %}
+                        <tr>
+                            <td class="text-center">{% if print_mode %}{{ forloop.counter }}{% else %}{{ row.row_number }}{% endif %}</td>
+                            {% for kind, value, key in row.cells %}
+                                {% if kind == 'quantity' %}
+                                    <td class="text-end{% if key == 'ending_stock' %} font-bold{% endif %}">{{ value|floatformat:"0g" }}</td>
+                                {% elif kind == 'price' %}
+                                    <td class="text-end">{{ value|id_decimal:2 }}</td>
+                                {% elif kind == 'date' %}
+                                    <td>{{ value|date:"d M Y"|default:"-" }}</td>
+                                {% elif kind == 'item' %}
+                                    <td class="ims-rincian-frozen">{{ value }}</td>
+                                {% else %}
+                                    <td>{{ value|default_if_none:"" }}</td>
+                                {% endif %}
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

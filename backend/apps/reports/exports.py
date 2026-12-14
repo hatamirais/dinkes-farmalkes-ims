@@ -13,6 +13,8 @@ from apps.core.decimal_validation import (
 )
 from apps.core.xlsx_exports import escape_xlsx_formula
 
+from .inventory import RINCIAN_COLUMNS
+
 
 # Shared styles
 HEADER_FONT = Font(bold=True, size=11)
@@ -27,7 +29,7 @@ THIN_BORDER = Border(
     bottom=Side(style="thin"),
 )
 IDR_FORMAT = '#,##0.00'
-PRECISE_DECIMAL_FORMAT = '#,##0.##########'
+WHOLE_QUANTITY_FORMAT = '#,##0'
 TEXT_FORMAT = '@'
 
 
@@ -89,7 +91,19 @@ def _make_response(wb, filename):
     return response
 
 
-def export_rincian_excel(report_data, start_date, end_date):
+def _add_inventory_criteria(workbook, start_date, end_date, criteria, row_count):
+    sheet = workbook.create_sheet("Kriteria Laporan")
+    _apply_header_row(sheet, 1, ["Kriteria", "Nilai"], [22, 60])
+    for label, value in (
+        ("Tanggal Mulai", start_date.isoformat()),
+        ("Tanggal Akhir", end_date.isoformat()),
+        *criteria.items(),
+        ("Jumlah Baris", row_count),
+    ):
+        sheet.append([label, _cell_value(value)])
+
+
+def export_rincian_excel(report_data, start_date, end_date, *, criteria):
     """Export the Rincian (detail) report to Excel."""
     wb = Workbook()
     ws = wb.active
@@ -115,17 +129,14 @@ def export_rincian_excel(report_data, start_date, end_date):
     period_cell.alignment = Alignment(horizontal="center")
 
     # Headers
-    headers = [
-        "No", "Nama Barang", "Satuan", "Lokasi", "Batch", "Dokumen Sumber", "Kedaluwarsa",
-        "Sumber Dana", "Harga Satuan", "Stok Awal",
-        "Diterima", "Transfer Masuk", "Didistribusi", "Transfer Keluar", "ED/Rusak", "Stok Akhir"
-    ]
+    headers = ["No", *(label for _, label, _ in RINCIAN_COLUMNS)]
     col_widths = [6, 30, 10, 22, 15, 20, 14, 18, 18, 14, 14, 14, 14, 14, 14, 14]
     _apply_header_row(ws, 4, headers, col_widths)
 
     row_num = 5
     current_category = None
     item_counter = 0
+    row_count = 0
 
     for row in report_data:
         cat = row.get('item__kategori__name', 'Lainnya')
@@ -145,6 +156,7 @@ def export_rincian_excel(report_data, start_date, end_date):
             row_num += 1
 
         item_counter += 1
+        row_count += 1
         expiry = row.get('expiry_date')
         if expiry and hasattr(expiry, 'strftime'):
             expiry = expiry.strftime("%d/%m/%Y")
@@ -175,14 +187,46 @@ def export_rincian_excel(report_data, start_date, end_date):
             if col_idx == 9:
                 _set_decimal_text(cell, val, decimal_places=SOURCE_PRICE_DECIMAL_PLACES)
             elif col_idx >= 10:
-                cell.number_format = PRECISE_DECIMAL_FORMAT
+                cell.number_format = WHOLE_QUANTITY_FORMAT
                 cell.alignment = Alignment(horizontal="right")
             elif col_idx == 1:
                 cell.alignment = Alignment(horizontal="center")
         row_num += 1
 
+    _add_inventory_criteria(wb, start_date, end_date, criteria, row_count)
     filename = f"Laporan_Rincian_{start_date}_{end_date}.xlsx"
     return _make_response(wb, filename)
+
+
+def export_rincian_analysis_excel(report_data, start_date, end_date, criteria):
+    """Export a flat sheet with the filtered stock layers in screen sort order."""
+    workbook = Workbook()
+    sheet = workbook.active
+    sheet.title = "Data Persediaan"
+    columns = (
+        ("item__kode_barang", "Kode Barang", "text"),
+        ("item__kategori__name", "Kategori", "text"),
+        ("location__code", "Kode Lokasi", "text"),
+        ("sumber_dana__code", "Kode Sumber Dana", "text"),
+        *RINCIAN_COLUMNS,
+    )
+    headers = [label for _, label, _ in columns]
+    _apply_header_row(sheet, 1, headers, [max(20, len(label) + 3) for label in headers])
+    sheet.freeze_panes = "A2"
+    row_count = 0
+    for row_count, row in enumerate(report_data, 1):
+        for column, (key, _, kind) in enumerate(columns, 1):
+            value = row[key]
+            cell = sheet.cell(row=row_count + 1, column=column, value=_cell_value(value))
+            if kind == "price" and value is not None:
+                _set_decimal_text(cell, value, decimal_places=SOURCE_PRICE_DECIMAL_PLACES)
+            elif kind == "quantity":
+                cell.number_format = WHOLE_QUANTITY_FORMAT
+            elif kind == "date":
+                cell.number_format = "yyyy-mm-dd"
+    sheet.auto_filter.ref = f"A1:{get_column_letter(len(columns))}{row_count + 1}"
+    _add_inventory_criteria(workbook, start_date, end_date, criteria, row_count)
+    return _make_response(workbook, f"Data_Persediaan_{start_date}_{end_date}.xlsx")
 
 
 def export_rekap_excel(rekap_data, grand_totals, start_date, end_date):

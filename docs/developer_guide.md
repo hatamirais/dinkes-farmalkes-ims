@@ -259,6 +259,12 @@ Perintah yang tersedia:
 
 Profil browser disimpan secara lokal di `.playwright-profiles/` dan diabaikan oleh git. Bila password akun berubah atau sesi rusak, jalankan `bun run playwright:refresh-auth` lalu buka kembali window dengan `bun run playwright:open`. Committed specs dipakai hemat untuk regresi frontend yang sulit ditutup oleh test Django saja; helper multi-role tetap tersedia untuk verifikasi manual lintas role. Browser helper masih memakai runtime Node lokal karena peluncuran Chromium persisten macet ketika dijalankan langsung oleh Bun 1.3.14 di Windows.
 
+Rincian Persediaan memuat htmx 4.0.2 dari `backend/static/vendor/htmx/` dengan lisensi distribusinya. Saat memperbarui aset, ambil versi dari [dokumentasi htmx](https://four.htmx.org/docs/#installing-htmx), verifikasi hash distribusi yang dipublikasikan, dan sesuaikan versi pada template laporan. Django menyajikan aset melalui `collectstatic`.
+
+Verifikasi Rincian dan Rekap dengan `.\scripts\run-django-test.ps1 -Target apps.reports.tests -KeepDb`. Untuk cek browser lokal, buka `/reports/` dengan periode berisi lebih dari 25 lapisan pada 1366×768 dan 1920×1080, lalu ulangi pada ukuran tablet dan ponsel. Pada **Mutasi Stok**, gulir tabel secara vertikal dan horizontal. Pastikan kepala tabel dan nama barang tetap terlihat, halaman tidak melebar, dan paginasi tetap berada di luar area gulir tabel. Cari barang yang punya lebih dari satu lapisan dan bandingkan batch, kedaluwarsa, sumber dana, lokasi, dan dokumen sumbernya.
+
+Pilih 25 baris per halaman, ubah urutan, terapkan satu filter lanjutan, lalu tutup **Filter Lanjutan**. Pastikan ringkasan tetap menampilkan filter tersebut, URL mencatat perubahan, dan tombol Kembali browser memulihkan hasil sebelumnya. Dari halaman kedua, bandingkan jumlah baris dalam **Format Laporan**, **Data Analisis**, dan **Cetak Laporan** dengan jumlah hasil filter. Dari Rekap, ikuti tautan sumber dana atau kategori dan cocokkan tanggal serta filter Rincian.
+
 ### Build CSS Tailwind
 
 Gunakan Bun 1.3.14 untuk manajemen paket dan perintah frontend, serta Node.js 24 untuk runtime Tailwind CLI. `bun.lock` mengunci dependensi; instal dengan `bun ci`. Sumber Tailwind berada di `backend/static_src/css/app.css`, di luar `STATICFILES_DIRS`. Hasil produksi yang harus dikomit berada di `backend/static/css/app.tailwind.css`.
