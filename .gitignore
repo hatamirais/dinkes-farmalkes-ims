@@ -80,6 +80,3 @@ graphify-out/
 
 # private data
 .kilo/
-
-# private uploads and import previews
-backend/private_media/
