@@ -100,6 +100,13 @@ class TransactionListEquivalenceTests(TransactionListTestBase):
         self.assertEqual(response.status_code, 200)
         return [tx.pk for tx in response.context["transactions"].object_list]
 
+    def _new_ids_page(self, query, tx_type, page):
+        response = self.client.get(
+            reverse("stock:transaction_list"),
+            {"q": query, "type": tx_type, "page": page},
+        )
+        return [tx.pk for tx in response.context["transactions"].object_list]
+
     def test_matching_rows_and_order_equal_legacy_for_search_and_type(self):
         queries = [
             "", "ITM-PARA", "itm-para", "ITM", "Paracetamol", "PARACETAMOL", "amox",
@@ -137,6 +144,27 @@ class TransactionListEquivalenceTests(TransactionListTestBase):
                 [tx.pk for tx in current.object_list],
                 [tx.pk for tx in legacy_pages.get_page(page).object_list],
             )
+
+    def test_page_links_keep_search_and_type_filters(self):
+        for i in range(60):
+            self._make_tx("para", Transaction.TransactionType.IN, "BULK", "", 100 + i)
+        response = self.client.get(
+            reverse("stock:transaction_list"), {"q": "para", "type": "IN", "page": 2}
+        )
+        self.assertContains(response, "?q=para&amp;type=IN&amp;page=1")
+        self.assertContains(response, "?q=para&amp;type=IN&amp;page=3")
+
+    def test_rows_sharing_a_timestamp_page_in_stable_id_order(self):
+        tied = [
+            self._make_tx("para", Transaction.TransactionType.IN, "TIE", "", 500)
+            for _ in range(30)
+        ]
+        stamp = tied[0].created_at
+        Transaction.objects.filter(pk__in=[tx.pk for tx in tied]).update(created_at=stamp)
+        seen = []
+        for page in (1, 2):
+            seen += self._new_ids_page("TIE", "IN", page)
+        self.assertEqual(seen, sorted((tx.pk for tx in tied), reverse=True))
 
     def test_item_search_uses_item_id_subquery_not_a_join(self):
         with CaptureQueriesContext(connection) as queries:

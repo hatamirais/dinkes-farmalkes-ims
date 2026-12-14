@@ -727,8 +727,9 @@ def stock_export_csv(request):
 @login_required
 @perm_required("stock.view_transaction")
 def transaction_list(request):
+    # The id tiebreaker keeps page boundaries stable for rows sharing a timestamp.
     queryset = Transaction.objects.select_related("item", "user", "location").order_by(
-        "-created_at"
+        "-created_at", "-id"
     )
 
     search = request.GET.get("q", "").strip()
