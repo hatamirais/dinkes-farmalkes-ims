@@ -11,7 +11,7 @@ Komponen dalam cakupan plan ini:
 - model `Distribution`
 - model `DistributionItem`
 - model `DistributionStaffAssignment`
-- `save()` pada `Distribution` untuk pembangkitan `document_number`
+- penerbitan `document_number` lewat `apps.core.numbering` (`issue_distribution_number`) saat submit
 - form `DistributionForm`
 - form `DistributionItemForm`
 - `DistributionItemFormSet`
@@ -78,7 +78,7 @@ Dependency teknis utama:
 
 ### Risiko Menengah
 
-1. `document_number` `DIST-YYYYMM-XXXXX` tidak unik atau tidak berurutan.
+1. `document_number` resmi (rule `DISTRIBUTION_LPLPO` atau `DISTRIBUTION_SPECIAL_REQUEST`) tidak unik, tidak berurutan, atau diterbitkan sebelum checkpoint submit.
 2. Filter, search, dan pagination pada list view menampilkan dokumen yang tidak sesuai.
 3. Sinkronisasi `staff_assignments` tidak menghapus penugasan lama atau membuat duplikasi.
 
@@ -88,7 +88,7 @@ Dependency teknis utama:
 
 Fokus:
 
-- pembangkitan `document_number`
+- penerbitan `document_number` lewat layanan penomoran pusat
 - integritas relasi `DistributionItem`
 - uniqueness pada `DistributionStaffAssignment`
 
@@ -133,8 +133,8 @@ Fokus:
 
 Prioritas: Tinggi
 
-1. Save tanpa `document_number` menghasilkan format `DIST-YYYYMM-XXXXX`.
-2. Nomor dokumen berikutnya meningkat sekuensial dalam bulan yang sama.
+1. Draft disimpan tanpa `document_number`; nomor resmi diterbitkan saat submit dari ledger penomoran pusat (`/settings/numbering/`). Default: LPLPO `440/{seq}/SBBK.RF/{year}`, Permintaan Khusus `440/{seq}/KD.F/{year}`; format `DIST-YYYYMM-XXXXX` tidak lagi dipakai.
+2. Nomor dokumen berikutnya pada rule dan tahun yang sama meningkat sekuensial; counter LPLPO dan Permintaan Khusus terpisah dan direset tahunan.
 3. `Distribution.__str__()` menampilkan kombinasi nomor dokumen dan fasilitas.
 
 ### B. Staff Assignment dan Integritas Relasi

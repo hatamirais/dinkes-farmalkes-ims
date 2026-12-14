@@ -87,7 +87,14 @@ def _validate_submission(allocation, allocation_items):
 
 
 def _validate_stock_at_approval(allocation_items):
-    """Re-validate stock availability at approval time (may have changed)."""
+    """Re-validate stock availability at approval time (may have changed).
+
+    Raises ``AllocationWorkflowError`` when a batch is missing or no longer has
+    enough available stock. The allocation is NOT moved back to Draft: the
+    caller aborts the approval before any write, so the allocation stays
+    ``SUBMITTED``. The user-facing message below still says it returns to
+    Draft; that wording does not match this behavior.
+    """
     for alloc_item in allocation_items:
         if alloc_item.stock is None:
             raise AllocationWorkflowError(

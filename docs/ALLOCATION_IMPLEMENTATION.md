@@ -1,5 +1,12 @@
 # Allocation Feature Implementation Draft
 
+> **Historical design draft.** This was the original proposal and no longer describes the live module. The current source of truth is the code in `backend/apps/allocation/`, `backend/apps/allocation/AGENTS.md`, and `SYSTEM_MODEL.md`; the functional description is in [FEATURE_ALOKASI.md](FEATURE_ALOKASI.md). Known differences from the live code:
+>
+> - The live `Allocation` statuses are `DRAFT`, `SUBMITTED`, `APPROVED`, `PARTIALLY_FULFILLED`, `FULFILLED`, and `REJECTED`. There are no `PREPARED` or `DISTRIBUTED` allocation statuses; preparation and delivery happen on the generated child `Distribution` documents. Rejection currently returns the allocation to `DRAFT`, so `REJECTED` is defined but not reached by any code path.
+> - Official numbers are issued by the central numbering service (`apps.core.numbering`) from rules configured at `/settings/numbering/`, never by the user. The `ALLOCATION` rule defaults to `ALK-{year}-{seq}` (yearly reset, 4 digits), issued on submit. The `ALC-YYYYMM-XXXXX` format below was never implemented.
+> - Approval generates one child `Distribution(distribution_type=SPECIAL_REQUEST, allocation=<parent>)` per facility in `VERIFIED` status. Children use the `DISTRIBUTION_SPECIAL_REQUEST` rule (default `440/{seq}/KD.F/{year}`); there is no `ALLOCATION` distribution type.
+> - Approval reserves stock for each child; physical stock is deducted only when a child distribution is delivered.
+
 ## Overview
 
 This document defines the proposed redesign of the current Alokasi method into a dedicated module. The goal is to separate allocation work from the generic Distribusi module because allocation now has a different business shape:
@@ -118,9 +125,9 @@ class Allocation(TimeStampedModel):
 
 Notes:
 
-- `document_number` is auto-generated only when the user leaves the field empty.
+- (Historical) The draft proposed auto-generating `document_number` only when the user leaves the field empty. The live code instead issues the number from the central `ALLOCATION` rule on submit and does not accept user-entered official numbers.
 - `prepared_by` is the authenticated user who executes the prepare action.
-- Keep document numbering separate from Distribusi, for example `ALC-YYYYMM-XXXXX`.
+- Keep document numbering separate from Distribusi. (Historical example `ALC-YYYYMM-XXXXX` was not implemented; the live default is `ALK-{year}-{seq}`, see the banner above.)
 
 ### 3.3 AllocationStaffAssignment (assigned staff)
 
@@ -482,10 +489,10 @@ Reason:
 - separates allocation history from generic distribution history
 - improves reporting and stock-card traceability
 
-Transaction notes should include both document number and destination facility, for example:
+Transaction notes include the allocation number, the child distribution number, and the destination facility, for example (live format):
 
 ```text
-Alokasi ALC-202604-00001 ke Puskesmas Johan Pahlawan: catatan baris
+Alokasi ALK-2026-0001 → Distribusi 440/1/KD.F/2026 ke Puskesmas Johan Pahlawan: Nama Barang
 ```
 
 ---
@@ -587,4 +594,4 @@ Use a document-level multi-facility picker, but store facility explicitly on eac
 
 Make Kepala Instalasi the approver through a dedicated `APPROVED` step before preparation and stock release.
 
-Use multi-staff `Petugas` assignment, with document numbering auto-generated only when the user leaves `Document number` empty.
+Use multi-staff `Petugas` assignment, with the document number issued by the central numbering service on submit (see the banner above).

@@ -1,5 +1,7 @@
 # Feature: Alokasi (Allocation Orchestrator)
 
+> Functional description of the Alokasi feature. This is the source document for the allocation business flow; [ALLOCATION_IMPLEMENTATION.md](ALLOCATION_IMPLEMENTATION.md) is a historical design draft. When anything here conflicts with the code, the code wins: see `backend/apps/allocation/`, `backend/apps/allocation/AGENTS.md`, and `SYSTEM_MODEL.md`. Document numbers come from the central numbering service (`/settings/numbering/`); this file only lists the current defaults.
+
 ## Overview
 
 Alokasi is a pre-distribution planning and orchestration feature for the government pharmacy warehouse (Instalasi Farmasi). It formalizes the existing informal allocation printout process into a documented, approval-gated workflow that auto-generates distribution records per facility.
@@ -14,19 +16,21 @@ Alokasi is a pre-distribution planning and orchestration feature for the governm
 Draft → Submitted → Approved (Kepala Instalasi) → Child Distributions auto-created in VERIFIED → Partially Fulfilled → Fulfilled
 ```
 
+An approved allocation can be stepped back to `Submitted` by an approver; this releases the child reservations, voids the child numbers, and deletes the generated children.
+
 ---
 
 ## Hard Rules
 
 - Quantities are set in **Draft only** — immutable after approval
 - Cannot over-allocate: `SUM(qty per facility) <= stock available` per item
-- Rejection returns to Draft — fully editable again
+- Rejection returns to Draft — fully editable again (the `REJECTED` status value exists on the model but no code path sets it)
 - Approval triggers **atomic generation** of all distributions simultaneously (one per facility)
-- Stock is deducted **at delivery confirmation**, not at approval
+- Approval **reserves** the selected stock for each child distribution; physical stock is deducted **at delivery confirmation**, not at approval
 - Warehouse is the **only party** that confirms delivery — no facility-side interaction
 - Quantities on generated distributions are **locked** — cannot be edited post-approval
 - Alokasi header **does not** store `sumber_dana`; funding source follows the selected stock batch per item
-- Each generated distribution is created as `distribution_type=ALLOCATION`, `status=VERIFIED`, with `verified_by` and `verified_at` filled from the allocation approver
+- Each generated distribution is created as `distribution_type=SPECIAL_REQUEST` with `allocation` pointing at the parent (`ALLOCATION` is no longer a distribution type), `status=VERIFIED`, and `verified_by` / `verified_at` filled from the allocation approver
 
 ---
 
@@ -40,7 +44,7 @@ Draft → Submitted → Approved (Kepala Instalasi) → Child Distributions auto
 | `approved` | Kepala Instalasi approved, distributions auto-generated |
 | `partially_fulfilled` | Some distributions confirmed delivered |
 | `fulfilled` | All distributions confirmed delivered |
-| `rejected` | Rejected by Kepala Instalasi, returns to draft |
+| `rejected` | Defined on the model but currently unreachable: rejection by Kepala Instalasi sets the status back to `draft` and stores `rejection_reason` |
 
 ### Distribution Status (per facility)
 | Status | Description |
@@ -56,7 +60,7 @@ Draft → Submitted → Approved (Kepala Instalasi) → Child Distributions auto
 ```
 Alokasi
 ├── id                        bigint, PK
-├── nomor_alokasi             string, auto-generated (e.g. ALK-2025-0042)
+├── nomor_alokasi             string, issued on submit by the `ALLOCATION` numbering rule (default `ALK-{year}-{seq}`, e.g. ALK-2025-0042); empty while draft
 ├── title                     string, required on draft save and submission
 ├── referensi                 string, nullable (BAST number, SP, etc.)
 ├── tanggal_alokasi           date
@@ -84,7 +88,7 @@ Alokasi
 │
 └── Distributions[]           (auto-generated on approval, one per facility)
     ├── id                    bigint, PK
-    ├── nomor_distribusi      string, auto-generated (e.g. DIST-202505-00001)
+    ├── nomor_distribusi      string, issued on approval by the `DISTRIBUTION_SPECIAL_REQUEST` rule (default `440/{seq}/KD.F/{year}`, e.g. 440/1/KD.F/2025)
     ├── alokasi_id            FK → Alokasi (traceability link)
     ├── facility_id           FK → Facility
     ├── status                enum: verified | prepared | distributed
@@ -114,7 +118,7 @@ Alokasi
 
 ### On Approval
 - Re-validate stock availability (stock may have changed between draft and approval)
-- If stock is insufficient at approval time → reject with system reason, return to draft
+- If stock is insufficient at approval time, the approval fails with an error message and nothing is generated or written. The allocation stays `submitted`; it is not returned to draft automatically. An approver can then reject it (which returns it to draft) or the stock can be corrected and approval retried. Note: the error text currently still says "Alokasi dikembalikan ke Draft"; that wording does not match the behavior
 
 ### Auto-close Alokasi
 - When all child `Distributions` have status `distributed` → Alokasi auto-transitions to `fulfilled`
@@ -124,9 +128,9 @@ Alokasi
 ## Business Logic
 
 ### Stock Deduction Timing
-- Stock is **NOT deducted at approval**
-- Stock is deducted when a child Distribution status changes to `distributed`
-- This means stock can theoretically go negative if another transaction runs concurrently — handle with optimistic locking or stock reservation depending on implementation preference
+- Stock is **NOT deducted at approval**; it is **reserved** for each generated child (reservations reduce `Stock.available_quantity`)
+- Physical stock is deducted, and `Transaction(OUT, reference_type=ALLOCATION)` rows are written, when a child Distribution status changes to `distributed`
+- Step-back of an approved allocation releases the reservations
 
 ### Auto-generation of Distributions
 - Triggered atomically on approval
@@ -134,13 +138,14 @@ Alokasi
 - Each generated child distribution starts in `VERIFIED`, because allocation approval already re-validates stock and approved quantities
 - `DistributionItems` are copied from `AlokasiItemFacilities` into immutable requested/approved quantities plus issued batch/value snapshots
 
-### Nomor Alokasi Format
-- `ALK-{YYYY}-{NNNN}` — sequential per year, zero-padded to 4 digits
-- e.g. `ALK-2025-0042`
+### Numbering
+All numbers are issued by `apps.core.numbering` from rules configured at `/settings/numbering/`; users cannot type official numbers or edit counters. Defaults (as seeded by core migration `0004`; the live templates may have been changed by an administrator):
 
-### Nomor Distribusi Format
-- `DIST-{YYYYMM}-{NNNNN}` — sequential per month for non-rule-based distribution types such as `ALLOCATION`
-- e.g. `DIST-202505-00001`
+- **Nomor Alokasi** — rule `ALLOCATION`, default `ALK-{year}-{seq}`, yearly reset, 4-digit padding, e.g. `ALK-2025-0042`. Issued on submit using `allocation_date`; drafts have no number.
+- **Nomor Distribusi (children)** — rule `DISTRIBUTION_SPECIAL_REQUEST`, default `440/{seq}/KD.F/{year}`, yearly reset, no zero padding, e.g. `440/1/KD.F/2025`. Children share the counter with standalone Permintaan Khusus and are issued at approval.
+- Step-back voids the issued child numbers; numbers are never reused.
+
+The earlier formats `ALC-YYYYMM-XXXXX` and `DIST-YYYYMM-XXXXX` were never part of the live numbering rules.
 
 ---
 
@@ -155,7 +160,7 @@ Alokasi
 
 ### Screen 2 — Create/Edit Draft (4-step form)
 **Step 1 — Info Umum**
-- Nomor Alokasi (auto-generated, read-only)
+- Nomor Alokasi (read-only; issued on submit, so empty while the allocation is a draft)
 - Judul Alokasi (optional)
 - Referensi / BAST / SP (optional)
 - Tanggal Alokasi (defaults to today)
@@ -208,11 +213,9 @@ Alokasi-generated distributions must appear in the Reports module with:
 
 ## Permissions
 
-| Role | Permissions |
-|---|---|
-| Staff Gudang | Create draft, edit draft, submit, confirm delivery |
-| Kepala Instalasi | Approve, reject |
-| Admin | Full access |
+Allocation is gated by Django permissions plus the Allocation module scope (`ModuleAccess`), and approval, rejection, and step-back also accept an active Allocation-specific Acting Kepala delegation. See `backend/apps/allocation/AGENTS.md` ("Permissions") and `backend/apps/users/access.py`. The per-child prepare and deliver actions are governed by the code paths in `backend/apps/allocation/views.py` and `services.py`; this document does not restate them.
+
+At a high level: warehouse staff create and submit drafts, and Kepala Instalasi (or an authorized delegate) approves or rejects.
 
 ---
 
@@ -221,6 +224,6 @@ Alokasi-generated distributions must appear in the Reports module with:
 - Partial delivery per distribution (delivering some items today, rest later) — **out of scope MVP**, all-or-nothing per distribution
 - Facility-side confirmation — **out of scope**, warehouse confirms only
 - Alokasi amendment after approval — **not allowed**, rejection + new draft is the correction flow
-- Stock reservation at approval time — decide based on concurrency requirements
+- Stock reservation at approval time — **implemented**: approval reserves the selected batches for each child distribution
 - Print layout for Surat Alokasi and Surat Distribusi — **to be designed**
 - Kepala Instalasi approval dashboard — **to be designed**
