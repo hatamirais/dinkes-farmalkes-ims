@@ -423,6 +423,19 @@ class ExpiredWorkflowTest(SecureClientDefaultsMixin, TestCase):
                     self.assertEqual(response.status_code, 403)
                     self.assertEqual(expired_doc.status, Expired.Status.DISPOSED)
 
+    def test_step_back_disposed_accepts_active_approval_delegation(self):
+        # Same gate as completion: module_scope_required(APPROVE) also accepts
+        # an active approval delegation through can_approve_module.
+        expired_doc = self._create_expired(status=Expired.Status.DISPOSED)
+        self._login_as_role(User.Role.GUDANG, "gudang_delegate_stepback")
+        with patch("apps.expired.views.can_approve_module", return_value=True):
+            response = self.client.post(
+                reverse("expired:expired_step_back", args=[expired_doc.pk])
+            )
+        self.assertEqual(response.status_code, 302)
+        expired_doc.refresh_from_db()
+        self.assertEqual(expired_doc.status, Expired.Status.VERIFIED)
+
     def test_step_back_submitted_keeps_operate_requirement(self):
         expired_doc = self._create_expired(status=Expired.Status.SUBMITTED)
         self._login_as_role(User.Role.GUDANG, "gudang_submitted_stepback")

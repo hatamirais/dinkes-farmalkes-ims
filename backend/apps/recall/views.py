@@ -12,6 +12,7 @@ from apps.core.models import DocumentNumberRule
 from apps.core.numbering import issue_document_number, void_document_number
 from apps.stock.models import Stock, Transaction
 from apps.users.access import (
+    can_approve_module,
     has_authority_exercise,
     has_module_scope,
     record_authority_exercise,
@@ -373,6 +374,7 @@ def recall_step_back(request, pk):
             or has_module_scope(
                 request.user, ModuleAccess.Module.RECALL, ModuleAccess.Scope.APPROVE
             )
+            or can_approve_module(request.user, ModuleAccess.Module.RECALL)
         ):
             raise PermissionDenied(
                 "Anda tidak memiliki level akses modul yang diperlukan."

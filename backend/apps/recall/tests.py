@@ -359,6 +359,19 @@ class RecallWorkflowTest(SecureClientDefaultsMixin, TestCase):
                     self.assertEqual(response.status_code, 403)
                     self.assertEqual(recall.status, Recall.Status.COMPLETED)
 
+    def test_step_back_completed_accepts_active_approval_delegation(self):
+        # Same gate as completion: module_scope_required(APPROVE) also accepts
+        # an active approval delegation through can_approve_module.
+        recall = self._create_recall(status=Recall.Status.COMPLETED)
+        self._login_as_role(User.Role.GUDANG, "gudang_delegate_stepback")
+        with patch("apps.recall.views.can_approve_module", return_value=True):
+            response = self.client.post(
+                reverse("recall:recall_step_back", args=[recall.pk])
+            )
+        self.assertEqual(response.status_code, 302)
+        recall.refresh_from_db()
+        self.assertEqual(recall.status, Recall.Status.VERIFIED)
+
     def test_step_back_submitted_keeps_operate_requirement(self):
         recall = self._create_recall(status=Recall.Status.SUBMITTED)
         self._login_as_role(User.Role.GUDANG, "gudang_submitted_stepback")

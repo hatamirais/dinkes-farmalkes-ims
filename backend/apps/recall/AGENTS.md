@@ -12,7 +12,7 @@ App-specific guidance for the supplier-return workflow.
 
 ## Approval Gates
 
-- Completion (`recall_complete`) and verification require module scope `APPROVE` (plus the role/delegation rules in the view). Stepping a `COMPLETED` recall back to `VERIFIED` requires the same `APPROVE` scope (superuser passes); `OPERATE` alone gets a 403. Stepping `SUBMITTED` back to `DRAFT` keeps the `recall.change_recall` permission with `OPERATE`. `VERIFIED` recalls cannot be stepped back because stock is already posted.
+- Completion (`recall_complete`) and verification require module scope `APPROVE` (plus the role/delegation rules in the view). Stepping a `COMPLETED` recall back to `VERIFIED` requires the same `APPROVE` gate as completion: module scope `APPROVE` or an active Recall approval delegation (superuser passes); `OPERATE` alone gets a 403. Stepping `SUBMITTED` back to `DRAFT` keeps the `recall.change_recall` permission with `OPERATE`. `VERIFIED` recalls cannot be stepped back because stock is already posted.
 
 ## Concurrency, Numbering, And Admin
 
