@@ -3,8 +3,11 @@
 #   1. drops and recreates a throw-away PostgreSQL database named ims_capture_<suffix>;
 #   2. migrates and seeds it with SYNTHETIC data (manage.py seed_document_capture);
 #   3. starts the Django development server on 127.0.0.1:<port> and remembers its PID;
-#   4. runs tools/dokumen-formal/tangkap-layar.mjs (Playwright) against it;
-#   5. stops the server it started (by saved PID only) when the script exits.
+#   4. resolves docs/dokumen-formal/screens.json against that database (manage.py build_capture_screens),
+#      which writes tools/dokumen-formal/out/screens.<group>.json and the CSV upload fixtures;
+#   5. runs tools/dokumen-formal/tangkap-layar.mjs (Playwright) once per group, then merges the group manifests
+#      with tools/dokumen-formal/gabung-manifest.mjs;
+#   6. stops the server it started (by saved PID only) when the script exits.
 #
 # Usage (from the repository root or any worktree):
 #   DB_PASSWORD=... DOCUMENT_CAPTURE_PASSWORD=... bash tools/dokumen-formal/jalankan-lokal.sh
@@ -23,9 +26,17 @@
 #     NODE             runtime for the capture script (default node)
 #     PORT             development server port (default 18080), bound to 127.0.0.1 only
 #     CHROME_BIN       Chrome/Chromium executable for Playwright (default: Playwright's own build)
-#     SCREENS_FILE     screen list (default docs/dokumen-formal/screens.json, else the bundled example)
+#     CAPTURE_GROUPS   space separated groups to capture, in order (default "inti gudang puskesmas")
+#     ONLY             comma separated screen ids (UI-001,UI-002) to re-capture; needs exactly one group
+#     PARTIAL=1        keep the screens that captured cleanly even when others fail (exit code stays 1)
+#     REUSE_DB=1       skip drop, migrate and seed; reuse the already seeded database (faster iteration)
+#     SCREENS_FILE     capture one explicit screen list instead of the groups (the bundled example works)
 #     OUT_DIR          screenshot folder (default docs/dokumen-formal/screenshots)
+#     PRIVATE_MEDIA_ROOT  folder for the synthetic receiving attachment (default tools/dokumen-formal/out/private-media-<suffix>)
 #     SKIP_CAPTURE=1   seed and serve only; keep the server up until interrupted (Ctrl-C)
+#
+# Parallel runs: use a different CAPTURE_SUFFIX and PORT per run. Groups write different files
+# (manifest.<group>.json and the PNG files of their own screens), so runs from different worktrees do not collide.
 #
 # Guards: refuses non-loopback database hosts and any suffix that would not yield an ims_capture* name.
 set -euo pipefail
@@ -79,19 +90,29 @@ export DB_NAME DB_USER DB_HOST DB_PORT DB_PASSWORD
 export DJANGO_DEBUG=True REDIS_URL= DOCUMENT_CAPTURE=1 DOCUMENT_CAPTURE_PASSWORD
 export FEATURE_ALLOCATION_UI_ENABLED=True
 export ALLOWED_HOSTS="localhost,127.0.0.1"
+export PRIVATE_MEDIA_ROOT="${PRIVATE_MEDIA_ROOT:-$REPO/tools/dokumen-formal/out/private-media-${CAPTURE_SUFFIX}}"
+CAPTURE_GROUPS="${CAPTURE_GROUPS:-inti gudang puskesmas}"
+ONLY="${ONLY:-}"
+if [[ -n "$ONLY" && -z "${SCREENS_FILE:-}" && "$(wc -w <<<"$CAPTURE_GROUPS")" -ne 1 ]]; then
+  die "ONLY needs exactly one group in CAPTURE_GROUPS (got '$CAPTURE_GROUPS')"
+fi
 
 psql_admin() {
   PGPASSWORD="$DB_PASSWORD" "$PSQL" -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" -v ON_ERROR_STOP=1 -q "$@"
 }
 
-echo "== database $DB_NAME on $DB_HOST:$DB_PORT (drop and create)"
-psql_admin -d postgres -c "DROP DATABASE IF EXISTS \"$DB_NAME\"" -c "CREATE DATABASE \"$DB_NAME\""
-
 cd "$REPO/backend"
-echo "== migrate"
-"$PYTHON" manage.py migrate --noinput -v 0
-echo "== seed synthetic data"
-"$PYTHON" manage.py seed_document_capture
+mkdir -p "$PRIVATE_MEDIA_ROOT"
+if [[ "${REUSE_DB:-0}" = 1 ]]; then
+  echo "== REUSE_DB=1: keeping database $DB_NAME as it is"
+else
+  echo "== database $DB_NAME on $DB_HOST:$DB_PORT (drop and create)"
+  psql_admin -d postgres -c "DROP DATABASE IF EXISTS \"$DB_NAME\"" -c "CREATE DATABASE \"$DB_NAME\""
+  echo "== migrate"
+  "$PYTHON" manage.py migrate --noinput -v 0
+  echo "== seed synthetic data"
+  "$PYTHON" manage.py seed_document_capture
+fi
 
 echo "== start development server on 127.0.0.1:$PORT"
 "$PYTHON" manage.py runserver "127.0.0.1:$PORT" --noreload >"$SERVER_LOG" 2>&1 &
@@ -111,5 +132,25 @@ if [[ "${SKIP_CAPTURE:-0}" = 1 ]]; then
   exit 0
 fi
 
-echo "== capture screenshots"
-BASE_URL="http://127.0.0.1:$PORT" "$NODE" tools/dokumen-formal/tangkap-layar.mjs
+export BASE_URL="http://127.0.0.1:$PORT"
+capture_args=()
+[[ "${PARTIAL:-0}" = 1 ]] && capture_args+=(--partial)
+[[ -n "$ONLY" ]] && capture_args+=(--only "$ONLY")
+status=0
+
+if [[ -n "${SCREENS_FILE:-}" ]]; then
+  echo "== capture screenshots from $SCREENS_FILE"
+  "$NODE" tools/dokumen-formal/tangkap-layar.mjs "${capture_args[@]}" || status=$?
+else
+  echo "== resolve screens against $DB_NAME"
+  (cd "$REPO/backend" && "$PYTHON" manage.py build_capture_screens)
+  for group in $CAPTURE_GROUPS; do
+    echo "== capture group $group"
+    OUTPUT_GROUP="$group" "$NODE" tools/dokumen-formal/tangkap-layar.mjs "${capture_args[@]}" || status=$?
+  done
+  if [[ -z "$ONLY" ]] || compgen -G "${OUT_DIR:-$REPO/docs/dokumen-formal/screenshots}/manifest.*.json" >/dev/null; then
+    echo "== merge group manifests"
+    "$NODE" tools/dokumen-formal/gabung-manifest.mjs || status=$?
+  fi
+fi
+exit "$status"

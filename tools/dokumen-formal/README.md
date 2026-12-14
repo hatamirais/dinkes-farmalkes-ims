@@ -7,12 +7,16 @@ Perangkat ini menghasilkan tangkapan layar yang dapat diulang untuk panduan peng
 | Berkas | Fungsi |
 | --- | --- |
 | `../../backend/apps/core/management/commands/seed_document_capture.py` | Perintah Django yang mengisi basis data tangkap dengan data contoh melalui alur kerja aplikasi sendiri |
-| `jalankan-lokal.sh` | Membuat ulang basis data tangkap, mengisi data, menjalankan server lokal, memanggil skrip tangkap, lalu menghentikan server |
-| `tangkap-layar.mjs` | Skrip Playwright: masuk per peran, membuka setiap layar, menyimpan PNG dan `manifest.json` |
+| `../../backend/apps/core/management/commands/build_capture_screens.py` | Perintah Django yang mengubah `docs/dokumen-formal/screens.json` (nama URL, argumen, token data) menjadi daftar layar skrip tangkap per kelompok, dan menulis berkas CSV unggahan sintetis |
+| `../../backend/apps/core/document_capture_lookup.py` | Pencarian tetap dari token data (misalnya `@lplpo_1`) ke baris yang diisi pengisi data, dan pemeriksaan bahwa setiap keadaan data (`data_state`) ada |
+| `jalankan-lokal.sh` | Membuat ulang basis data tangkap, mengisi data, menjalankan server lokal, membangun daftar layar, menangkap per kelompok, menggabung manifest, lalu menghentikan server |
+| `tangkap-layar.mjs` | Skrip Playwright: masuk per peran, membuka setiap layar, menyimpan PNG dan manifest per kelompok |
+| `gabung-manifest.mjs` | Menggabung `manifest.<kelompok>.json` menjadi `manifest.json`; gagal bila id ganda atau PNG hilang |
 | `akun-contoh.json` | Nama pengguna akun contoh per peran (tanpa kata sandi); diuji agar selalu sama dengan perintah pengisi data |
-| `screens.contoh.json` | Daftar contoh 5 layar, dipakai bila `docs/dokumen-formal/screens.json` belum ada |
+| `screens.contoh.json` | Daftar contoh 5 layar (format skrip tangkap), dipakai bila `SCREENS_FILE` diisi tanpa `OUTPUT_GROUP` |
+| `out/` | Keluaran buatan (tidak masuk git): `screens.<kelompok>.json`, `fixtures/` (CSV unggahan), `capture-report.<kelompok>.json`, `private-media-<akhiran>/` |
 
-Keluaran: `docs/dokumen-formal/screenshots/UI-<NNN>-<slug>.png` (layar seluler diberi akhiran `-mobile`) dan `docs/dokumen-formal/screenshots/manifest.json`. Folder itu dihasilkan skrip dan tidak diedit tangan.
+Keluaran gambar: `docs/dokumen-formal/screenshots/UI-<NNN>-<slug>.png` (layar seluler diberi akhiran `-mobile`), `manifest.<kelompok>.json` per kelompok, dan `manifest.json` hasil gabungan. Folder itu dihasilkan skrip dan tidak diedit tangan. PNG tidak masuk git (`.gitignore`); manifest boleh dilacak.
 
 ## Prasyarat
 
@@ -33,14 +37,35 @@ export DB_PORT=5432 PORT=18080              # sesuaikan bila perlu
 bash tools/dokumen-formal/jalankan-lokal.sh
 ```
 
-Variabel lain (semua opsional): `CAPTURE_SUFFIX` (default `dok1`, basis data menjadi `ims_capture_<akhiran>`), `DB_HOST`, `DB_USER`, `PYTHON`, `PSQL`, `NODE`, `CHROME_BIN`, `SCREENS_FILE`, `OUT_DIR`, `SKIP_CAPTURE=1` (hanya mengisi data dan menyalakan server, untuk melihat aplikasi dengan tangan; hentikan dengan Ctrl-C).
+Variabel lain (semua opsional): `CAPTURE_SUFFIX` (default `dok1`, basis data menjadi `ims_capture_<akhiran>`), `DB_HOST`, `DB_USER`, `PYTHON`, `PSQL`, `NODE`, `CHROME_BIN`, `CAPTURE_GROUPS`, `ONLY`, `PARTIAL`, `REUSE_DB`, `SCREENS_FILE`, `OUT_DIR`, `PRIVATE_MEDIA_ROOT`, `SKIP_CAPTURE=1` (hanya mengisi data dan menyalakan server, untuk melihat aplikasi dengan tangan; hentikan dengan Ctrl-C).
 
 Langkah yang dijalankan skrip:
 
-1. Menghapus dan membuat ulang basis data `ims_capture_<akhiran>`.
-2. `manage.py migrate`, lalu `manage.py seed_document_capture`.
+1. Menghapus dan membuat ulang basis data `ims_capture_<akhiran>` (dilewati bila `REUSE_DB=1`).
+2. `manage.py migrate`, lalu `manage.py seed_document_capture` (juga dilewati bila `REUSE_DB=1`).
 3. `runserver` pada `127.0.0.1:<PORT>`; PID disimpan dan hanya proses itu yang dihentikan saat skrip selesai.
-4. `tangkap-layar.mjs` dengan `BASE_URL=http://127.0.0.1:<PORT>`.
+4. `manage.py build_capture_screens`: mengubah `screens.json` menjadi `out/screens.<kelompok>.json` untuk kelompok `inti`, `gudang`, dan `puskesmas`, serta menulis `out/fixtures/*.csv`.
+5. `tangkap-layar.mjs` dengan `OUTPUT_GROUP=<kelompok>` untuk setiap kelompok di `CAPTURE_GROUPS` (default `inti gudang puskesmas`), berurutan.
+6. `gabung-manifest.mjs`: menggabung manifest kelompok menjadi `manifest.json`.
+
+### Kelompok layar
+
+| Kelompok | Modul |
+| --- | --- |
+| `inti` | core, users, items, stock, reports, mobile |
+| `gudang` | receiving, procurement, distribution, allocation, recall, expired, stock_opname |
+| `puskesmas` | puskesmas, lplpo |
+
+Setiap kelompok menulis berkas yang berbeda (`manifest.<kelompok>.json` dan PNG layarnya sendiri), sehingga tiga eksekutor dapat menangkap secara paralel dari salinan kerja atau port yang berbeda. Beri tiap eksekutor `CAPTURE_SUFFIX` dan `PORT` sendiri.
+
+### Mengulang sebagian layar
+
+```bash
+# Gunakan basis data yang sudah terisi, tangkap ulang dua layar kelompok gudang.
+REUSE_DB=1 CAPTURE_GROUPS=gudang ONLY=UI-052,UI-053 PARTIAL=1 bash tools/dokumen-formal/jalankan-lokal.sh
+```
+
+`--only` (lewat `ONLY`) hanya mengganti entri yang disebut di `manifest.<kelompok>.json`; entri dan PNG lain tetap. `--partial` (lewat `PARTIAL=1`) menyimpan layar yang berhasil walaupun layar lain gagal; kode keluar tetap 1. Tanpa `--partial`, satu masalah saja membiarkan keluaran lama utuh. Setiap eksekusi menulis `out/capture-report.<kelompok>.json` berisi jumlah layar bersih dan alasan kegagalan per id.
 
 Perintah terpisah bila perlu:
 
@@ -49,9 +74,30 @@ Perintah terpisah bila perlu:
 DB_NAME=ims_capture_dok1 DJANGO_DEBUG=True DOCUMENT_CAPTURE=1 DOCUMENT_CAPTURE_PASSWORD='...' \
   FEATURE_ALLOCATION_UI_ENABLED=True python backend/manage.py seed_document_capture
 
-# Hanya menangkap layar dari server yang sudah berjalan
-BASE_URL=http://127.0.0.1:18080 DOCUMENT_CAPTURE_PASSWORD='...' node tools/dokumen-formal/tangkap-layar.mjs
+# Hanya membangun daftar layar dari basis data yang sudah terisi (pengaman yang sama dengan pengisi data)
+DB_NAME=ims_capture_dok1 DJANGO_DEBUG=True DOCUMENT_CAPTURE=1 DOCUMENT_CAPTURE_PASSWORD='...' \
+  python backend/manage.py build_capture_screens
+
+# Hanya menangkap satu kelompok dari server yang sudah berjalan
+BASE_URL=http://127.0.0.1:18080 DOCUMENT_CAPTURE_PASSWORD='...' OUTPUT_GROUP=inti \
+  node tools/dokumen-formal/tangkap-layar.mjs --only UI-001,UI-004
+
+# Menggabung manifest kelompok
+node tools/dokumen-formal/gabung-manifest.mjs
 ```
+
+## Dari `screens.json` ke daftar layar
+
+`docs/dokumen-formal/screens.json` adalah inventaris perencanaan: nama URL, argumen, peran, keadaan data, dan label dengan saran pemilih. `build_capture_screens`:
+
+- mengubah `url_name` dan `args` menjadi rute nyata dengan `reverse()`; token `@nama` diganti nilai dari basis data tangkap lewat pencarian tetap di `document_capture_lookup.py` (status dan fasilitas, bukan tebakan). Token yang sama dapat menunjuk dokumen berbeda menurut `data_state` layar (misalnya `@dist_khusus` pada status Draft, Diajukan, atau Terverifikasi);
+- memetakan peran `ANON` menjadi `ANONYMOUS`; peran lain harus ada di `akun-contoh.json`;
+- memeriksa bahwa setiap `data_state` yang dipakai layar ada di basis data, lalu menulis daftar layar per kelompok: `id` (misalnya `UI-001`), `slug`, `route`, `role`, `viewport`, `description`, `highlights[{label, selector}]`, serta `module`, `title`, `data_state`, dan `chapters` untuk jejak;
+- meneruskan apa adanya kolom opsional `actions`, `wait_for`, `expect_status`, dan `full_page` bila ada di `screens.json`, agar eksekutor tangkap dapat menambahkannya per layar;
+- gagal dengan pesan jelas untuk token tak dikenal, URL yang tidak dapat dibalik, peran atau modul tak dikenal, dan keadaan data yang tidak ada;
+- menulis dua berkas CSV sintetis di `out/fixtures/` untuk keadaan `csv_pengguna_diunggah` (`users-import.csv`) dan `csv_penerimaan` (`receiving-import.csv`), dan memvalidasinya dengan kode impor aplikasi. Kata sandi di CSV pengguna acak dan tidak dipakai (akun tidak pernah dibuat). Pratinjau impor hanya muncul setelah berkas diunggah, jadi layarnya memakai aksi `upload` (lihat bawah).
+
+Dua catatan data: argumen `number` pada `puskesmas:opname_print` bernilai `"1"` di `screens.json`, tetapi revisi 1 selalu fase Penghitungan yang ditolak halaman cetak; perintah ini mengganti dengan nomor revisi tertutup pertama. Token `@lokasi_1` berarti kunci lokasi `warehouse` (Gudang Puskesmas).
 
 ## Pengaman
 
@@ -68,32 +114,34 @@ Pengaman lain:
 - Kata sandi hanya dibaca dari lingkungan; tidak ada kata sandi di repo, log, atau manifest.
 - Semua akun berakhiran `(contoh)` dengan surel `@example.org`; semua nama fasilitas, pemasok, dan barang fiktif. Nama instansi pada pengaturan sistem sengaja netral; ganti dengan nama resmi bila instansi menyetujui.
 - `tangkap-layar.mjs` memblokir semua permintaan ke host selain loopback dan menolak `BASE_URL` non-loopback.
+- `build_capture_screens` memakai pengaman yang sama dengan pengisi data (nama basis data, `DOCUMENT_CAPTURE=1`, `DEBUG`, kata sandi akun) dan hanya membaca basis data.
+- Lampiran contoh penerimaan ditulis ke `PRIVATE_MEDIA_ROOT` (default `tools/dokumen-formal/out/private-media-<akhiran>` pada `jalankan-lokal.sh`), bukan ke folder repo.
 - Data stok dibuat lewat layanan dan tampilan aplikasi sendiri (impor CSV penerimaan, layanan distribusi, alokasi, dan sebagainya), bukan penyimpanan stok langsung, sehingga `stock.Transaction` tetap konsisten.
 - Tanggal dokumen yang diproses lewat alur kerja memakai hari ini (layanan memakai `timezone.now()`), sehingga log transaksi pada tangkapan menunjukkan tanggal dan jam pengisian data yang sama. Tanggal batch dan masa kedaluwarsa dibuat relatif terhadap hari ini.
 
 ## Format `screens.json`
 
-Daftar layar ditulis sebagai `{"screens": [...]}`. Setiap layar:
+Daftar layar ditulis sebagai `{"screens": [...]}`; `build_capture_screens` menghasilkannya dari `screens.json`. Setiap layar:
 
 | Kunci | Arti |
 | --- | --- |
 | `id`, `slug`, `route` | Nomor (`UI-001`), nama berkas, dan rute berakhiran `/` |
 | `role` | `ANONYMOUS` atau salah satu peran di `akun-contoh.json` (`ADMIN`, `KEPALA`, `ADMIN_UMUM`, `GUDANG`, `GUDANG2`, `AUDITOR`, `PUSKESMAS`, `PUSKESMAS_MELATI`, `PUSKESMAS_KENANGA`, `PUSKESMAS_DAHLIA`) |
 | `description` | Keterangan layar, disalin ke manifest |
-| `viewports` | `["desktop"]` (1920x1080, skala 1), `["mobile"]` (390x844, skala 2), atau keduanya |
-| `actions` | Langkah sebelum tangkapan: `fill`, `select`, `click`, `press`, `wait` dengan `selector` dan `value` |
+| `viewport` atau `viewports` | `"desktop"` (1920x1080, skala 1), `"mobile"` (390x844, skala 2), atau daftar keduanya |
+| `actions` | Langkah sebelum tangkapan: `fill`, `select`, `click`, `press`, `wait`, `upload` dengan `selector` dan `value`. Untuk `upload`, `value` adalah nama berkas polos di `out/fixtures/` (atau `FIXTURES_DIR`); jalur lain ditolak |
 | `wait_for` | Pemilih CSS yang ditunggu sebelum tangkapan |
 | `full_page` | `true` untuk satu halaman penuh (kotak memakai koordinat halaman) |
 | `expect_status` | Status HTTP yang diharapkan (default 200) |
 | `highlights` | Daftar `{label, selector}` untuk elemen yang disorot; kotak dihitung dari `locator.boundingBox()` |
 
-Bila pemilih sebuah label tidak ditemukan, skrip berhenti dengan kode 1, menyebut label yang hilang dan label yang tersedia pada layar itu, dan **tidak mengubah keluaran lama**.
+Bila pemilih sebuah label tidak ditemukan (atau status HTTP tidak sesuai), skrip berhenti dengan kode 1, menyebut label yang hilang dan label yang tersedia pada layar itu, dan **tidak mengubah keluaran lama** (kecuali dengan `--partial`, yang hanya menyimpan layar yang bersih).
 
-Entri manifest: `id`, `screen`, `route`, `role`, `description`, `viewport` (`name`, `width`, `height`, `scale`), `full_page`, dan `boxes` (`label`, `x`, `y`, `w`, `h`, dalam piksel CSS).
+Entri manifest: `id` (nama berkas tanpa `.png`), `screen`, `route`, `role`, `description`, `title`, `module`, `chapters` (bila ada), `viewport` (`name`, `width`, `height`, `scale`), `full_page`, dan `boxes` (`label`, `x`, `y`, `w`, `h`, dalam piksel CSS).
 
 ## Aman diulang
 
-Skrip menulis ke folder sementara, lalu mengganti `UI-*.png` dan `manifest.json` di folder keluaran hanya bila semua layar berhasil. Berkas lain di folder itu tidak disentuh.
+Skrip menulis ke folder sementara bernama menurut PID, lalu memindahkan PNG layar yang bersih ke folder keluaran dan mengganti manifest kelompok paling akhir. Eksekusi kelompok penuh yang bersih juga menghapus PNG entri lama yang tidak ada lagi di daftar; eksekusi `--only` dan `--partial` mempertahankan semua entri lain. Berkas kelompok lain tidak pernah disentuh.
 
 ## Menghasilkan ulang setelah setiap rilis (gerbang D9)
 
@@ -108,8 +156,12 @@ Skrip menulis ke folder sementara, lalu mengganti `UI-*.png` dan `manifest.json`
 python backend/manage.py test apps.core.tests.test_seed_document_capture
 ```
 
-Uji mencakup penolakan pada nama basis data bukan tangkap, tanpa `DEBUG`, dan tanpa variabel lingkungan; kesesuaian `akun-contoh.json`; serta satu uji asap yang menjalankan seluruh pengisi data di basis data uji dengan pengaman dimatikan.
+Uji mencakup penolakan pada nama basis data bukan tangkap, tanpa `DEBUG`, dan tanpa variabel lingkungan; kesesuaian `akun-contoh.json`; konsistensi `screens.json` (token, keadaan data, modul, dan peran dikenal); satu uji asap yang menjalankan seluruh pengisi data di basis data uji dengan pengaman dimatikan; serta uji `build_capture_screens` (pengaman, pesan galat, dan resolusi seluruh 141 layar setelah pengisian data).
 
-## Yang belum diisi
+## Keadaan data yang diisi
 
-Data contoh belum mencakup stock opname Puskesmas dan penarikan kedaluwarsa Puskesmas, serta pembatalan penerimaan. Tambahkan bila layar terkait dibutuhkan.
+Selain data dasar, pengisi data membuat: penerimaan dengan lampiran contoh dan satu penerimaan dibatalkan; SPJ disetujui dengan rencana terbuka dan rencana diterima sebagian; delegasi wewenang aktif (Plh.) untuk modul Distribusi; LPLPO Puskesmas Anggrek Siap Distribusi dan draf, LPLPO Dahlia yang dapat diadopsi saldo awalnya; pratinjau saldo awal (Kenanga) dan saldo awal diajukan; pemakaian draf; penarikan kedaluwarsa Puskesmas; Stock Opname Puskesmas fase Penghitungan (bulan berjalan) dan ditutup dengan selisih beserta satu permintaan tindakan menunggu keputusan (Januari). Pengisian Stock Opname Puskesmas butuh tanggal sesudah 31 Januari tahun berjalan.
+
+## Ketidaksesuaian peran yang diketahui
+
+`build_capture_screens` tidak mengubah peran di `screens.json`. Tahap tangkap perlu memperbaikinya di inventaris bila layar tidak dapat dibuka: pratinjau saldo awal berstatus Draft (UI-116) hanya terlihat oleh penyusunnya (operator Puskesmas, mis. `PUSKESMAS_KENANGA`), Petugas Gudang hanya melihat pengajuan, posting, dan penolakan; membuat saldo awal (UI-115) hanya untuk operator Puskesmas atau Admin; halaman adopsi saldo awal (UI-140) hanya untuk operator Puskesmas atau Admin (dokumen adopsi milik Dahlia, `PUSKESMAS_DAHLIA`).

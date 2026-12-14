@@ -37,6 +37,13 @@ ENABLE_VARIABLE = "DOCUMENT_CAPTURE"
 PASSWORD_VARIABLE = "DOCUMENT_CAPTURE_PASSWORD"
 EMAIL_DOMAIN = "example.org"
 SUFFIX = " (contoh)"
+# A tiny valid one-page PDF used as the synthetic attachment.
+MINIMAL_PDF = (
+    b"%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n"
+    b"2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n"
+    b"3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 200]>>endobj\n"
+    b"trailer<</Root 1 0 R>>\n%%EOF\n"
+)
 
 # Usernames per role. Keep in sync with tools/dokumen-formal/akun-contoh.json
 # (a unit test compares both). No passwords live here or in the JSON file.
@@ -146,7 +153,8 @@ ITEMS = [
     ItemSpec("OBT-009", "Vitamin B Kompleks Tablet", "TAB", "TABLET", 500, therapeutic="VITAMIN"),
     ItemSpec("INJ-001", "Seftriakson 1 g Injeksi", "VIAL", "INJEKSI", 200, True, therapeutic="ANTIBIOTIK"),
     ItemSpec("INJ-002", "Lidokain 2% Injeksi", "AMP", "INJEKSI", 100),
-    ItemSpec("INJ-003", "Oksitosin 10 IU/ml Injeksi", "AMP", "INJEKSI", 100, True),
+    # Minimum above the remaining stock, so the stock list shows one item below its minimum.
+    ItemSpec("INJ-003", "Oksitosin 10 IU/ml Injeksi", "AMP", "INJEKSI", 150, True),
     ItemSpec("PRG-001", "OAT Kategori 1 (FDC) Paket", "BOX", "TABLET", 50, True, "TB", True),
     ItemSpec("PRG-002", "Tablet Tambah Darah 60 Tablet", "BTL", "TABLET", 200, True, "KIA", True, therapeutic="VITAMIN"),
     ItemSpec("BMH-001", "Sarung Tangan Nitril Ukuran M", "BOX", "BMHP", 100, expiry=False),
@@ -193,6 +201,7 @@ class Command(BaseCommand):
                 self.seed_users()
                 self.seed_items()
             self.seed_receivings()
+            self.seed_receiving_attachment_and_cancellation()
             self.seed_procurement()
             self.seed_planned_receipt()
             self.seed_distributions()
@@ -202,6 +211,8 @@ class Command(BaseCommand):
             self.seed_transfers()
             self.seed_puskesmas()
             self.seed_opnames()
+            self.seed_puskesmas_extras()
+            self.seed_delegation()
         self.stdout.write(self.style.SUCCESS("Synthetic capture data created."))
 
     # -- helpers ---------------------------------------------------------
@@ -458,6 +469,51 @@ class Command(BaseCommand):
                 post_receiving_csv(receipts, gudang)
             self.receivings.extend(r.document for r in receipts)
 
+    def seed_receiving_attachment_and_cancellation(self):
+        """One supporting document on the grant receiving, plus one cancelled receiving."""
+        from django.core.files.base import ContentFile
+
+        from apps.receiving.csv_import import post_receiving_csv, prepare_receiving_csv
+        from apps.receiving.models import Receiving, ReceivingDocument
+
+        grant = Receiving.objects.get(import_group="DOK-R3")
+        document = ReceivingDocument(
+            receiving=grant,
+            file_name="surat-hibah-contoh.pdf",
+            file_type="application/pdf",
+        )
+        document.file.save("surat-hibah-contoh.pdf", ContentFile(MINIMAL_PDF), save=False)
+        document.save()
+
+        # A small receiving that is cancelled through the real correction view
+        # (stock reversal and voided document number), so the list shows the status.
+        gudang = self.users["GUDANG"]
+        rows = [(2, {
+            "import_group": "DOK-R7",
+            "paper_reference": "BA-006/2026",
+            "receiving_type": "PROCUREMENT",
+            "receiving_date": self.ago(30).strftime("%d/%m/%Y"),
+            "supplier_code": "SUP-03",
+            "sumber_dana_code": "APBD",
+            "location_code": "GUD-ALKES",
+            "item_code": "BMH-002",
+            "quantity": "20",
+            "batch_lot": "SPT-X07",
+            "expiry_date": self.ahead(500).strftime("%d/%m/%Y"),
+            "unit_price": "48000",
+        })]
+        with transaction.atomic():
+            receipts = prepare_receiving_csv(rows, gudang)
+            post_receiving_csv(receipts, gudang)
+        wrong = Receiving.objects.get(import_group="DOK-R7")
+        self.post(
+            self.users["KEPALA"],
+            "receiving:receiving_delete",
+            wrong.pk,
+            data={"cancel_reason": "Salah input jumlah barang; dibatalkan dan dicatat ulang."},
+        )
+        self.expect(wrong, status=Receiving.Status.CANCELLED)
+
     # -- stock helpers -----------------------------------------------------------
 
     def fefo_stock(self, code, quantity, *, location=None, min_days=1):
@@ -544,6 +600,15 @@ class Command(BaseCommand):
         )
         services.submit_amendment(amendment, admin_umum)
         self.amendment_submitted = amendment
+        # Approved with an untouched receiving plan (two open lines).
+        open_contract = contract(
+            "SUP-02", "DAU", 9,
+            [("OBT-004", 1000, 140), ("OBT-009", 800, 92)],
+            "Pengadaan deksametason dan vitamin B kompleks.",
+        )
+        services.submit_contract(open_contract, admin_umum)
+        services.approve_contract(open_contract, kepala)
+        self.contract_open = open_contract
         # Cancelled with reason.
         cancelled = contract(
             "SUP-01", "DAK", 40,
@@ -1085,7 +1150,9 @@ class Command(BaseCommand):
         status = LPLPO.Status
         self.lplpos = {}
         plan = [
-            ("PKM-ANGGREK", status.CLOSED),
+            # Approved (ready for distribution, linked draft distribution) so the
+            # approved-document screens exist for the Anggrek operator account.
+            ("PKM-ANGGREK", status.APPROVED),
             ("PKM-MELATI", status.PIC_VERIFIED),
             ("PKM-KENANGA", status.SUBMITTED),
             ("PKM-DAHLIA", status.REJECTED_PUSKESMAS),
@@ -1117,7 +1184,7 @@ class Command(BaseCommand):
             else:
                 self.post(gudang, "lplpo:lplpo_verify", lplpo.pk)
                 self.expect(lplpo, status=status.PIC_VERIFIED)
-                if target == status.CLOSED:
+                if target in {status.APPROVED, status.CLOSED}:
                     data = {}
                     for line in lplpo.items.all():
                         data[f"review_{line.pk}-pemberian_jumlah"] = int(
@@ -1127,8 +1194,9 @@ class Command(BaseCommand):
                     self.post(gudang, "lplpo:lplpo_review", lplpo.pk, data=data)
                     lplpo.refresh_from_db()
                     self.expect(lplpo, status=status.APPROVED)
-                    self.advance_distribution(lplpo.distribution, "DISTRIBUTED")
-                    self.expect(lplpo, status=status.CLOSED)
+                    if target == status.CLOSED:
+                        self.advance_distribution(lplpo.distribution, "DISTRIBUTED")
+                        self.expect(lplpo, status=status.CLOSED)
             self.lplpos[code] = lplpo
         # Next month for the fully processed Puskesmas stays a draft.
         self.post(self.operators["PKM-ANGGREK"], "lplpo:lplpo_create",
@@ -1226,3 +1294,197 @@ class Command(BaseCommand):
                      ["TABLET", "KAPSUL", "SIRUP", "INJEKSI", "SERBUK", "BMHP"],
                      "Rencana hitung fisik triwulan berikutnya.")
         self.expect(draft, status=StockOpname.Status.DRAFT)
+
+    # -- stage 9: Puskesmas extras (draft consumption, expiry, openings, stock opname) ---
+
+    def seed_puskesmas_extras(self):
+        self.seed_consumption_draft()
+        self.seed_expiry_withdrawal()
+        self.seed_extra_openings()
+        self.seed_puskesmas_opnames()
+
+    def seed_consumption_draft(self):
+        """A draft consumption document with a loaded matrix for the Anggrek operator."""
+        from apps.puskesmas.models import PuskesmasConsumption, PuskesmasConsumptionEntry
+
+        operator = self.operators["PKM-ANGGREK"]
+        consumption = PuskesmasConsumption.objects.create(
+            facility=self.facilities["PKM-ANGGREK"], tahun=self.year, bulan=2,
+            created_by=operator, notes="Pemakaian Februari dari buku harian poli (draf, data contoh).",
+        )
+        usage = {"OBT-001": [260, 110, 50], "OBT-002": [180, 80, 30], "OBT-005": [120, 70, 20]}
+        for item_code, per_unit in usage.items():
+            for subunit, quantity in zip(self.subunits["PKM-ANGGREK"], per_unit):
+                PuskesmasConsumptionEntry.objects.create(
+                    consumption=consumption, item=self.items[item_code], subunit=subunit,
+                    quantity=quantity,
+                )
+        self.consumption_draft = consumption
+
+    def seed_expiry_withdrawal(self):
+        """One expiry withdrawal document posted by the Anggrek operator through the service."""
+        import uuid
+
+        from apps.puskesmas.expiry import post_expiry
+        from apps.puskesmas.inventory_models import PuskesmasInventoryLayer
+
+        operator = self.operators["PKM-ANGGREK"]
+        layer = (
+            PuskesmasInventoryLayer.objects.filter(
+                posting__facility=self.facilities["PKM-ANGGREK"],
+                expiry_date__isnull=False, balance__quantity__gt=100,
+            )
+            .order_by("expiry_date", "pk")
+            .first()
+        )
+        if layer is None:
+            raise CommandError("No Puskesmas inventory layer with an expiry date to withdraw.")
+        revision = post_expiry(
+            user=operator,
+            facility_id=self.facilities["PKM-ANGGREK"].pk,
+            effective_date=self.today,
+            reference="BA-KDL-001",
+            reason="Stok mendekati kedaluwarsa dipisahkan dari stok yang boleh digunakan (data contoh).",
+            entries=[{"layer_id": layer.pk, "quantity": 25}],
+            request_key=uuid.uuid5(uuid.NAMESPACE_URL, "capture:puskesmas-expiry:anggrek"),
+        )
+        self.expiry_document = revision.expiry
+
+    def seed_extra_openings(self):
+        """A preview (draft) opening for Kenanga and a posted opening for Dahlia.
+
+        Dahlia's January LPLPO was created before its opening was posted, so it
+        stays an unbound document that the opening-adoption screen can compare.
+        """
+        from apps.puskesmas.inventory import prepare_opening, review_opening, submit_opening
+
+        gudang = self.users["GUDANG"]
+        kenanga = self.operators["PKM-KENANGA"]
+        self.opening_preview = prepare_opening(
+            user=kenanga, facility_id=self.facilities["PKM-KENANGA"].pk, year=self.year,
+            reference=f"BA-SALDO-KNG-PRATINJAU/{self.year}",
+            notes="Pratinjau saldo awal yang belum diajukan (data contoh).",
+            rows=self.opening_rows(1),
+        )
+        dahlia = self.operators["PKM-DAHLIA"]
+        opening = prepare_opening(
+            user=dahlia, facility_id=self.facilities["PKM-DAHLIA"].pk, year=self.year,
+            reference=f"BA-SALDO-DHL-ULANG/{self.year}",
+            notes="Saldo awal diajukan ulang setelah berita acara dilengkapi (data contoh).",
+            rows=self.opening_rows(1),
+        )
+        opening = submit_opening(user=dahlia, opening_id=opening.pk, digest=opening.digest)
+        opening = review_opening(user=gudang, opening_id=opening.pk, digest=opening.digest)
+        self.expect(opening, status="POSTED")
+        self.openings["PKM-DAHLIA-REPOST"] = opening
+
+    def seed_puskesmas_opnames(self):
+        """Anggrek stock opname: a closed January count with a shortage and a pending
+        adjustment request, plus a running count for the current month."""
+        import uuid
+        from datetime import datetime, time
+
+        from apps.puskesmas.consumption_inventory import month_end
+        from apps.puskesmas.opname import (
+            WAREHOUSE, close_count, compare_revision, current_revision, cutoff_snapshot,
+            save_location, start_count,
+        )
+        from apps.puskesmas.opname_actions import request_action
+        from apps.puskesmas.opname_models import OpnameAuthority
+
+        facility = self.facilities["PKM-ANGGREK"]
+        operator = self.operators["PKM-ANGGREK"]
+        gudang = self.users["GUDANG"]
+        january_end = month_end(self.year, 1)
+        if self.today <= january_end:
+            raise CommandError(
+                "The Puskesmas stock opname seed needs a date after January 31 of the current year."
+            )
+        for user in (gudang, self.users["GUDANG2"]):
+            OpnameAuthority.objects.create(
+                facility=facility, user=user, review_count=True, approve_adjustment=True,
+                correct_receipt=True, reopen_count=True,
+            )
+
+        def observation_lines(count, shortage_layer=None):
+            lines = []
+            journal = cutoff_snapshot(facility.pk, count.cutoff)
+            for layer in journal["layers"]:
+                quantity = int(Decimal(layer["quantity"]))
+                if quantity <= 0:
+                    continue
+                observed = quantity - 5 if layer["layer"] == shortage_layer else quantity
+                lines.append({
+                    "item": layer["item"], "batch": layer["batch"],
+                    "expiry": date.fromisoformat(layer["expiry"]) if layer["expiry"] else None,
+                    "layer": layer["layer"], "observed": observed, "condition": "",
+                })
+            return lines
+
+        # January: every location confirmed; the warehouse count is 5 units short on one layer.
+        january = start_count(user=operator, year=self.year, month=1)
+        boundary = timezone.make_aware(datetime.combine(january.cutoff + timedelta(days=1), time.min))
+        journal = cutoff_snapshot(facility.pk, january.cutoff)
+        shortage_layer = next(
+            layer["layer"] for layer in journal["layers"] if Decimal(layer["quantity"]) >= 50
+        )
+        for location in january.roster:
+            revision = current_revision(january)
+            lines = observation_lines(january, shortage_layer) if location["key"] == WAREHOUSE else []
+            save_location(
+                user=operator, count_id=january.pk, expected_revision=revision.pk,
+                location_key=location["key"], counted_at=boundary, evidence="",
+                lines=lines, confirmed=True,
+            )
+        revision = current_revision(january)
+        comparison = compare_revision(january, revision)
+        close_count(
+            user=gudang, count_id=january.pk, expected_revision=revision.pk,
+            expected_journal=comparison["digest"],
+        )
+        revision = current_revision(january)
+        comparison = compare_revision(january, revision)
+        case = next(row for row in comparison["rows"] if row["open"])
+        request_action(
+            user=operator, count_id=january.pk, expected_revision=revision.pk,
+            key=uuid.uuid5(uuid.NAMESPACE_URL, "capture:puskesmas-opname-action:anggrek"),
+            kind="ADJUST", reason="Selisih 5 unit akibat kemasan rusak saat penataan (data contoh).",
+            reference="BA-OPN-001", case_key=case["key"], layer_id=shortage_layer, quantity=5,
+            incident_date=january.cutoff,
+        )
+        self.puskesmas_count_closed = january
+
+        # Current month: counting phase with two locations entered.
+        current = start_count(user=operator, year=self.today.year, month=self.today.month)
+        roster = current.roster
+        for position, location in enumerate(roster[:2]):
+            revision = current_revision(current)
+            lines = observation_lines(current) if location["key"] == WAREHOUSE else []
+            save_location(
+                user=operator, count_id=current.pk, expected_revision=revision.pk,
+                location_key=location["key"], counted_at=timezone.now() - timedelta(minutes=5),
+                evidence="Hitung fisik dilakukan petugas; tidak ada mutasi sesudahnya (data contoh).",
+                lines=lines, confirmed=position == 0,
+            )
+        self.puskesmas_count_counting = current
+
+    # -- stage 10: delegation of the Head of Installation approval --------------------
+
+    def seed_delegation(self):
+        """A standing acting-authority delegation for the Distribution module, created through the view."""
+        from apps.users.models import AuthorityDelegation, ModuleAccess
+
+        now = timezone.localtime().replace(second=0, microsecond=0)
+        self.post(
+            self.users["KEPALA"],
+            "users:authority_delegation_create",
+            data={
+                "delegate": self.users["GUDANG"].pk,
+                "modules": [ModuleAccess.Module.DISTRIBUTION.value],
+                "duration_mode": "UNTIL_REVOKED",
+                "starts_at": now.strftime("%Y-%m-%dT%H:%M"),
+                "reason": "Kepala Instalasi sedang dinas luar; penugasan Plh. sampai dicabut (data contoh).",
+            },
+        )
+        if not AuthorityDelegation.objects.filter(revoked_at__isnull=True).exists():
+            raise CommandError("The acting-authority delegation was not created.")

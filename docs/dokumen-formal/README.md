@@ -60,7 +60,7 @@ Setiap rilis aplikasi yang mengubah layar, menu, alur, hak akses, atau aturan da
 - Peta bab: 70 bab tugas untuk 15 modul, 141 layar (136 desktop, 5 seluler). Peta SOP: 10 prosedur, 65 kegiatan. Storyboard: 6 bagian per peran, sekitar 50 menit.
 - Butir bertanda `[cek]` dan bagian "Pertanyaan terbuka" di `peta-bab.md` diselesaikan saat tangkap layar, dengan mencocokkan label dan pesan yang benar-benar tampil.
 - Sebanyak 74 kalimat narasi bertanda `[pangkas]` perlu ditulis ulang sebelum produksi video.
-- Perangkat tangkap sudah diuji pada 5 layar contoh (`tools/dokumen-formal/screens.contoh.json`). Tahap 2 menambahkan pengubah dari `screens.json` (nama URL, argumen, dan token data) ke format layar skrip tangkap (rute, aksi, sorotan).
+- Perangkat tangkap sudah diuji pada 5 layar contoh (`tools/dokumen-formal/screens.contoh.json`). Pengubah dari `screens.json` (nama URL, argumen, dan token data) ke format layar skrip tangkap (rute, aksi, sorotan) tersedia sebagai perintah `build_capture_screens`; tangkap berjalan per kelompok (`inti`, `gudang`, `puskesmas`) dengan `manifest.<kelompok>.json` yang digabung menjadi `manifest.json`. Lihat `tools/dokumen-formal/README.md`.
 
 ## Temuan saat uji tangkap
 

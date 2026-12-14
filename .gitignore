@@ -80,3 +80,7 @@ graphify-out/
 
 # private data
 .kilo/
+
+# formal-document tooling output (generated; regenerate with tools/dokumen-formal/jalankan-lokal.sh)
+tools/dokumen-formal/out/
+docs/dokumen-formal/screenshots/*.png
