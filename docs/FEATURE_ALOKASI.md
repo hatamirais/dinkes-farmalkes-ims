@@ -118,7 +118,7 @@ Alokasi
 
 ### On Approval
 - Re-validate stock availability (stock may have changed between draft and approval)
-- If stock is insufficient at approval time, the approval fails with an error message and nothing is generated or written. The allocation stays `submitted`; it is not returned to draft automatically. An approver can then reject it (which returns it to draft) or the stock can be corrected and approval retried. Note: the error text currently still says "Alokasi dikembalikan ke Draft"; that wording does not match the behavior
+- If stock is insufficient at approval time, the approval fails with an error message and nothing is generated or written. The allocation stays `submitted`; it is not returned to draft automatically. An approver can then reject it (which returns it to draft) or the stock can be corrected and approval retried. The error message says the allocation stays submitted and asks the approver to reject it to adjust quantities.
 
 ### Auto-close Alokasi
 - When all child `Distributions` have status `distributed` → Alokasi auto-transitions to `fulfilled`
