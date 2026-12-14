@@ -7,6 +7,33 @@ The format is based on Keep a Changelog and follows Semantic Versioning (`MAJOR.
 
 ## [Unreleased]
 
+### Added
+
+- Added `SECURITY.md` with the supported versions and private vulnerability reporting process. [#356](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/356)
+- Added a Django test workflow for pull requests, a weekly dependency audit with `bun audit`, Dependabot, and `CODEOWNERS`. [#360](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/360)
+- Added `cleanup_import_previews` for stale opening-balance import previews; schedule it like `cleanup_user_imports`. [#368](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/368)
+
+### Changed
+
+- Reports and exports accept at most a 24-month date range, and report exports are rate-limited per user (`REPORT_EXPORT_RATE_LIMIT`, default `20/m`). Rincian Persediaan runs its ledger aggregate once per page, and the allocation list no longer runs per-row counts. [#369](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/369)
+- Module-scope checks use one query per request, and sessions keep the 1-hour sliding expiry but are saved at most every 5 minutes. [#367](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/367)
+- Recall and Expired step-back from Selesai/Dimusnahkan requires approval scope, global reports also require `reports` module scope, delegations cannot start in the past, and Riwayat Penerimaan lists only confirmed receipts. [#366](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/366)
+- The legacy admin receiving CSV import validates inactive master data, future dates, and duplicate groups like the application import. [#368](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/368)
+- The container image is multi-stage and runs as a non-root user; one-off commands pass through the entrypoint unchanged. [#362](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/362)
+- App loggers emit INFO, log lines include audit context, and admin password resets and group/permission changes are logged. [#365](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/365)
+
+### Fixed
+
+- Invalid list and report query parameters no longer cause HTTP 500. [#363](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/363)
+- The stock ledger is enforced append-only, and stock reservations, recall/expired quantities, and distribution quantities are guarded by database constraints. [#364](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/364)
+- Corrected the allocation approval message shown on a stock shortage, and documentation drift across allocation, distribution, and LPLPO guides. [#359](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/359)
+
+### Deployment
+
+- Apply the new stock, recall, expired, and distribution migrations; their audit steps print violation counts and stop if a posted document holds an invalid quantity. [#364](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/364)
+- Volumes mounted at `staticfiles`, `media`, or `private_media` must be writable by UID 10001. Optional settings: `DB_CONN_MAX_AGE`, `DJANGO_MIGRATE_ON_START`, `GUNICORN_MAX_REQUESTS`, `APP_LOG_LEVEL`, `LOG_FORMAT`, `PUSKESMAS_OPENING_TEMPLATE_RATE_LIMIT`, `REPORT_EXPORT_RATE_LIMIT`. [#362](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/362) [#365](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/365) [#368](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/368) [#369](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/369)
+- The development PostgreSQL port is bound to `127.0.0.1` only. [#357](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/357)
+
 ## [2.5.0] - 2026-12-14
 
 ### Added
