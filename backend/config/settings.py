@@ -7,6 +7,8 @@ import os
 from pathlib import Path
 from dotenv import load_dotenv
 
+from django.core.exceptions import ImproperlyConfigured
+
 from apps.core.versioning import get_version_file, read_version
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -24,6 +26,22 @@ SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 # set by unrelated developer tools. Keep DEBUG as a compatibility fallback for
 # existing deployments while they migrate their environment configuration.
 DEBUG = os.getenv("DJANGO_DEBUG", os.getenv("DEBUG", "False")) == "True"
+
+# Refuse weak or sample secrets whenever production hardening is active
+# (DEBUG off). Local development (DJANGO_DEBUG=True) keeps accepting any value.
+SECRET_KEY_PLACEHOLDERS = frozenset({"your-secret-key-here"})
+SECRET_KEY_MIN_LENGTH = 32
+if not DEBUG:
+    if SECRET_KEY.strip() in SECRET_KEY_PLACEHOLDERS:
+        raise ImproperlyConfigured(
+            "DJANGO_SECRET_KEY is set to the placeholder value from .env.example. "
+            "Generate a unique key before running with DJANGO_DEBUG=False."
+        )
+    if len(SECRET_KEY) < SECRET_KEY_MIN_LENGTH:
+        raise ImproperlyConfigured(
+            "DJANGO_SECRET_KEY must be at least "
+            f"{SECRET_KEY_MIN_LENGTH} characters when DJANGO_DEBUG=False."
+        )
 
 # ─── URL Trailing Slash Convention ──────────────────────────────────
 # All URL patterns in this project MUST end with a trailing slash (/).
@@ -131,6 +149,13 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 
 # Database
+try:
+    DB_CONN_MAX_AGE = int(os.getenv("DB_CONN_MAX_AGE", "60"))
+except ValueError as exc:
+    raise ImproperlyConfigured("DB_CONN_MAX_AGE must be an integer number of seconds.") from exc
+if DB_CONN_MAX_AGE < 0:
+    raise ImproperlyConfigured("DB_CONN_MAX_AGE must not be negative.")
+
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql",
@@ -139,6 +164,12 @@ DATABASES = {
         "PASSWORD": os.getenv("DB_PASSWORD", ""),
         "HOST": os.getenv("DB_HOST", "localhost"),
         "PORT": os.getenv("DB_PORT", "5432"),
+        # Reuse database connections across requests instead of reconnecting
+        # on every request. Set DB_CONN_MAX_AGE=0 to close after each request.
+        "CONN_MAX_AGE": DB_CONN_MAX_AGE,
+        # Validate a reused connection before use so a connection dropped by
+        # the database or a proxy is replaced instead of failing the request.
+        "CONN_HEALTH_CHECKS": True,
     }
 }
 
@@ -370,6 +401,12 @@ CACHES = {
 }
 
 # ─── django-ratelimit: Sensitive POST Protection ────────────────────
+# Rate-limit counters live in the "default" cache. Without REDIS_URL that cache
+# is per-process LocMemCache, so every Gunicorn worker keeps its own counters
+# and the effective limit is multiplied by the worker count; production should
+# set REDIS_URL (the deploy system check warns when it is empty).
+# RATELIMIT_FAIL_OPEN=True lets requests through when the cache backend errors
+# (for example Redis down) instead of returning 403 on rate-limited views.
 RATELIMIT_USE_CACHE = "default"
 RATELIMIT_FAIL_OPEN = os.getenv("RATELIMIT_FAIL_OPEN", "True") == "True"
 LOGIN_RATE_LIMIT = os.getenv("LOGIN_RATE_LIMIT", "10/m")
