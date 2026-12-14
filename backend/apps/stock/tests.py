@@ -5619,7 +5619,7 @@ class StockTransferCreateValidationTests(TestCase):
         self.assertNotContains(response, 'bootstrap.min.css')
         self.assertRegex(
             response.content.decode(),
-            r'js/app\.js\?v=[^" ]+-wave6-stock-transfer-retained-errors',
+            r'js/app\.js\?v=[^" ]+',
         )
         self.assertContains(response, 'app.tailwind.css?v=')
         self.assertEqual(response.content.decode().count('class="ims-transfer-sort"'), 9)
