@@ -3,7 +3,7 @@ from datetime import date, datetime
 from decimal import Decimal
 
 from django.contrib.auth.models import Permission
-from django.test import TestCase, override_settings
+from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from openpyxl import load_workbook
@@ -22,7 +22,8 @@ from apps.reports.exports import (
 )
 from apps.reports.forms import ALLOCATION_ORIGIN_FILTER
 from apps.stock.models import OpeningBalanceImport, OpeningBalanceImportItem, Stock, Transaction
-from apps.users.access import ensure_default_module_access
+from apps.users.access import can_view_global_reports, ensure_default_module_access
+from apps.users.context_processors import access_flags
 from apps.users.models import ModuleAccess, User
 
 
@@ -2033,3 +2034,37 @@ class ReportModuleScopeGateTests(TestCase):
         user = self._make_user("reports_pkm_default", User.Role.PUSKESMAS)
         for name, status in self._statuses(user).items():
             self.assertEqual(status, 403, name)
+
+    def test_report_link_flags_match_report_view_access(self):
+        users = [
+            self._make_user("flag_gudang_default", User.Role.GUDANG),
+            self._make_user("flag_auditor_default", User.Role.AUDITOR),
+            self._make_user(
+                "flag_gudang_noscope",
+                User.Role.GUDANG,
+                reports_scope=ModuleAccess.Scope.NONE,
+                with_permission=True,
+            ),
+            self._make_user(
+                "flag_auditor_noscope",
+                User.Role.AUDITOR,
+                reports_scope=ModuleAccess.Scope.NONE,
+            ),
+            self._make_user("flag_pkm_default", User.Role.PUSKESMAS),
+            self._make_user(
+                "flag_pkm_scope_and_perm",
+                User.Role.PUSKESMAS,
+                reports_scope=ModuleAccess.Scope.VIEW,
+                with_permission=True,
+            ),
+            User.objects.create_superuser(username="flag_root", password="secret12345"),
+        ]
+        for user in users:
+            with self.subTest(user=user.username):
+                user = User.objects.get(pk=user.pk)
+                self.client.force_login(user)
+                can_open = self.client.get(reverse("reports:index")).status_code == 200
+                request = RequestFactory().get("/")
+                request.user = user
+                self.assertEqual(can_view_global_reports(user), can_open)
+                self.assertEqual(access_flags(request)["can_view_reports"], can_open)

@@ -17,7 +17,11 @@ from apps.lplpo.models import LPLPO
 from apps.puskesmas.models import PuskesmasRequest
 from apps.stock.models import Stock, Transaction
 from apps.users.models import User
-from apps.users.access import has_module_permission, has_module_scope
+from apps.users.access import (
+    can_view_global_reports,
+    has_module_permission,
+    has_module_scope,
+)
 from apps.users.models import ModuleAccess
 from django.urls import Resolver404, resolve, reverse, reverse_lazy
 from django.views.generic import TemplateView
@@ -248,7 +252,7 @@ def dashboard(request):
     can_view_expired = has_module_scope(
         request.user, ModuleAccess.Module.EXPIRED, ModuleAccess.Scope.VIEW
     )
-    can_view_reports = _can_view_reports(request.user)
+    can_view_reports = can_view_global_reports(request.user)
     can_create_receiving = has_module_scope(
         request.user, ModuleAccess.Module.RECEIVING, ModuleAccess.Scope.OPERATE
     )
