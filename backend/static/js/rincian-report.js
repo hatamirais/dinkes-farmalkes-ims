@@ -71,7 +71,11 @@
     });
 
     document.body.addEventListener("htmx:error", event => {
-        if (targetsResults(event) && event.detail.error?.name !== "AbortError") status.hidden = false;
+        if (event.detail?.error?.name === "AbortError") return;
+        const reportRequest = event.detail?.ctx
+            ? targetsResults(event)
+            : workspace.contains(event.target) && event.target.matches('[hx-target="#rincian-results"]');
+        if (reportRequest) status.hidden = false;
     });
 
     observeTable();
