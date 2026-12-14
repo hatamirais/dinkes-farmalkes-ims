@@ -137,7 +137,7 @@ Catatan:
 docker compose up -d
 ```
 
-Compose development mengikat Redis ke `127.0.0.1:6379`, bukan ke semua interface host. Ini menjaga cache tetap dapat diakses oleh Django yang berjalan langsung di host development, sambil mencegah Redis unauthenticated terbuka ke jaringan lokal. Untuk deployment, jalankan Redis pada private network dan/atau aktifkan autentikasi lalu gunakan credential tersebut di `REDIS_URL`.
+Compose development mengikat PostgreSQL ke `127.0.0.1:5432` dan Redis ke `127.0.0.1:6379`, bukan ke semua interface host. Port yang dipublikasikan Docker melewati firewall host seperti UFW, jadi jangan ubah binding ini menjadi `5432:5432`. ini menjaga database dan cache tetap dapat diakses oleh Django yang berjalan langsung di host development, sambil mencegah Redis unauthenticated terbuka ke jaringan lokal. Untuk deployment, jalankan Redis pada private network dan/atau aktifkan autentikasi lalu gunakan credential tersebut di `REDIS_URL`.
 
 ### 4. Buat virtual environment dan install dependency
 
