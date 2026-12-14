@@ -733,9 +733,13 @@ def transaction_list(request):
 
     search = request.GET.get("q", "").strip()
     if search:
+        # Match the small Item table first and filter the ledger by item_id, so
+        # the ledger query does not join Item to evaluate the item icontains.
+        matching_items = Item.objects.filter(
+            Q(kode_barang__icontains=search) | Q(nama_barang__icontains=search)
+        ).values("pk")
         queryset = queryset.filter(
-            Q(item__kode_barang__icontains=search)
-            | Q(item__nama_barang__icontains=search)
+            Q(item_id__in=matching_items)
             | Q(batch_lot__icontains=search)
             | Q(notes__icontains=search)
         )
