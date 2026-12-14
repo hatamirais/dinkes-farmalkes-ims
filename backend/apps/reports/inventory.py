@@ -170,11 +170,6 @@ def annotate_inventory_totals(queryset, start_date, end_date, *, by_value=False)
         quantity=OuterRef("quantity"),
         unit_price=OuterRef("unit_price"),
     ).order_by()
-    # Ledger rows created after the period contribute to no total unless they are
-    # opening-balance imports (whose effective date can be backdated), so they can
-    # be pruned before grouping. Groups that would only contain such rows sum to
-    # zero and are excluded by the callers anyway.
-    queryset = queryset.filter(Q(created_at__lt=after_end_day) | initial_import)
     queryset = queryset.alias(
         import_effective_date=Subquery(matching_import.values("opening_balance__effective_date")[:1])
     )
