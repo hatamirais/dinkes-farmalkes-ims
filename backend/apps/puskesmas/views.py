@@ -2161,6 +2161,7 @@ def puskesmas_report_penerimaan(request):
 
         qs = PuskesmasReceiptConfirmationItem.objects.filter(
             sbbk__received_date__range=[start_date, end_date],
+            sbbk__status=PuskesmasReceiptConfirmation.ReceiptStatus.CONFIRMED,
         ).select_related(
             "sbbk",
             "sbbk__distribution",

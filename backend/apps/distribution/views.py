@@ -550,6 +550,7 @@ def import_csv_template(request):
 
 @login_required
 @perm_required("reports.view_reports")
+@module_scope_required(ModuleAccess.Module.REPORTS, ModuleAccess.Scope.VIEW)
 def distribution_report(request):
     return render_pengeluaran_report(
         request,
@@ -560,6 +561,7 @@ def distribution_report(request):
 
 @login_required
 @perm_required("reports.view_reports")
+@module_scope_required(ModuleAccess.Module.REPORTS, ModuleAccess.Scope.VIEW)
 def distribution_report_special_request(request):
     return render_pengeluaran_report(
         request,
@@ -571,6 +573,7 @@ def distribution_report_special_request(request):
 
 @login_required
 @perm_required("reports.view_reports")
+@module_scope_required(ModuleAccess.Module.REPORTS, ModuleAccess.Scope.VIEW)
 def distribution_report_allocation(request):
     return render_pengeluaran_report(
         request,
@@ -582,6 +585,7 @@ def distribution_report_allocation(request):
 
 @login_required
 @perm_required("reports.view_reports")
+@module_scope_required(ModuleAccess.Module.REPORTS, ModuleAccess.Scope.VIEW)
 def distribution_report_lplpo(request):
     return render_pengeluaran_report(
         request,

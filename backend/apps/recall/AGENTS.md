@@ -10,6 +10,10 @@ App-specific guidance for the supplier-return workflow.
 - Batch selection follows FEFO and puts `expiry_date=NULL` last.
 - Stock mutation occurs only at the documented recall workflow checkpoint and appends ledger rows on the exact source-document layer.
 
+## Approval Gates
+
+- Completion (`recall_complete`) and verification require module scope `APPROVE` (plus the role/delegation rules in the view). Stepping a `COMPLETED` recall back to `VERIFIED` requires the same `APPROVE` scope (superuser passes); `OPERATE` alone gets a 403. Stepping `SUBMITTED` back to `DRAFT` keeps the `recall.change_recall` permission with `OPERATE`. `VERIFIED` recalls cannot be stepped back because stock is already posted.
+
 ## Concurrency, Numbering, And Admin
 
 - Edit POSTs lock and reload the parent before binding forms, then re-check live status inside the same transaction so stale drafts cannot overwrite a number, status, or business date issued concurrently.

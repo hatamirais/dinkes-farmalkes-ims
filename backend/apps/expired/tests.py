@@ -394,6 +394,45 @@ class ExpiredWorkflowTest(SecureClientDefaultsMixin, TestCase):
         self.assertIsNone(expired_doc.disposed_by)
         self.assertIsNone(expired_doc.disposed_at)
 
+    def _login_as_role(self, role, username):
+        user = User.objects.create_user(
+            username=username, password="secret12345", role=role
+        )
+        ensure_default_module_access(user)
+        self.client.force_login(user)
+        return user
+
+    def test_step_back_disposed_requires_approve_scope(self):
+        for role, username, allowed in (
+            (User.Role.KEPALA, "kepala_stepback", True),
+            (User.Role.GUDANG, "gudang_stepback", False),
+            (User.Role.ADMIN_UMUM, "admin_umum_stepback", False),
+            (User.Role.AUDITOR, "auditor_stepback", False),
+        ):
+            with self.subTest(role=role):
+                expired_doc = self._create_expired(status=Expired.Status.DISPOSED)
+                self._login_as_role(role, username)
+                response = self.client.post(
+                    reverse("expired:expired_step_back", args=[expired_doc.pk])
+                )
+                expired_doc.refresh_from_db()
+                if allowed:
+                    self.assertEqual(response.status_code, 302)
+                    self.assertEqual(expired_doc.status, Expired.Status.VERIFIED)
+                else:
+                    self.assertEqual(response.status_code, 403)
+                    self.assertEqual(expired_doc.status, Expired.Status.DISPOSED)
+
+    def test_step_back_submitted_keeps_operate_requirement(self):
+        expired_doc = self._create_expired(status=Expired.Status.SUBMITTED)
+        self._login_as_role(User.Role.GUDANG, "gudang_submitted_stepback")
+        response = self.client.post(
+            reverse("expired:expired_step_back", args=[expired_doc.pk])
+        )
+        self.assertEqual(response.status_code, 302)
+        expired_doc.refresh_from_db()
+        self.assertEqual(expired_doc.status, Expired.Status.DRAFT)
+
     def test_step_back_blocked_for_verified(self):
         expired_doc = self._create_expired(status=Expired.Status.VERIFIED)
         response = self.client.post(

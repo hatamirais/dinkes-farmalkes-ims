@@ -2,6 +2,7 @@ from io import BytesIO
 from datetime import date, datetime
 from decimal import Decimal
 
+from django.contrib.auth.models import Permission
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
@@ -21,7 +22,8 @@ from apps.reports.exports import (
 )
 from apps.reports.forms import ALLOCATION_ORIGIN_FILTER
 from apps.stock.models import OpeningBalanceImport, OpeningBalanceImportItem, Stock, Transaction
-from apps.users.models import User
+from apps.users.access import ensure_default_module_access
+from apps.users.models import ModuleAccess, User
 
 
 class NumberingHistoryReportTests(TestCase):
@@ -1942,3 +1944,92 @@ class ProcurementReceivingReportTests(TestCase):
                 for row in page.context["report_data"]
             )
         )
+
+
+class ReportModuleScopeGateTests(TestCase):
+    """Reports need the Django permission and the REPORTS module scope."""
+
+    REPORT_URL_NAMES = (
+        "reports:index",
+        "reports:numbering_history",
+        "reports:rekap",
+        "reports:penerimaan_hibah",
+        "reports:pengadaan",
+        "reports:kadaluarsa",
+        "reports:pengeluaran",
+        "distribution:distribution_report",
+        "distribution:distribution_report_special_request",
+        "distribution:distribution_report_allocation",
+        "distribution:distribution_report_lplpo",
+    )
+
+    def _make_user(self, username, role, *, reports_scope=None, with_permission=False):
+        user = User.objects.create_user(
+            username=username, password="secret12345", role=role
+        )
+        ensure_default_module_access(user, overwrite=True)
+        if reports_scope is not None:
+            ModuleAccess.objects.update_or_create(
+                user=user,
+                module=ModuleAccess.Module.REPORTS,
+                defaults={"scope": reports_scope},
+            )
+        if with_permission:
+            user.user_permissions.add(
+                Permission.objects.get(
+                    content_type__app_label="reports", codename="view_reports"
+                )
+            )
+        return user
+
+    def _statuses(self, user):
+        self.client.force_login(user)
+        return {
+            name: self.client.get(reverse(name)).status_code
+            for name in self.REPORT_URL_NAMES
+        }
+
+    def test_roles_with_default_reports_scope_still_see_reports(self):
+        for role in (
+            User.Role.KEPALA,
+            User.Role.ADMIN_UMUM,
+            User.Role.GUDANG,
+            User.Role.AUDITOR,
+        ):
+            with self.subTest(role=role):
+                user = self._make_user(f"reports_{role.lower()}", role)
+                for name, status in self._statuses(user).items():
+                    self.assertEqual(status, 200, f"{role} {name}")
+
+    def test_superuser_still_sees_reports(self):
+        user = User.objects.create_superuser(
+            username="reports_root", password="secret12345"
+        )
+        for name, status in self._statuses(user).items():
+            self.assertEqual(status, 200, name)
+
+    def test_django_permission_without_reports_scope_is_denied(self):
+        for role in (User.Role.GUDANG, User.Role.AUDITOR, User.Role.PUSKESMAS):
+            with self.subTest(role=role):
+                user = self._make_user(
+                    f"reports_noscope_{role.lower()}",
+                    role,
+                    reports_scope=ModuleAccess.Scope.NONE,
+                    with_permission=True,
+                )
+                for name, status in self._statuses(user).items():
+                    self.assertEqual(status, 403, f"{role} {name}")
+
+    def test_reports_scope_without_django_permission_is_denied(self):
+        user = self._make_user(
+            "reports_scope_only",
+            User.Role.PUSKESMAS,
+            reports_scope=ModuleAccess.Scope.NONE,
+        )
+        for name, status in self._statuses(user).items():
+            self.assertEqual(status, 403, name)
+
+    def test_puskesmas_role_default_has_no_global_report_access(self):
+        user = self._make_user("reports_pkm_default", User.Role.PUSKESMAS)
+        for name, status in self._statuses(user).items():
+            self.assertEqual(status, 403, name)

@@ -330,6 +330,43 @@ class RecallWorkflowTest(SecureClientDefaultsMixin, TestCase):
         self.assertIsNone(recall.completed_by)
         self.assertIsNone(recall.completed_at)
 
+    def _login_as_role(self, role, username):
+        user = User.objects.create_user(
+            username=username, password="secret12345", role=role
+        )
+        ensure_default_module_access(user)
+        self.client.force_login(user)
+        return user
+
+    def test_step_back_completed_requires_approve_scope(self):
+        for role, username, allowed in (
+            (User.Role.KEPALA, "kepala_stepback", True),
+            (User.Role.GUDANG, "gudang_stepback", False),
+            (User.Role.ADMIN_UMUM, "admin_umum_stepback", False),
+            (User.Role.AUDITOR, "auditor_stepback", False),
+        ):
+            with self.subTest(role=role):
+                recall = self._create_recall(status=Recall.Status.COMPLETED)
+                self._login_as_role(role, username)
+                response = self.client.post(
+                    reverse("recall:recall_step_back", args=[recall.pk])
+                )
+                recall.refresh_from_db()
+                if allowed:
+                    self.assertEqual(response.status_code, 302)
+                    self.assertEqual(recall.status, Recall.Status.VERIFIED)
+                else:
+                    self.assertEqual(response.status_code, 403)
+                    self.assertEqual(recall.status, Recall.Status.COMPLETED)
+
+    def test_step_back_submitted_keeps_operate_requirement(self):
+        recall = self._create_recall(status=Recall.Status.SUBMITTED)
+        self._login_as_role(User.Role.GUDANG, "gudang_submitted_stepback")
+        response = self.client.post(reverse("recall:recall_step_back", args=[recall.pk]))
+        self.assertEqual(response.status_code, 302)
+        recall.refresh_from_db()
+        self.assertEqual(recall.status, Recall.Status.DRAFT)
+
     def test_step_back_blocked_for_verified(self):
         recall = self._create_recall(status=Recall.Status.VERIFIED)
         response = self.client.post(reverse("recall:recall_step_back", args=[recall.pk]))
