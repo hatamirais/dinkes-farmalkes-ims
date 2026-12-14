@@ -89,6 +89,7 @@ MIDDLEWARE = [
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "apps.core.middleware.CSPMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
+    "apps.core.middleware.SessionSlidingExpiryMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -325,7 +326,11 @@ DATA_UPLOAD_MAX_NUMBER_FIELDS = int(
 
 # ─── Session Security ────────────────────────────────────────────────
 SESSION_COOKIE_AGE = 3600  # 1 hour
-SESSION_SAVE_EVERY_REQUEST = True  # Sliding expiry (resets on activity)
+# Sliding expiry is handled by apps.core.middleware.SessionSlidingExpiryMiddleware:
+# the session row is rewritten at most once per SESSION_REFRESH_INTERVAL seconds
+# of activity instead of on every request.
+SESSION_SAVE_EVERY_REQUEST = False
+SESSION_REFRESH_INTERVAL = 300  # seconds; clamped to half of SESSION_COOKIE_AGE
 SESSION_EXPIRE_AT_BROWSER_CLOSE = True
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
