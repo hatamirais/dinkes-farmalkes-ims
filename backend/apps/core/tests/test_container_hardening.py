@@ -59,14 +59,14 @@ class SecretKeyGuardTests(SimpleTestCase):
         self.assertIn("ImproperlyConfigured", result.stderr)
         self.assertIn("placeholder", result.stderr)
 
-    def test_short_secret_is_rejected_when_debug_is_off(self):
-        result = _import_settings(DJANGO_SECRET_KEY="s" * 31, DJANGO_DEBUG="False")
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("ImproperlyConfigured", result.stderr)
-        self.assertIn("at least 32", result.stderr)
+    def test_short_secret_is_not_a_hard_error_when_debug_is_off(self):
+        # Existing deployments with shorter keys keep starting; Django's
+        # security.W009 deploy check reports weak keys instead.
+        result = _import_settings(DJANGO_SECRET_KEY="s" * 29, DJANGO_DEBUG="False")
+        self.assertEqual(result.returncode, 0, result.stderr)
 
-    def test_debug_defaults_to_off_so_short_secret_is_rejected_when_unset(self):
-        result = _import_settings(DJANGO_SECRET_KEY="short")
+    def test_debug_defaults_to_off_so_placeholder_is_rejected_when_unset(self):
+        result = _import_settings(DJANGO_SECRET_KEY="your-secret-key-here")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("ImproperlyConfigured", result.stderr)
 

@@ -47,7 +47,7 @@ Documented in `.env.example` and consumed by settings:
 
 ### Security posture in settings
 
-- `SECRET_KEY` is required from environment (`os.environ[...]`, fail-fast); with `DJANGO_DEBUG=False` the `.env.example` placeholder and keys shorter than 32 characters raise `ImproperlyConfigured`
+- `SECRET_KEY` is required from environment (`os.environ[...]`, fail-fast); with `DJANGO_DEBUG=False` the `.env.example` placeholder raises `ImproperlyConfigured`; weak keys are reported by `check --deploy` (`security.W009`)
 - `AUTH_USER_MODEL = "users.User"`
 - Axes backend is first in `AUTHENTICATION_BACKENDS`
 - `axes.middleware.AxesMiddleware` installed in middleware stack

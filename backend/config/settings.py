@@ -27,21 +27,16 @@ SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 # existing deployments while they migrate their environment configuration.
 DEBUG = os.getenv("DJANGO_DEBUG", os.getenv("DEBUG", "False")) == "True"
 
-# Refuse weak or sample secrets whenever production hardening is active
-# (DEBUG off). Local development (DJANGO_DEBUG=True) keeps accepting any value.
+# Refuse the sample secret shipped in .env.example whenever production
+# hardening is active (DEBUG off). Weak keys in general are reported by
+# Django's own deploy check (security.W009 in `manage.py check --deploy`);
+# they are not a hard error so existing deployments keep starting.
 SECRET_KEY_PLACEHOLDERS = frozenset({"your-secret-key-here"})
-SECRET_KEY_MIN_LENGTH = 32
-if not DEBUG:
-    if SECRET_KEY.strip() in SECRET_KEY_PLACEHOLDERS:
-        raise ImproperlyConfigured(
-            "DJANGO_SECRET_KEY is set to the placeholder value from .env.example. "
-            "Generate a unique key before running with DJANGO_DEBUG=False."
-        )
-    if len(SECRET_KEY) < SECRET_KEY_MIN_LENGTH:
-        raise ImproperlyConfigured(
-            "DJANGO_SECRET_KEY must be at least "
-            f"{SECRET_KEY_MIN_LENGTH} characters when DJANGO_DEBUG=False."
-        )
+if not DEBUG and SECRET_KEY.strip() in SECRET_KEY_PLACEHOLDERS:
+    raise ImproperlyConfigured(
+        "DJANGO_SECRET_KEY is set to the placeholder value from .env.example. "
+        "Generate a unique key before running with DJANGO_DEBUG=False."
+    )
 
 # ─── URL Trailing Slash Convention ──────────────────────────────────
 # All URL patterns in this project MUST end with a trailing slash (/).
