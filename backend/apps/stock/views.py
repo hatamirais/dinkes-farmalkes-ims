@@ -35,6 +35,7 @@ from apps.core.decimal_validation import parse_decimal_input
 from apps.core.decorators import perm_required
 from apps.core.models import DocumentNumberRule
 from apps.core.numbering import issue_document_number
+from apps.core.rate_limits import export_endpoint_ratelimit
 from apps.items.models import Facility, FundingSource, Item, Location
 from apps.lplpo.models import LPLPO, LPLPOItem, normalize_whole_number
 from apps.puskesmas.models import PuskesmasConsumptionEntry, PuskesmasReceiptConfirmation, PuskesmasReceiptConfirmationItem
@@ -692,6 +693,7 @@ class _CsvEcho:
 
 @login_required
 @perm_required("stock.view_stock")
+@export_endpoint_ratelimit
 @require_safe
 @never_cache
 def stock_export_csv(request):

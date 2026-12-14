@@ -1,6 +1,9 @@
-from django.db.models import Case, DecimalField, F, OuterRef, Q, Subquery, Sum, Value, When
+from django.db.models import (
+    Case, Count, DecimalField, F, OuterRef, Q, Subquery, Sum, Value, Window, When,
+)
 from django.db.models.functions import Concat
 
+from apps.core.date_ranges import local_day_start, local_next_day_start
 from apps.stock.models import OpeningBalanceImportItem, Stock, Transaction
 
 
@@ -93,13 +96,66 @@ def rincian_inventory_rows(filters, *, grouped=False):
     )
 
 
+class _PrefetchedRincianPage:
+    """Sequence facade for ``Paginator`` over an aggregated queryset.
+
+    The total row count and the requested page come from a single query (a
+    ``COUNT(*) OVER ()`` window), so the whole-ledger aggregate runs once instead
+    of once for ``Paginator.count`` and once for the page slice. Any other slice
+    (for example an out-of-range page clamped by ``get_page``) falls back to the
+    database.
+    """
+
+    def __init__(self, queryset, total, offset, rows):
+        self._queryset = queryset
+        self._total = total
+        self._offset = offset
+        self._rows = rows
+
+    def count(self):
+        return self._total
+
+    def __len__(self):
+        return self._total
+
+    def __getitem__(self, key):
+        if isinstance(key, slice) and key.start == self._offset:
+            return self._rows
+        return list(self._queryset[key])
+
+
+def rincian_page_source(rows, page_size, page_param):
+    """Return a ``Paginator`` object list that evaluates the aggregate once per page view."""
+    try:
+        number = max(int(page_param), 1)
+    except (TypeError, ValueError):
+        number = 1
+    offset = (number - 1) * page_size
+    page_rows = list(
+        rows.annotate(page_total=Window(Count("*")))[offset:offset + page_size]
+    )
+    if page_rows:
+        total = page_rows[0]["page_total"]
+        for row in page_rows:
+            del row["page_total"]
+    else:
+        # Empty result or a page past the end: no window value to read.
+        total = rows.count()
+    return _PrefetchedRincianPage(rows, total, offset, page_rows)
+
+
 def annotate_inventory_totals(queryset, start_date, end_date, *, by_value=False):
     """Summarize ledger movements within each inventory report group."""
     reference = Transaction.ReferenceType
     incoming = Q(transaction_type=Transaction.TransactionType.IN)
     outgoing = Q(transaction_type=Transaction.TransactionType.OUT)
-    before_period = Q(created_at__date__lt=start_date)
-    during_period = Q(created_at__date__range=(start_date, end_date))
+    # Half-open local-day ranges instead of created_at__date so idx_trans_created
+    # stays usable; day boundaries are still evaluated in settings.TIME_ZONE.
+    period_start = local_day_start(start_date)
+    after_start_day = local_next_day_start(start_date)
+    after_end_day = local_next_day_start(end_date)
+    before_period = Q(created_at__lt=period_start)
+    during_period = Q(created_at__gte=period_start, created_at__lt=after_end_day)
     initial_import = Q(reference_type=reference.INITIAL_IMPORT)
 
     # Legacy import IDs can collide with dedicated opening balances. Require a
@@ -114,17 +170,22 @@ def annotate_inventory_totals(queryset, start_date, end_date, *, by_value=False)
         quantity=OuterRef("quantity"),
         unit_price=OuterRef("unit_price"),
     ).order_by()
+    # Ledger rows created after the period contribute to no total unless they are
+    # opening-balance imports (whose effective date can be backdated), so they can
+    # be pruned before grouping. Groups that would only contain such rows sum to
+    # zero and are excluded by the callers anyway.
+    queryset = queryset.filter(Q(created_at__lt=after_end_day) | initial_import)
     queryset = queryset.alias(
         import_effective_date=Subquery(matching_import.values("opening_balance__effective_date")[:1])
     )
     unlinked_import = Q(import_effective_date__isnull=True)
     opening_import = initial_import & incoming & (
         Q(import_effective_date__lte=start_date)
-        | (unlinked_import & Q(created_at__date__lte=start_date))
+        | (unlinked_import & Q(created_at__lt=after_start_day))
     )
     received_import = initial_import & incoming & (
         Q(import_effective_date__gt=start_date, import_effective_date__lte=end_date)
-        | (unlinked_import & Q(created_at__date__gt=start_date, created_at__date__lte=end_date))
+        | (unlinked_import & Q(created_at__gte=after_start_day, created_at__lt=after_end_day))
     )
 
     receiving = during_period & Q(reference_type=reference.RECEIVING)

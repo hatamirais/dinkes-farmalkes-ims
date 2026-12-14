@@ -72,7 +72,7 @@ App-specific guidance for Puskesmas facility workflows.
 
 - The receipt-confirmation list, detail, and shared create/edit form use the Tailwind desktop base. The form keeps its distribution preview GET, fixed linked checklist, legacy unlinked row formset, and draft/final POST action values. Bootstrap JavaScript still owns the delete modal; `puskesmas-form.js` owns the preview and checklist state.
 
-- Puskesmas `Riwayat Penerimaan` is sourced from `PuskesmasReceiptConfirmation` and `PuskesmasReceiptConfirmationItem`.
+- Puskesmas `Riwayat Penerimaan` is sourced from `PuskesmasReceiptConfirmation` and `PuskesmasReceiptConfirmationItem`. Its date range is capped at 24 months (`range_exceeds_months`, form validation error); `Riwayat Pemakaian` is bounded by its single-year filter. The Penerimaan, Pemakaian, Persediaan, Rekap Persediaan and inventory report views are throttled per user when `?format=` is present (`report_export_ratelimit`, `REPORT_EXPORT_RATE_LIMIT`, default `20/m`); the decorator sits below `login_required` and does not replace the facility checks in `_resolve_report_facility`.
 - Linked receipt-confirmation create/edit uses a fixed checklist sourced from `DistributionItem` rows.
 - Operators can save an incomplete document as `DRAFT` when goods are still missing.
 - Operators may only finalize with `CONFIRMED` once every source row is checked as physically received.

@@ -3,15 +3,17 @@ from operator import itemgetter
 
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
-from django.db.models import Case, F, When
+from django.db.models import Case, F, Q, When
 from django.db.models.functions import Coalesce, TruncDate
 from django.shortcuts import render
 from django.urls import reverse
 from django.views.decorators.vary import vary_on_headers
 
+from apps.core.date_ranges import local_date_bounds
 from apps.core.decimal_validation import multiply_decimals, sum_decimals
 from apps.core.decorators import perm_required
 from apps.core.models import DocumentNumberIssue
+from apps.core.rate_limits import report_export_ratelimit
 from apps.distribution.models import Distribution
 from apps.stock.models import Transaction
 
@@ -24,7 +26,7 @@ from .exports import (
 from .forms import InventoryReportFilterForm, NumberingHistoryFilterForm, RincianReportFilterForm
 from .inventory import (
     RINCIAN_COLUMNS, RINCIAN_LAYOUTS, RINCIAN_SORTS, UNKNOWN_FUNDING,
-    annotate_inventory_totals, rincian_inventory_rows,
+    annotate_inventory_totals, rincian_inventory_rows, rincian_page_source,
 )
 
 
@@ -38,6 +40,7 @@ _PENGELUARAN_REPORT_TAB_URL_NAMES = {
 
 @login_required
 @perm_required("reports.view_reports")
+@report_export_ratelimit
 @vary_on_headers("HX-Request", "HX-Target")
 def reports_index(request):
     form = RincianReportFilterForm(request.GET)
@@ -86,7 +89,10 @@ def reports_index(request):
             columns = RINCIAN_COLUMNS
             first_row = 1
         else:
-            paginator = Paginator(rows, filters["page_size"])
+            paginator = Paginator(
+                rincian_page_source(rows, filters["page_size"], request.GET.get("page")),
+                filters["page_size"],
+            )
             page = paginator.get_page(request.GET.get("page"))
             context.update(page_obj=page, page_range=paginator.get_elided_page_range(page.number))
             report_data = list(page.object_list)
@@ -152,6 +158,7 @@ def _numbering_workflow_url(target):
 
 @login_required
 @perm_required('reports.view_reports')
+@report_export_ratelimit
 def reports_numbering_history(request):
     form = NumberingHistoryFilterForm(
         request.GET or NumberingHistoryFilterForm.get_default_initial()
@@ -255,6 +262,7 @@ def reports_numbering_history(request):
 
 @login_required
 @perm_required('reports.view_reports')
+@report_export_ratelimit
 def reports_rekap(request):
     from apps.items.models import FundingSource
     from decimal import Decimal
@@ -402,6 +410,7 @@ def reports_rekap(request):
 
 @login_required
 @perm_required('reports.view_reports')
+@report_export_ratelimit
 def reports_penerimaan_hibah(request):
     from apps.receiving.models import ReceivingItem
     from .exports import export_penerimaan_hibah_excel
@@ -456,6 +465,7 @@ def reports_penerimaan_hibah(request):
 
 @login_required
 @perm_required('reports.view_reports')
+@report_export_ratelimit
 def reports_pengadaan(request):
     from apps.receiving.models import ReceivingItem
     from .exports import export_pengadaan_excel
@@ -469,14 +479,21 @@ def reports_pengadaan(request):
 
         completed_statuses = ['PARTIAL', 'RECEIVED', 'CLOSED', 'VERIFIED']
 
+        range_start, range_end = local_date_bounds(start_date, end_date)
         qs = ReceivingItem.objects.annotate(
             actual_receiving_date=Coalesce(
                 TruncDate('received_at'),
                 F('receiving__receiving_date'),
             )
         ).filter(
+            # Same rows as filtering the Coalesce(TruncDate(received_at), receiving_date)
+            # annotation by date, expressed as a sargable range on received_at.
+            Q(received_at__gte=range_start, received_at__lt=range_end)
+            | Q(
+                received_at__isnull=True,
+                receiving__receiving_date__range=[start_date, end_date],
+            ),
             receiving__receiving_type='PROCUREMENT',
-            actual_receiving_date__range=[start_date, end_date],
             receiving__status__in=completed_statuses,
         ).select_related(
             'receiving', 'receiving__supplier', 'receiving__sumber_dana', 'receiving__contract',
@@ -517,6 +534,7 @@ def reports_pengadaan(request):
 
 @login_required
 @perm_required('reports.view_reports')
+@report_export_ratelimit
 def reports_kadaluarsa(request):
     from apps.expired.models import ExpiredItem
     from .exports import export_kadaluarsa_excel
@@ -569,6 +587,7 @@ def reports_kadaluarsa(request):
 
 @login_required
 @perm_required('reports.view_reports')
+@report_export_ratelimit
 def reports_pengeluaran(request):
     return render_pengeluaran_report(request)
 

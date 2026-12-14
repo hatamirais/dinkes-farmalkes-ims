@@ -11,6 +11,7 @@ from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import ValidationError
 from django.db import connection
 from django.test import RequestFactory, TestCase, override_settings
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone
 
@@ -1457,3 +1458,73 @@ class AllocationDistributionStaffTest(TestCase):
         response = self.client.get(reverse("distribution:distribution_detail", args=[child.pk]), secure=True)
         self.assertEqual(response.context["assigned_staff"], [])
         self.assertContains(response, "sbbk-sender-empty")
+
+
+@override_settings(FEATURE_ALLOCATION_UI_ENABLED=True)
+class AllocationListQueryCountTest(TestCase):
+    """The list must not run per-row COUNT queries for the progress column."""
+
+    def setUp(self):
+        self.fixtures = _create_test_fixtures()
+        self.client.force_login(self.fixtures["admin"])
+        self.list_url = reverse("allocation:allocation_list")
+
+    def _create_approved_allocation(self, delivered, pending):
+        allocation = _create_allocation(
+            self.fixtures, status=Allocation.Status.PARTIALLY_FULFILLED
+        )
+        for status, count in (
+            (Distribution.Status.DISTRIBUTED, delivered),
+            (Distribution.Status.PREPARED, pending),
+        ):
+            for _ in range(count):
+                Distribution.objects.create(
+                    distribution_type=Distribution.DistributionType.SPECIAL_REQUEST,
+                    request_date="2025-06-02",
+                    facility=self.fixtures["facility1"],
+                    status=status,
+                    created_by=self.fixtures["admin"],
+                    allocation=allocation,
+                )
+        return allocation
+
+    def _query_count(self, params=None):
+        with CaptureQueriesContext(connection) as queries:
+            response = self.client.get(self.list_url, params or {}, secure=True)
+        self.assertEqual(response.status_code, 200)
+        return len(queries), response
+
+    def test_query_count_is_independent_of_row_count(self):
+        self._create_approved_allocation(delivered=1, pending=1)
+        self._create_approved_allocation(delivered=0, pending=2)
+        self._query_count()  # Warm per-process caches (content types, permissions).
+        small_count, _ = self._query_count()
+
+        for index in range(6):
+            self._create_approved_allocation(delivered=index % 3, pending=2)
+        large_count, response = self._query_count()
+
+        self.assertEqual(len(response.context["allocations"]), 8)
+        self.assertEqual(large_count, small_count)
+
+    def test_progress_matches_distribution_counts(self):
+        mixed = self._create_approved_allocation(delivered=2, pending=3)
+        none_yet = self._create_approved_allocation(delivered=0, pending=0)
+        _, response = self._query_count()
+
+        progress = {
+            row.pk: row.delivery_progress for row in response.context["allocations"]
+        }
+        self.assertEqual(progress[mixed.pk], (2, 5))
+        self.assertEqual(progress[none_yet.pk], (0, 0))
+        for pk, value in progress.items():
+            self.assertEqual(value, Allocation.objects.get(pk=pk).delivery_progress)
+        self.assertContains(response, "2/5")
+
+    def test_progress_counts_are_not_multiplied_by_search_joins(self):
+        allocation = self._create_approved_allocation(delivered=1, pending=1)
+        _, response = self._query_count({"q": "Puskesmas Alpha"})
+
+        rows = list(response.context["allocations"])
+        self.assertEqual([row.pk for row in rows], [allocation.pk])
+        self.assertEqual(rows[0].delivery_progress, (1, 2))

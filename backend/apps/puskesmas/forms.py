@@ -6,6 +6,7 @@ from django.db.models import Q
 from django.forms import BaseFormSet, BaseInlineFormSet, formset_factory, inlineformset_factory
 from django.utils import timezone
 
+from apps.core.date_ranges import REPORT_RANGE_TOO_LONG_MESSAGE, range_exceeds_months
 from apps.core.decimal_validation import validate_finite_decimal
 from apps.distribution.models import Distribution, DistributionItem
 from apps.items.models import Facility, Item
@@ -952,6 +953,8 @@ class PuskesmasReceivingFilterForm(forms.Form):
             raise forms.ValidationError(
                 "Tanggal mulai tidak boleh lebih dari tanggal akhir."
             )
+        if start and end and range_exceeds_months(start, end):
+            raise forms.ValidationError(REPORT_RANGE_TOO_LONG_MESSAGE)
         return cleaned_data
 
     def clean_start_date(self):
