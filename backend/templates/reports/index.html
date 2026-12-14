@@ -58,13 +58,16 @@
         font-size: 16px;
     }
     .report-signatures {
-        margin-top: 50px;
+        margin-top: 20px;
         display: flex;
+        flex-wrap: wrap;
+        gap: 24px;
         justify-content: space-between;
         font-size: 14px;
+        break-inside: avoid;
     }
     .report-sign-box {
-        width: 250px;
+        width: min(250px, 100%);
         text-align: center;
     }
     .report-sign-name {
@@ -157,7 +160,7 @@
     <p>Tidak ada data untuk filter dan periode ini.</p>
 {% endif %}
 
-<div class="d-none d-print-flex report-print-sheet justify-between mt-5" style="page-break-inside: avoid;">
+<footer class="report-print-sheet report-signatures">
     <div class="report-sign-box">
         Mengetahui,<br>
         Kepala Instalasi Farmasi
@@ -166,11 +169,11 @@
     </div>
     <div class="report-sign-box">
         <br>
-        Petugas Pengelola Obat
-        <div class="report-sign-name">[Nama Petugas]</div>
-        <div>NIP. ........................................</div>
+        Dicetak oleh
+        <div class="report-sign-name">{{ request.user.full_name|default:request.user.username }}</div>
+        <div>NIP. {{ request.user.nip|default:"........................................" }}</div>
     </div>
-</div>
+</footer>
 {% else %}
 <div id="rincian-workspace" class="d-print-none">
     <form class="ims-panel ims-rincian-filter-panel" method="get" action="{% url 'reports:index' %}" id="rincianFilterForm"

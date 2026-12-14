@@ -391,6 +391,8 @@ class RekapOpeningBalanceReportTests(TestCase):
 		self.assertContains(print_view, "FILTER-DOC-29")
 		self.assertContains(print_view, "FILTER-DOC-01")
 		self.assertContains(print_view, "Kepala Instalasi Farmasi")
+		self.assertContains(print_view, "Dicetak oleh")
+		self.assertContains(print_view, f'<div class="report-sign-name">{self.user.username}</div>', html=True)
 
 		for export_format, header_row in (("excel", 4), ("excel-analysis", 1)):
 			with self.subTest(format=export_format):
@@ -427,6 +429,20 @@ class RekapOpeningBalanceReportTests(TestCase):
 		self.assertContains(detail, "Dokumen Sumber")
 		self.assertNotContains(detail, "Transfer Masuk")
 		self.assertEqual(detail.context["report_data"][0]["ending_stock"], Decimal("10"))
+
+	def test_rincian_print_identifies_kepala_as_the_printing_user(self):
+		kepala = User.objects.create_user(
+			username="rincian-print-kepala", role=User.Role.KEPALA,
+			full_name="Kepala Uji Rincian", nip="12345",
+		)
+		self.client.force_login(kepala)
+
+		response = self.client.get(reverse("reports:index"), {"format": "print"})
+
+		self.assertContains(response, "Dicetak oleh")
+		self.assertContains(response, '<div class="report-sign-name">Kepala Uji Rincian</div>', html=True, count=1)
+		self.assertContains(response, "<div>NIP. 12345</div>", html=True, count=1)
+		self.assertContains(response, '<div class="report-sign-name">[Nama Kepala Instalasi]</div>', html=True)
 
 	def test_rincian_rejects_invalid_filters_before_downloading(self):
 		url = reverse("reports:index")
