@@ -188,17 +188,17 @@
         <ul class="ims-pagination ims-pagination--compact mb-0">
             {% if items.has_previous %}
             <li class="ims-page-item">
-                <a class="ims-page-link ims-page-link" href="?page={{ items.previous_page_number }}{% if search %}&q={{ search }}{% endif %}{% if selected_location %}&location={{ selected_location }}{% endif %}{% if selected_level %}&level={{ selected_level }}{% endif %}&sort={{ selected_sort }}&dir={{ selected_dir }}{% if pending_only %}&pending=1{% endif %}">&laquo;</a>
+                <a class="ims-page-link ims-page-link" href="?page={{ items.previous_page_number }}{% if search %}&q={{ search|urlencode }}{% endif %}{% if selected_location %}&location={{ selected_location|urlencode }}{% endif %}{% if selected_level %}&level={{ selected_level|urlencode }}{% endif %}&sort={{ selected_sort|urlencode }}&dir={{ selected_dir|urlencode }}{% if pending_only %}&pending=1{% endif %}">&laquo;</a>
             </li>
             {% endif %}
             {% for num in items.paginator.page_range %}
             <li class="ims-page-item {% if items.number == num %}active{% endif %}">
-                <a class="ims-page-link ims-page-link" href="?page={{ num }}{% if search %}&q={{ search }}{% endif %}{% if selected_location %}&location={{ selected_location }}{% endif %}{% if selected_level %}&level={{ selected_level }}{% endif %}&sort={{ selected_sort }}&dir={{ selected_dir }}{% if pending_only %}&pending=1{% endif %}">{{ num }}</a>
+                <a class="ims-page-link ims-page-link" href="?page={{ num }}{% if search %}&q={{ search|urlencode }}{% endif %}{% if selected_location %}&location={{ selected_location|urlencode }}{% endif %}{% if selected_level %}&level={{ selected_level|urlencode }}{% endif %}&sort={{ selected_sort|urlencode }}&dir={{ selected_dir|urlencode }}{% if pending_only %}&pending=1{% endif %}">{{ num }}</a>
             </li>
             {% endfor %}
             {% if items.has_next %}
             <li class="ims-page-item">
-                <a class="ims-page-link ims-page-link" href="?page={{ items.next_page_number }}{% if search %}&q={{ search }}{% endif %}{% if selected_location %}&location={{ selected_location }}{% endif %}{% if selected_level %}&level={{ selected_level }}{% endif %}&sort={{ selected_sort }}&dir={{ selected_dir }}{% if pending_only %}&pending=1{% endif %}">&raquo;</a>
+                <a class="ims-page-link ims-page-link" href="?page={{ items.next_page_number }}{% if search %}&q={{ search|urlencode }}{% endif %}{% if selected_location %}&location={{ selected_location|urlencode }}{% endif %}{% if selected_level %}&level={{ selected_level|urlencode }}{% endif %}&sort={{ selected_sort|urlencode }}&dir={{ selected_dir|urlencode }}{% if pending_only %}&pending=1{% endif %}">&raquo;</a>
             </li>
             {% endif %}
         </ul>
