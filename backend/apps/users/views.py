@@ -45,6 +45,7 @@ from .csv_import import (
     require_import_access, stage_import,
 )
 from .models import AuthorityDelegation, ModuleAccess, User
+from apps.core.audit_logging import log_admin_password_reset
 
 
 def _role_defaults_json():
@@ -785,6 +786,7 @@ def user_reset_password(request, pk):
     target_user.save(update_fields=["password"])
     if target_user == request.user:
         update_session_auth_hash(request, target_user)
+    log_admin_password_reset(request, target_user)
     messages.success(
         request, f"Password untuk {target_user.username} berhasil direset."
     )
