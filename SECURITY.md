@@ -5,16 +5,22 @@
 This repository uses semantic versioning (`MAJOR.MINOR.PATCH`) with the root `VERSION`
 file as the source of truth.
 
-Security fixes are provided for the active release line only.
+Security fixes are provided for the latest minor release of the active major line only.
+Upgrade to the newest release before reporting an issue that may already be fixed.
 
 | Version | Supported          |
 | ------- | ------------------ |
-| 1.0.x   | :white_check_mark: |
-| < 1.0   | :x:                |
+| 2.x (latest minor) | :white_check_mark: |
+| < 2.0   | :x:                |
 
 ## Reporting a Vulnerability
 
-If you discover a security issue, please create a GitHub issue in this repository.
+**Do not open a public GitHub issue, discussion, or pull request for a vulnerability
+that could be exploited.** Report it privately instead:
+
+1. Open the repository's **Security** tab.
+2. Choose **Report a vulnerability** (GitHub private vulnerability reporting).
+3. Fill in the advisory form.
 
 Include:
 
@@ -23,4 +29,13 @@ Include:
 - Potential impact
 - Affected version (from the `VERSION` file)
 
-We will triage reports and respond with updates in the issue thread.
+Hardening suggestions that are not exploitable (for example configuration defaults,
+documentation, or defense-in-depth ideas) may be filed as regular issues.
+
+## Response Expectations
+
+- Acknowledgement of a private report within 5 business days.
+- An initial assessment (accepted, needs more information, or declined) within
+  10 business days.
+- Fixes for accepted reports ship in a patch or minor release; the advisory is
+  published after the release so that deployments can upgrade first.
