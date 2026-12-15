@@ -19,12 +19,12 @@ Seluruh isi diturunkan dari kode pada commit di atas (templat, `views.py`, `urls
 
 ## 1. Cara memakai panduan (peta pembaca)
 
-Panduan dibagi menurut tugas. Pembaca memilih bagian sesuai jabatannya. Daftar di bawah dihitung dari tabel akses bawaan (bagian 2) dan dapat berbeda bila Admin mengubah akses modul pengguna tertentu.
+Panduan dibagi menurut tugas. Pembaca memilih bagian sesuai jabatannya. Jumlah bab per jabatan dihitung generator PDF dari kolom "Pembaca utama" bagian 3; daftar di bawah mengikuti tabel akses bawaan (bagian 2) dan dapat berbeda bila Admin mengubah akses modul pengguna tertentu.
 
 | Pembaca | Mulai dari bab | Catatan |
 |---|---|---|
-| Admin (`ADMIN`) | T-GEN-01, T-GEN-02, T-GEN-03, T-SET-01, T-SET-02, T-USR-01, T-USR-02, T-USR-03, T-USR-04, T-USR-05, T-ITM-01, T-ITM-02, T-ITM-03, T-STK-01 ... | 65 bab |
-| Kepala Instalasi (`KEPALA`) | T-GEN-01, T-GEN-02, T-GEN-03, T-SET-01, T-SET-02, T-USR-04, T-USR-05, T-ITM-01, T-STK-01, T-STK-02, T-STK-03, T-STK-05, T-RCV-01, T-RCV-02 ... | 54 bab |
+| Admin (`ADMIN`) | T-GEN-01, T-GEN-02, T-GEN-03, T-SET-01, T-SET-02, T-USR-01, T-USR-02, T-USR-03, T-USR-04, T-USR-05, T-ITM-01, T-ITM-02, T-ITM-03, T-STK-01 ... | 63 bab |
+| Kepala Instalasi (`KEPALA`) | T-GEN-01, T-GEN-02, T-GEN-03, T-SET-01, T-SET-02, T-USR-04, T-USR-05, T-ITM-01, T-STK-01, T-STK-02, T-STK-03, T-STK-05, T-RCV-01, T-RCV-02 ... | 52 bab |
 | Admin Umum (`ADMIN_UMUM`) | T-GEN-01, T-GEN-02, T-GEN-03, T-ITM-01, T-STK-01, T-STK-02, T-STK-03, T-STK-05, T-RCV-01, T-RCV-04, T-RCV-05, T-SPJ-01, T-SPJ-03, T-DST-01 ... | 28 bab |
 | Petugas Gudang (`GUDANG`) | T-GEN-01, T-GEN-02, T-GEN-03, T-ITM-01, T-STK-01, T-STK-02, T-STK-03, T-STK-04, T-STK-05, T-RCV-01, T-RCV-02, T-RCV-04, T-RCV-05, T-SPJ-01 ... | 44 bab |
 | Auditor (`AUDITOR`) | T-GEN-01, T-GEN-02, T-GEN-03, T-ITM-01, T-STK-01, T-STK-02, T-STK-03, T-STK-05, T-DST-08, T-EXP-01, T-EXP-04, T-RPT-01, T-RPT-02, T-RPT-03 ... | 16 bab |
