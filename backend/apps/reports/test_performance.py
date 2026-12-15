@@ -288,6 +288,12 @@ class RincianPaginationQueryTests(RincianFixtureMixin, TestCase):
         self.assertEqual((page.number, page.paginator.count, len(page)), (3, 60, 10))
         self.assertEqual(response.context["report_data"][0]["item__nama_barang"], "Barang 50")
 
+    def test_huge_page_number_clamps_to_last_page(self):
+        response, _ = self._group_by_queries({"page_size": 25, "page": "9" * 30})
+
+        page = response.context["page_obj"]
+        self.assertEqual((page.number, page.paginator.count, len(page)), (3, 60, 10))
+
     def test_invalid_page_falls_back_to_first_page(self):
         for bad_page in ("abc", "0", "-3"):
             response, _ = self._group_by_queries({"page_size": 25, "page": bad_page})
