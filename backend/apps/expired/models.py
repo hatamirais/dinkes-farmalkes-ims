@@ -1,5 +1,7 @@
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.conf import settings
+from apps.core.decimal_validation import validate_document_quantity
 from apps.core.models import TimeStampedModel
 from django.utils import timezone
 
@@ -80,6 +82,26 @@ class ExpiredItem(models.Model):
 
     class Meta:
         db_table = 'expired_items'
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(quantity__gt=0),
+                name="chk_expired_item_quantity_gt_0",
+            ),
+        ]
 
     def __str__(self):
         return f"{self.item} × {self.quantity}"
+
+    def clean(self):
+        errors = {}
+
+        try:
+            self.quantity = validate_document_quantity(self.quantity)
+        except ValidationError as exc:
+            errors["quantity"] = exc.messages
+
+        if self.stock_id and self.item_id and self.stock.item_id != self.item_id:
+            errors["stock"] = "Batch stok harus sesuai dengan barang yang dipilih."
+
+        if errors:
+            raise ValidationError(errors)

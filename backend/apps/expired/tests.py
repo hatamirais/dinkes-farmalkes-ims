@@ -3,7 +3,10 @@ from html.parser import HTMLParser
 from pathlib import Path
 from unittest.mock import patch
 
+from apps.core.tests.ledger import unguarded_ledger
 from django.contrib import admin
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 from django.test import RequestFactory, TestCase
 from django.urls import reverse
 from django.utils import timezone
@@ -294,6 +297,25 @@ class ExpiredWorkflowTest(SecureClientDefaultsMixin, TestCase):
         self.assertEqual(txn.quantity, Decimal("5"))
         self.assertEqual(txn.item, self.item)
 
+    def test_verify_locks_stock_rows_ordered_by_pk(self):
+        expired_doc = self._create_expired(status=Expired.Status.SUBMITTED)
+
+        with CaptureQueriesContext(connection) as queries:
+            response = self.client.post(
+                reverse("expired:expired_verify", args=[expired_doc.pk]),
+                secure=True,
+            )
+
+        self.assertEqual(response.status_code, 302)
+        stock_locks = [
+            q["sql"]
+            for q in queries.captured_queries
+            if 'FROM "stock"' in q["sql"] and "FOR UPDATE" in q["sql"]
+        ]
+        self.assertTrue(stock_locks)
+        for sql in stock_locks:
+            self.assertIn('ORDER BY "stock"."id"', sql)
+
     def test_verify_insufficient_stock_fails(self):
         self.stock.quantity = Decimal("3")
         self.stock.save()
@@ -393,6 +415,58 @@ class ExpiredWorkflowTest(SecureClientDefaultsMixin, TestCase):
         self.assertEqual(expired_doc.status, Expired.Status.VERIFIED)
         self.assertIsNone(expired_doc.disposed_by)
         self.assertIsNone(expired_doc.disposed_at)
+
+    def _login_as_role(self, role, username):
+        user = User.objects.create_user(
+            username=username, password="secret12345", role=role
+        )
+        ensure_default_module_access(user)
+        self.client.force_login(user)
+        return user
+
+    def test_step_back_disposed_requires_approve_scope(self):
+        for role, username, allowed in (
+            (User.Role.KEPALA, "kepala_stepback", True),
+            (User.Role.GUDANG, "gudang_stepback", False),
+            (User.Role.ADMIN_UMUM, "admin_umum_stepback", False),
+            (User.Role.AUDITOR, "auditor_stepback", False),
+        ):
+            with self.subTest(role=role):
+                expired_doc = self._create_expired(status=Expired.Status.DISPOSED)
+                self._login_as_role(role, username)
+                response = self.client.post(
+                    reverse("expired:expired_step_back", args=[expired_doc.pk])
+                )
+                expired_doc.refresh_from_db()
+                if allowed:
+                    self.assertEqual(response.status_code, 302)
+                    self.assertEqual(expired_doc.status, Expired.Status.VERIFIED)
+                else:
+                    self.assertEqual(response.status_code, 403)
+                    self.assertEqual(expired_doc.status, Expired.Status.DISPOSED)
+
+    def test_step_back_disposed_accepts_active_approval_delegation(self):
+        # Same gate as completion: module_scope_required(APPROVE) also accepts
+        # an active approval delegation through can_approve_module.
+        expired_doc = self._create_expired(status=Expired.Status.DISPOSED)
+        self._login_as_role(User.Role.GUDANG, "gudang_delegate_stepback")
+        with patch("apps.expired.views.can_approve_module", return_value=True):
+            response = self.client.post(
+                reverse("expired:expired_step_back", args=[expired_doc.pk])
+            )
+        self.assertEqual(response.status_code, 302)
+        expired_doc.refresh_from_db()
+        self.assertEqual(expired_doc.status, Expired.Status.VERIFIED)
+
+    def test_step_back_submitted_keeps_operate_requirement(self):
+        expired_doc = self._create_expired(status=Expired.Status.SUBMITTED)
+        self._login_as_role(User.Role.GUDANG, "gudang_submitted_stepback")
+        response = self.client.post(
+            reverse("expired:expired_step_back", args=[expired_doc.pk])
+        )
+        self.assertEqual(response.status_code, 302)
+        expired_doc.refresh_from_db()
+        self.assertEqual(expired_doc.status, Expired.Status.DRAFT)
 
     def test_step_back_blocked_for_verified(self):
         expired_doc = self._create_expired(status=Expired.Status.VERIFIED)
@@ -914,7 +988,7 @@ class ExpiredWorkflowTest(SecureClientDefaultsMixin, TestCase):
             user=self.user,
             notes="Distribusi darurat",
         )
-        Transaction.objects.filter(pk=out_transaction.pk).update(
+        unguarded_ledger().filter(pk=out_transaction.pk).update(
             created_at=timezone.make_aware(timezone.datetime(2026, 3, 15, 8, 0, 0))
         )
 
@@ -1008,7 +1082,7 @@ class ExpiredWorkflowTest(SecureClientDefaultsMixin, TestCase):
             user=self.user,
             notes="Distribusi uji",
         )
-        Transaction.objects.filter(pk=out_transaction.pk).update(
+        unguarded_ledger().filter(pk=out_transaction.pk).update(
             created_at=timezone.make_aware(timezone.datetime(2026, 3, 12, 8, 0, 0))
         )
         expired_doc = self._create_expired(status=Expired.Status.DISPOSED)

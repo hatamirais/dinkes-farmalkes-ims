@@ -546,6 +546,7 @@ This section reflects model code in `backend/apps/*/models.py`.
   - Unique: `uq_stock_batch` on `(item, location, batch_lot, sumber_dana, source_document_number)`
   - Checks: `quantity >= 0`, `reserved >= 0`
   - Indexes: `idx_stock_fefo`, `idx_stock_expiry`, `idx_stock_item_loc`, `idx_stock_source_doc`
+  - Check constraints: `chk_stock_quantity` (`quantity >= 0`), `chk_stock_reserved_gte_0`, `chk_stock_reserved_lte_quantity` (`reserved <= quantity`)
   - Properties: `available_quantity`, `total_value`, `is_expired`, `is_near_expiry`
 
 - `stock.Transaction` (`transactions`):
@@ -554,6 +555,7 @@ This section reflects model code in `backend/apps/*/models.py`.
   - FKs: `item`, `location`, `sumber_dana` (nullable), `user`
   - Fields: `batch_lot`, `source_document_number`, `quantity`, `unit_price` (`max_digits=28`, `decimal_places=15`, nullable), `reference_type`, `reference_id`, `notes`, `created_at`
   - Indexes: `idx_trans_item_date`, `idx_trans_reference`, `idx_trans_source_doc`, `idx_trans_created`
+  - Append-only is enforced in code: `save()` on an existing row, `delete()`, and queryset `update()` / `bulk_update()` / `delete()` raise `ImmutableLedgerError`; Django Admin disables add, change and delete
   - Current workflows write `IN` and `OUT`; `RETURN` remains available in the enum but is not emitted by the main document flows verified on 2026-04-10
 
 - `stock.OpeningBalanceImport` (`opening_balance_imports`):
@@ -671,6 +673,7 @@ This section reflects model code in `backend/apps/*/models.py`.
   - Fields: `quantity_requested`, `quantity_approved` (nullable), `reserved_quantity`, `issued_batch_lot`, `issued_expiry_date`, `issued_unit_price` (`max_digits=28`, `decimal_places=15`, nullable), `notes`, `created_at`
   - `reserved_quantity` stores how much stock is currently booked for that row so reservation release/reapply remains deterministic across edits, standalone reset/step-back, allocation step-back, delete, and final fulfillment
   - FKs also include `issued_sumber_dana` (nullable) to preserve the book-value source used when stock is distributed
+  - Check constraints: `chk_dist_item_qty_requested_gte_0`, `chk_dist_item_qty_approved_gte_0` (NULL or `>= 0`), `chk_dist_item_reserved_gte_0`; zero is allowed for LPLPO-derived lines
 
 - `distribution.DistributionStaffAssignment` (`distribution_staff_assignments`):
   - FKs: `distribution`, `user`
@@ -729,6 +732,7 @@ The allocation wizard posts matrix cells as `alloc_<form_row_index>_<facility_id
 - `recall.RecallItem` (`recall_items`):
   - FKs: `recall`, `item`, `stock`
   - Fields: `quantity`, `notes`, `created_at`
+  - Check constraint: `chk_recall_item_quantity_gt_0` (`quantity > 0`)
 
 ### 4.9 Expired
 
@@ -741,6 +745,7 @@ The allocation wizard posts matrix cells as `alloc_<form_row_index>_<facility_id
 - `expired.ExpiredItem` (`expired_items`):
   - FKs: `expired`, `item`, `stock`
   - Fields: `quantity`, `notes`, `created_at`
+  - Check constraint: `chk_expired_item_quantity_gt_0` (`quantity > 0`)
 
 ### 4.10 Stock opname
 
@@ -777,7 +782,7 @@ The allocation wizard posts matrix cells as `alloc_<form_row_index>_<facility_id
   follows the screen sort. Both workbooks record the period and applied criteria.
   Rekap funding and category rows link to Rincian with the same period and
   corresponding IDs, including the explicit filter for unknown funding.
-- `reports`: Contains views, templates, and services for inventory, expiry, receiving, outbound, and document-numbering-history reporting with Excel export capabilities. Report HTML displays monetary amounts to two Indonesian decimal digits while Decimal calculations and Excel exports retain their existing precision. Numbering history reads the immutable `DocumentNumberIssue` ledger, including complete VOID reason/actor/time metadata with explicit unknown fallbacks, rather than inferring issuance from current workflow tables. The procurement receiving report includes `Receiving.contract.document_number` so realized receipts can be traced back to SPJ contracts. The combined outbound recap remains available on `/reports/pengeluaran/`; the distribution module exposes route-based variants for all distributions, `SPECIAL_REQUEST`, allocation origin (`allocation_id IS NOT NULL`), and `LPLPO` under `/distribution/report/*`. Reporting aggregates data from other apps. `reports.ReportPermission` is an unmanaged permission marker used to provision the `reports.view_reports` Django permission.
+- `reports`: Contains views, templates, and services for inventory, expiry, receiving, outbound, and document-numbering-history reporting with Excel export capabilities. Report HTML displays monetary amounts to two Indonesian decimal digits while Decimal calculations and Excel exports retain their existing precision. Numbering history reads the immutable `DocumentNumberIssue` ledger, including complete VOID reason/actor/time metadata with explicit unknown fallbacks, rather than inferring issuance from current workflow tables. The procurement receiving report includes `Receiving.contract.document_number` so realized receipts can be traced back to SPJ contracts. The combined outbound recap remains available on `/reports/pengeluaran/`; the distribution module exposes route-based variants for all distributions, `SPECIAL_REQUEST`, allocation origin (`allocation_id IS NOT NULL`), and `LPLPO` under `/distribution/report/*`. Reporting aggregates data from other apps. `reports.ReportPermission` is an unmanaged permission marker used to provision the `reports.view_reports` Django permission. Global report views (including the `distribution:distribution_report*` variants) additionally require `reports` module scope `VIEW` or higher.
 - `stock` also exposes an Instalasi Farmasi-facing read-only `/stock/puskesmas-stock/` page that computes current Puskesmas stock from the latest usable yearly LPLPO baseline plus later same-year `CONFIRMED` receipt confirmations minus later same-year detailed consumption. The page is intentionally non-CRUD and hidden from `PUSKESMAS` role users.
   Outside verified inventory coverage, Puskesmas-side `Rincian Persediaan` retains this historical source model. Within coverage, Persediaan/Rincian/Rekap share original-layer journal accounting as described in the Feature 2 section; an LPLPO is not required.
   `Rincian Persediaan` labels the calculated balance `Stok Akhir Digital`. HTML/print and the Excel `Sumber dan Cakupan` sheet expose the selected facility, period-end month, each active scoped facility's baseline month/status and adjustment window, included receipt/consumption detail-row counts, and skipped-baseline coverage. Draft LPLPO is usable; rejected statuses are excluded. Quarter/semester filters select the ending-stock cutoff, not a movement-only start/end range. All-facility item balances are summed, so negative-row counts describe aggregated balances and can mask individual facility shortages. Numbering is continuous across categories. Valid empty Excel exports retain an explanation distinguishing missing baselines, no active facilities, or no resulting item rows; invalid filters remain HTML errors. Authorization, stock calculations, routes, and import formats are unchanged.
@@ -935,7 +940,7 @@ From `backend/config/settings.py`:
 - `AUTHENTICATION_BACKENDS` order:
   1. `axes.backends.AxesStandaloneBackend`
   2. `django.contrib.auth.backends.ModelBackend`
-- `PRIVATE_MEDIA_ROOT` is environment-configurable and defaults to `backend/private_media`; receiving attachments are stored here instead of the public `MEDIA_ROOT` tree
+- `PRIVATE_MEDIA_ROOT` is environment-configurable and defaults to `backend/private_media`; receiving attachments are stored here instead of the public `MEDIA_ROOT` tree; `import_previews/opening_balance/` under it holds token-named, user-bound, 30-minute opening-balance CSV preview files (no database table), removed on confirm/cancel/expiry or by `python manage.py cleanup_import_previews`
 - `auditlog.middleware.AuditlogMiddleware` is loaded after Django `AuthenticationMiddleware` so auditlog can attach the logged-in actor to `LogEntry` rows
 - `axes.middleware.AxesMiddleware` included after standard auth/session middleware
 - `AUDITLOG_INCLUDE_TRACKING_MODELS` registers critical user/access, master-data, operational-header, and `Stock` models. No custom IMS audit-log page is implemented yet.
@@ -956,11 +961,14 @@ From `backend/config/settings.py`:
   - `PUSKESMAS_CONSUMPTION_MUTATION_RATE_LIMIT = 20/m`
   - `PROCUREMENT_MUTATION_RATE_LIMIT = 20/m`
   - `LPLPO_IMPORT_RATE_LIMIT = 5/h`
+  - `PUSKESMAS_OPENING_TEMPLATE_RATE_LIMIT = 10/m` (GET `/puskesmas/saldo-awal/template/`, per user)
 - Rate-limited requests are rendered through the centralized error pipeline as HTTP `429`
 - `EMAIL_BACKEND` is environment-configurable and defaults to Django's console backend
 - `DJANGO_LOG_LEVEL` controls the Django logger level and defaults to `WARNING`
 - `DATA_UPLOAD_MAX_NUMBER_FIELDS` defaults to `10000` to support wide LPLPO and similar bulk forms
 - Session hardening: `SESSION_COOKIE_HTTPONLY`, `SESSION_COOKIE_SAMESITE="Lax"`, browser-close expiry
+- Session lifetime: `SESSION_COOKIE_AGE = 3600` with a sliding expiry. `SESSION_SAVE_EVERY_REQUEST` is `False`; `apps.core.middleware.SessionSlidingExpiryMiddleware` (right after `SessionMiddleware`) marks an accessed, non-empty session modified, and so rewrites its DB row with a fresh expiry, only when the last save is at least `SESSION_REFRESH_INTERVAL` seconds old (default 300, clamped to half of `SESSION_COOKIE_AGE`). Idle sessions still expire one hour after their last save, so the effective idle timeout is between `SESSION_COOKIE_AGE - SESSION_REFRESH_INTERVAL` and `SESSION_COOKIE_AGE`. The refresh time is kept in the session key `_refreshed_at`.
+- Module scopes are cached per `User` instance (one `ModuleAccess` query per request); see `backend/apps/users/AGENTS.md`.
 - CSRF hardening: `CSRF_COOKIE_HTTPONLY`, `CSRF_COOKIE_SAMESITE="Lax"`
 - Additional hardening when `DJANGO_DEBUG=False`: secure cookies, HSTS, frame deny, SSL redirect toggle, referrer policy. The legacy generic `DEBUG` environment variable remains a lower-priority compatibility fallback.
 

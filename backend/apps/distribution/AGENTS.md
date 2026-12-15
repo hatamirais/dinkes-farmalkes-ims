@@ -6,6 +6,10 @@ App-specific guidance for outbound distribution workflows.
 
 `distribution` owns outbound distribution workflow, step-back/reset actions before distribution, issued batch/value snapshots on `DistributionItem`, row-level `reserved_quantity` bookkeeping for outbound commitments, object-level preparer assignment for regular/special-request preparation, special-request numbering, generated LPLPO distributions, allocation-generated child distributions, and distribution-owned report variants.
 
+## Quantity Integrity
+
+- Database check constraints keep `quantity_requested >= 0`, `quantity_approved` NULL or `>= 0`, and `reserved_quantity >= 0`. Zero is allowed because LPLPO-derived lines may carry a zero requested quantity; the forms still require positive values for editable lines. `DistributionItem.clean()` applies the same finite/non-negative/two-decimal rules so Django Admin inlines match the forms. Migration `0017` audits negative values before the constraints in `0018`: negative `reserved_quantity` is clamped to zero, Draft requested/approved values are reset to `0` / NULL with a note, and non-Draft rows stop the migration for manual review.
+
 ## Core Workflow
 
 - Regular and special-request distributions use `DRAFT/REJECTED -> PREPARED -> SUBMITTED -> VERIFIED -> DISTRIBUTED`.

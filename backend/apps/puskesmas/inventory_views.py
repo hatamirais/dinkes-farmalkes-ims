@@ -11,6 +11,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django_ratelimit.decorators import ratelimit
 
+from apps.core.rate_limits import puskesmas_opening_template_ratelimit
 from apps.core.upload_validation import validate_csv_upload
 from apps.core.csv_exports import sanitize_csv_row
 from apps.core.decimal_validation import multiply_decimals, sum_decimals
@@ -102,6 +103,7 @@ def opening_list(request):
 
 
 @login_required
+@puskesmas_opening_template_ratelimit
 def opening_template(request):
     if not can_prepare(request.user):
         raise PermissionDenied

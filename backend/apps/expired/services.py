@@ -41,7 +41,9 @@ def execute_expired_verification(expired_doc, user):
         stock_ids = sorted({item.stock_id for item in expired_items})
         locked_stocks = {
             stock.pk: stock
-            for stock in Stock.objects.select_for_update().filter(pk__in=stock_ids)
+            for stock in Stock.objects.select_for_update()
+            .filter(pk__in=stock_ids)
+            .order_by("pk")
         }
 
         for expired_item in expired_items:

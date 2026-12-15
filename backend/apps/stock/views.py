@@ -31,8 +31,14 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
 
 from apps.core.csv_exports import sanitize_csv_row
-from apps.core.decimal_validation import parse_decimal_input
+from apps.core.decimal_validation import (
+    STOCK_QUANTITY_DECIMAL_PLACES,
+    STOCK_QUANTITY_MAX_DIGITS,
+    parse_decimal_input,
+    validate_decimal_precision,
+)
 from apps.core.decorators import perm_required
+from apps.core.query_params import clean_search_term, parse_id_param
 from apps.core.models import DocumentNumberRule
 from apps.core.numbering import issue_document_number
 from apps.core.rate_limits import export_endpoint_ratelimit
@@ -731,7 +737,7 @@ def transaction_list(request):
         "-created_at"
     )
 
-    search = request.GET.get("q", "").strip()
+    search = clean_search_term(request.GET.get("q", ""))
     if search:
         queryset = queryset.filter(
             Q(item__kode_barang__icontains=search)
@@ -740,7 +746,7 @@ def transaction_list(request):
             | Q(notes__icontains=search)
         )
 
-    tx_type = request.GET.get("type")
+    tx_type = clean_search_term(request.GET.get("type"), 50)
     if tx_type:
         queryset = queryset.filter(transaction_type=tx_type)
 
@@ -1494,8 +1500,8 @@ def stock_card_detail(request, item_id):
     recent_ids.insert(0, item.id)
     request.session["stock_card_recent_items"] = recent_ids[:8]
 
-    location_id = request.GET.get("location")
-    sumber_dana_id = request.GET.get("sumber_dana")
+    location_id = parse_id_param(request.GET.get("location"))
+    sumber_dana_id = parse_id_param(request.GET.get("sumber_dana"))
     date_from_raw = request.GET.get("date_from", "").strip()
     date_to_raw = request.GET.get("date_to", "").strip()
     date_from = _parse_filter_date(date_from_raw)
@@ -1517,8 +1523,8 @@ def stock_card_detail(request, item_id):
         if date_from
         else (date_from_raw or ""),
         "date_to": date_to.strftime("%d/%m/%Y") if date_to else (date_to_raw or ""),
-        "selected_location": location_id or "",
-        "selected_sumber_dana": sumber_dana_id or "",
+        "selected_location": str(location_id) if location_id else "",
+        "selected_sumber_dana": str(sumber_dana_id) if sumber_dana_id else "",
     }
     return render(request, "stock/stock_card_detail.html", context)
 
@@ -1529,8 +1535,8 @@ def stock_card_print(request, item_id):
     """Standalone print view for government-style Kartu Stok."""
     item = get_object_or_404(Item, pk=item_id)
 
-    location_id = request.GET.get("location")
-    sumber_dana_id = request.GET.get("sumber_dana")
+    location_id = parse_id_param(request.GET.get("location"))
+    sumber_dana_id = parse_id_param(request.GET.get("sumber_dana"))
     date_from_raw = request.GET.get("date_from", "").strip()
     date_to_raw = request.GET.get("date_to", "").strip()
     date_from = _parse_filter_date(date_from_raw)
@@ -1559,7 +1565,7 @@ def stock_card_print(request, item_id):
 @perm_required("stock.view_stock")
 def api_item_search(request):
     """AJAX endpoint for item typeahead."""
-    q = request.GET.get("q", "").strip()
+    q = clean_search_term(request.GET.get("q", ""))
     if not q:
         return JsonResponse({"results": []})
 
@@ -1596,7 +1602,7 @@ def transfer_list(request):
         "source_location", "destination_location", "created_by", "completed_by"
     ).order_by("-transfer_date", "-created_at")
 
-    search = request.GET.get("q", "").strip()
+    search = clean_search_term(request.GET.get("q", ""))
     if search:
         queryset = queryset.filter(
             Q(document_number__icontains=search)
@@ -1604,7 +1610,7 @@ def transfer_list(request):
             | Q(destination_location__name__icontains=search)
         )
 
-    status = request.GET.get("status", "")
+    status = clean_search_term(request.GET.get("status", ""), 50)
     if status:
         queryset = queryset.filter(status=status)
 
@@ -1684,6 +1690,24 @@ def _validate_transfer_create_lines(stock_ids, qty_values, source_location_id):
             error_message = "Jumlah mutasi harus lebih dari 0."
             submitted_line["errors"].append(error_message)
             row_errors.append(f"Baris {submitted_line['row_number']}: {error_message}")
+            continue
+
+        # Reject values the quantity column cannot store exactly (more than two
+        # decimal places or too many digits); otherwise a tiny value such as
+        # 0.001 would be rounded to 0.00 when the draft line is saved.
+        try:
+            quantity = validate_decimal_precision(
+                quantity,
+                max_digits=STOCK_QUANTITY_MAX_DIGITS,
+                decimal_places=STOCK_QUANTITY_DECIMAL_PLACES,
+                field_label="Jumlah mutasi",
+            )
+        except ValidationError as exc:
+            submitted_line["errors"].extend(exc.messages)
+            row_errors.extend(
+                f"Baris {submitted_line['row_number']}: {message}"
+                for message in exc.messages
+            )
             continue
 
         stock_id_text = submitted_line["stock_id"]
@@ -1847,6 +1871,14 @@ def transfer_complete(request, transfer_id):
                 actor=request.user,
             )
 
+            # Lock all source stock rows up front in primary-key order so this
+            # workflow shares one lock order with the other stock workflows.
+            list(
+                Stock.objects.select_for_update()
+                .filter(pk__in={line.stock_id for line in transfer_items})
+                .order_by("pk")
+            )
+
             for line in transfer_items:
                 source_stock = Stock.objects.select_for_update().get(pk=line.stock_id)
 
@@ -1941,8 +1973,8 @@ def transfer_complete(request, transfer_id):
 @login_required
 @perm_required("stock.add_stocktransfer", "stock.change_stocktransfer")
 def api_location_stock_search(request):
-    location_id = request.GET.get("location")
-    q = request.GET.get("q", "").strip()
+    location_id = parse_id_param(request.GET.get("location"))
+    q = clean_search_term(request.GET.get("q", ""))
     allowed_page_sizes = {25, 50, 100, 200}
     requested_page_size = request.GET.get("page_size", "200")
     page_size = (
@@ -1954,7 +1986,7 @@ def api_location_stock_search(request):
     direction = "desc" if request.GET.get("direction") == "desc" else "asc"
 
     queryset = Stock.objects.none()
-    if location_id and location_id.isdecimal():
+    if location_id:
         queryset = (
             Stock.objects.select_related(
                 "item", "item__kategori", "sumber_dana", "location"

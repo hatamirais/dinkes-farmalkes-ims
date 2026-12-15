@@ -14,6 +14,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 
+from apps.core.query_params import clean_search_term
 from apps.core.decorators import module_scope_required, perm_required
 from apps.core.numbering import void_document_number
 from apps.distribution.models import Distribution
@@ -235,7 +236,7 @@ def allocation_list(request):
         .order_by("-allocation_date", "-created_at")
     )
 
-    search = normalize("NFC", request.GET.get("q", "").strip())
+    search = normalize("NFC", clean_search_term(request.GET.get("q", "")))
     if search:
         queryset = queryset.filter(
             Q(document_number__icontains=search)
@@ -247,7 +248,7 @@ def allocation_list(request):
             | Q(items__item__nama_barang__icontains=search)
         ).distinct()
 
-    status = request.GET.get("status", "").strip()
+    status = clean_search_term(request.GET.get("status", ""))
     if status:
         queryset = queryset.filter(status=status)
 

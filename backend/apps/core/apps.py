@@ -8,3 +8,4 @@ class CoreConfig(AppConfig):
 
     def ready(self):
         import apps.core.audit_logging  # noqa: F401 – connect signals
+        import apps.core.checks  # noqa: F401 – register system checks

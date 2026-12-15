@@ -723,6 +723,24 @@ class DistributionDeliveryTest(TestCase):
             ).exists()
         )
 
+    def test_deliver_locks_stock_rows_ordered_by_pk(self):
+        from django.test.utils import CaptureQueriesContext
+
+        dist = self.allocation.distributions.get(facility=self.fixtures["facility1"])
+        execute_distribution_preparation(dist, self.fixtures["operator"])
+
+        with CaptureQueriesContext(connection) as queries:
+            execute_distribution_delivery(dist, self.fixtures["operator"], self.allocation)
+
+        stock_locks = [
+            q["sql"]
+            for q in queries.captured_queries
+            if 'FROM "stock"' in q["sql"] and "FOR UPDATE" in q["sql"]
+        ]
+        self.assertTrue(stock_locks)
+        for sql in stock_locks:
+            self.assertIn('ORDER BY "stock"."id"', sql)
+
     def test_deliver_all_auto_closes_to_fulfilled(self):
         # Deliver both distributions
         for dist in self.allocation.distributions.all():
