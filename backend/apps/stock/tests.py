@@ -2,7 +2,9 @@ from decimal import Decimal
 from datetime import datetime
 from datetime import timedelta
 from datetime import date
+from apps.core.tests.ledger import UnguardedTransaction, unguarded_ledger
 import csv
+import tempfile
 import threading
 from unittest.mock import patch
 import importlib
@@ -288,6 +290,12 @@ class StockAdminCsvExportSecurityTest(TestCase):
 @override_settings(SECURE_SSL_REDIRECT=False, ALLOWED_HOSTS=['testserver', 'localhost', '127.0.0.1'])
 class OpeningBalanceImportAdminTests(TestCase):
     def setUp(self):
+        # Preview files are written under PRIVATE_MEDIA_ROOT; keep them in a temp dir.
+        private_media = tempfile.TemporaryDirectory()
+        self.addCleanup(private_media.cleanup)
+        media_override = override_settings(PRIVATE_MEDIA_ROOT=private_media.name)
+        media_override.enable()
+        self.addCleanup(media_override.disable)
         self.unit = Unit.objects.create(code="OBI-TAB", name="Tablet")
         self.category = Category.objects.create(code="OBI-CAT", name="Obat")
         self.item = Item.objects.create(
@@ -2084,7 +2092,7 @@ class SourceDocumentBackfillMigrationTests(TestCase):
                 ('stock', 'SourceDocumentNumberClaim'): SourceDocumentNumberClaim,
                 ('stock', 'Stock'): Stock,
                 ('stock', 'StockTransferItem'): StockTransferItem,
-                ('stock', 'Transaction'): Transaction,
+                ('stock', 'Transaction'): UnguardedTransaction(),
                 ('expired', 'ExpiredItem'): ExpiredItem,
                 ('recall', 'RecallItem'): RecallItem,
                 ('stock_opname', 'StockOpnameItem'): StockOpnameItem,
@@ -2164,7 +2172,7 @@ class SourceDocumentBackfillMigrationTests(TestCase):
             Decimal('12'),
             unit_price=Decimal('2000'),
         )
-        Transaction.objects.filter(pk=tx.pk).update(source_document_number='')
+        unguarded_ledger().filter(pk=tx.pk).update(source_document_number='')
 
         migration_module.backfill_transaction_source_document_number(
             self.MigrationApps(),
@@ -4172,10 +4180,14 @@ class StockCardTest(TestCase):
             user=self.user,
         )
         # Shift tx1 dates to be purely sequential
-        self.tx1.created_at = timezone.now() - timedelta(days=5)
-        self.tx1.save()
-        self.tx2.created_at = timezone.now() - timedelta(days=2)
-        self.tx2.save()
+        unguarded_ledger().filter(pk=self.tx1.pk).update(
+            created_at=timezone.now() - timedelta(days=5)
+        )
+        unguarded_ledger().filter(pk=self.tx2.pk).update(
+            created_at=timezone.now() - timedelta(days=2)
+        )
+        self.tx1.refresh_from_db()
+        self.tx2.refresh_from_db()
 
     def test_stock_card_select_view(self):
         response = self.client.get(reverse('stock:stock_card_select'))
@@ -4311,9 +4323,9 @@ class StockCardTest(TestCase):
             user=self.user,
         )
         tx3.created_at = timezone.now() - timedelta(days=4)
-        tx3.save(update_fields=['created_at'])
+        unguarded_ledger().filter(pk=tx3.pk).update(created_at=tx3.created_at)
         tx4.created_at = timezone.now() - timedelta(days=1)
-        tx4.save(update_fields=['created_at'])
+        unguarded_ledger().filter(pk=tx4.pk).update(created_at=tx4.created_at)
 
         filter_date = (timezone.now() - timedelta(days=1)).strftime('%Y-%m-%d')
 
@@ -4366,7 +4378,7 @@ class StockCardTest(TestCase):
             user=self.user,
         )
         transfer_out.created_at = timezone.now() - timedelta(days=1)
-        transfer_out.save(update_fields=['created_at'])
+        unguarded_ledger().filter(pk=transfer_out.pk).update(created_at=transfer_out.created_at)
 
         response = self.client.get(
             reverse('stock:stock_card_detail', args=[self.item.id]),
@@ -4387,9 +4399,9 @@ class StockCardTest(TestCase):
     def test_stock_card_date_filter_uses_full_day_boundaries(self):
         filter_day = date(2026, 1, 10)
         self.tx1.created_at = timezone.make_aware(datetime(2026, 1, 10, 0, 0, 0))
-        self.tx1.save(update_fields=['created_at'])
+        unguarded_ledger().filter(pk=self.tx1.pk).update(created_at=self.tx1.created_at)
         self.tx2.created_at = timezone.make_aware(datetime(2026, 1, 10, 23, 59, 59))
-        self.tx2.save(update_fields=['created_at'])
+        unguarded_ledger().filter(pk=self.tx2.pk).update(created_at=self.tx2.created_at)
 
         tx3 = Transaction.objects.create(
             transaction_type=Transaction.TransactionType.IN,
@@ -4402,7 +4414,7 @@ class StockCardTest(TestCase):
             user=self.user,
         )
         tx3.created_at = timezone.make_aware(datetime(2026, 1, 11, 0, 0, 0))
-        tx3.save(update_fields=['created_at'])
+        unguarded_ledger().filter(pk=tx3.pk).update(created_at=tx3.created_at)
 
         response = self.client.get(
             reverse('stock:stock_card_detail', args=[self.item.id]),
@@ -4465,9 +4477,9 @@ class StockCardTest(TestCase):
             user=self.user,
         )
         dated_tx.created_at = timezone.now() - timedelta(hours=2)
-        dated_tx.save(update_fields=['created_at'])
+        unguarded_ledger().filter(pk=dated_tx.pk).update(created_at=dated_tx.created_at)
         null_tx.created_at = timezone.now() - timedelta(hours=1)
-        null_tx.save(update_fields=['created_at'])
+        unguarded_ledger().filter(pk=null_tx.pk).update(created_at=null_tx.created_at)
 
         response = self.client.get(reverse('stock:stock_card_detail', args=[self.item.id]))
 
@@ -4538,9 +4550,9 @@ class StockCardTest(TestCase):
             user=self.user,
         )
         first_tx.created_at = timezone.now() - timedelta(hours=2)
-        first_tx.save(update_fields=['created_at'])
+        unguarded_ledger().filter(pk=first_tx.pk).update(created_at=first_tx.created_at)
         second_tx.created_at = timezone.now() - timedelta(hours=1)
-        second_tx.save(update_fields=['created_at'])
+        unguarded_ledger().filter(pk=second_tx.pk).update(created_at=second_tx.created_at)
 
         response = self.client.get(reverse('stock:stock_card_detail', args=[self.item.id]))
 
@@ -4759,11 +4771,11 @@ class StockCardTest(TestCase):
             user=self.user,
         )
         active_opening_tx.created_at = old_timestamp
-        active_opening_tx.save(update_fields=['created_at'])
+        unguarded_ledger().filter(pk=active_opening_tx.pk).update(created_at=active_opening_tx.created_at)
         quiet_opening_tx.created_at = old_timestamp
-        quiet_opening_tx.save(update_fields=['created_at'])
+        unguarded_ledger().filter(pk=quiet_opening_tx.pk).update(created_at=quiet_opening_tx.created_at)
         active_out_tx.created_at = active_timestamp
-        active_out_tx.save(update_fields=['created_at'])
+        unguarded_ledger().filter(pk=active_out_tx.pk).update(created_at=active_out_tx.created_at)
 
         response = self.client.get(
             reverse('stock:stock_card_detail', args=[self.item.id]),
@@ -5162,9 +5174,9 @@ class StockCardTest(TestCase):
             batch_lot="BATCH-001",
         )
         transfer_out.created_at = timezone.now() - timedelta(days=1)
-        transfer_out.save(update_fields=['created_at'])
+        unguarded_ledger().filter(pk=transfer_out.pk).update(created_at=transfer_out.created_at)
         transfer_in.created_at = timezone.now() - timedelta(hours=12)
-        transfer_in.save(update_fields=['created_at'])
+        unguarded_ledger().filter(pk=transfer_in.pk).update(created_at=transfer_in.created_at)
 
         response = self.client.get(
             reverse('stock:stock_card_detail', args=[self.item.id]),
@@ -5314,7 +5326,7 @@ class StockCardTest(TestCase):
         self.assertEqual(tx.dari_kepada, 'Dinas Kesehatan Provinsi')
 
     def test_stock_card_build_data_batches_multi_funding_metadata_queries(self):
-        Transaction.objects.all().delete()
+        unguarded_ledger().all().delete()
 
         funding_sources = [
             FundingSource.objects.create(code='DAK1', name='DAK 1'),
@@ -5455,6 +5467,31 @@ class StockTransferConcurrencyTests(TransactionTestCase):
             results[key] = {'error': repr(exc)}
         finally:
             connections.close_all()
+
+    def test_transfer_complete_prelocks_source_stock_ordered_by_pk(self):
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+
+        client = Client()
+        client.force_login(self.user)
+
+        with CaptureQueriesContext(connection) as queries:
+            response = client.post(
+                reverse('stock:transfer_complete', args=[self.transfer.pk]),
+                secure=True,
+            )
+
+        self.assertEqual(response.status_code, 302)
+        ordered_locks = [
+            q['sql']
+            for q in queries.captured_queries
+            if 'FROM "stock"' in q['sql']
+            and 'FOR UPDATE' in q['sql']
+            and 'ORDER BY "stock"."id"' in q['sql']
+        ]
+        self.assertEqual(len(ordered_locks), 1, ordered_locks)
+        self.source_stock.refresh_from_db()
+        self.assertEqual(self.source_stock.quantity, Decimal('6'))
 
     def test_transfer_complete_concurrent_posts_apply_once(self):
         from apps.stock import views as stock_views
@@ -5715,6 +5752,47 @@ class StockTransferCreateValidationTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Jumlah mutasi harus lebih dari 0.')
         self.assertFalse(StockTransfer.objects.exists())
+
+    def test_transfer_create_rejects_quantity_that_would_round_to_zero(self):
+        for quantity in ('0.001', '0.004', '0.0049'):
+            with self.subTest(quantity=quantity):
+                response = self.client.post(self.url, self._payload(quantity=quantity))
+
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(response, 'angka desimal')
+                self.assertFalse(StockTransfer.objects.exists())
+
+    def test_transfer_create_rejects_more_than_two_decimal_places(self):
+        response = self.client.post(self.url, self._payload(quantity='1.005'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'maksimal 12 digit dan 2 angka desimal')
+        self.assertFalse(StockTransfer.objects.exists())
+
+    def test_transfer_create_accepts_two_decimal_places(self):
+        response = self.client.post(self.url, self._payload(quantity='0.01'))
+
+        self.assertEqual(response.status_code, 302)
+        transfer_item = StockTransferItem.objects.get()
+        self.assertEqual(transfer_item.quantity, Decimal('0.01'))
+
+    def test_transfer_item_model_rejects_sub_cent_quantity(self):
+        transfer = StockTransfer.objects.create(
+            source_location=self.source_location,
+            destination_location=self.destination_location,
+            created_by=self.user,
+        )
+        line = StockTransferItem(
+            transfer=transfer,
+            stock=self.stock,
+            item=self.item,
+            quantity=Decimal('0.001'),
+        )
+
+        with self.assertRaises(ValidationError) as caught:
+            line.clean()
+
+        self.assertIn('quantity', caught.exception.message_dict)
 
     def test_transfer_create_rejects_invalid_stock_id_without_creating_transfer(self):
         response = self.client.post(self.url, self._payload(stock_id='not-a-stock', quantity='2'))
@@ -6852,4 +6930,4 @@ class PuskesmasStockViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         # The rendered application shell performs constant permission checks for
         # the distribution and expiry delegation-enabled mobile approval links.
-        self.assertLessEqual(len(captured_queries), 61)
+        self.assertLessEqual(len(captured_queries), 45)

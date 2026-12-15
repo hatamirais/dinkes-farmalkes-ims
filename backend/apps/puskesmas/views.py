@@ -11,10 +11,16 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.contrib import messages
 from django.utils import timezone
 
+from apps.core.query_params import (
+    clean_search_term,
+    parse_month_param,
+    parse_year_param,
+)
 from apps.core.decimal_validation import sum_decimals
 from apps.core.decorators import module_scope_required, perm_required
 from apps.core.rate_limits import (
     puskesmas_consumption_mutation_ratelimit,
+    report_export_ratelimit,
     puskesmas_receipt_confirmation_mutation_ratelimit,
 )
 from apps.distribution.models import Distribution, DistributionItem
@@ -674,13 +680,13 @@ def subunit_list(request):
         facility = _get_required_facility(request.user)
         queryset = queryset.filter(facility_id=facility.pk)
 
-    q = request.GET.get("q", "").strip()
+    q = clean_search_term(request.GET.get("q", ""))
     if q:
         queryset = queryset.filter(
             Q(name__icontains=q) | Q(facility__name__icontains=q)
         )
 
-    subunit_type = request.GET.get("subunit_type", "").strip()
+    subunit_type = clean_search_term(request.GET.get("subunit_type", ""))
     if subunit_type:
         queryset = queryset.filter(subunit_type=subunit_type)
 
@@ -821,15 +827,15 @@ def consumption_list(request):
         facility = _get_required_facility(request.user)
         queryset = queryset.filter(facility_id=facility.pk)
 
-    year = request.GET.get("year", "").strip()
+    year = parse_year_param(request.GET.get("year"))
     if year:
         queryset = queryset.filter(tahun=year)
 
-    month = request.GET.get("month", "").strip()
+    month = parse_month_param(request.GET.get("month"))
     if month:
         queryset = queryset.filter(bulan=month)
 
-    q = request.GET.get("q", "").strip()
+    q = clean_search_term(request.GET.get("q", ""))
     if q:
         queryset = queryset.filter(facility__name__icontains=q)
 
@@ -842,8 +848,8 @@ def consumption_list(request):
         {
             "consumptions": consumptions,
             "search": q,
-            "selected_year": year,
-            "selected_month": month,
+            "selected_year": year or "",
+            "selected_month": month or "",
         },
     )
 
@@ -1207,7 +1213,7 @@ def receiving_list(request):
         facility = _get_required_facility(request.user)
         queryset = queryset.filter(facility_id=facility.pk)
 
-    q = request.GET.get("q", "").strip()
+    q = clean_search_term(request.GET.get("q", ""))
     if q:
         queryset = queryset.filter(
             Q(document_number__icontains=q)
@@ -1660,13 +1666,13 @@ def request_list(request):
         facility = _get_required_facility(request.user)
         queryset = queryset.filter(facility_id=facility.pk)
 
-    q = request.GET.get("q", "").strip()
+    q = clean_search_term(request.GET.get("q", ""))
     if q:
         queryset = queryset.filter(
             Q(document_number__icontains=q) | Q(facility__name__icontains=q)
         )
 
-    status = request.GET.get("status", "")
+    status = clean_search_term(request.GET.get("status", ""), 50)
     if status:
         queryset = queryset.filter(status=status)
 
@@ -2134,6 +2140,7 @@ def _resolve_report_facility(request, fallback_facility_id=None):
 
 
 @login_required
+@report_export_ratelimit
 def puskesmas_report_penerimaan(request):
     """Riwayat Penerimaan — confirmed Puskesmas receipt rows."""
     from apps.items.models import Facility as FacilityModel
@@ -2161,6 +2168,7 @@ def puskesmas_report_penerimaan(request):
 
         qs = PuskesmasReceiptConfirmationItem.objects.filter(
             sbbk__received_date__range=[start_date, end_date],
+            sbbk__status=PuskesmasReceiptConfirmation.ReceiptStatus.CONFIRMED,
         ).select_related(
             "sbbk",
             "sbbk__distribution",
@@ -2225,6 +2233,7 @@ def puskesmas_report_penerimaan(request):
 
 
 @login_required
+@report_export_ratelimit
 def puskesmas_report_pemakaian(request):
     """Riwayat Pemakaian — consumption data derived from finalized (DISTRIBUTED/CLOSED) LPLPOs.
 
@@ -2370,10 +2379,12 @@ def _stock_report(request, *, recap):
 
 
 @login_required
+@report_export_ratelimit
 def puskesmas_report_persediaan(request):
     return _stock_report(request, recap=False)
 
 
 @login_required
+@report_export_ratelimit
 def puskesmas_report_rekap_persediaan(request):
     return _stock_report(request, recap=True)

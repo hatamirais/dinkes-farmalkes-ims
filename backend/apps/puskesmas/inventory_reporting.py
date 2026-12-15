@@ -4,16 +4,23 @@ from decimal import Decimal
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.db.models import F, Min, Sum, Q
 
 from apps.core.decimal_validation import multiply_decimals, sum_decimals
 from apps.lplpo.models import LPLPO, LPLPOItem
 from .inventory_models import (
     PuskesmasConsumptionRevision, PuskesmasInventoryAccount,
-    PuskesmasInventoryMovement, PuskesmasOpeningVerification,
+    PuskesmasInventoryLayer, PuskesmasInventoryMovement, PuskesmasOpeningVerification,
     PuskesmasLPLPOInventoryBinding,
 )
 
 KINDS = ("opening", "receipts", "consumption", "expiry", "adjustment", "closing")
+
+
+def _new_row(facility_id, item):
+    return dict(facility_id=facility_id, item=item,
+                **{f"{kind}_{unit}": Decimal(0) for kind in KINDS
+                   for unit in ("quantity", "value")}, layers=[])
 
 
 def period_rows(facility_ids, year, month, start_month=None):
@@ -26,34 +33,61 @@ def period_rows(facility_ids, year, month, start_month=None):
     accounts = list(PuskesmasInventoryAccount.objects.filter(facility_id__in=facility_ids,
         effective_date__lte=start).select_related("facility"))
     covered_ids = [account.facility_id for account in accounts]
-    movements = PuskesmasInventoryMovement.objects.filter(
-        posting__facility_id__in=covered_ids, posting__effective_date__lte=end
-    ).select_related("posting__reversal_of__opname_action", "posting__opname_action",
-        "layer__item__satuan", "layer__item__kategori", "layer__posting", "layer__sumber_dana").order_by("pk")
-    for movement in movements:
-        layer, posting = movement.layer, movement.posting
-        key = (posting.facility_id, layer.item_id)
-        if key not in rows:
-            rows[key] = dict(facility_id=key[0], item=layer.item,
-                **{f"{kind}_{unit}": Decimal(0) for kind in KINDS
-                   for unit in ("quantity", "value")}, layers=[])
-        row = rows[key]
-        quantity = movement.quantity_delta
-        value = multiply_decimals(quantity, movement.unit_price)
-        # Initial Jan-1 verification is the boundary, never January receipt income.
-        if posting.effective_date < start or (posting.opening_id and posting.effective_date == start):
-            kind, sign = "opening", 1
-        elif posting.receipt_id or (posting.opname_action_id and posting.opname_action.kind == "RECEIPT"):
-            kind, sign = "receipts", 1
-        elif posting.expiry_revision_id or (posting.reversal_of_id and posting.reversal_of.expiry_revision_id):
-            kind, sign = "expiry", -1
-        elif posting.opname_action_id or (posting.reversal_of_id and posting.reversal_of.opname_action_id):
-            kind, sign = "adjustment", -1
-            row["adjustment_occurred"] = True
+    covered = PuskesmasInventoryMovement.objects.filter(
+        posting__facility_id__in=covered_ids, posting__effective_date__lte=end)
+    # Initial Jan-1 verification is the boundary, never January receipt income.
+    # Everything before the period (plus opening postings exactly on its start)
+    # only ever feeds the opening/closing columns and per-layer details, so the
+    # database folds it per (facility, layer) instead of streaming every row.
+    before_period = (Q(posting__effective_date__lt=start)
+                     | Q(posting__opening__isnull=False, posting__effective_date=start))
+    # Sums are exact: numeric(12,2) * numeric(28,15) is computed without rounding
+    # and has the same scale (17) as the Python multiply_decimals fold.
+    before = covered.filter(before_period)
+    aggregates = list(before.order_by().values(
+        "posting__facility_id", "layer_id").annotate(
+        first_pk=Min("pk"), quantity=Sum("quantity_delta"),
+        value=Sum(F("quantity_delta") * F("unit_price"))))
+    layer_by_pk = PuskesmasInventoryLayer.objects.filter(
+        pk__in=before.values("layer_id")).select_related(
+        "item__satuan", "item__kategori", "posting", "sumber_dana").in_bulk()
+    movements = covered.exclude(before_period).select_related(
+        "posting__reversal_of__opname_action", "posting__opname_action",
+        "layer__item__satuan", "layer__item__kategori", "layer__posting",
+        "layer__sumber_dana").order_by("pk")
+    # Replay both sources in movement-pk order so row and layer first-appearance
+    # order (and the stable sort tie-break below) match a full per-movement scan.
+    events = [(aggregate["first_pk"], aggregate, None) for aggregate in aggregates]
+    events.extend((movement.pk, None, movement) for movement in movements)
+    events.sort(key=lambda event: event[0])
+    for _, aggregate, movement in events:
+        if aggregate:
+            layer, facility_id = layer_by_pk[aggregate["layer_id"]], aggregate["posting__facility_id"]
         else:
-            kind, sign = "consumption", -1
-        row[f"{kind}_quantity"] += sign * quantity
-        row[f"{kind}_value"] = sum_decimals([row[f"{kind}_value"], multiply_decimals(sign, value)])
+            layer, facility_id = movement.layer, movement.posting.facility_id
+        key = (facility_id, layer.item_id)
+        if key not in rows:
+            rows[key] = _new_row(key[0], layer.item)
+        row = rows[key]
+        if aggregate:
+            quantity, value = aggregate["quantity"], aggregate["value"]
+            row["opening_quantity"] += quantity
+            row["opening_value"] = sum_decimals([row["opening_value"], value])
+        else:
+            posting = movement.posting
+            quantity = movement.quantity_delta
+            value = multiply_decimals(quantity, movement.unit_price)
+            if posting.receipt_id or (posting.opname_action_id and posting.opname_action.kind == "RECEIPT"):
+                kind, sign = "receipts", 1
+            elif posting.expiry_revision_id or (posting.reversal_of_id and posting.reversal_of.expiry_revision_id):
+                kind, sign = "expiry", -1
+            elif posting.opname_action_id or (posting.reversal_of_id and posting.reversal_of.opname_action_id):
+                kind, sign = "adjustment", -1
+                row["adjustment_occurred"] = True
+            else:
+                kind, sign = "consumption", -1
+            row[f"{kind}_quantity"] += sign * quantity
+            row[f"{kind}_value"] = sum_decimals([row[f"{kind}_value"], multiply_decimals(sign, value)])
         row["closing_quantity"] += quantity
         row["closing_value"] = sum_decimals([row["closing_value"], value])
         if layer.pk not in layers:

@@ -1,7 +1,7 @@
 import csv
 import hashlib
 import io
-import secrets
+import logging
 import unicodedata
 from collections import defaultdict
 from decimal import Decimal, InvalidOperation
@@ -10,8 +10,8 @@ from django import forms
 from django.contrib import admin, messages
 from django.core.exceptions import ValidationError
 from django.core.exceptions import PermissionDenied
-from django.db import IntegrityError, transaction
-from django.db.models import F, Sum
+from django.db import DatabaseError, IntegrityError, transaction
+from django.db.models import F
 from django.http import HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import path
@@ -23,6 +23,7 @@ from import_export.widgets import ForeignKeyWidget, DateWidget
 from apps.core.admin_mixins import ImportGuideMixin
 from apps.core.decimal_validation import SOURCE_PRICE_DECIMAL_PLACES, SOURCE_PRICE_MAX_DIGITS
 from apps.core.upload_validation import validate_csv_upload
+from . import import_previews
 from .models import (
     OpeningBalanceImport,
     OpeningBalanceImportItem,
@@ -35,6 +36,7 @@ from .models import (
 from apps.items.models import Item, Location, FundingSource
 from apps.receiving.models import Receiving
 
+logger = logging.getLogger(__name__)
 
 OPENING_BALANCE_CSV_HEADERS = [
     "document_number",
@@ -55,8 +57,8 @@ OPENING_BALANCE_TEXT_LIMITS = {
     "batch_lot": 100,
 }
 CSV_IMPORT_MAX_SIZE_BYTES = 5 * 1024 * 1024
-OPENING_BALANCE_PREVIEW_SESSION_KEY = "stock_opening_balance_import_preview_csv"
-OPENING_BALANCE_MAX_PREVIEWS = 5
+OPENING_BALANCE_PREVIEW_SESSION_KEY = import_previews.PREVIEW_SESSION_KEY
+OPENING_BALANCE_MAX_PREVIEWS = import_previews.PREVIEW_MAX_PER_SESSION
 
 
 class OpeningBalanceCSVImportForm(forms.Form):
@@ -275,10 +277,18 @@ class StockAdmin(ImportGuideMixin, ImportExportModelAdmin):
         if not self._has_opening_balance_permission(request):
             raise PermissionDenied
 
+        if request.method == "POST" and request.POST.get("action") == "cancel":
+            import_previews.discard_preview(
+                request.session, request.POST.get("preview_token", "")
+            )
+            messages.info(request, "Import saldo awal dibatalkan.")
+            return redirect("admin:stock_openingbalanceimport_changelist")
+
         if request.method == "POST" and request.POST.get("action") == "confirm":
             preview_token = request.POST.get("preview_token", "")
-            previews = request.session.get(OPENING_BALANCE_PREVIEW_SESSION_KEY, {})
-            decoded = previews.get(preview_token)
+            decoded = import_previews.load_preview(
+                request.session, request.user, preview_token
+            )
             if not decoded:
                 messages.error(
                     request,
@@ -287,12 +297,7 @@ class StockAdmin(ImportGuideMixin, ImportExportModelAdmin):
                 return redirect("admin:stock_opening_balance_import_csv")
             try:
                 result = self._process_opening_balance_csv(decoded, request.user)
-                previews.pop(preview_token, None)
-                if previews:
-                    request.session[OPENING_BALANCE_PREVIEW_SESSION_KEY] = previews
-                else:
-                    request.session.pop(OPENING_BALANCE_PREVIEW_SESSION_KEY, None)
-                request.session.modified = True
+                import_previews.discard_preview(request.session, preview_token)
                 messages.success(
                     request,
                     f"Import saldo awal berhasil: {result['imports']} dokumen baru, "
@@ -303,7 +308,20 @@ class StockAdmin(ImportGuideMixin, ImportExportModelAdmin):
                 return redirect("admin:stock_openingbalanceimport_changelist")
             except (UnicodeDecodeError, csv.Error, ValueError) as exc:
                 messages.error(request, f"Import saldo awal gagal: {exc}")
+            except DatabaseError:
+                logger.exception(
+                    "Opening balance import confirm failed with a database error (user_id=%s).",
+                    request.user.pk,
+                )
+                messages.error(
+                    request,
+                    "Import saldo awal gagal karena kesalahan internal.",
+                )
             except Exception:
+                logger.exception(
+                    "Opening balance import confirm failed unexpectedly (user_id=%s).",
+                    request.user.pk,
+                )
                 messages.error(
                     request,
                     "Import saldo awal gagal karena kesalahan internal.",
@@ -328,13 +346,12 @@ class StockAdmin(ImportGuideMixin, ImportExportModelAdmin):
                             },
                         )
                     preview = self._parse_opening_balance_csv(decoded)
-                    previews = request.session.get(OPENING_BALANCE_PREVIEW_SESSION_KEY, {})
-                    preview_token = secrets.token_urlsafe(24)
-                    previews[preview_token] = decoded
-                    while len(previews) > OPENING_BALANCE_MAX_PREVIEWS:
-                        previews.pop(next(iter(previews)))
-                    request.session[OPENING_BALANCE_PREVIEW_SESSION_KEY] = previews
-                    request.session.modified = True
+                    preview_token = import_previews.store_preview(
+                        request.session,
+                        request.user,
+                        decoded,
+                        filename=form.cleaned_data["csv_file"].name,
+                    )
                     return render(
                         request,
                         "admin/stock/opening_balance_csv_import.html",
@@ -348,6 +365,15 @@ class StockAdmin(ImportGuideMixin, ImportExportModelAdmin):
                     )
                 except (UnicodeDecodeError, csv.Error, ValueError) as exc:
                     messages.error(request, f"Validasi saldo awal gagal: {exc}")
+                except OSError:
+                    logger.exception(
+                        "Opening balance import preview could not be stored (user_id=%s).",
+                        request.user.pk,
+                    )
+                    messages.error(
+                        request,
+                        "Pratinjau import saldo awal tidak dapat disimpan karena kesalahan internal.",
+                    )
         else:
             form = OpeningBalanceCSVImportForm()
 
@@ -1214,10 +1240,20 @@ class StockAdmin(ImportGuideMixin, ImportExportModelAdmin):
             )
         }
 
+        lookups = self._prefetch_opening_balance_parse_lookups(
+            grouped,
+            receiving_documents,
+            claimed_documents,
+        )
+        item_lookup = lookups["items"]
+        funding_lookup = lookups["fundings"]
+        location_lookup = lookups["locations"]
+        opening_lookup = lookups["openings"]
+        stock_lookup = lookups["stock_by_key"]
+        import_lookup = lookups["import_by_key"]
+
         for doc_number, rows in grouped.items():
-            opening_balance = OpeningBalanceImport.objects.filter(
-                document_number=doc_number
-            ).only("effective_date").first()
+            opening_balance = opening_lookup.get(doc_number)
             receiving_collision = self._has_opening_balance_receiving_collision(
                 doc_number,
                 bool(opening_balance),
@@ -1313,24 +1349,21 @@ class StockAdmin(ImportGuideMixin, ImportExportModelAdmin):
                         row_num,
                     )
 
-                try:
-                    item = Item.objects.get(kode_barang=item_code)
-                except Item.DoesNotExist as exc:
+                item = item_lookup.get(item_code)
+                if item is None:
                     raise ValueError(
                         f"Baris {row_num}: item_code '{item_code}' tidak ditemukan"
-                    ) from exc
-                try:
-                    funding = FundingSource.objects.get(code=funding_code)
-                except FundingSource.DoesNotExist as exc:
+                    )
+                funding = funding_lookup.get(funding_code)
+                if funding is None:
                     raise ValueError(
                         f"Baris {row_num}: sumber_dana_code '{funding_code}' tidak ditemukan"
-                    ) from exc
-                try:
-                    location = Location.objects.get(code=location_code)
-                except Location.DoesNotExist as exc:
+                    )
+                location = location_lookup.get(location_code)
+                if location is None:
                     raise ValueError(
                         f"Baris {row_num}: location_code '{location_code}' tidak ditemukan"
-                    ) from exc
+                    )
 
                 quantity = self._parse_opening_balance_decimal(
                     row.get("quantity", ""),
@@ -1398,13 +1431,7 @@ class StockAdmin(ImportGuideMixin, ImportExportModelAdmin):
                         f"Baris {row_num}: batch stok yang sama tidak boleh memiliki harga satuan berbeda."
                     )
                 seen_stock_price[stock_key] = unit_price
-                existing_stock = Stock.objects.filter(
-                    item=item,
-                    location=location,
-                    batch_lot=batch_lot,
-                    sumber_dana=funding,
-                    source_document_number=source_document_number,
-                ).values("expiry_date", "unit_price").first()
+                existing_stock = stock_lookup.get(stock_key)
                 if existing_stock and existing_stock["expiry_date"] != expiry_date:
                     raise ValueError(
                         f"Baris {row_num}: batch stok sudah ada dengan tanggal kedaluwarsa berbeda."
@@ -1415,18 +1442,14 @@ class StockAdmin(ImportGuideMixin, ImportExportModelAdmin):
                     )
                 existing_import = None
                 if opening_balance:
-                    existing_import = (
-                        OpeningBalanceImportItem.objects.filter(
-                            opening_balance=opening_balance,
-                            item=item,
-                            location=location,
-                            batch_lot=batch_lot,
-                            sumber_dana=funding,
+                    existing_import = import_lookup.get(
+                        (
+                            opening_balance.pk,
+                            item.pk,
+                            location.pk,
+                            batch_lot,
+                            funding.pk,
                         )
-                        .order_by("expiry_date", "unit_price")
-                        .values("expiry_date", "unit_price")
-                        .annotate(quantity=Sum("quantity"))
-                        .first()
                     )
                 quantity_delta = quantity
                 is_existing = False
@@ -1475,6 +1498,165 @@ class StockAdmin(ImportGuideMixin, ImportExportModelAdmin):
 
         preview["total_documents"] = len(preview["documents"])
         return preview
+
+    def _prefetch_opening_balance_parse_lookups(
+        self,
+        grouped,
+        receiving_documents,
+        claimed_documents,
+    ):
+        """Load every lookup the parse loop needs in a fixed number of queries.
+
+        The number of queries does not depend on the number of CSV rows. The
+        validation performed by the caller stays row by row and unchanged.
+        """
+        item_codes = set()
+        funding_codes = set()
+        location_codes = set()
+        for doc_rows in grouped.values():
+            for _row_num, row in doc_rows:
+                if row.get("item_code"):
+                    item_codes.add(row["item_code"])
+                if row.get("sumber_dana_code"):
+                    funding_codes.add(row["sumber_dana_code"])
+                if row.get("location_code"):
+                    location_codes.add(row["location_code"])
+
+        items = {
+            item.kode_barang: item
+            for item in Item.objects.filter(kode_barang__in=item_codes)
+        }
+        fundings = {
+            source.code: source
+            for source in FundingSource.objects.filter(code__in=funding_codes)
+        }
+        locations = {
+            location.code: location
+            for location in Location.objects.filter(code__in=location_codes)
+        }
+        openings = {
+            opening.document_number: opening
+            for opening in OpeningBalanceImport.objects.filter(
+                document_number__in=list(grouped)
+            ).only("document_number", "effective_date")
+        }
+
+        stock_keys = set()
+        import_keys = set()
+        for doc_number, doc_rows in grouped.items():
+            opening = openings.get(doc_number)
+            receiving_collision = self._has_opening_balance_receiving_collision(
+                doc_number,
+                bool(opening),
+                receiving_documents,
+                claimed_documents,
+            )
+            source_document_number = self._opening_balance_source_document_number(
+                doc_number,
+                bool(receiving_collision and opening),
+            )
+            for row_num, row in doc_rows:
+                item = items.get(row.get("item_code", ""))
+                funding = fundings.get(row.get("sumber_dana_code", ""))
+                location = locations.get(row.get("location_code", ""))
+                if not (item and funding and location):
+                    continue
+                batch_lot = row.get("batch_lot", "").strip() or (
+                    self._generate_opening_balance_batch_lot(doc_number, row_num)
+                )
+                stock_keys.add(
+                    (item.pk, location.pk, batch_lot, funding.pk, source_document_number)
+                )
+                if opening:
+                    import_keys.add(
+                        (opening.pk, item.pk, location.pk, batch_lot, funding.pk)
+                    )
+
+        stock_by_key = {}
+        if stock_keys:
+            for stock in Stock.objects.filter(
+                item_id__in={key[0] for key in stock_keys},
+                location_id__in={key[1] for key in stock_keys},
+                batch_lot__in={key[2] for key in stock_keys},
+                sumber_dana_id__in={key[3] for key in stock_keys},
+                source_document_number__in={key[4] for key in stock_keys},
+            ).values(
+                "item_id",
+                "location_id",
+                "batch_lot",
+                "sumber_dana_id",
+                "source_document_number",
+                "expiry_date",
+                "unit_price",
+            ):
+                stock_by_key[
+                    (
+                        stock["item_id"],
+                        stock["location_id"],
+                        stock["batch_lot"],
+                        stock["sumber_dana_id"],
+                        stock["source_document_number"],
+                    )
+                ] = stock
+
+        # Group posted import rows by (layer, expiry_date, unit_price) and keep
+        # the first group in (expiry_date, unit_price) order with NULLs last,
+        # matching the previous per-row ORDER BY ... GROUP BY ... first().
+        import_groups = {}
+        if import_keys:
+            for import_item in OpeningBalanceImportItem.objects.filter(
+                opening_balance_id__in={key[0] for key in import_keys},
+                item_id__in={key[1] for key in import_keys},
+                location_id__in={key[2] for key in import_keys},
+                batch_lot__in={key[3] for key in import_keys},
+                sumber_dana_id__in={key[4] for key in import_keys},
+            ).values(
+                "opening_balance_id",
+                "item_id",
+                "location_id",
+                "batch_lot",
+                "sumber_dana_id",
+                "expiry_date",
+                "unit_price",
+                "quantity",
+            ):
+                layer_key = (
+                    import_item["opening_balance_id"],
+                    import_item["item_id"],
+                    import_item["location_id"],
+                    import_item["batch_lot"],
+                    import_item["sumber_dana_id"],
+                )
+                group_key = (import_item["expiry_date"], import_item["unit_price"])
+                groups = import_groups.setdefault(layer_key, {})
+                groups[group_key] = groups.get(group_key, Decimal("0")) + import_item["quantity"]
+
+        def _group_order(group_key):
+            expiry_date, unit_price = group_key
+            return (
+                expiry_date is None,
+                expiry_date.toordinal() if expiry_date else 0,
+                unit_price is None,
+                unit_price if unit_price is not None else Decimal("0"),
+            )
+
+        import_by_key = {}
+        for layer_key, groups in import_groups.items():
+            expiry_date, unit_price = min(groups, key=_group_order)
+            import_by_key[layer_key] = {
+                "expiry_date": expiry_date,
+                "unit_price": unit_price,
+                "quantity": groups[(expiry_date, unit_price)],
+            }
+
+        return {
+            "items": items,
+            "fundings": fundings,
+            "locations": locations,
+            "openings": openings,
+            "stock_by_key": stock_by_key,
+            "import_by_key": import_by_key,
+        }
 
     @staticmethod
     def _opening_balance_stock_key(
@@ -1586,7 +1768,7 @@ class StockAdmin(ImportGuideMixin, ImportExportModelAdmin):
         }
         queryset = Stock.objects.filter(**stock_filters)
         if lock:
-            queryset = queryset.select_for_update()
+            queryset = queryset.select_for_update().order_by("pk")
         existing_stock = queryset.values("expiry_date", "unit_price").first()
         if existing_stock and existing_stock["expiry_date"] != expiry_date:
             raise ValueError(
@@ -1870,6 +2052,9 @@ class TransactionAdmin(admin.ModelAdmin):
     search_fields = ("item__kode_barang", "item__nama_barang", "batch_lot", "notes")
     date_hierarchy = "created_at"
     list_per_page = 50
+
+    def has_add_permission(self, request):
+        return False
 
     def has_change_permission(self, request, obj=None):
         return False

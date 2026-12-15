@@ -1,11 +1,12 @@
 from django.conf import settings
-from django.core.exceptions import ObjectDoesNotExist
+from django.core.exceptions import ObjectDoesNotExist, ValidationError
 from django.db import models
 from apps.core.models import TimeStampedModel
 from apps.core.decimal_validation import (
     SOURCE_PRICE_DECIMAL_PLACES,
     SOURCE_PRICE_MAX_DIGITS,
     multiply_decimals,
+    validate_document_quantity,
 )
 
 class Distribution(TimeStampedModel):
@@ -195,9 +196,54 @@ class DistributionItem(models.Model):
 
     def clean(self):
         super().clean()
+        errors = {}
+
+        # Zero requested quantities exist on LPLPO-derived lines; approved
+        # quantity is optional. Negative, non-finite or over-precise values are
+        # rejected here so Django Admin inlines enforce the same rules as forms.
+        for field_name, label in (
+            ("quantity_requested", "Jumlah"),
+            ("quantity_approved", "Jumlah disetujui"),
+            ("reserved_quantity", "Jumlah reservasi"),
+        ):
+            try:
+                setattr(
+                    self,
+                    field_name,
+                    validate_document_quantity(
+                        getattr(self, field_name),
+                        field_label=label,
+                        allow_zero=True,
+                    ),
+                )
+            except ValidationError as exc:
+                errors[field_name] = exc.messages
+
+        if self.stock_id and self.item_id and self.stock.item_id != self.item_id:
+            errors["stock"] = "Batch stok harus sesuai dengan barang yang dipilih."
+
+        if errors:
+            raise ValidationError(errors)
 
     class Meta:
         db_table = "distribution_items"
+        constraints = [
+            # Zero is allowed because LPLPO-derived lines may carry a zero
+            # requested quantity; negative quantities are never valid.
+            models.CheckConstraint(
+                condition=models.Q(quantity_requested__gte=0),
+                name="chk_dist_item_qty_requested_gte_0",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(quantity_approved__isnull=True)
+                | models.Q(quantity_approved__gte=0),
+                name="chk_dist_item_qty_approved_gte_0",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(reserved_quantity__gte=0),
+                name="chk_dist_item_reserved_gte_0",
+            ),
+        ]
 
     def __str__(self):
         return f"{self.item} × {self.quantity_requested}"

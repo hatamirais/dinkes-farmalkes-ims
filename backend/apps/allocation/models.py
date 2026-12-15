@@ -100,7 +100,14 @@ class Allocation(TimeStampedModel):
 
     @property
     def delivery_progress(self):
-        """Tuple (delivered_count, total_count) for progress tracking."""
+        """Tuple (delivered_count, total_count) for progress tracking.
+
+        List views annotate ``delivered_distribution_count`` and
+        ``total_distribution_count`` so rendering many rows needs no extra queries.
+        """
+        if hasattr(self, "total_distribution_count"):
+            return self.delivered_distribution_count, self.total_distribution_count
+
         from apps.distribution.models import Distribution
 
         distributions = self.distributions.all()

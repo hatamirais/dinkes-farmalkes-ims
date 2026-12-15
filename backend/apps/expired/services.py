@@ -7,6 +7,7 @@ from django.db import transaction
 from django.urls import reverse
 from django.utils import timezone
 
+from apps.core.date_ranges import local_day_start, local_next_day_start
 from apps.core.decimal_validation import multiply_decimals, sum_decimals
 from apps.core.csv_exports import sanitize_csv_row
 from apps.expired.models import Expired
@@ -40,7 +41,9 @@ def execute_expired_verification(expired_doc, user):
         stock_ids = sorted({item.stock_id for item in expired_items})
         locked_stocks = {
             stock.pk: stock
-            for stock in Stock.objects.select_for_update().filter(pk__in=stock_ids)
+            for stock in Stock.objects.select_for_update()
+            .filter(pk__in=stock_ids)
+            .order_by("pk")
         }
 
         for expired_item in expired_items:
@@ -153,15 +156,19 @@ def _build_destroy_rows(filters):
     start_date = filters.get("start_date")
     end_date = filters.get("end_date")
     date_field = filters.get("date_field") or "disposed_at"
-    expired_date_field = {
-        "created_at": "created_at__date",
-        "verified_at": "verified_at__date",
-        "disposed_at": "disposed_at__date",
-    }.get(date_field, "disposed_at__date")
+    expired_date_field = date_field if date_field in {
+        "created_at", "verified_at", "disposed_at",
+    } else "disposed_at"
+    # Half-open local-day ranges select the same rows as the __date lookups
+    # without wrapping the timestamp column in a timezone conversion.
     if start_date:
-        queryset = queryset.filter(**{f"{expired_date_field}__gte": start_date})
+        queryset = queryset.filter(
+            **{f"{expired_date_field}__gte": local_day_start(start_date)}
+        )
     if end_date:
-        queryset = queryset.filter(**{f"{expired_date_field}__lte": end_date})
+        queryset = queryset.filter(
+            **{f"{expired_date_field}__lt": local_next_day_start(end_date)}
+        )
 
     location = filters.get("location")
     if location:

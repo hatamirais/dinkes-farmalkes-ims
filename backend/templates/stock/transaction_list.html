@@ -29,9 +29,9 @@
         </tbody></table>
     </div>
     {% if transactions.has_other_pages %}<div class="ims-stock-footer"><small class="text-ims-muted">{{ transactions.start_index }}-{{ transactions.end_index }} dari {{ transactions.paginator.count }}</small><nav aria-label="Paginasi transaksi"><ul class="ims-pagination">
-        {% if transactions.has_previous %}<li><a class="ims-page-link" href="?page={{ transactions.previous_page_number }}" aria-label="Halaman sebelumnya">&laquo;</a></li>{% endif %}
+        {% if transactions.has_previous %}<li><a class="ims-page-link" href="{% querystring page=transactions.previous_page_number %}" aria-label="Halaman sebelumnya">&laquo;</a></li>{% endif %}
         {% for num in transactions.paginator.page_range %}{% if transactions.number == num %}<li><span class="ims-page-link" aria-current="page">{{ num }}</span></li>{% endif %}{% endfor %}
-        {% if transactions.has_next %}<li><a class="ims-page-link" href="?page={{ transactions.next_page_number }}" aria-label="Halaman berikutnya">&raquo;</a></li>{% endif %}
+        {% if transactions.has_next %}<li><a class="ims-page-link" href="{% querystring page=transactions.next_page_number %}" aria-label="Halaman berikutnya">&raquo;</a></li>{% endif %}
     </ul></nav></div>{% endif %}
 </section>
 {% endblock %}

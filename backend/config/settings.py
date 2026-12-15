@@ -7,6 +7,8 @@ import os
 from pathlib import Path
 from dotenv import load_dotenv
 
+from django.core.exceptions import ImproperlyConfigured
+
 from apps.core.versioning import get_version_file, read_version
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -24,6 +26,17 @@ SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 # set by unrelated developer tools. Keep DEBUG as a compatibility fallback for
 # existing deployments while they migrate their environment configuration.
 DEBUG = os.getenv("DJANGO_DEBUG", os.getenv("DEBUG", "False")) == "True"
+
+# Refuse the sample secret shipped in .env.example whenever production
+# hardening is active (DEBUG off). Weak keys in general are reported by
+# Django's own deploy check (security.W009 in `manage.py check --deploy`);
+# they are not a hard error so existing deployments keep starting.
+SECRET_KEY_PLACEHOLDERS = frozenset({"your-secret-key-here"})
+if not DEBUG and SECRET_KEY.strip() in SECRET_KEY_PLACEHOLDERS:
+    raise ImproperlyConfigured(
+        "DJANGO_SECRET_KEY is set to the placeholder value from .env.example. "
+        "Generate a unique key before running with DJANGO_DEBUG=False."
+    )
 
 # ─── URL Trailing Slash Convention ──────────────────────────────────
 # All URL patterns in this project MUST end with a trailing slash (/).
@@ -89,6 +102,7 @@ MIDDLEWARE = [
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "apps.core.middleware.CSPMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
+    "apps.core.middleware.SessionSlidingExpiryMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -131,6 +145,13 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 
 # Database
+try:
+    DB_CONN_MAX_AGE = int(os.getenv("DB_CONN_MAX_AGE", "60"))
+except ValueError as exc:
+    raise ImproperlyConfigured("DB_CONN_MAX_AGE must be an integer number of seconds.") from exc
+if DB_CONN_MAX_AGE < 0:
+    raise ImproperlyConfigured("DB_CONN_MAX_AGE must not be negative.")
+
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql",
@@ -139,6 +160,12 @@ DATABASES = {
         "PASSWORD": os.getenv("DB_PASSWORD", ""),
         "HOST": os.getenv("DB_HOST", "localhost"),
         "PORT": os.getenv("DB_PORT", "5432"),
+        # Reuse database connections across requests instead of reconnecting
+        # on every request. Set DB_CONN_MAX_AGE=0 to close after each request.
+        "CONN_MAX_AGE": DB_CONN_MAX_AGE,
+        # Validate a reused connection before use so a connection dropped by
+        # the database or a proxy is replaced instead of failing the request.
+        "CONN_HEALTH_CHECKS": True,
     }
 }
 
@@ -325,7 +352,11 @@ DATA_UPLOAD_MAX_NUMBER_FIELDS = int(
 
 # ─── Session Security ────────────────────────────────────────────────
 SESSION_COOKIE_AGE = 3600  # 1 hour
-SESSION_SAVE_EVERY_REQUEST = True  # Sliding expiry (resets on activity)
+# Sliding expiry is handled by apps.core.middleware.SessionSlidingExpiryMiddleware:
+# the session row is rewritten at most once per SESSION_REFRESH_INTERVAL seconds
+# of activity instead of on every request.
+SESSION_SAVE_EVERY_REQUEST = False
+SESSION_REFRESH_INTERVAL = 300  # seconds; clamped to half of SESSION_COOKIE_AGE
 SESSION_EXPIRE_AT_BROWSER_CLOSE = True
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
@@ -370,6 +401,12 @@ CACHES = {
 }
 
 # ─── django-ratelimit: Sensitive POST Protection ────────────────────
+# Rate-limit counters live in the "default" cache. Without REDIS_URL that cache
+# is per-process LocMemCache, so every Gunicorn worker keeps its own counters
+# and the effective limit is multiplied by the worker count; production should
+# set REDIS_URL (the deploy system check warns when it is empty).
+# RATELIMIT_FAIL_OPEN=True lets requests through when the cache backend errors
+# (for example Redis down) instead of returning 403 on rate-limited views.
 RATELIMIT_USE_CACHE = "default"
 RATELIMIT_FAIL_OPEN = os.getenv("RATELIMIT_FAIL_OPEN", "True") == "True"
 LOGIN_RATE_LIMIT = os.getenv("LOGIN_RATE_LIMIT", "10/m")
@@ -392,6 +429,10 @@ PUSKESMAS_CONSUMPTION_MUTATION_RATE_LIMIT = os.getenv(
 )
 PROCUREMENT_MUTATION_RATE_LIMIT = os.getenv("PROCUREMENT_MUTATION_RATE_LIMIT", "20/m")
 LPLPO_IMPORT_RATE_LIMIT = os.getenv("LPLPO_IMPORT_RATE_LIMIT", "5/h")
+PUSKESMAS_OPENING_TEMPLATE_RATE_LIMIT = os.getenv(
+    "PUSKESMAS_OPENING_TEMPLATE_RATE_LIMIT", "10/m"
+)
+REPORT_EXPORT_RATE_LIMIT = os.getenv("REPORT_EXPORT_RATE_LIMIT", "20/m")
 
 # ─── Production Security (enabled when DEBUG=False) ──────────────────
 if not DEBUG:
@@ -427,20 +468,31 @@ SECURE_CSP = {
     "form-action": ["'self'"],
 }
 
-# ─── Structured Logging (stdout plain-text) ─────────────────────────
+# ─── Logging (stdout) ───────────────────────────────────────────────
+# LOG_FORMAT=plain (default) prints text lines followed by key=value pairs for
+# any ``extra`` fields; LOG_FORMAT=json prints one JSON object per line.
+# APP_LOG_LEVEL controls the project loggers (default INFO).
+LOG_FORMAT = os.getenv("LOG_FORMAT", "plain").strip().lower()
+if LOG_FORMAT not in {"plain", "json"}:
+    LOG_FORMAT = "plain"
+APP_LOG_LEVEL = os.getenv("APP_LOG_LEVEL", "INFO").strip().upper() or "INFO"
+
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
     "formatters": {
         "plain": {
-            "()": "django.utils.log.ServerFormatter",
+            "()": "apps.core.logging_utils.ExtraFieldsFormatter",
             "format": "%(asctime)s %(levelname)s %(name)s %(message)s",
+        },
+        "json": {
+            "()": "apps.core.logging_utils.JsonFormatter",
         },
     },
     "handlers": {
         "console": {
             "class": "logging.StreamHandler",
-            "formatter": "plain",
+            "formatter": LOG_FORMAT,
         },
     },
     "loggers": {
@@ -454,14 +506,22 @@ LOGGING = {
             "level": "ERROR",
             "propagate": False,
         },
+        # Project modules log through logging.getLogger(__name__), i.e.
+        # ``apps.<app>.<module>``; this logger makes their records reach a handler.
+        "apps": {
+            "handlers": ["console"],
+            "level": APP_LOG_LEVEL,
+            "propagate": False,
+        },
+        # Named loggers used directly by modules (also catches ``core.*``).
         "core": {
             "handlers": ["console"],
-            "level": "INFO",
+            "level": APP_LOG_LEVEL,
             "propagate": False,
         },
         "security": {
             "handlers": ["console"],
-            "level": "INFO",
+            "level": APP_LOG_LEVEL,
             "propagate": False,
         },
         "axes": {

@@ -11,8 +11,9 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_GET, require_POST
 
+from apps.core.query_params import clean_search_term, parse_id_param
 from apps.core.decorators import perm_required
-from apps.core.rate_limits import item_mutation_ratelimit
+from apps.core.rate_limits import export_endpoint_ratelimit, item_mutation_ratelimit
 from .exports import export_items_excel
 from .forms import (
     CategoryForm,
@@ -87,7 +88,7 @@ def _get_filtered_items(request):
         .filter(is_active=True)
     )
 
-    search = request.GET.get("q", "").strip()
+    search = clean_search_term(request.GET.get("q", ""))
     if search:
         queryset = queryset.filter(
             Q(kode_barang__icontains=search)
@@ -99,25 +100,27 @@ def _get_filtered_items(request):
             | Q(therapeutic_classes__code__icontains=search)
         )
 
-    kategori = request.GET.get("kategori", "")
-    if kategori:
-        queryset = queryset.filter(kategori_id=kategori)
+    kategori_id = parse_id_param(request.GET.get("kategori"))
+    kategori = str(kategori_id) if kategori_id else ""
+    if kategori_id:
+        queryset = queryset.filter(kategori_id=kategori_id)
 
-    program = request.GET.get("program", "")
+    program = clean_search_term(request.GET.get("program", ""), 1)
     if program == "1":
         queryset = queryset.filter(is_program_item=True)
     elif program == "0":
         queryset = queryset.filter(is_program_item=False)
 
-    essential = request.GET.get("essential", "")
+    essential = clean_search_term(request.GET.get("essential", ""), 1)
     if essential == "1":
         queryset = queryset.filter(is_essential=True)
     elif essential == "0":
         queryset = queryset.filter(is_essential=False)
 
-    therapeutic_class = request.GET.get("therapeutic_class", "")
-    if therapeutic_class:
-        queryset = queryset.filter(therapeutic_classes__id=therapeutic_class)
+    therapeutic_class_id = parse_id_param(request.GET.get("therapeutic_class"))
+    therapeutic_class = str(therapeutic_class_id) if therapeutic_class_id else ""
+    if therapeutic_class_id:
+        queryset = queryset.filter(therapeutic_classes__id=therapeutic_class_id)
 
     return queryset.distinct().order_by("kode_barang"), {
         "search": search,
@@ -190,6 +193,7 @@ def item_list(request):
 
 @login_required
 @perm_required("items.view_item")
+@export_endpoint_ratelimit
 @require_GET
 def item_export(request):
     queryset, _filters = _get_filtered_items(request)
