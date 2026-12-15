@@ -149,7 +149,7 @@ Jumlah bab per modul: core=5, users=5, items=3, stock=6, receiving=5, procuremen
 
 - **Tujuan**: Masuk ke IMS dengan akun sendiri, mengenali pesan galat masuk, lalu keluar dengan aman.
 - **Siapa**: Peran bawaan yang memenuhi: Admin, Kepala Instalasi, Admin Umum, Petugas Gudang, Auditor, Operator Puskesmas. Semua pengguna dengan akun aktif.
-- **Sebelum mulai**: Alamat resmi aplikasi dari administrator (panduan ini memakai alamat contoh `https://ims.example.go.id`) [pemilik]; Nama pengguna dan kata sandi dari administrator
+- **Sebelum mulai**: Alamat resmi aplikasi dari administrator; Nama pengguna dan kata sandi dari administrator
 - **Rute (nama URL dan path)**: `login` `/login/`; `logout` `/logout/`; `dashboard` `/`
 - **Langkah** (tiap langkah: layar `UI-...`, kotak yang disorot):
   1. Buka alamat aplikasi. Halaman **Selamat Datang** tampil. (layar `UI-001-login`, peran tangkap ANON, kotak: Kolom Nama Pengguna)
@@ -183,7 +183,7 @@ Jumlah bab per modul: core=5, users=5, items=3, stock=6, receiving=5, procuremen
 - **Hasil yang terlihat**: Halaman 'Kata Sandi Berhasil Diubah' tampil. Gunakan kata sandi baru saat masuk berikutnya.
 - **Jika gagal**:
   - Pesan/gejala "Password harus mengandung setidaknya satu huruf besar (A-Z) / huruf kecil (a-z) / angka (0-9) / karakter spesial": Kata sandi baru kurang memenuhi aturan (StrongPasswordValidator).
-  - Pesan/gejala "Kata sandi terlalu umum / hanya angka / mirip data akun / kurang dari 10 karakter": Aturan bawaan Django (CommonPassword, Numeric, UserAttributeSimilarity, MinimumLength=10).
+  - Pesan/gejala "Kata sandi terlalu umum / hanya angka / mirip data akun / kurang dari 10 karakter": Aturan kata sandi bawaan sistem: tidak terlalu umum, tidak hanya angka, tidak mirip data akun, dan minimal 10 karakter.
   - Pesan/gejala "Halaman 429": Pengubahan kata sandi dibatasi lima kali per menit (PASSWORD_CHANGE_RATE_LIMIT, nilai bawaan 5/m) dan halaman "Terlalu banyak percobaan pada aksi ini" tampil; tunggu satu menit lalu ulangi.
 
 #### T-GEN-03 Mengenal Dashboard, menu samping, dan lonceng notifikasi
@@ -208,7 +208,7 @@ Jumlah bab per modul: core=5, users=5, items=3, stock=6, receiving=5, procuremen
 #### T-SET-01 Mengatur identitas sistem (Pengaturan Umum)
 
 - **Tujuan**: Mengubah nama platform, nama fasilitas, alamat, telepon, judul header laporan, dan logo yang tampil di aplikasi dan cetakan.
-- **Siapa**: Peran bawaan yang memenuhi: Admin, Kepala Instalasi. Hanya Super Admin (`ADMIN`/superuser) dan Kepala Instalasi. Tidak memakai fallback skop modul (core/AGENTS.md).
+- **Siapa**: Peran bawaan yang memenuhi: Admin, Kepala Instalasi. Hanya Admin (termasuk superuser) dan Kepala Instalasi; akses modul lain tidak menggantikan syarat ini.
 - **Sebelum mulai**: Berkas logo PNG/gambar bila ingin mengganti logo
 - **Rute (nama URL dan path)**: `settings` `/settings/`
 - **Langkah** (tiap langkah: layar `UI-...`, kotak yang disorot):
@@ -225,7 +225,7 @@ Jumlah bab per modul: core=5, users=5, items=3, stock=6, receiving=5, procuremen
 #### T-SET-02 Mengatur format penomoran dokumen
 
 - **Tujuan**: Mengatur templat nomor resmi, periode reset urutan, dan jumlah digit untuk 10 jenis dokumen.
-- **Siapa**: Peran bawaan yang memenuhi: Admin, Kepala Instalasi. Hanya Super Admin dan Kepala Instalasi.
+- **Siapa**: Peran bawaan yang memenuhi: Admin, Kepala Instalasi. Hanya Admin (termasuk superuser) dan Kepala Instalasi.
 - **Sebelum mulai**: Memahami bahwa nomor yang sudah terbit tidak berubah dan tidak dipakai ulang
 - **Rute (nama URL dan path)**: `numbering_settings` `/settings/numbering/`
 - **Langkah** (tiap langkah: layar `UI-...`, kotak yang disorot):
@@ -485,7 +485,7 @@ Jumlah bab per modul: core=5, users=5, items=3, stock=6, receiving=5, procuremen
 - **Sebelum mulai**: Template CSV 'Download Template Saldo Awal'; Kode sumber dana, lokasi, dan barang sudah ada
 - **Rute (nama URL dan path)**: `admin:stock_opening_balance_import_csv` `/admin/stock/stock/opening-balance/import-csv/`
 - **Langkah** (tiap langkah: layar `UI-...`, kotak yang disorot):
-  1. Buka Admin Panel, pilih **Stocks**, lalu **Import Saldo Awal**. (layar `UI-035-admin-saldo-awal`, peran tangkap ADMIN, kotak: Format CSV)
+  1. Buka Admin Panel, pilih **Stocks**, lalu **Import Saldo Awal**. (layar `UI-035-admin-saldo-awal`, peran tangkap ADMIN, kotak: Panduan format CSV)
   2. Di bawah tabel panduan kolom, pilih berkas CSV pada **File to import** (format **csv**) lalu tekan **SUBMIT**. Halaman Konfirmasi Import menampilkan pratinjau dengan tombol **CONFIRM IMPORT** (atau **Cancel**). Halaman admin ini berbahasa Inggris sebagian dan hanya untuk Admin. (layar `UI-035-admin-saldo-awal`, peran tangkap ADMIN, kotak: Kolom unggah)
 - **Gambar**: `UI-035-admin-saldo-awal`
 - **Hasil yang terlihat**: Stok awal terposting sebagai transaksi saldo awal (lapisan per dokumen sumber).
@@ -592,7 +592,7 @@ Jumlah bab per modul: core=5, users=5, items=3, stock=6, receiving=5, procuremen
   3. Untuk rencana manual lama (tanpa SPJ), tombol **Tutup Sisa** pada detail rencana membuka tabel penutupan sisa: centang **Batalkan**, isi **Alasan Pembatalan** tiap baris, lalu tekan **Tutup Sisa**. (tidak ada layar tangkap; data contoh tidak memuat rencana lama)
 - **Gambar**: `UI-042-rencana-detail`, `UI-044-rencana-tutup-sisa`
 - **Hasil yang terlihat**: Rencana dari SPJ: rencana disinkronkan setelah amandemen disetujui Kepala. Rencana lama: pesan "Rencana penerimaan RCV-... ditutup."
-- **Perhatikan**: Alamat `/receiving/plans/<pk>/close-items/` untuk rencana dari SPJ dialihkan ke formulir amandemen dengan pesan "Rencana penerimaan dari SPJ harus ditutup melalui amandemen pengadaan." (layar `UI-044-rencana-tutup-sisa` memperlihatkan pesan ini).
+- **Perhatikan**: Pada rencana penerimaan dari SPJ, penutupan sisa dialihkan ke formulir amandemen dengan pesan "Rencana penerimaan dari SPJ harus ditutup melalui amandemen pengadaan.".
 - **Jika gagal**:
   - Pesan/gejala "Alasan pembatalan wajib diisi." (rencana lama): Isi alasan pada baris yang dicentang.
   - Pesan/gejala "Masih ada item bersisa yang belum dibatalkan. Tandai item tersebut untuk menutup rencana." (rencana lama): Centang semua baris yang masih bersisa.
@@ -616,7 +616,7 @@ Jumlah bab per modul: core=5, users=5, items=3, stock=6, receiving=5, procuremen
   5. Pada detail SPJ tekan **Ajukan** (di samping **Edit**, selama masih Draft). (layar `UI-047-spj-detail`, peran tangkap KEPALA, kotak: Tabel barang)
 - **Gambar**: `UI-045-spj-daftar`, `UI-046-spj-buat`
 - **Hasil yang terlihat**: Setelah simpan: "Draft kontrak berhasil dibuat. Nomor dokumen akan diterbitkan saat diajukan." Setelah diajukan: "Kontrak SPJ-... berhasil diajukan." dan status **Diajukan**.
-- **Perhatikan**: Label **Contract date** tampil berbahasa Inggris. Layar detail yang ditangkap (UI-047) memperlihatkan SPJ yang sudah diajukan, dilihat Kepala; tombol **Ajukan** tampil pada SPJ Draft.
+- **Perhatikan**: Label **Contract date** tampil berbahasa Inggris. Tombol **Ajukan** tampil pada SPJ berstatus Draft.
 - **Jika gagal**:
   - Pesan/gejala "Anda tidak memiliki izin ...": Jabatan tanpa akses SPJ.
   - Pesan/gejala "Tambahkan minimal 1 baris kontrak sebelum diajukan.": Tambahkan baris barang.
@@ -676,7 +676,7 @@ Jumlah bab per modul: core=5, users=5, items=3, stock=6, receiving=5, procuremen
   5. Tekan **Simpan**. (layar `UI-051-dist-khusus-buat`, peran tangkap GUDANG, kotak: Tombol Simpan)
 - **Gambar**: `UI-050-dist-khusus-daftar`, `UI-051-dist-khusus-buat`
 - **Hasil yang terlihat**: "Draft permintaan khusus berhasil dibuat. Nomor dokumen akan diterbitkan saat diajukan." Distribusi tersimpan sebagai **Draft** tanpa nomor dan tanpa mengurangi stok.
-- **Perhatikan**: Layar daftar **Riwayat Distribusi** (`/distribution/`) tidak memiliki tombol pembuatan; dokumen dibuat dari **Permintaan Khusus**. Label **Request date**, **Facility**, **Program**, dan **Notes** tampil berbahasa Inggris. Tangkapan layar daftar memakai Petugas Gudang Kedua supaya tombol **Import Distribusi** (khusus pemegang wewenang atau Plh.) tidak ikut tampil.
+- **Perhatikan**: Layar daftar **Riwayat Distribusi** tidak memiliki tombol pembuatan; dokumen dibuat dari **Permintaan Khusus**. Label **Request date**, **Facility**, **Program**, dan **Notes** tampil berbahasa Inggris. Tombol **Import Distribusi** hanya tampil bagi pemegang wewenang atau Plh.
 - **Jika gagal**:
   - Pesan/gejala "Jumlah harus lebih dari 0." atau "Jumlah disetujui harus lebih dari 0.": Perbaiki angka pada baris.
   - Pesan/gejala "Jumlah disetujui melebihi stok batch yang tersedia.": Kurangi jumlah atau pilih batch lain (tersedia = fisik dikurangi reserved).
@@ -768,7 +768,7 @@ Jumlah bab per modul: core=5, users=5, items=3, stock=6, receiving=5, procuremen
   3. Tekan **Validasi dan Pratinjau**, periksa pratinjau, lalu tekan **Konfirmasi dan Posting Stok** (15 menit). (layar `UI-058-dist-impor`, peran tangkap KEPALA, kotak: Tombol Validasi dan Pratinjau)
 - **Gambar**: `UI-058-dist-impor`
 - **Hasil yang terlihat**: "N dokumen berhasil diposting ke stok." Distribusi diposting dan stok berkurang pada tanggal konfirmasi; nomor dan tanggal dokumen asli tetap tercatat.
-- **Perhatikan**: Layar pratinjau mengikuti T-RCV-03 (UI-040) dengan kolom untuk distribusi; tidak ditangkap terpisah.
+- **Perhatikan**: Layar pratinjau sama dengan T-RCV-03, dengan kolom untuk distribusi.
 - **Jika gagal**:
   - Pesan/gejala "File CSV melebihi 2 MiB." / "File CSV harus menggunakan encoding UTF-8." / "Gunakan judul kolom dari template: ...": Perbaiki CSV dari templat.
   - Pesan/gejala "Stok tidak cukup ..." atau pesan "Baris N: ..." : Perbaiki baris yang disebut dan ulangi.
@@ -1361,7 +1361,7 @@ Jumlah bab per modul: core=5, users=5, items=3, stock=6, receiving=5, procuremen
 #### T-LPL-05 Mengadopsi saldo awal terverifikasi ke LPLPO
 
 - **Tujuan**: Mengganti saldo awal manual pada LPLPO Januari lama dengan saldo awal Puskesmas yang sudah terverifikasi; nilai sebelumnya tetap tersimpan sebagai riwayat.
-- **Siapa**: Operator Puskesmas untuk fasilitas sendiri atau Admin. Petugas Gudang tidak dapat mengadopsi (hanya peran Operator Puskesmas atau Admin lolos `_check_puskesmas_draft_action_access`). Syarat: izin lplpo.change_lplpo dan skop LPLPO minimal Operasional.
+- **Siapa**: Operator Puskesmas untuk fasilitas sendiri atau Admin. Petugas Gudang tidak dapat mengadopsi (hanya peran Operator Puskesmas atau Admin lolos `_check_puskesmas_draft_action_access`). Syarat: skop LPLPO minimal Operasional.
 - **Sebelum mulai**: Saldo awal sudah Diposting (T-PKM-06); LPLPO bulan Januari berstatus Draft atau Ditolak ke Puskesmas dan belum berbasis inventaris.
 - **Rute (nama URL dan path)**: `puskesmas:opening_adoption` `/puskesmas/lplpo/<pk>/adopsi/`
 - **Langkah** (tiap langkah: layar `UI-...`, kotak yang disorot):
@@ -1400,7 +1400,7 @@ Jumlah bab per modul: core=5, users=5, items=3, stock=6, receiving=5, procuremen
   2. Tekan **Terapkan Filter**, atur **Tampilan** (Mutasi Stok, Audit Batch, Semua Kolom) dan **Urutkan**, lalu baca tabel (No, Nama Barang, Identitas Persediaan, Harga Satuan, Stok Awal, Diterima, Transfer Masuk, Didistribusi, Transfer Keluar, ED/Rusak, Stok Akhir). **Cetak Laporan** membuka halaman cetak; **Ekspor Excel** menawarkan **Format Laporan** dan **Data Analisis**. (layar `UI-087-lap-indeks`, peran tangkap AUDITOR, kotak: Tabel laporan)
   3. Buka **Persediaan (Rekap)** untuk ringkasan per sumber dana dan kategori (Saldo Awal, Nilai Terima, Nilai Distribusi, Nilai ED/Rusak, Saldo Akhir); tersedia **Cetak Laporan** dan **Export Excel**. (layar `UI-088-lap-rekap`, peran tangkap AUDITOR, kotak: Tabel rekap)
 - **Gambar**: `UI-087-lap-indeks`, `UI-088-lap-rekap`
-- **Hasil yang terlihat**: Laporan tampil (pembaruan hasil bisa lewat HTMX tanpa muat ulang).
+- **Hasil yang terlihat**: Laporan tampil (hasil dapat diperbarui tanpa memuat ulang seluruh halaman).
 - **Jika gagal**:
   - Pesan/gejala "Anda tidak memiliki izin ...": Jabatan tanpa akses Laporan.
 
@@ -1491,7 +1491,7 @@ Jumlah bab per modul: core=5, users=5, items=3, stock=6, receiving=5, procuremen
 | Halaman 429 (terlalu banyak permintaan) | Lihat bab | Batas percobaan masuk 10 per menit (LOGIN_RATE_LIMIT). Tunggu satu menit. | T-GEN-01 |
 | Sesi berakhir sendiri | Lihat bab | Sesi berlaku 1 jam sejak aktivitas terakhir dan berakhir saat peramban ditutup (SESSION_COOKIE_AGE=3600). | T-GEN-01 |
 | Password harus mengandung setidaknya satu huruf besar (A-Z) / huruf kecil (a-z) / angka (0-9) / karakter spesial | Lihat bab | Kata sandi baru kurang memenuhi aturan (StrongPasswordValidator). | T-GEN-02 |
-| Kata sandi terlalu umum / hanya angka / mirip data akun / kurang dari 10 karakter | Lihat bab | Aturan bawaan Django (CommonPassword, Numeric, UserAttributeSimilarity, MinimumLength=10). | T-GEN-02 |
+| Kata sandi terlalu umum / hanya angka / mirip data akun / kurang dari 10 karakter | Lihat bab | Aturan kata sandi bawaan sistem: tidak terlalu umum, tidak hanya angka, tidak mirip data akun, dan minimal 10 karakter. | T-GEN-02 |
 | Halaman 429 | Lihat bab | Pengubahan kata sandi dibatasi (PASSWORD_CHANGE_RATE_LIMIT); tunggu lalu ulangi. | T-GEN-02 |
 | Anda tidak memiliki izin untuk mengakses dashboard inventaris. | Lihat bab | Jabatan tidak punya akses modul yang diperlukan Dashboard (403). | T-GEN-03 |
 | Akun Anda belum terhubung ke fasilitas puskesmas. | Lihat bab | Operator Puskesmas belum dikaitkan ke fasilitas; hubungi administrator (T-USR-02). | T-GEN-03 |

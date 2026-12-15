@@ -1,0 +1,86 @@
+@page { size: A4 portrait; margin: 24mm 17mm 21mm 17mm;
+  @top-left { content: var(--hdr-left); font-size: 8pt; color: #5b6676; border-bottom: 0.3mm solid #c9d1db; padding-bottom: 1.5mm; vertical-align: bottom; width: 60%; }
+  @top-right { content: var(--hdr-right); font-size: 8pt; color: #d32f2f; font-weight: 700; border-bottom: 0.3mm solid #c9d1db; padding-bottom: 1.5mm; vertical-align: bottom; }
+  @bottom-left { content: var(--ftr-left); font-size: 8pt; color: #5b6676; vertical-align: top; padding-top: 2mm; width: 70%; }
+  @bottom-right { content: "Halaman " counter(page) " dari " counter(pages); font-size: 8pt; color: #5b6676; vertical-align: top; padding-top: 2mm; }
+}
+@page cover { margin: 0; @top-left { content: none; border: 0; } @top-right { content: none; border: 0; } @bottom-left { content: none; } @bottom-right { content: none; } }
+
+.cover { page: cover; width: 210mm; height: 297mm; padding: 22mm 20mm 18mm; position: relative; break-after: page;
+         background: linear-gradient(180deg, #ffffff 0, #ffffff 62%, #e3f1f2 62%, #e3f1f2 100%); }
+.cover .logo { width: 30mm; height: 30mm; border: 0.5mm dashed #9aa6b5; color: #5b6676; font-size: 8pt; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2mm; }
+.cover img.logo-img { width: 30mm; height: 30mm; object-fit: contain; }
+.cover .org { margin-top: 6mm; font-size: 12pt; line-height: 1.45; color: var(--brand-dark); font-weight: 700; }
+.cover .org small { display: block; font-size: 10.5pt; font-weight: 400; color: var(--muted); }
+.cover h1 { margin-top: 38mm; font-size: 34pt; color: var(--brand-dark); letter-spacing: -0.2mm; }
+.cover h2 { margin-top: 5mm; font-size: 17pt; font-weight: 400; color: var(--ink); max-width: 150mm; }
+.cover .draf-big { margin-top: 12mm; display: inline-block; font-size: 22pt; padding: 1mm 8mm; border: 0.8mm solid var(--red); color: var(--red); font-weight: 700; letter-spacing: 1.2mm; border-radius: 2mm; }
+.cover .draf-note { margin-top: 3mm; color: var(--red); font-size: 10pt; }
+.cover table.ident { position: absolute; left: 20mm; right: 20mm; bottom: 20mm; width: auto; font-size: 10pt; background: #fff; }
+.cover table.ident th { width: 45mm; background: #fff; }
+
+h1.sec { font-size: 20pt; color: var(--brand-dark); border-bottom: 0.7mm solid var(--brand); padding-bottom: 2mm; margin: 0 0 5mm; break-after: avoid; }
+h1.sec.newpage, .part { break-before: page; }
+.sec-intro { color: var(--muted); }
+h3.sub { font-size: 12pt; color: var(--brand-dark); margin: 4mm 0 2mm; break-after: avoid; }
+
+/* table of contents */
+.toc { font-size: 9.5pt; }
+.toc .row { display: flex; align-items: baseline; margin: 0; padding: 0.35mm 0; }
+.toc .row .t { flex: 0 1 auto; }
+.toc .row .dots { flex: 1 1 auto; border-bottom: 0.25mm dotted #8a95a5; margin: 0 1.5mm; transform: translateY(-0.8mm); }
+.toc .row .p { flex: 0 0 auto; }
+.toc .row.part { font-weight: 700; margin-top: 2.5mm; color: var(--brand-dark); break-before: auto; }
+.toc .row.ch { padding-left: 5mm; }
+.toc .row.top { font-weight: 700; margin-top: 1.5mm; }
+
+/* part (module group) title */
+.part h1 { font-size: 22pt; color: #fff; background: var(--brand); padding: 5mm 6mm; border-radius: 1.5mm; margin: 0 0 3mm; }
+.part h1 small { display: block; font-size: 10pt; font-weight: 400; opacity: 0.9; margin-bottom: 1mm; letter-spacing: 0.5mm; }
+.part .contents { margin-bottom: 5mm; }
+
+/* task chapter */
+.bab { margin-bottom: 7mm; }
+.bab + .bab { border-top: 0.3mm solid var(--line); padding-top: 5mm; }
+.bab h2 { font-size: 15pt; color: var(--brand-dark); margin-bottom: 3mm; break-after: avoid; }
+.bab h2 .no { display: inline-block; background: var(--brand); color: #fff; padding: 0.4mm 2.5mm; border-radius: 1mm; font-size: 11pt; margin-right: 2mm; vertical-align: 1mm; }
+table.meta th { width: 27mm; background: var(--brand-soft); border-color: #bcd9db; }
+table.meta td { border-color: #bcd9db; }
+table.meta ul { margin: 0; padding-left: 4.5mm; }
+table.meta li { margin: 0; }
+.bab h3 { font-size: 11pt; color: var(--brand-dark); margin: 4mm 0 2mm; break-after: avoid; }
+.step { display: flex; gap: 2.5mm; margin: 0 0 2mm; break-inside: avoid; }
+.step .n { flex: 0 0 5.4mm; height: 5.4mm; border-radius: 50%; background: var(--red); color: #fff; font-weight: 700; font-size: 8.5pt; text-align: center; line-height: 5.4mm; margin-top: 0.3mm; }
+.step .x { flex: 1 1 auto; }
+.callout { border: 0.3mm solid; border-radius: 1.2mm; padding: 2mm 3mm; margin: 2.5mm 0; break-inside: avoid; }
+.callout .lbl { font-weight: 700; display: block; margin-bottom: 0.5mm; }
+.callout.ok { background: var(--ok); border-color: var(--ok-line); }
+.callout.warn { background: var(--warn); border-color: var(--warn-line); }
+table.fail { font-size: 9pt; }
+table.fail th:first-child { width: 42%; }
+table.fail tr { break-inside: avoid; }
+.extra-fig { break-inside: avoid; }
+
+/* access table */
+table.acc { font-size: 8.5pt; }
+table.acc th, table.acc td { padding: 1.1mm 1.4mm; text-align: center; }
+table.acc td:first-child, table.acc th:first-child { text-align: left; }
+.lv-0 { color: #8a95a5; }
+.lv-1 { background: #eef3f8; }
+.lv-2 { background: #e0efe4; }
+.lv-3 { background: #fdf0cf; }
+.lv-4 { background: #fbd9d4; font-weight: 700; }
+
+table.plain { font-size: 9pt; }
+table.plain tr { break-inside: avoid; }
+table.trouble { font-size: 8.5pt; }
+table.trouble tr { break-inside: avoid; }
+table.trouble tr.grp td { background: var(--brand-soft); font-weight: 700; color: var(--brand-dark); }
+table.trouble td:nth-child(3) { width: 15mm; text-align: center; }
+dl.glossary { margin: 0; }
+dl.glossary dt { font-weight: 700; margin-top: 2mm; break-after: avoid; color: var(--brand-dark); }
+dl.glossary dd { margin: 0 0 0 4mm; break-inside: avoid; }
+.faq { margin-bottom: 3mm; break-inside: avoid; }
+.faq .q { font-weight: 700; color: var(--brand-dark); }
+.placeholder { background: #fff7e0; border: 0.2mm dashed #d9b85a; padding: 0 1mm; border-radius: 0.8mm; }
+.bab-head { break-inside: avoid; break-after: avoid; }

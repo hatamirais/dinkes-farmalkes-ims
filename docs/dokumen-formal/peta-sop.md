@@ -6,6 +6,8 @@
 
 Kerangka mengikuti Peraturan Menteri PAN-RB Nomor 35 Tahun 2012 (butir identitas dan tabel prosedur). Setiap SOP memuat 13 butir identitas, bagan peran, tabel kegiatan dengan Mutu baku (Kelengkapan, Waktu, Output), serta Keterkaitan, Peringatan, Kualifikasi Pelaksana, Peralatan, dan Pencatatan dan Pendataan. Sumber isi kegiatan adalah perilaku aplikasi pada kode; proses di luar aplikasi (pemusnahan fisik, berita acara) ditandai `[cek]`.
 
+Kolom **Simbol** (`proses`, `keputusan`, `dokumen`) dan **Alur** (`-`, `opsional`, atau `Pertanyaan?; Ya: N; Tidak: M` dengan M berupa nomor kegiatan atau `selesai`) dipakai generator PDF untuk menggambar bagan alir lajur per pelaksana; keduanya tidak tampil di tabel kegiatan.
+
 | Kode SOP | Judul | Modul inti | Kegiatan | Bab panduan |
 |---|---|---|---|---|
 | SOP-RCV | Penerimaan Barang di Gudang Instalasi Farmasi | receiving | 8 | T-SPJ-01, T-SPJ-02, T-SPJ-03, T-RCV-01, T-RCV-02, T-RCV-03, T-RCV-04, T-RCV-05 |
@@ -49,16 +51,16 @@ Alur status (dari model): Penerimaan reguler langsung berstatus Terverifikasi (D
 
 ### Prosedur
 
-| No | Kegiatan | Pelaksana | Kelengkapan | Waktu (usulan) | Output | Keterangan |
-|---|---|---|---|---|---|---|
-| 1 | Menyusun SPJ / pengadaan: pemasok, sumber dana, barang, jumlah, harga | Petugas Gudang / Admin Umum | Dokumen pengadaan eksternal (bila ada) | 30 menit (usulan) | SPJ Draft | Opsional bila barang datang tanpa SPJ |
-| 2 | Mengajukan SPJ; nomor internal terbit | Petugas Gudang / Admin Umum | SPJ lengkap | 5 menit (usulan) | SPJ Diajukan bernomor | - |
-| 3 | Memeriksa dan menyetujui SPJ | Kepala Instalasi / Plh. | SPJ Diajukan | 1 hari kerja (usulan) | SPJ Disetujui; rencana penerimaan terbentuk | Persetujuan hanya Kepala/Admin/Plh. |
-| 4 | Barang tiba: periksa fisik terhadap dokumen (jumlah, batch/lot, tanggal kedaluwarsa, kondisi) | Petugas Gudang | Surat jalan/faktur, barang | 30 menit per pengiriman (usulan) | Hasil pemeriksaan fisik | Tolak barang yang tidak sesuai di luar aplikasi |
-| 5 | Mencatat penerimaan (Terima Barang dari rencana atau Buat Penerimaan reguler); unggah lampiran | Petugas Gudang / Admin Umum | Hasil pemeriksaan, lokasi simpan, harga satuan | 20 menit (usulan) | Penerimaan Terverifikasi bernomor; stok bertambah; transaksi masuk | Lapisan stok unik per barang-lokasi-batch-sumber dana-nomor sumber |
-| 6 | Menyimpan barang sesuai lokasi yang dicatat | Petugas Gudang | Lokasi gudang | 15 menit (usulan) | Barang di lokasi | FEFO saat pengeluaran |
-| 7 | Menutup sisa rencana (bila sisa tidak akan datang) dengan alasan | Petugas Gudang / Admin Umum | Alasan pembatalan | 10 menit (usulan) | Rencana ditutup | Dokumen SPJ: lewat amandemen |
-| 8 | Mengoreksi atau membatalkan penerimaan salah catat (pembalikan ledger) | Petugas Gudang / Admin / Kepala | Alasan | 15 menit (usulan) | Transaksi pembalik | Tidak mengubah riwayat |
+| No | Kegiatan | Pelaksana | Simbol | Alur | Kelengkapan | Waktu (usulan) | Output | Keterangan |
+|---|---|---|---|---|---|---|---|---|
+| 1 | Menyusun SPJ / pengadaan: pemasok, sumber dana, barang, jumlah, harga | Petugas Gudang / Admin Umum | proses | - | Dokumen pengadaan eksternal (bila ada) | 30 menit (usulan) | SPJ Draft | Opsional bila barang datang tanpa SPJ |
+| 2 | Mengajukan SPJ; nomor internal terbit | Petugas Gudang / Admin Umum | dokumen | - | SPJ lengkap | 5 menit (usulan) | SPJ Diajukan bernomor | - |
+| 3 | Memeriksa dan menyetujui SPJ | Kepala Instalasi / Plh. | proses | - | SPJ Diajukan | 1 hari kerja (usulan) | SPJ Disetujui; rencana penerimaan terbentuk | Persetujuan hanya Kepala/Admin/Plh. |
+| 4 | Barang tiba: periksa fisik terhadap dokumen (jumlah, batch/lot, tanggal kedaluwarsa, kondisi) | Petugas Gudang | proses | - | Surat jalan/faktur, barang | 30 menit per pengiriman (usulan) | Hasil pemeriksaan fisik | Tolak barang yang tidak sesuai di luar aplikasi |
+| 5 | Mencatat penerimaan (Terima Barang dari rencana atau Buat Penerimaan reguler); unggah lampiran | Petugas Gudang / Admin Umum | dokumen | - | Hasil pemeriksaan, lokasi simpan, harga satuan | 20 menit (usulan) | Penerimaan Terverifikasi bernomor; stok bertambah; transaksi masuk | Lapisan stok unik per barang-lokasi-batch-sumber dana-nomor sumber |
+| 6 | Menyimpan barang sesuai lokasi yang dicatat | Petugas Gudang | proses | - | Lokasi gudang | 15 menit (usulan) | Barang di lokasi | FEFO saat pengeluaran |
+| 7 | Menutup sisa rencana (bila sisa tidak akan datang) dengan alasan | Petugas Gudang / Admin Umum | proses | opsional | Alasan pembatalan | 10 menit (usulan) | Rencana ditutup | Dokumen SPJ: lewat amandemen |
+| 8 | Mengoreksi atau membatalkan penerimaan salah catat (pembalikan ledger) | Petugas Gudang / Admin / Kepala | proses | opsional | Alasan | 15 menit (usulan) | Transaksi pembalik | Tidak mengubah riwayat |
 
 Bab panduan terkait: T-SPJ-01, T-SPJ-02, T-SPJ-03, T-RCV-01, T-RCV-02, T-RCV-03, T-RCV-04, T-RCV-05.
 
@@ -92,16 +94,16 @@ Alur status (dari model): Permintaan Puskesmas: DRAFT > SUBMITTED > APPROVED / R
 
 ### Prosedur
 
-| No | Kegiatan | Pelaksana | Kelengkapan | Waktu (usulan) | Output | Keterangan |
-|---|---|---|---|---|---|---|
-| 1 | Membuat dan mengajukan Permintaan Barang | Operator Puskesmas | Kebutuhan barang | 30 menit (usulan) | Permintaan Diajukan | - |
-| 2 | Memeriksa dan menyetujui atau menolak Permintaan | Kepala Instalasi / Plh. | Permintaan Diajukan | 1 hari kerja (usulan) | Distribusi Permintaan Khusus Draft (bila disetujui) | Skop Persetujuan Permintaan Puskesmas |
-| 3 | Menyusun distribusi: fasilitas, petugas, barang, batch | Petugas Gudang / Admin Umum | Stok tersedia | 30 menit (usulan) | Distribusi Draft | Pilih batch sesuai FEFO |
-| 4 | Menyatakan siap lalu mengajukan ke Kepala; nomor terbit | Petugas Gudang (yang ditugaskan) | Dokumen lengkap | 10 menit (usulan) | Distribusi Diajukan bernomor | - |
-| 5 | Menyetujui (verifikasi) dan mencadangkan stok, atau mengembalikan ke petugas | Kepala Instalasi / Plh. | Distribusi Diajukan | 1 hari kerja (usulan) | Terverifikasi dan reserved; atau Ditolak | Dapat lewat ponsel (IMS Mobile) |
-| 6 | Menyiapkan fisik barang, mengemas, dan mendistribusikan; cetak SBBK | Petugas Gudang | Distribusi Terverifikasi | 1 jam (usulan) | Didistribusikan; stok fisik berkurang; SBBK dicetak | Konfirmasi Distribusi tidak dapat dibatalkan |
-| 7 | Menyerahkan barang beserta SBBK ke Puskesmas | Petugas Gudang | SBBK | Sesuai jadwal pengantaran (usulan) | SBBK diterima | - |
-| 8 | Puskesmas mengonfirmasi penerimaan | Operator Puskesmas | Barang dan SBBK | 30 menit (usulan) | Konfirmasi Terkonfirmasi | Lihat SOP-LPL |
+| No | Kegiatan | Pelaksana | Simbol | Alur | Kelengkapan | Waktu (usulan) | Output | Keterangan |
+|---|---|---|---|---|---|---|---|---|
+| 1 | Membuat dan mengajukan Permintaan Barang | Operator Puskesmas | proses | - | Kebutuhan barang | 30 menit (usulan) | Permintaan Diajukan | - |
+| 2 | Memeriksa dan menyetujui atau menolak Permintaan | Kepala Instalasi / Plh. | keputusan | Permintaan disetujui?; Ya: 3; Tidak: selesai | Permintaan Diajukan | 1 hari kerja (usulan) | Distribusi Permintaan Khusus Draft (bila disetujui) | Skop Persetujuan Permintaan Puskesmas |
+| 3 | Menyusun distribusi: fasilitas, petugas, barang, batch | Petugas Gudang / Admin Umum | proses | - | Stok tersedia | 30 menit (usulan) | Distribusi Draft | Pilih batch sesuai FEFO |
+| 4 | Menyatakan siap lalu mengajukan ke Kepala; nomor terbit | Petugas Gudang (yang ditugaskan) | dokumen | - | Dokumen lengkap | 10 menit (usulan) | Distribusi Diajukan bernomor | - |
+| 5 | Menyetujui (verifikasi) dan mencadangkan stok, atau mengembalikan ke petugas | Kepala Instalasi / Plh. | keputusan | Distribusi disetujui?; Ya: 6; Tidak: 3 | Distribusi Diajukan | 1 hari kerja (usulan) | Terverifikasi dan reserved; atau Ditolak | Dapat lewat ponsel (IMS Mobile) |
+| 6 | Menyiapkan fisik barang, mengemas, dan mendistribusikan; cetak SBBK | Petugas Gudang | dokumen | - | Distribusi Terverifikasi | 1 jam (usulan) | Didistribusikan; stok fisik berkurang; SBBK dicetak | Konfirmasi Distribusi tidak dapat dibatalkan |
+| 7 | Menyerahkan barang beserta SBBK ke Puskesmas | Petugas Gudang | proses | - | SBBK | Sesuai jadwal pengantaran (usulan) | SBBK diterima | - |
+| 8 | Puskesmas mengonfirmasi penerimaan | Operator Puskesmas | proses | - | Barang dan SBBK | 30 menit (usulan) | Konfirmasi Terkonfirmasi | Lihat SOP-LPL |
 
 Bab panduan terkait: T-PKM-02, T-PKM-03, T-DST-01, T-DST-02, T-DST-03, T-DST-04, T-DST-05, T-MOB-02.
 
@@ -133,14 +135,14 @@ Alur status (dari model): Alokasi: DRAFT > SUBMITTED > APPROVED > PARTIALLY_FULF
 
 ### Prosedur
 
-| No | Kegiatan | Pelaksana | Kelengkapan | Waktu (usulan) | Output | Keterangan |
-|---|---|---|---|---|---|---|
-| 1 | Menentukan barang dan fasilitas penerima | Petugas Gudang | Rencana alokasi | 1 jam (usulan) | Matriks alokasi | - |
-| 2 | Membuat alokasi lewat wizard 4 langkah dan menyimpan | Petugas Gudang / Admin Umum | Matriks alokasi | 30 menit (usulan) | Alokasi Draft | - |
-| 3 | Mengajukan alokasi; nomor terbit | Petugas Gudang / Admin Umum | Alokasi lengkap | 5 menit (usulan) | Alokasi Diajukan | - |
-| 4 | Menyetujui atau menolak | Kepala Instalasi / Plh. | Alokasi Diajukan | 1 hari kerja (usulan) | Disetujui + distribusi anak bernomor; atau Draft | Nomor anak terbit saat persetujuan |
-| 5 | Menyiapkan tiap distribusi anak | Petugas Gudang | Distribusi anak Terverifikasi | 30 menit per Puskesmas (usulan) | Siap kirim | - |
-| 6 | Mendistribusikan tiap anak; cetak SBBK | Petugas Gudang | Barang disiapkan | Sesuai jadwal (usulan) | Anak Didistribusikan; alokasi Sebagian Terpenuhi/Terpenuhi | - |
+| No | Kegiatan | Pelaksana | Simbol | Alur | Kelengkapan | Waktu (usulan) | Output | Keterangan |
+|---|---|---|---|---|---|---|---|---|
+| 1 | Menentukan barang dan fasilitas penerima | Petugas Gudang | proses | - | Rencana alokasi | 1 jam (usulan) | Matriks alokasi | - |
+| 2 | Membuat alokasi lewat wizard 4 langkah dan menyimpan | Petugas Gudang / Admin Umum | proses | - | Matriks alokasi | 30 menit (usulan) | Alokasi Draft | - |
+| 3 | Mengajukan alokasi; nomor terbit | Petugas Gudang / Admin Umum | proses | - | Alokasi lengkap | 5 menit (usulan) | Alokasi Diajukan | - |
+| 4 | Menyetujui atau menolak | Kepala Instalasi / Plh. | keputusan | Alokasi disetujui?; Ya: 5; Tidak: 2 | Alokasi Diajukan | 1 hari kerja (usulan) | Disetujui + distribusi anak bernomor; atau Draft | Nomor anak terbit saat persetujuan |
+| 5 | Menyiapkan tiap distribusi anak | Petugas Gudang | proses | - | Distribusi anak Terverifikasi | 30 menit per Puskesmas (usulan) | Siap kirim | - |
+| 6 | Mendistribusikan tiap anak; cetak SBBK | Petugas Gudang | dokumen | - | Barang disiapkan | Sesuai jadwal (usulan) | Anak Didistribusikan; alokasi Sebagian Terpenuhi/Terpenuhi | - |
 
 Bab panduan terkait: T-ALK-01, T-ALK-02, T-ALK-03, T-ALK-04.
 
@@ -172,13 +174,13 @@ Alur status (dari model): Recall: DRAFT > SUBMITTED > VERIFIED (stok berkurang) 
 
 ### Prosedur
 
-| No | Kegiatan | Pelaksana | Kelengkapan | Waktu (usulan) | Output | Keterangan |
-|---|---|---|---|---|---|---|
-| 1 | Menerima informasi penarikan (mutu/kebijakan) dan mengidentifikasi stok terdampak | Petugas Gudang | Pemberitahuan penarikan | 30 menit (usulan) | Daftar barang/batch | - |
-| 2 | Membuat dokumen recall dan mengajukan; nomor terbit | Petugas Gudang | Alasan, barang, jumlah | 20 menit (usulan) | Recall Diajukan | - |
-| 3 | Memverifikasi recall (stok berkurang) | Kepala Instalasi (skop Persetujuan Recall) | Recall Diajukan | 1 hari kerja (usulan) | Recall Terverifikasi; transaksi keluar | Tidak ada pengganti Plh. untuk Recall (skop saja) |
-| 4 | Melaksanakan penarikan/pengembalian fisik | Petugas Gudang | Barang fisik | Sesuai kasus (usulan) | Barang keluar gudang | - |
-| 5 | Menandai selesai | Petugas Gudang / Kepala | Bukti penarikan | 10 menit (usulan) | Recall Selesai | - |
+| No | Kegiatan | Pelaksana | Simbol | Alur | Kelengkapan | Waktu (usulan) | Output | Keterangan |
+|---|---|---|---|---|---|---|---|---|
+| 1 | Menerima informasi penarikan (mutu/kebijakan) dan mengidentifikasi stok terdampak | Petugas Gudang | proses | - | Pemberitahuan penarikan | 30 menit (usulan) | Daftar barang/batch | - |
+| 2 | Membuat dokumen recall dan mengajukan; nomor terbit | Petugas Gudang | dokumen | - | Alasan, barang, jumlah | 20 menit (usulan) | Recall Diajukan | - |
+| 3 | Memverifikasi recall (stok berkurang) | Kepala Instalasi (skop Persetujuan Recall) | proses | - | Recall Diajukan | 1 hari kerja (usulan) | Recall Terverifikasi; transaksi keluar | Tidak ada pengganti Plh. untuk Recall (skop saja) |
+| 4 | Melaksanakan penarikan/pengembalian fisik | Petugas Gudang | proses | - | Barang fisik | Sesuai kasus (usulan) | Barang keluar gudang | - |
+| 5 | Menandai selesai | Petugas Gudang / Kepala | dokumen | - | Bukti penarikan | 10 menit (usulan) | Recall Selesai | - |
 
 Bab panduan terkait: T-RCL-01, T-RCL-02.
 
@@ -212,13 +214,13 @@ Alur status (dari model): Dokumen kedaluwarsa: DRAFT > SUBMITTED > VERIFIED (sto
 
 ### Prosedur
 
-| No | Kegiatan | Pelaksana | Kelengkapan | Waktu (usulan) | Output | Keterangan |
-|---|---|---|---|---|---|---|
-| 1 | Memantau barang mendekati/melewati kedaluwarsa (horizon 90 hari) | Petugas Gudang | Pemantauan Kedaluwarsa | Mingguan (usulan) | Daftar batch | - |
-| 2 | Membuat dokumen dari pilihan; lengkapi dan ajukan; nomor terbit | Petugas Gudang | Daftar batch terpilih | 20 menit (usulan) | Dokumen Diajukan | - |
-| 3 | Memverifikasi dokumen (stok berkurang) | Kepala Instalasi / Plh. (juga lewat ponsel) | Dokumen Diajukan | 1 hari kerja (usulan) | Terverifikasi; transaksi keluar | Tidak dapat kembali ke Draft |
-| 4 | Melaksanakan pemusnahan fisik sesuai ketentuan | Petugas Gudang (dengan saksi sesuai ketentuan) | Berita acara fisik di luar aplikasi [cek] | Sesuai jadwal (usulan) | Barang dimusnahkan | - |
-| 5 | Menandai Dimusnahkan; cetak dokumen | Petugas Gudang | Bukti pemusnahan | 10 menit (usulan) | Status Keluar dari Stock | - |
+| No | Kegiatan | Pelaksana | Simbol | Alur | Kelengkapan | Waktu (usulan) | Output | Keterangan |
+|---|---|---|---|---|---|---|---|---|
+| 1 | Memantau barang mendekati/melewati kedaluwarsa (horizon 90 hari) | Petugas Gudang | proses | - | Pemantauan Kedaluwarsa | Mingguan (usulan) | Daftar batch | - |
+| 2 | Membuat dokumen dari pilihan; lengkapi dan ajukan; nomor terbit | Petugas Gudang | dokumen | - | Daftar batch terpilih | 20 menit (usulan) | Dokumen Diajukan | - |
+| 3 | Memverifikasi dokumen (stok berkurang) | Kepala Instalasi / Plh. (juga lewat ponsel) | proses | - | Dokumen Diajukan | 1 hari kerja (usulan) | Terverifikasi; transaksi keluar | Tidak dapat kembali ke Draft |
+| 4 | Melaksanakan pemusnahan fisik sesuai ketentuan | Petugas Gudang (dengan saksi sesuai ketentuan) | proses | - | Berita acara fisik di luar aplikasi [cek] | Sesuai jadwal (usulan) | Barang dimusnahkan | - |
+| 5 | Menandai Dimusnahkan; cetak dokumen | Petugas Gudang | dokumen | - | Bukti pemusnahan | 10 menit (usulan) | Status Keluar dari Stock | - |
 
 Bab panduan terkait: T-EXP-01, T-EXP-02, T-EXP-03, T-EXP-04, T-MOB-02.
 
@@ -252,14 +254,14 @@ Alur status (dari model): Stock Opname IFK: DRAFT > IN_PROGRESS (Sedang Berjalan
 
 ### Prosedur
 
-| No | Kegiatan | Pelaksana | Kelengkapan | Waktu (usulan) | Output | Keterangan |
-|---|---|---|---|---|---|---|
-| 1 | Merencanakan periode dan lokasi hitung | Petugas Gudang | Jadwal | 30 menit (usulan) | Rencana hitung | - |
-| 2 | Membuat opname dan menekan Mulai Opname; nomor terbit dan stok sistem dibekukan sebagai pembanding | Petugas Gudang | Rencana | 10 menit (usulan) | Opname Sedang Berjalan | - |
-| 3 | Menghitung fisik di lokasi | Petugas Gudang (tim) | Lembar hitung | Sesuai volume (usulan) | Angka fisik | - |
-| 4 | Memasukkan Hitung Fisik | Petugas Gudang | Angka fisik | Sesuai volume (usulan) | Selisih tampil | - |
-| 5 | Menyelesaikan opname; bila ada selisih perlu persetujuan Kepala | Petugas Gudang; Kepala Instalasi / Plh. untuk selisih | Hitung lengkap | 1 hari kerja (usulan) | Opname Selesai | Hitung sama: skop operasional cukup |
-| 6 | Mencetak Opname dan Selisih; tindak lanjut selisih | Petugas Gudang / Kepala | Cetak | 15 menit (usulan) | Dokumen cetak | Tindak lanjut di luar aplikasi [cek] |
+| No | Kegiatan | Pelaksana | Simbol | Alur | Kelengkapan | Waktu (usulan) | Output | Keterangan |
+|---|---|---|---|---|---|---|---|---|
+| 1 | Merencanakan periode dan lokasi hitung | Petugas Gudang | proses | - | Jadwal | 30 menit (usulan) | Rencana hitung | - |
+| 2 | Membuat opname dan menekan Mulai Opname; nomor terbit dan stok sistem dibekukan sebagai pembanding | Petugas Gudang | proses | - | Rencana | 10 menit (usulan) | Opname Sedang Berjalan | - |
+| 3 | Menghitung fisik di lokasi | Petugas Gudang (tim) | proses | - | Lembar hitung | Sesuai volume (usulan) | Angka fisik | - |
+| 4 | Memasukkan Hitung Fisik | Petugas Gudang | proses | - | Angka fisik | Sesuai volume (usulan) | Selisih tampil | - |
+| 5 | Menyelesaikan opname; bila ada selisih perlu persetujuan Kepala | Petugas Gudang; Kepala Instalasi / Plh. untuk selisih | proses | - | Hitung lengkap | 1 hari kerja (usulan) | Opname Selesai | Hitung sama: skop operasional cukup |
+| 6 | Mencetak Opname dan Selisih; tindak lanjut selisih | Petugas Gudang / Kepala | dokumen | - | Cetak | 15 menit (usulan) | Dokumen cetak | Tindak lanjut di luar aplikasi [cek] |
 
 Bab panduan terkait: T-OPN-01, T-OPN-02, T-OPN-03.
 
@@ -293,15 +295,15 @@ Alur status (dari model): LPLPO: DRAFT > SUBMITTED (Diajukan) > PIC_VERIFIED (Te
 
 ### Prosedur
 
-| No | Kegiatan | Pelaksana | Kelengkapan | Waktu (usulan) | Output | Keterangan |
-|---|---|---|---|---|---|---|
-| 1 | Memfinalisasi pemakaian rinci bulan berjalan pada hari terakhir bulan | Operator Puskesmas | Catatan pemakaian, saldo awal terverifikasi | Sesuai jumlah barang (usulan) | Pemakaian final | - |
-| 2 | Membuat LPLPO bulan itu dan melengkapinya (dapat lewat XLSX) | Operator Puskesmas | Pemakaian final | 1 jam (usulan) | LPLPO Draft | - |
-| 3 | Mengajukan LPLPO | Operator Puskesmas | LPLPO lengkap | 5 menit (usulan) | LPLPO Diajukan | - |
-| 4 | Memverifikasi awal atau menolak ke Puskesmas (alasan wajib) | Petugas Gudang (PIC) | LPLPO Diajukan | 1 hari kerja (usulan) | Terverifikasi PIC atau Ditolak ke Puskesmas | - |
-| 5 | Meninjau dan mengisi Pemberian; Simpan & Buat Distribusi | Petugas Gudang (PIC) | Stok tersedia | 1 jam (usulan) | LPLPO Siap Distribusi + distribusi draft | Lihat SOP-DST |
-| 6 | Menyelesaikan distribusi (verifikasi Kepala, distribusikan, SBBK) | Kepala Instalasi / Plh.; Petugas Gudang | Distribusi LPLPO | Sesuai SOP-DST (usulan) | LPLPO Ditutup otomatis | - |
-| 7 | Mengonfirmasi penerimaan barang di Puskesmas | Operator Puskesmas | Barang dan SBBK | 30 menit (usulan) | Konfirmasi Terkonfirmasi; masuk penerimaan LPLPO bulan berikut | - |
+| No | Kegiatan | Pelaksana | Simbol | Alur | Kelengkapan | Waktu (usulan) | Output | Keterangan |
+|---|---|---|---|---|---|---|---|---|
+| 1 | Memfinalisasi pemakaian rinci bulan berjalan pada hari terakhir bulan | Operator Puskesmas | proses | - | Catatan pemakaian, saldo awal terverifikasi | Sesuai jumlah barang (usulan) | Pemakaian final | - |
+| 2 | Membuat LPLPO bulan itu dan melengkapinya (dapat lewat XLSX) | Operator Puskesmas | proses | - | Pemakaian final | 1 jam (usulan) | LPLPO Draft | - |
+| 3 | Mengajukan LPLPO | Operator Puskesmas | proses | - | LPLPO lengkap | 5 menit (usulan) | LPLPO Diajukan | - |
+| 4 | Memverifikasi awal atau menolak ke Puskesmas (alasan wajib) | Petugas Gudang (PIC) | keputusan | LPLPO sesuai?; Ya: 5; Tidak: 2 | LPLPO Diajukan | 1 hari kerja (usulan) | Terverifikasi PIC atau Ditolak ke Puskesmas | - |
+| 5 | Meninjau dan mengisi Pemberian; Simpan & Buat Distribusi | Petugas Gudang (PIC) | dokumen | - | Stok tersedia | 1 jam (usulan) | LPLPO Siap Distribusi + distribusi draft | Lihat SOP-DST |
+| 6 | Menyelesaikan distribusi (verifikasi Kepala, distribusikan, SBBK) | Kepala Instalasi / Plh.; Petugas Gudang | proses | - | Distribusi LPLPO | Sesuai SOP-DST (usulan) | LPLPO Ditutup otomatis | - |
+| 7 | Mengonfirmasi penerimaan barang di Puskesmas | Operator Puskesmas | proses | - | Barang dan SBBK | 30 menit (usulan) | Konfirmasi Terkonfirmasi; masuk penerimaan LPLPO bulan berikut | - |
 
 Bab panduan terkait: T-PKM-05, T-LPL-01, T-LPL-02, T-LPL-03, T-LPL-04, T-LPL-05, T-LPL-06, T-DST-02, T-DST-03, T-DST-04, T-PKM-04.
 
@@ -323,7 +325,7 @@ Butir `[cek]`: Rujukan dasar hukum LPLPO dari pemilik.
 | 8. Dasar hukum | [diisi pemilik] |
 | 9. Keterkaitan | SOP LPLPO Puskesmas; SOP Pengelolaan Pengguna dan Delegasi (hak per fasilitas) |
 | 10. Peringatan | Penyusun dan peninjau saldo awal harus berbeda; Fasilitas tanpa saldo awal terverifikasi tidak dihitung sebagai stok nol dalam laporan; Hasil hitung disimpan dengan revisi; perubahan memerlukan pembukaan ulang berwenang |
-| 11. Kualifikasi pelaksana | Peninjau: Petugas Gudang dengan skop LPLPO operasional dan hak OpnameAuthority fasilitas; Operator terlatih |
+| 11. Kualifikasi pelaksana | Peninjau: Petugas Gudang dengan skop LPLPO operasional dan hak peninjau Stock Opname fasilitas; Operator terlatih |
 | 12. Peralatan | Komputer; CSV templat; Printer |
 | 13. Pencatatan dan pendataan | Dokumen saldo awal; Revisi hitungan dan tindakan; Laporan Puskesmas |
 
@@ -335,17 +337,17 @@ Alur status (dari model): Saldo awal: DRAFT (Pratinjau) > SUBMITTED (Menunggu ve
 
 ### Prosedur
 
-| No | Kegiatan | Pelaksana | Kelengkapan | Waktu (usulan) | Output | Keterangan |
-|---|---|---|---|---|---|---|
-| 1 | Penyusun mengunduh templat dan menyiapkan CSV saldo awal Puskesmas | Petugas Gudang (penyusun) | Data stok awal | 1 jam (usulan) | Berkas CSV | - |
-| 2 | Memvalidasi dan pratinjau; ajukan untuk verifikasi (berlaku 24 jam) | Petugas Gudang (penyusun) | CSV | 20 menit (usulan) | Saldo Menunggu verifikasi | - |
-| 3 | Peninjau berbeda memeriksa lalu Verifikasi dan Posting atau Tolak | Petugas Gudang (peninjau) | Pratinjau | 30 menit (usulan) | Saldo Diposting atau Ditolak | Penyusun dan peninjau tidak boleh orang yang sama |
-| 4 | Operator memulai Stock Opname Puskesmas untuk bulan tertentu | Operator Puskesmas | Saldo awal terverifikasi | 10 menit (usulan) | Hitungan Penghitungan | - |
-| 5 | Menghitung dan mencatat hasil hitung per lokasi dengan waktu hitung aktual | Operator Puskesmas | Barang di Puskesmas | Sesuai volume (usulan) | Hasil hitung | - |
-| 6 | Menutup hasil hitung | Operator Puskesmas (tanpa selisih) / peninjau Gudang (dengan selisih) | Perbandingan bersih dari hambatan | 15 menit (usulan) | Ditutup / Ditutup dengan selisih | Peninjau ditugaskan per fasilitas |
-| 7 | Mengajukan tindakan rekonsiliasi atas selisih dan bukti | Operator Puskesmas | Bukti | 20 menit (usulan) | Permintaan tindakan | - |
-| 8 | Meninjau dan memutuskan tindakan | Petugas Gudang peninjau (berbeda dari pengusul) | Permintaan dan bukti | 30 menit (usulan) | Disetujui/ditolak; Direkonsiliasi | - |
-| 9 | Mencetak revisi hitungan | Operator Puskesmas / Gudang | - | 5 menit (usulan) | Cetak revisi | - |
+| No | Kegiatan | Pelaksana | Simbol | Alur | Kelengkapan | Waktu (usulan) | Output | Keterangan |
+|---|---|---|---|---|---|---|---|---|
+| 1 | Penyusun mengunduh templat dan menyiapkan CSV saldo awal Puskesmas | Petugas Gudang (penyusun) | proses | - | Data stok awal | 1 jam (usulan) | Berkas CSV | - |
+| 2 | Memvalidasi dan pratinjau; ajukan untuk verifikasi (berlaku 24 jam) | Petugas Gudang (penyusun) | proses | - | CSV | 20 menit (usulan) | Saldo Menunggu verifikasi | - |
+| 3 | Peninjau berbeda memeriksa lalu Verifikasi dan Posting atau Tolak | Petugas Gudang (peninjau) | keputusan | Saldo awal disetujui?; Ya: 4; Tidak: selesai | Pratinjau | 30 menit (usulan) | Saldo Diposting atau Ditolak | Penyusun dan peninjau tidak boleh orang yang sama |
+| 4 | Operator memulai Stock Opname Puskesmas untuk bulan tertentu | Operator Puskesmas | proses | - | Saldo awal terverifikasi | 10 menit (usulan) | Hitungan Penghitungan | - |
+| 5 | Menghitung dan mencatat hasil hitung per lokasi dengan waktu hitung aktual | Operator Puskesmas | proses | - | Barang di Puskesmas | Sesuai volume (usulan) | Hasil hitung | - |
+| 6 | Menutup hasil hitung | Operator Puskesmas (tanpa selisih) / peninjau Gudang (dengan selisih) | proses | - | Perbandingan bersih dari hambatan | 15 menit (usulan) | Ditutup / Ditutup dengan selisih | Peninjau ditugaskan per fasilitas |
+| 7 | Mengajukan tindakan rekonsiliasi atas selisih dan bukti | Operator Puskesmas | proses | - | Bukti | 20 menit (usulan) | Permintaan tindakan | - |
+| 8 | Meninjau dan memutuskan tindakan | Petugas Gudang peninjau (berbeda dari pengusul) | keputusan | Tindakan disetujui?; Ya: 9; Tidak: 7 | Permintaan dan bukti | 30 menit (usulan) | Disetujui/ditolak; Direkonsiliasi | - |
+| 9 | Mencetak revisi hitungan | Operator Puskesmas / Gudang | dokumen | - | - | 5 menit (usulan) | Cetak revisi | - |
 
 Bab panduan terkait: T-PKM-06, T-PKM-09, T-PKM-10, T-PKM-07, T-PKM-08, T-PKM-11.
 
@@ -369,7 +371,7 @@ Butir `[cek]`: Jalur pembukaan ulang (REOPEN) tidak dibahas.
 | 10. Peringatan | Jabatan Admin hanya dibuat lewat server; Delegasi tidak memberi akses pengaturan atau manajemen pengguna; Operator Puskesmas tidak dapat menjadi Plh. |
 | 11. Kualifikasi pelaksana | Admin terlatih; Kepala memegang wewenang |
 | 12. Peralatan | Komputer; Akun IMS |
-| 13. Pencatatan dan pendataan | Daftar pengguna; Riwayat Delegasi Wewenang; AuthorityExercise bertanda 'Plh. Kepala Instalasi' |
+| 13. Pencatatan dan pendataan | Daftar pengguna; Riwayat Delegasi Wewenang; catatan pelaksanaan wewenang bertanda 'Plh. Kepala Instalasi' |
 
 ### Pelaksana dan status dokumen
 
@@ -379,15 +381,15 @@ Alur status (dari model): Pengguna: aktif/nonaktif; akun aktif tidak dapat dihap
 
 ### Prosedur
 
-| No | Kegiatan | Pelaksana | Kelengkapan | Waktu (usulan) | Output | Keterangan |
-|---|---|---|---|---|---|---|
-| 1 | Menerima permintaan akun (jabatan, fasilitas) | Admin | Surat/permintaan tertulis [cek] | 15 menit (usulan) | Data pengguna | - |
-| 2 | Membuat akun (atau impor CSV, maks 25) | Admin | Data pengguna | 10 menit (usulan) | Akun aktif | - |
-| 3 | Menyerahkan kata sandi awal secara aman | Admin | - | 5 menit (usulan) | Pengguna dapat masuk | Pengguna wajib mengubah kata sandi |
-| 4 | Mengubah akses modul bila perlu | Admin | Persetujuan atasan | 10 menit (usulan) | Akses sesuai | Reset ke Default tersedia |
-| 5 | Menonaktifkan akun yang tidak dipakai; reset sandi bila lupa | Admin | Permintaan | 10 menit (usulan) | Akun nonaktif / sandi baru | Tidak dapat menghapus diri sendiri |
-| 6 | Menugaskan Plh. Kepala Instalasi (modul, durasi, dasar surat tugas) | Kepala Instalasi / Admin | Surat tugas | 15 menit (usulan) | Delegasi terjadwal/aktif | Hanya Admin Umum atau Petugas Gudang aktif |
-| 7 | Mencabut delegasi bila perlu (alasan) | Kepala Instalasi / Admin | Alasan | 5 menit (usulan) | Delegasi dicabut | Plh. kehilangan wewenang seketika |
+| No | Kegiatan | Pelaksana | Simbol | Alur | Kelengkapan | Waktu (usulan) | Output | Keterangan |
+|---|---|---|---|---|---|---|---|---|
+| 1 | Menerima permintaan akun (jabatan, fasilitas) | Admin | proses | - | Surat/permintaan tertulis [cek] | 15 menit (usulan) | Data pengguna | - |
+| 2 | Membuat akun (atau impor CSV, maks 25) | Admin | proses | - | Data pengguna | 10 menit (usulan) | Akun aktif | - |
+| 3 | Menyerahkan kata sandi awal secara aman | Admin | proses | - | - | 5 menit (usulan) | Pengguna dapat masuk | Pengguna wajib mengubah kata sandi |
+| 4 | Mengubah akses modul bila perlu | Admin | proses | opsional | Persetujuan atasan | 10 menit (usulan) | Akses sesuai | Reset ke Default tersedia |
+| 5 | Menonaktifkan akun yang tidak dipakai; reset sandi bila lupa | Admin | proses | opsional | Permintaan | 10 menit (usulan) | Akun nonaktif / sandi baru | Tidak dapat menghapus diri sendiri |
+| 6 | Menugaskan Plh. Kepala Instalasi (modul, durasi, dasar surat tugas) | Kepala Instalasi / Admin | proses | opsional | Surat tugas | 15 menit (usulan) | Delegasi terjadwal/aktif | Hanya Admin Umum atau Petugas Gudang aktif |
+| 7 | Mencabut delegasi bila perlu (alasan) | Kepala Instalasi / Admin | proses | opsional | Alasan | 5 menit (usulan) | Delegasi dicabut | Plh. kehilangan wewenang seketika |
 
 Bab panduan terkait: T-USR-01, T-USR-02, T-USR-03, T-USR-04, T-USR-05.
 
@@ -419,12 +421,12 @@ Alur status (dari model): Mutasi: DRAFT > COMPLETED (Selesai). Nomor terbit saat
 
 ### Prosedur
 
-| No | Kegiatan | Pelaksana | Kelengkapan | Waktu (usulan) | Output | Keterangan |
-|---|---|---|---|---|---|---|
-| 1 | Menentukan barang dan lokasi tujuan | Petugas Gudang | Rencana tata letak | 15 menit (usulan) | Rencana | - |
-| 2 | Membuat mutasi dan menyimpan draft | Petugas Gudang | Stok di lokasi asal | 10 menit (usulan) | Mutasi Draft | - |
-| 3 | Memindahkan fisik barang | Petugas Gudang | Draft mutasi | Sesuai volume (usulan) | Barang di lokasi baru | - |
-| 4 | Selesaikan Mutasi (tidak dapat dibatalkan) | Petugas Gudang | Konfirmasi | 5 menit (usulan) | Mutasi Selesai bernomor; stok berpindah | - |
+| No | Kegiatan | Pelaksana | Simbol | Alur | Kelengkapan | Waktu (usulan) | Output | Keterangan |
+|---|---|---|---|---|---|---|---|---|
+| 1 | Menentukan barang dan lokasi tujuan | Petugas Gudang | proses | - | Rencana tata letak | 15 menit (usulan) | Rencana | - |
+| 2 | Membuat mutasi dan menyimpan draft | Petugas Gudang | dokumen | - | Stok di lokasi asal | 10 menit (usulan) | Mutasi Draft | - |
+| 3 | Memindahkan fisik barang | Petugas Gudang | proses | - | Draft mutasi | Sesuai volume (usulan) | Barang di lokasi baru | - |
+| 4 | Selesaikan Mutasi (tidak dapat dibatalkan) | Petugas Gudang | dokumen | - | Konfirmasi | 5 menit (usulan) | Mutasi Selesai bernomor; stok berpindah | - |
 
 Bab panduan terkait: T-STK-04.
 

@@ -16,10 +16,12 @@ Cakupan: **semua modul** aplikasi versi yang tertulis di `VERSION`. Status semua
 | --- | --- |
 | `../dokumen-formal.profil.json` | Profil organisasi: identitas, pejabat, pola nomor, dasar hukum, pengaturan video. Isian `[...]` menunggu data resmi dari instansi |
 | `peta-bab.md` | Peta bab tugas panduan per modul dan per peran, diturunkan dari kode |
-| `peta-sop.md` | Daftar prosedur SOP per alur kerja nyata, dengan pelaksana dan mutu baku usulan |
+| `peta-sop.md` | Daftar prosedur SOP per alur kerja nyata, dengan pelaksana, simbol dan alur diagram, serta mutu baku usulan |
+| `panduan-umum.md` | Teks bagian umum panduan (cara memakai, sekilas aplikasi, peran, persiapan); sumber tunggal untuk generator PDF |
 | `storyboard-video.md` | Rencana bab, adegan, dan narasi video |
 | `screens.json` | Daftar layar yang ditangkap, beserta peran, data yang dibutuhkan, dan label elemen yang disorot |
 | `screenshots/` | Tangkapan layar dan `manifest.json`, dihasilkan skrip dan tidak diedit tangan |
+| `keluaran/` | PDF draf dan `SHA256SUMS` hasil `tools/dokumen-formal/buat-pdf.sh`; tidak masuk git |
 | `../../tools/dokumen-formal/` | Perangkat: data sintetis, runner lokal, skrip tangkap layar |
 
 ## Tahap produksi
@@ -28,7 +30,7 @@ Cakupan: **semua modul** aplikasi versi yang tertulis di `VERSION`. Status semua
 | --- | --- | --- |
 | 1. Persiapan (PR ini) | Profil draf, peta bab, peta SOP, storyboard, daftar layar, perangkat data sintetis dan tangkap layar | D1 profil valid; uji perintah pengisi data |
 | 2. Tangkap layar | Tangkap semua layar di `screens.json` dari aplikasi lokal berdata sintetis; tinjau setiap gambar; catat bug yang terlihat | D3 tangkapan aman; D10 manifest berlabel |
-| 3. Panduan dan SOP | Generator HTML ke PDF lewat Chrome headless dari satu sumber data; penanda bernomor dari manifest | D4 PDF benar; D5 tanpa sisa; D9 versi aplikasi |
+| 3. Panduan dan SOP (selesai, draf) | Generator HTML ke PDF lewat Chrome headless dari satu sumber data; penanda bernomor dari manifest | D4 PDF benar; D5 tanpa sisa; D9 versi aplikasi |
 | 4. Video | Renderer awvd (templat `panduan-langkah`), narasi TTS lokal sherpa-onnx (Supertonic, bahasa Indonesia), takarir ≤ 14 cps profil lansia, pemutar HTML | `lint-komposisi`, `cek`, `lembar`, `periksa`; D10 |
 | 5. Pengesahan | Pejabat penetap meninjau, menetapkan nomor dan tanggal efektif, menandatangani | D6; tanpa ini dokumen tetap DRAF |
 | 6. Distribusi | PDF dan MP4 berversi dengan checksum SHA-256; MP4 sebagai aset rilis dan disajikan statis | D7, D8, uji `206` untuk MP4 publik |
@@ -55,7 +57,17 @@ Setiap rilis aplikasi yang mengubah layar, menu, alur, hak akses, atau aturan da
 | Dasar hukum bidang kefarmasian dan peraturan pembentukan UPTD | `dasar_hukum[]` |
 | Alamat resmi aplikasi dan atribusi pengembang | `produk.url_produksi`, `pengembang` |
 
+## Membuat PDF draf
+
+```bash
+bash tools/dokumen-formal/buat-pdf.sh
+```
+
+Perintah ini membaca `VERSION`, profil, `peta-bab.md`, `panduan-umum.md`, `peta-sop.md`, dan `screenshots/manifest.json` beserta PNG-nya, lalu menulis ke `docs/dokumen-formal/keluaran/`: `panduan-pengguna-v<versi aplikasi>-draf-<versi dokumen>.pdf`, `sop-v<versi aplikasi>-draf-<versi dokumen>.pdf`, dan `SHA256SUMS`. Butuh Python 3 (pustaka standar), Google Chrome, dan poppler-utils. Penanda merah bernomor pada gambar ditempatkan dari koordinat manifest menurut label; build berhenti dan mencantumkan label yang tersedia bila ada label yang hilang. Bagan alir SOP dibuat dari kolom Simbol dan Alur di `peta-sop.md`. Pemeriksa: `bun <repo standar>/scripts/dokumen-formal-cek.mjs --profil docs/dokumen-formal.profil.json --versi-aplikasi "$(cat VERSION)" --berkas <PDF>`.
+
 ## Status persiapan
+
+- Tahap 3 selesai (draf): panduan A4 tegak dan SOP A4 mendatar dibuat dari satu sumber. Nomor SOP, tanggal efektif, tanda tangan, stempel, logo, dan dasar hukum yang belum diverifikasi tetap tampil sebagai isian kosong atau placeholder. Semua nilai waktu SOP bertanda "usulan".
 
 - Tahap 1 selesai: peta bab 70 bab tugas untuk 15 modul, peta SOP 10 prosedur (65 kegiatan), storyboard 6 bagian per peran (sekitar 50 menit), dan perangkat tangkap.
 - Tahap 2 selesai: 143 layar (138 desktop, 5 seluler) tertangkap dari satu run dengan basis data tangkap baru. Kotak di `screenshots/manifest.json` memakai piksel CSS; kalikan dengan `viewport.scale` untuk piksel gambar (seluler: 2). Semua butir `[cek]` pada bab tugas sudah dicocokkan dengan layar dan kode. Hal yang hanya bisa dijawab instansi ditandai `[pemilik]` di `peta-bab.md` bagian 9.

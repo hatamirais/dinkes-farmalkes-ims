@@ -14,6 +14,8 @@ Perangkat ini menghasilkan tangkapan layar yang dapat diulang untuk panduan peng
 | `gabung-manifest.mjs` | Menggabung `manifest.<kelompok>.json` menjadi `manifest.json`; gagal bila id ganda atau PNG hilang |
 | `akun-contoh.json` | Nama pengguna akun contoh per peran (tanpa kata sandi); diuji agar selalu sama dengan perintah pengisi data |
 | `screens.contoh.json` | Daftar contoh 5 layar (format skrip tangkap), dipakai bila `SCREENS_FILE` diisi tanpa `OUTPUT_GROUP` |
+| `buat-pdf.sh` | Membangun panduan pengguna dan SOP (PDF draf) ke `docs/dokumen-formal/keluaran/` beserta `SHA256SUMS` |
+| `pdf/` | Generator PDF (Python, pustaka standar): `dokumen_lib.py` (profil, pembersih teks, penanda gambar, Chrome), `parse_peta.py` (pengurai ketat peta-bab, peta-sop, panduan-umum), `panduan.py` + `panduan.css`, `sop.py` + `sop.css`, `base.css` |
 | `out/` | Keluaran buatan (tidak masuk git): `screens.<kelompok>.json`, `fixtures/` (CSV unggahan), `capture-report.<kelompok>.json`, `private-media-<akhiran>/` |
 
 Keluaran gambar: `docs/dokumen-formal/screenshots/UI-<NNN>-<slug>.png` (layar seluler diberi akhiran `-mobile`), `manifest.<kelompok>.json` per kelompok, dan `manifest.json` hasil gabungan. Folder itu dihasilkan skrip dan tidak diedit tangan. PNG tidak masuk git (`.gitignore`); manifest boleh dilacak.
@@ -165,3 +167,17 @@ Selain data dasar, pengisi data membuat: penerimaan dengan lampiran contoh dan s
 ## Ketidaksesuaian peran yang diketahui
 
 `build_capture_screens` tidak mengubah peran di `screens.json`. Tahap tangkap perlu memperbaikinya di inventaris bila layar tidak dapat dibuka: pratinjau saldo awal berstatus Draft (UI-116) hanya terlihat oleh penyusunnya (operator Puskesmas, mis. `PUSKESMAS_KENANGA`), Petugas Gudang hanya melihat pengajuan, posting, dan penolakan; membuat saldo awal (UI-115) hanya untuk operator Puskesmas atau Admin; halaman adopsi saldo awal (UI-140) hanya untuk operator Puskesmas atau Admin (dokumen adopsi milik Dahlia, `PUSKESMAS_DAHLIA`).
+
+
+## Membuat PDF panduan dan SOP
+
+```bash
+bash tools/dokumen-formal/buat-pdf.sh
+```
+
+- Mesin: HTML dicetak oleh `google-chrome --headless --print-to-pdf` dari berkas lokal; tidak ada akses jaringan. Prasyarat: Python 3 (pustaka standar saja), Google Chrome, dan `pdftotext`/`pdfinfo` (poppler-utils).
+- Masukan (sumber tunggal): `docs/dokumen-formal.profil.json`, `VERSION`, `docs/dokumen-formal/peta-bab.md`, `peta-sop.md`, `panduan-umum.md`, dan `docs/dokumen-formal/screenshots/manifest.json` beserta PNG-nya (buat dengan `jalankan-lokal.sh`).
+- Pengurai bersifat ketat: bab yang rusak (kolom wajib hilang, langkah tidak berurutan, label kotak tidak ada di manifest) menghentikan build dengan pesan yang jelas. Teks internal (nama rute, id layar, kode izin) disaring; bila masih tersisa, build gagal.
+- Halaman daftar isi memakai dua putaran cetak untuk nomor halaman.
+- Keluaran: `docs/dokumen-formal/keluaran/panduan-pengguna-v<aplikasi>-draf-<dokumen>.pdf`, `sop-v<aplikasi>-draf-<dokumen>.pdf`, dan `SHA256SUMS`. Folder itu tidak masuk git.
+- Bagan alir SOP dibuat dari kolom Simbol (proses, keputusan, dokumen) dan Alur di `peta-sop.md`; lajur diambil dari baris "Pelaksana:".
