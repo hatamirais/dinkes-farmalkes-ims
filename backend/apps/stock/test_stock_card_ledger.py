@@ -16,6 +16,7 @@ from django.db import connection
 from django.utils import timezone
 
 from apps.core.models import SystemSettings
+from apps.core.tests.ledger import unguarded_ledger
 from apps.items.models import Category, FundingSource, Item, Location, Supplier, Unit
 from apps.stock import views as stock_views
 from apps.stock.models import Stock, StockTransfer, Transaction
@@ -831,7 +832,7 @@ class StockCardLedgerFixtureMixin:
             user=cls.user,
             notes=notes,
         )
-        Transaction.objects.filter(pk=tx.pk).update(created_at=when)
+        unguarded_ledger().filter(pk=tx.pk).update(created_at=when)
         return tx
 
     @classmethod
