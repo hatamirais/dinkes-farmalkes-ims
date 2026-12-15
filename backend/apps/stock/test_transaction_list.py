@@ -9,6 +9,7 @@ from django.db import connection
 from django.urls import reverse
 from django.utils import timezone
 
+from apps.core.tests.ledger import unguarded_ledger
 from apps.items.models import Category, Item, Location, Unit
 from apps.stock.models import Transaction
 from apps.users.models import User
@@ -68,7 +69,7 @@ class TransactionListTestBase(TestCase):
             user=self.user,
             notes=notes,
         )
-        Transaction.objects.filter(pk=tx.pk).update(
+        unguarded_ledger().filter(pk=tx.pk).update(
             created_at=timezone.now() - timedelta(minutes=minutes_ago)
         )
         return tx
@@ -160,7 +161,7 @@ class TransactionListEquivalenceTests(TransactionListTestBase):
             for _ in range(30)
         ]
         stamp = tied[0].created_at
-        Transaction.objects.filter(pk__in=[tx.pk for tx in tied]).update(created_at=stamp)
+        unguarded_ledger().filter(pk__in=[tx.pk for tx in tied]).update(created_at=stamp)
         seen = []
         for page in (1, 2):
             seen += self._new_ids_page("TIE", "IN", page)
