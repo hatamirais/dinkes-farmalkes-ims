@@ -23,6 +23,7 @@ from apps.core.stock_csv_import import (
     group_stock_import_rows,
     parse_stock_csv_date,
     parse_stock_csv_decimal,
+    posted_import_group_errors,
 )
 from apps.items.models import FundingSource, Item, Location, Supplier
 from apps.stock.models import Transaction
@@ -133,7 +134,16 @@ class PreparedReceipt:
     lines: list
 
 
-def _prepare_receipts(groups, actor, *, strict):
+def _prepare_receipts(groups, actor, *, application_format):
+    """Validate receipt groups with the same rules for both CSV entry points.
+
+    Both the application import and the legacy Admin import reject inactive
+    master data, future dates, conflicting header values inside a group, and
+    groups that are already posted. ``application_format`` only selects the
+    presentation: Indonesian column labels, the required paper reference and
+    aggregated error reporting (application) versus the legacy column names and
+    fail-on-first-error behavior (Admin).
+    """
     lookups = {}
     for field, model, key in (
         ("item_code", Item, "kode_barang"),
@@ -142,15 +152,18 @@ def _prepare_receipts(groups, actor, *, strict):
         ("supplier_code", Supplier, "code"),
     ):
         codes = {row.get(field) for rows in groups.values() for _, row in rows if row.get(field)}
-        queryset = model.objects.filter(is_active=True) if strict else model.objects.all()
-        lookups[field] = queryset.in_bulk(codes, field_name=key)
+        lookups[field] = model.objects.filter(is_active=True).in_bulk(codes, field_name=key)
 
     prepared, errors = [], []
     for group, rows in groups.items():
         try:
-            prepared.append(_prepare_receipt(group, rows, actor, lookups, strict=strict))
+            prepared.append(
+                _prepare_receipt(
+                    group, rows, actor, lookups, application_format=application_format,
+                )
+            )
         except (ValueError, ValidationError) as exc:
-            if not strict:
+            if not application_format:
                 raise
             errors.extend(exc.messages if isinstance(exc, ValidationError) else [str(exc)])
     if errors:
@@ -158,8 +171,8 @@ def _prepare_receipts(groups, actor, *, strict):
     return prepared
 
 
-def _prepare_receipt(group, rows, actor, lookups, *, strict):
-    column_names = CSV_COLUMN_NAMES if strict else {}
+def _prepare_receipt(group, rows, actor, lookups, *, application_format):
+    column_names = CSV_COLUMN_NAMES if application_format else {}
 
     def lookup(field, code, line):
         label = column_names.get(field, field)
@@ -171,13 +184,19 @@ def _prepare_receipt(group, rows, actor, lookups, *, strict):
         return lookups[field][code]
 
     first_line, first = rows[0]
-    if strict:
-        check_group_fields(rows, ("paper_reference", "receiving_date", "receiving_type", "supplier_code"))
+    check_group_fields(
+        rows,
+        (
+            ("paper_reference",) if application_format else ()
+        ) + ("receiving_date", "receiving_type", "supplier_code"),
+        labels=column_names,
+    )
     receiving_date = parse_stock_csv_date(
         first.get("receiving_date"), first_line, column_names.get("receiving_date", "receiving_date"),
     )
-    if strict and receiving_date > timezone.localdate():
-        raise ValueError(f"Baris {first_line}: tanggal_penerimaan tidak boleh di masa depan.")
+    if receiving_date > timezone.localdate():
+        date_label = column_names.get("receiving_date", "receiving_date")
+        raise ValueError(f"Baris {first_line}: {date_label} tidak boleh di masa depan.")
     receiving_type = first.get("receiving_type") or "GRANT"
     _validate_text_length(
         receiving_type, "receiving_type", first_line, label=column_names.get("receiving_type"),
@@ -188,7 +207,7 @@ def _prepare_receipt(group, rows, actor, lookups, *, strict):
     supplier = lookup("supplier_code", supplier_code, first_line) if supplier_code else None
     document = Receiving(
         import_group=group,
-        paper_reference=first["paper_reference"] if strict else "",
+        paper_reference=first["paper_reference"] if application_format else "",
         receiving_type=receiving_type,
         receiving_date=receiving_date,
         supplier=supplier,
@@ -199,7 +218,7 @@ def _prepare_receipt(group, rows, actor, lookups, *, strict):
     )
     try:
         document.full_clean(
-            validate_unique=not strict,
+            validate_unique=not application_format,
             exclude=["sumber_dana", "supplier", "created_by", "verified_by"],
         )
     except ValidationError as exc:
@@ -242,7 +261,7 @@ def _prepare_receipt(group, rows, actor, lookups, *, strict):
             )
         layer_totals[layer] += quantity
         parse_stock_csv_decimal(
-            str(layer_totals[layer]), line, "total jumlah" if strict else "total quantity",
+            str(layer_totals[layer]), line, "total jumlah" if application_format else "total quantity",
             max_digits=12, decimal_places=2,
         )
         parsed_lines.append(
@@ -257,7 +276,9 @@ def _prepare_receipt(group, rows, actor, lookups, *, strict):
 
 def prepare_receiving_csv(rows, actor):
     # Confirmation runs this validation again before any receipt is posted.
-    return _prepare_receipts(group_stock_import_rows(rows, Receiving), actor, strict=True)
+    return _prepare_receipts(
+        group_stock_import_rows(rows, Receiving), actor, application_format=True,
+    )
 
 
 def post_receiving_csv(receipts, actor, batch=None):
@@ -309,5 +330,9 @@ def post_receiving_csv(receipts, actor, batch=None):
 
 @transaction.atomic
 def post_legacy_receiving_csv(csv_file, actor):
-    receipts = _prepare_receipts(_read_legacy_groups(csv_file), actor, strict=False)
+    groups = _read_legacy_groups(csv_file)
+    posted_errors = posted_import_group_errors(groups, Receiving, label="import_group")
+    if posted_errors:
+        raise ValueError(posted_errors[0])
+    receipts = _prepare_receipts(groups, actor, application_format=False)
     return post_receiving_csv(receipts, actor)

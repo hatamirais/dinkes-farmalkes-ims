@@ -111,14 +111,14 @@
                 <ul class="ims-pagination ims-pagination--compact mb-0">
                     {% if requests.has_previous %}
                     <li class="ims-page-item">
-                        <a class="ims-page-link" href="?page={{ requests.previous_page_number }}&q={{ search }}&status={{ selected_status }}">
+                        <a class="ims-page-link" href="?page={{ requests.previous_page_number }}&q={{ search|urlencode }}&status={{ selected_status|urlencode }}">
                             &laquo;
                         </a>
                     </li>
                     {% endif %}
                     {% if requests.has_next %}
                     <li class="ims-page-item">
-                        <a class="ims-page-link" href="?page={{ requests.next_page_number }}&q={{ search }}&status={{ selected_status }}">
+                        <a class="ims-page-link" href="?page={{ requests.next_page_number }}&q={{ search|urlencode }}&status={{ selected_status|urlencode }}">
                             &raquo;
                         </a>
                     </li>

@@ -21,6 +21,7 @@ from apps.core.date_ranges import (
     local_next_day_start,
     range_exceeds_months,
 )
+from apps.core.tests.ledger import unguarded_ledger
 from apps.expired.models import Expired
 from apps.expired.services import _build_destroy_rows
 from apps.items.models import Category, FundingSource, Item, Location, Supplier, Unit
@@ -71,7 +72,7 @@ class DateRangeHelperTests(TestCase):
                 reference_type=Transaction.ReferenceType.RECEIVING, reference_id=index + 1,
                 user=user,
             )
-            Transaction.objects.filter(pk=created.pk).update(created_at=instant)
+            unguarded_ledger().filter(pk=created.pk).update(created_at=instant)
 
         for start, end in (
             (date(2026, 1, 1), date(2026, 1, 31)),
@@ -136,7 +137,7 @@ class RincianFixtureMixin:
         }
         values.update(overrides)
         created = Transaction.objects.create(**values)
-        Transaction.objects.filter(pk=created.pk).update(created_at=instant)
+        unguarded_ledger().filter(pk=created.pk).update(created_at=instant)
         return created
 
     def rincian(self, start, end, **extra):
@@ -287,6 +288,12 @@ class RincianPaginationQueryTests(RincianFixtureMixin, TestCase):
         page = response.context["page_obj"]
         self.assertEqual((page.number, page.paginator.count, len(page)), (3, 60, 10))
         self.assertEqual(response.context["report_data"][0]["item__nama_barang"], "Barang 50")
+
+    def test_huge_page_number_clamps_to_last_page(self):
+        response, _ = self._group_by_queries({"page_size": 25, "page": "9" * 30})
+
+        page = response.context["page_obj"]
+        self.assertEqual((page.number, page.paginator.count, len(page)), (3, 60, 10))
 
     def test_invalid_page_falls_back_to_first_page(self):
         for bad_page in ("abc", "0", "-3"):

@@ -24,6 +24,10 @@ from .models import (
     get_distribution_item_source_quantity,
 )
 
+# Upper bound of the PositiveIntegerField behind PuskesmasConsumptionEntry.quantity
+# (PostgreSQL integer maximum), so oversized cells fail validation, not the insert.
+MAX_CONSUMPTION_QUANTITY = 2_147_483_647
+
 
 def _normalize_text_value(value, *, field_label, max_length=None):
     if value in (None, ""):
@@ -830,6 +834,7 @@ class PuskesmasConsumptionMatrixForm(forms.ModelForm):
                         attrs={
                             "class": "ims-control form-control-sm text-end",
                             "min": "0",
+                            "max": str(MAX_CONSUMPTION_QUANTITY),
                             "step": "1",
                             "placeholder": "0",
                             "title": (
@@ -891,6 +896,13 @@ class PuskesmasConsumptionMatrixForm(forms.ModelForm):
                 if decimal_value in (None, ""):
                     quantity = 0
                 else:
+                    if decimal_value > MAX_CONSUMPTION_QUANTITY:
+                        self.add_error(
+                            field_name,
+                            "Jumlah pemakaian melebihi batas maksimum "
+                            f"{MAX_CONSUMPTION_QUANTITY}.",
+                        )
+                        continue
                     try:
                         quantity = int(decimal_value)
                     except (TypeError, ValueError):

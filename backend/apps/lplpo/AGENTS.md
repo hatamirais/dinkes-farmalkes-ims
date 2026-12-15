@@ -16,6 +16,7 @@ The create, edit, PIC review, and existing-document XLSX import screens use the 
 - A facility-linked `GUDANG` user with an active LPLPO delegation additionally sees own-facility legacy `REVIEWED` rows in the normal queue. Delegation must never expose another facility's `REVIEWED` rows; expired or revoked delegation removes this addition.
 - `KEPALA` uses cross-facility LPLPO access only for the legacy `REVIEWED/finalize` compatibility path plus read-only historical visibility on `APPROVED` / `CLOSED`.
 - Navbar LPLPO activity counts use `lplpo.access.pending_lplpo_queryset`: intersect normal queue and detail boundaries with verification/review or legacy-finalize authority. Non-super-admin counts require `submitted_at`; Kepala receives only actionable legacy `REVIEWED` notifications, and delegated legacy notifications stay within the actor's facility and current delegation/queue access. Read-only history is not pending work.
+- "Instalasi Farmasi staff" is defined by role plus module scope, not by a facility link: there is no Instalasi Farmasi `Facility` type (`PUSKESMAS`, `RS`, `CLINIC`, `LABORATORIUM` only), and `GUDANG` / `ADMIN_UMUM` users may keep an optional Puskesmas link for delegation. Verification, review, reject and legacy-finalize checkpoints therefore gate on role (`PUSKESMAS` denied), module scope (`OPERATE` for verify/review, `APPROVE` or delegation for legacy finalize) and the stage-gated facility rules above; a facility link alone neither grants nor removes access.
 - Users with role exactly `ADMIN` (not `ADMIN_UMUM`) may reject active no-distribution LPLPO documents back to Puskesmas from later pre-distribution stages such as `PIC_VERIFIED`.
 
 ## Workflow
@@ -29,6 +30,10 @@ The create, edit, PIC review, and existing-document XLSX import screens use the 
 - The legacy `lplpo_finalize` route remains only to finish older `REVIEWED` rows and should not be treated as the primary workflow path.
 - An active LPLPO-specific Acting Kepala delegation applies only to the legacy `REVIEWED` finalize/reject compatibility checkpoint. It does not create a new approval stage, bypass facility/stage visibility, or alter the normal PIC-driven path; same-facility access is rechecked between the locked actor and locked LPLPO before mutation, and delegated use must be recorded atomically in `AuthorityExercise`.
 - Legacy reject and finalize transactions acquire locks in one order: the applicable delegation first, then the LPLPO row.
+
+## Document Numbers
+
+- `LPLPO-YYYYMM-NNNNN` numbers are allocated per period across all facilities in `LPLPO.save()`. A collision on `document_number` is retried (bounded by `DOCUMENT_NUMBER_MAX_ATTEMPTS`) inside a savepoint with a freshly generated number; any other `IntegrityError`, such as the facility/period constraint, is re-raised unchanged. Explicit numbers are never regenerated.
 
 ## Creation And Carry-Forward
 

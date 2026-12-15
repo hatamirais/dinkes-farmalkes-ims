@@ -124,12 +124,19 @@ class _PrefetchedRincianPage:
         return list(self._queryset[key])
 
 
+# PostgreSQL OFFSET is a bigint; larger values raise "bigint out of range".
+_MAX_SQL_OFFSET = 2**63 - 1
+
+
 def rincian_page_source(rows, page_size, page_param):
     """Return a ``Paginator`` object list that evaluates the aggregate once per page view."""
     try:
         number = max(int(page_param), 1)
     except (TypeError, ValueError):
         number = 1
+    # Huge page numbers would overflow OFFSET. Any page past the end takes the
+    # count fallback below and Paginator.get_page clamps it to the last page.
+    number = min(number, _MAX_SQL_OFFSET // page_size)
     offset = (number - 1) * page_size
     page_rows = list(
         rows.annotate(page_total=Window(Count("*")))[offset:offset + page_size]

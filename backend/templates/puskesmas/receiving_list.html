@@ -116,10 +116,10 @@
                 <nav>
                     <ul class="ims-pagination ims-pagination--compact mb-0">
                         {% if receivings.has_previous %}
-                        <li class="ims-page-item"><a class="ims-page-link" href="?page={{ receivings.previous_page_number }}{% if search %}&q={{ search }}{% endif %}">&laquo;</a></li>
+                        <li class="ims-page-item"><a class="ims-page-link" href="?page={{ receivings.previous_page_number }}{% if search %}&q={{ search|urlencode }}{% endif %}">&laquo;</a></li>
                         {% endif %}
                         {% if receivings.has_next %}
-                        <li class="ims-page-item"><a class="ims-page-link" href="?page={{ receivings.next_page_number }}{% if search %}&q={{ search }}{% endif %}">&raquo;</a></li>
+                        <li class="ims-page-item"><a class="ims-page-link" href="?page={{ receivings.next_page_number }}{% if search %}&q={{ search|urlencode }}{% endif %}">&raquo;</a></li>
                         {% endif %}
                     </ul>
                 </nav>
