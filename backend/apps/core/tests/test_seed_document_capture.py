@@ -181,6 +181,33 @@ class SeedCommandSmokeTests(TestCase):
         self.assertEqual(lookup.missing_states(used - set(lookup.FIXTURE_FILE_STATES)), [])
 
 
+    def test_locks_only_the_synthetic_username_from_a_documentation_address(self):
+        from axes.models import AccessAttempt
+        from django.conf import settings
+        from django.test import Client
+        from django.urls import reverse
+
+        with tempfile.TemporaryDirectory() as media_root:
+            seed_without_guards(self, media_root)
+
+        attempt = AccessAttempt.objects.get(username=seeder.LOCKOUT_USERNAME)
+        self.assertGreaterEqual(attempt.failures_since_start, settings.AXES_FAILURE_LIMIT)
+        self.assertEqual(attempt.ip_address, seeder.LOCKOUT_SOURCE_ADDRESS)
+        self.assertTrue(seeder.LOCKOUT_SOURCE_ADDRESS.startswith("203.0.113."))
+        self.assertFalse(User.objects.filter(username=seeder.LOCKOUT_USERNAME).exists())
+
+        # A capture account signing in from another address is not affected by the lock.
+        response = Client(SERVER_NAME="localhost", REMOTE_ADDR="127.0.0.1").post(
+            reverse("login"),
+            {
+                "username": seeder.ACCOUNT_USERNAMES["GUDANG"],
+                "password": GOOD_ENVIRON["DOCUMENT_CAPTURE_PASSWORD"],
+            },
+            secure=True,
+        )
+        self.assertEqual(response.status_code, 302)
+
+
 class InventoryConsistencyTests(SimpleTestCase):
     """screens.json must only use tokens and data states that the lookup module knows."""
 

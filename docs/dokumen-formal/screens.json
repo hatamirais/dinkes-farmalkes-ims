@@ -19,7 +19,7 @@
         "scale": 2
       }
     },
-    "screen_count": 141
+    "screen_count": 143
   },
   "roles": {
     "ANON": "Tanpa login",
@@ -28,7 +28,9 @@
     "ADMIN_UMUM": "adminumum.contoh (Admin Umum)",
     "GUDANG": "gudang.contoh (Petugas Gudang)",
     "AUDITOR": "auditor.contoh (Auditor)",
-    "PUSKESMAS": "puskesmas.a.contoh (Operator Puskesmas)"
+    "PUSKESMAS": "pkm-anggrek.contoh (Operator Puskesmas Anggrek)",
+    "PUSKESMAS_KENANGA": "pkm-kenanga.contoh (Operator Puskesmas Kenanga)",
+    "PUSKESMAS_DAHLIA": "pkm-dahlia.contoh (Operator Puskesmas Dahlia)"
   },
   "data_states": {
     "alokasi_diajukan": "Alokasi Diajukan bernomor.",
@@ -45,7 +47,7 @@
     "dist_verified": "Distribusi Terverifikasi, stok tercadangkan.",
     "distribusi_selesai": "Distribusi ke Puskesmas A Didistribusikan dan belum dikonfirmasi.",
     "expired_diajukan": "Dokumen kedaluwarsa Diajukan.",
-    "expired_draft": "Dokumen kedaluwarsa Draft untuk 2 batch kedaluwarsa contoh.",
+    "expired_draft": "Dokumen kedaluwarsa Draft untuk 1 batch kedaluwarsa contoh.",
     "expired_verified": "Dokumen kedaluwarsa Terverifikasi.",
     "items_stok": "Stok pada 2 lokasi, sebagian mendekati kedaluwarsa (90 hari), 1 barang di bawah minimum, transaksi penerimaan sintetis.",
     "kdl_ada": "Satu dokumen penarikan kedaluwarsa Puskesmas tersimpan.",
@@ -137,7 +139,7 @@
         },
         {
           "label": "Tombol Masuk",
-          "selector": "role=button[name=\"Masuk\"]"
+          "selector": "button.auth-submit-btn"
         }
       ],
       "chapters": [
@@ -171,11 +173,31 @@
         },
         {
           "label": "Tombol Masuk",
-          "selector": "role=button[name=\"Masuk\"]"
+          "selector": "button.auth-submit-btn"
         }
       ],
       "chapters": [
         "T-GEN-01"
+      ],
+      "actions": [
+        {
+          "type": "fill",
+          "selector": "#id_username",
+          "value": "pengguna.salah"
+        },
+        {
+          "type": "fill",
+          "selector": "#id_password",
+          "value": "KataSandiSalah-Contoh1"
+        },
+        {
+          "type": "click",
+          "selector": "button.auth-submit-btn"
+        },
+        {
+          "type": "wait",
+          "value": 600
+        }
       ]
     },
     {
@@ -201,15 +223,35 @@
       "labels": [
         {
           "label": "Keterangan status terkunci",
-          "selector": ".auth-card-lockout"
+          "selector": ".auth-alert-lockout"
         },
         {
           "label": "Keterangan durasi",
-          "selector": ".auth-card-lockout"
+          "selector": ".auth-info-card:has(.auth-info-label:text-is(\"Durasi\"))"
         }
       ],
       "chapters": [
         "T-GEN-01"
+      ],
+      "actions": [
+        {
+          "type": "fill",
+          "selector": "#id_username",
+          "value": "akun.terkunci.contoh"
+        },
+        {
+          "type": "fill",
+          "selector": "#id_password",
+          "value": "KataSandiSalah-Contoh1"
+        },
+        {
+          "type": "click",
+          "selector": "button.auth-submit-btn"
+        },
+        {
+          "type": "wait",
+          "value": 600
+        }
       ]
     },
     {
@@ -240,11 +282,11 @@
         },
         {
           "label": "Tabel Transaksi Terakhir",
-          "selector": "text=Transaksi Terakhir"
+          "selector": ".ims-dashboard-card:has(.ims-dashboard-card-header:has-text(\"Transaksi Terakhir\"))"
         },
         {
           "label": "Kartu Aksi Cepat",
-          "selector": "text=Aksi Cepat"
+          "selector": ".ims-dashboard-card:has(.ims-dashboard-card-header:has-text(\"Aksi Cepat\"))"
         },
         {
           "label": "Lonceng notifikasi",
@@ -252,7 +294,7 @@
         },
         {
           "label": "Menu pengguna",
-          "selector": ".user-dropdown"
+          "selector": "button.user-dropdown"
         }
       ],
       "chapters": [
@@ -284,19 +326,19 @@
       "labels": [
         {
           "label": "Tombol Buat LPLPO",
-          "selector": "role=link[name=\"Buat LPLPO\"]"
+          "selector": "role=link[name=/Buat LPLPO/]"
         },
         {
           "label": "Tombol Buat Permintaan",
-          "selector": "role=link[name=\"Buat Permintaan\"]"
+          "selector": "role=link[name=/Buat Permintaan/]"
         },
         {
           "label": "Ringkasan LPLPO Puskesmas",
-          "selector": "text=LPLPO Puskesmas"
+          "selector": ".ims-dashboard-card:has(.ims-dashboard-card-header:has-text(\"LPLPO Puskesmas\"))"
         },
         {
           "label": "Ringkasan Permintaan Barang",
-          "selector": "text=Permintaan Barang"
+          "selector": ".ims-dashboard-card:has(.ims-dashboard-card-header:has-text(\"Permintaan Barang\"))"
         }
       ],
       "chapters": [
@@ -330,16 +372,22 @@
         },
         {
           "label": "Menu Ubah Kata Sandi",
-          "selector": "role=link[name=\"Ubah Kata Sandi\"]"
+          "selector": "role=link[name=/Ubah Kata Sandi/]"
         },
         {
           "label": "Menu Keluar",
-          "selector": "role=button[name=\"Keluar\"]"
+          "selector": "role=button[name=/Keluar/]"
         }
       ],
       "chapters": [
         "T-GEN-01",
         "T-GEN-02"
+      ],
+      "actions": [
+        {
+          "type": "click",
+          "selector": "button.user-dropdown"
+        }
       ]
     },
     {
@@ -487,7 +535,7 @@
       "labels": [
         {
           "label": "Baris aturan Penerimaan",
-          "selector": "tr:has-text(\"Penerimaan\")"
+          "selector": ".ims-settings-rule:has(.ims-settings-rule-title:text-is(\"Penerimaan\"))"
         },
         {
           "label": "Kolom Template",
@@ -503,12 +551,13 @@
         },
         {
           "label": "Tombol Simpan Pengaturan Penomoran",
-          "selector": "role=button[name=\"Simpan Pengaturan Penomoran\"]"
+          "selector": "role=button[name=/Simpan Pengaturan Penomoran/]"
         }
       ],
       "chapters": [
         "T-SET-02"
-      ]
+      ],
+      "full_page": true
     },
     {
       "id": "UI-011-pengguna-daftar",
@@ -533,19 +582,19 @@
       "labels": [
         {
           "label": "Tombol Tambah Pengguna",
-          "selector": "role=link[name=\"Tambah Pengguna\"]"
+          "selector": "#createUserBtn"
         },
         {
           "label": "Tombol Import CSV",
-          "selector": "role=link[name=\"Import CSV\"]"
+          "selector": "role=link[name=/Import CSV/]"
         },
         {
           "label": "Tombol Export",
-          "selector": "role=link[name=\"Export\"]"
+          "selector": "role=link[name=/Export/]"
         },
         {
           "label": "Tabel pengguna",
-          "selector": "table"
+          "selector": "table.ims-user-table"
         }
       ],
       "chapters": [
@@ -592,8 +641,8 @@
           "selector": "#id_password1"
         },
         {
-          "label": "Bagian Akses Modul",
-          "selector": "text=Akses Modul"
+          "label": "Tab Akses Modul",
+          "selector": "#akses-tab"
         },
         {
           "label": "Tombol Simpan",
@@ -629,7 +678,7 @@
       "labels": [
         {
           "label": "Tombol Edit",
-          "selector": "role=link[name=\"Edit\"]"
+          "selector": "role=link[name=/Edit/]"
         },
         {
           "label": "Bagian Akses Modul",
@@ -669,24 +718,31 @@
       "labels": [
         {
           "label": "Tombol Reset Password",
-          "selector": "role=button[name=\"Reset Password\"]"
+          "selector": "button[data-bs-target=\"#passwordResetModal\"]"
         },
         {
           "label": "Bagian Akses Modul",
-          "selector": "text=Akses Modul"
+          "selector": "#aksesPane"
         },
         {
           "label": "Tombol Reset ke Default",
-          "selector": "role=button[name=\"Reset ke Default\"]"
+          "selector": "#resetScopeBtn"
         },
         {
           "label": "Tombol Simpan",
-          "selector": "role=button[name=\"Simpan\"]"
+          "selector": "button[type=submit].ims-btn--primary"
         }
       ],
       "chapters": [
         "T-USR-02"
-      ]
+      ],
+      "actions": [
+        {
+          "type": "click",
+          "selector": "#akses-tab"
+        }
+      ],
+      "full_page": true
     },
     {
       "id": "UI-015-pengguna-reset-sandi",
@@ -713,19 +769,29 @@
       "labels": [
         {
           "label": "Kolom Password Baru",
-          "selector": "#id_new_password"
+          "selector": "#resetPassword1"
         },
         {
           "label": "Kolom Konfirmasi Password",
-          "selector": "#id_confirm_password"
+          "selector": "#resetPassword2"
         },
         {
           "label": "Tombol Reset Password",
-          "selector": "role=button[name=\"Reset Password\"]"
+          "selector": "#passwordResetModal button[type=submit]"
         }
       ],
       "chapters": [
         "T-USR-02"
+      ],
+      "actions": [
+        {
+          "type": "click",
+          "selector": "button[data-bs-target=\"#passwordResetModal\"]"
+        },
+        {
+          "type": "wait",
+          "value": 400
+        }
       ]
     },
     {
@@ -751,19 +817,29 @@
       "labels": [
         {
           "label": "Tombol Aktifkan",
-          "selector": "role=button[name=\"Aktifkan\"]"
+          "selector": "#bulkActionBar [data-action=\"activate\"]"
         },
         {
           "label": "Tombol Nonaktifkan",
-          "selector": "role=button[name=\"Nonaktifkan\"]"
+          "selector": "#bulkActionBar [data-action=\"deactivate\"]"
         },
         {
           "label": "Tombol Hapus",
-          "selector": "role=button[name=\"Hapus\"]"
+          "selector": "#bulkActionBar [data-action=\"delete\"]"
         }
       ],
       "chapters": [
         "T-USR-02"
+      ],
+      "actions": [
+        {
+          "type": "click",
+          "selector": ".user-checkbox >> nth=3"
+        },
+        {
+          "type": "click",
+          "selector": ".user-checkbox >> nth=4"
+        }
       ]
     },
     {
@@ -789,7 +865,7 @@
       "labels": [
         {
           "label": "Tautan unduh template",
-          "selector": "role=link[name=/template/i]"
+          "selector": "role=link[name=/Unduh Template CSV/]"
         },
         {
           "label": "Kolom unggah file CSV",
@@ -797,7 +873,7 @@
         },
         {
           "label": "Tombol Validasi dan Pratinjau",
-          "selector": "role=button[name=\"Validasi dan Pratinjau\"]"
+          "selector": "button[value=\"preview\"]"
         }
       ],
       "chapters": [
@@ -832,15 +908,30 @@
         },
         {
           "label": "Tombol Konfirmasi Import",
-          "selector": "role=button[name=\"Konfirmasi Import\"]"
+          "selector": "button[value=\"confirm\"]"
         },
         {
           "label": "Tombol Batalkan Import",
-          "selector": "role=button[name=\"Batalkan Import\"]"
+          "selector": "button[value=\"cancel\"]"
         }
       ],
       "chapters": [
         "T-USR-03"
+      ],
+      "actions": [
+        {
+          "type": "upload",
+          "selector": "input[type=file]",
+          "value": "users-import.csv"
+        },
+        {
+          "type": "click",
+          "selector": "button[value=\"preview\"]"
+        },
+        {
+          "type": "wait",
+          "value": 800
+        }
       ]
     },
     {
@@ -867,11 +958,11 @@
       "labels": [
         {
           "label": "Tombol Buat Delegasi",
-          "selector": "role=link[name=\"Buat Delegasi\"]"
+          "selector": "role=link[name=/Buat Delegasi/]"
         },
         {
           "label": "Tombol Cabut",
-          "selector": "role=link[name=\"Cabut\"]"
+          "selector": "role=link[name=/Cabut/]"
         },
         {
           "label": "Tabel delegasi",
@@ -910,15 +1001,15 @@
         },
         {
           "label": "Pilihan Modul yang Didelegasikan",
-          "selector": "[name=\"modules\"]"
+          "selector": "fieldset:has(#id_modules_0)"
         },
         {
           "label": "Pilihan Durasi",
-          "selector": "[name=\"duration_mode\"]"
+          "selector": "fieldset:has(#id_duration_mode_0)"
         },
         {
           "label": "Kolom Mulai Berlaku",
-          "selector": "#id_starts_at"
+          "selector": ".delegation-datetime-display >> nth=0"
         },
         {
           "label": "Kolom Alasan",
@@ -926,12 +1017,13 @@
         },
         {
           "label": "Tombol Simpan Delegasi",
-          "selector": "role=button[name=\"Simpan Delegasi\"]"
+          "selector": "role=button[name=/Simpan Delegasi/]"
         }
       ],
       "chapters": [
         "T-USR-04"
-      ]
+      ],
+      "full_page": true
     },
     {
       "id": "UI-021-delegasi-cabut",
@@ -963,7 +1055,7 @@
         },
         {
           "label": "Tombol Cabut Delegasi",
-          "selector": "role=button[name=\"Cabut Delegasi\"]"
+          "selector": "role=button[name=/Cabut Delegasi/]"
         }
       ],
       "chapters": [
@@ -993,11 +1085,11 @@
       "labels": [
         {
           "label": "Tombol Tambah Barang",
-          "selector": "role=link[name=\"Tambah Barang\"]"
+          "selector": "role=link[name=/Tambah Barang/]"
         },
         {
-          "label": "Tombol Export",
-          "selector": "role=button[name=\"Export\"]"
+          "label": "Tombol Export XLSX",
+          "selector": "role=link[name=/Export XLSX/]"
         },
         {
           "label": "Kolom pencarian",
@@ -1005,14 +1097,15 @@
         },
         {
           "label": "Tabel barang",
-          "selector": "table"
+          "selector": ".ims-item-table-scroll"
         }
       ],
       "chapters": [
         "T-ITM-01",
         "T-ITM-02",
         "T-ITM-03"
-      ]
+      ],
+      "full_page": true
     },
     {
       "id": "UI-023-barang-tambah",
@@ -1041,11 +1134,11 @@
         },
         {
           "label": "Pilihan Satuan",
-          "selector": "#id_satuan"
+          "selector": "#id_satuan + .ts-wrapper"
         },
         {
           "label": "Pilihan Kategori",
-          "selector": "#id_kategori"
+          "selector": "#id_kategori + .ts-wrapper"
         },
         {
           "label": "Kolom Minimum stock",
@@ -1053,12 +1146,13 @@
         },
         {
           "label": "Tombol Simpan",
-          "selector": "role=button[name=\"Simpan\"]"
+          "selector": "role=button[name=/Simpan/]"
         }
       ],
       "chapters": [
         "T-ITM-02"
-      ]
+      ],
+      "full_page": true
     },
     {
       "id": "UI-024-barang-edit",
@@ -1094,7 +1188,8 @@
       ],
       "chapters": [
         "T-ITM-03"
-      ]
+      ],
+      "full_page": true
     },
     {
       "id": "UI-025-barang-hapus",
@@ -1121,11 +1216,11 @@
       "labels": [
         {
           "label": "Pertanyaan konfirmasi",
-          "selector": "text=Hapus"
+          "selector": "text=Apakah Anda yakin ingin menghapus barang berikut?"
         },
         {
           "label": "Tombol Hapus",
-          "selector": "role=button[name=\"Hapus\"]"
+          "selector": "role=button[name=/Hapus/]"
         }
       ],
       "chapters": [
@@ -1155,7 +1250,7 @@
       "labels": [
         {
           "label": "Tabel barang",
-          "selector": "table"
+          "selector": ".ims-item-table-scroll"
         },
         {
           "label": "Kolom pencarian",
@@ -1164,7 +1259,8 @@
       ],
       "chapters": [
         "T-ITM-01"
-      ]
+      ],
+      "full_page": true
     },
     {
       "id": "UI-027-stok-daftar",
@@ -1197,16 +1293,17 @@
         },
         {
           "label": "Tabel stok",
-          "selector": "table"
+          "selector": ".ims-stock-table-scroll"
         },
         {
-          "label": "Tombol Export CSV",
-          "selector": "role=button[name=\"Export CSV\"]"
+          "label": "Tombol Unduh CSV",
+          "selector": "role=link[name=/Unduh CSV/]"
         }
       ],
       "chapters": [
         "T-STK-01"
-      ]
+      ],
+      "full_page": true
     },
     {
       "id": "UI-028-kartu-stok-pilih",
@@ -1231,15 +1328,26 @@
       "labels": [
         {
           "label": "Kolom cari barang",
-          "selector": "input[type=search]"
+          "selector": "#itemSearch"
         },
         {
           "label": "Daftar barang",
-          "selector": "table"
+          "selector": "#searchResults"
         }
       ],
       "chapters": [
         "T-STK-02"
+      ],
+      "actions": [
+        {
+          "type": "fill",
+          "selector": "#itemSearch",
+          "value": "Parasetamol"
+        },
+        {
+          "type": "wait",
+          "value": 900
+        }
       ]
     },
     {
@@ -1266,16 +1374,16 @@
       ],
       "labels": [
         {
-          "label": "Judul barang",
-          "selector": "h1"
+          "label": "Judul Kartu Stok",
+          "selector": "h5:text-is('KARTU STOK')"
         },
         {
           "label": "Tabel mutasi",
-          "selector": "table"
+          "selector": "table.ims-stock-card-ruled"
         },
         {
           "label": "Tombol Cetak",
-          "selector": "role=link[name=\"Cetak\"]"
+          "selector": "role=link[name=/Cetak/]"
         }
       ],
       "chapters": [
@@ -1304,21 +1412,22 @@
       ],
       "labels": [
         {
-          "label": "Filter jenis transaksi",
-          "selector": "select[name=transaction_type]"
+          "label": "Kolom pencarian",
+          "selector": "input[name=q]"
         },
         {
-          "label": "Filter tanggal",
-          "selector": "input[name=date_from]"
+          "label": "Filter jenis transaksi",
+          "selector": "select[name=type]"
         },
         {
           "label": "Tabel transaksi",
-          "selector": "table"
+          "selector": "table.ims-transaction-table"
         }
       ],
       "chapters": [
         "T-STK-03"
-      ]
+      ],
+      "full_page": true
     },
     {
       "id": "UI-031-mutasi-daftar",
@@ -1343,7 +1452,7 @@
       "labels": [
         {
           "label": "Tombol Buat Mutasi",
-          "selector": "role=link[name=\"Buat Mutasi\"]"
+          "selector": "role=link[name=/Buat Mutasi/]"
         },
         {
           "label": "Tabel mutasi",
@@ -1384,17 +1493,48 @@
           "selector": "#id_destination_location"
         },
         {
-          "label": "Baris barang",
-          "selector": "#transfer-items"
+          "label": "Daftar stok lokasi asal",
+          "selector": "#locationStockTable"
+        },
+        {
+          "label": "Kolom Kuantitas Mutasi",
+          "selector": "#locationStockTable tbody tr:first-child input[name=quantity]"
         },
         {
           "label": "Tombol Simpan Draft",
-          "selector": "role=button[name=\"Simpan Draft\"]"
+          "selector": "role=button[name=/Simpan Draft/]"
         }
       ],
       "chapters": [
         "T-STK-04"
-      ]
+      ],
+      "actions": [
+        {
+          "type": "fill",
+          "selector": "#id_transfer_date",
+          "value": "2026-12-15"
+        },
+        {
+          "type": "select",
+          "selector": "#id_source_location",
+          "value": "GUD-OBAT - Gudang Obat"
+        },
+        {
+          "type": "select",
+          "selector": "#id_destination_location",
+          "value": "GUD-DINGIN - Lemari Pendingin"
+        },
+        {
+          "type": "wait",
+          "value": 900
+        },
+        {
+          "type": "fill",
+          "selector": "#locationStockTable tbody tr:first-child input[name=quantity]",
+          "value": "50"
+        }
+      ],
+      "full_page": true
     },
     {
       "id": "UI-033-mutasi-detail",
@@ -1422,7 +1562,7 @@
       "labels": [
         {
           "label": "Tombol Selesaikan Mutasi",
-          "selector": "role=button[name=\"Selesaikan Mutasi\"]"
+          "selector": "role=button[name=/Selesaikan Mutasi/]"
         },
         {
           "label": "Tabel barang mutasi",
@@ -1460,12 +1600,13 @@
         },
         {
           "label": "Tabel stok",
-          "selector": "table"
+          "selector": ".ims-pkm-table-scroll"
         }
       ],
       "chapters": [
         "T-STK-05"
-      ]
+      ],
+      "full_page": true
     },
     {
       "id": "UI-035-admin-saldo-awal",
@@ -1489,8 +1630,8 @@
       ],
       "labels": [
         {
-          "label": "Format CSV",
-          "selector": "text=Format CSV"
+          "label": "Panduan format CSV",
+          "selector": ".opening-balance-guide"
         },
         {
           "label": "Kolom unggah",
@@ -1517,27 +1658,26 @@
       },
       "module": "receiving",
       "title": "Penerimaan Barang",
-      "description": "Daftar penerimaan dengan tombol Buat Penerimaan dan Import Penerimaan (bila berhak).",
+      "description": "Daftar penerimaan dengan tombol Buat Penerimaan (Import Penerimaan hanya tampil bagi Kepala atau superuser).",
       "data_state": [
         "base"
       ],
       "labels": [
         {
           "label": "Tombol Buat Penerimaan",
-          "selector": "role=link[name=\"Buat Penerimaan\"]"
+          "selector": "main.main-content a[href=\"/receiving/create/\"]"
         },
         {
           "label": "Filter tipe",
-          "selector": "select[name=type]"
+          "selector": "main.main-content select[name=type]"
         },
         {
           "label": "Tabel penerimaan",
-          "selector": "table"
+          "selector": "main.main-content table"
         }
       ],
       "chapters": [
-        "T-RCV-01",
-        "T-RCV-03"
+        "T-RCV-01"
       ]
     },
     {
@@ -1575,16 +1715,17 @@
         },
         {
           "label": "Tabel baris barang",
-          "selector": "#items-table"
+          "selector": "main.main-content table"
         },
         {
           "label": "Tombol Simpan",
-          "selector": "role=button[name=\"Simpan\"]"
+          "selector": "main.main-content form button[type=submit].ims-btn--primary"
         }
       ],
       "chapters": [
         "T-RCV-01"
-      ]
+      ],
+      "wait_for": "#id_receiving_date"
     },
     {
       "id": "UI-038-terima-detail",
@@ -1612,15 +1753,19 @@
       "labels": [
         {
           "label": "Nomor dokumen",
-          "selector": "h1"
+          "selector": "main.main-content .ims-receiving-meta dd.font-semibold"
         },
         {
           "label": "Tabel barang",
-          "selector": "table"
+          "selector": "main.main-content table.ims-receiving-detail-table"
         },
         {
           "label": "Tombol Edit",
-          "selector": "role=link[name=\"Edit\"]"
+          "selector": "main.main-content a[href$=\"/edit/\"]"
+        },
+        {
+          "label": "Tombol Batalkan",
+          "selector": "main.main-content a[href$=\"/delete/\"]"
         }
       ],
       "chapters": [
@@ -1650,8 +1795,8 @@
       ],
       "labels": [
         {
-          "label": "Tautan template CSV",
-          "selector": "role=link[name=\"Unduh template CSV\"]"
+          "label": "Bagian Unduh Template dan Panduan CSV",
+          "selector": "main.main-content summary:has-text(\"1. Unduh Template\")"
         },
         {
           "label": "Kolom unggah",
@@ -1659,11 +1804,11 @@
         },
         {
           "label": "Kolom Alasan",
-          "selector": "textarea"
+          "selector": "#id_reason"
         },
         {
           "label": "Tombol Validasi dan Pratinjau",
-          "selector": "role=button[name=\"Validasi dan Pratinjau\"]"
+          "selector": "main.main-content form button[type=submit].ims-btn--primary"
         }
       ],
       "chapters": [
@@ -1693,16 +1838,36 @@
       ],
       "labels": [
         {
-          "label": "Tombol Konfirmasi dan Posting Stok",
-          "selector": "role=button[name=\"Konfirmasi dan Posting Stok\"]"
+          "label": "Tabel pratinjau",
+          "selector": "main.main-content table:has(th:text-is(\"Grup\"))"
         },
         {
-          "label": "Tabel pratinjau",
-          "selector": "table"
+          "label": "Tombol Konfirmasi dan Posting Stok",
+          "selector": "main.main-content form button[type=submit]:has-text(\"Konfirmasi\")"
         }
       ],
       "chapters": [
         "T-RCV-03"
+      ],
+      "actions": [
+        {
+          "type": "upload",
+          "selector": "input[type=file]",
+          "value": "receiving-import.csv"
+        },
+        {
+          "type": "fill",
+          "selector": "#id_reason",
+          "value": "Contoh impor penerimaan dari berita acara (data contoh)"
+        },
+        {
+          "type": "click",
+          "selector": "main.main-content form button[type=submit].ims-btn--primary"
+        },
+        {
+          "type": "wait",
+          "value": "800"
+        }
       ]
     },
     {
@@ -1729,11 +1894,11 @@
       "labels": [
         {
           "label": "Tabel rencana",
-          "selector": "table"
+          "selector": "main.main-content table"
         },
         {
           "label": "Kolom Status",
-          "selector": "th:has-text(\"Status\")"
+          "selector": "main.main-content table th:has-text(\"Status\")"
         }
       ],
       "chapters": [
@@ -1758,7 +1923,7 @@
       },
       "module": "receiving",
       "title": "Detail Rencana Penerimaan",
-      "description": "Detail rencana dengan tombol Terima Barang dan Tutup Sisa.",
+      "description": "Detail rencana dari SPJ dengan tombol Terima Barang dan Buat Amandemen (Tutup Sisa hanya untuk rencana lama tanpa SPJ).",
       "data_state": [
         "items_stok",
         "spj_disetujui"
@@ -1766,15 +1931,15 @@
       "labels": [
         {
           "label": "Tombol Terima Barang",
-          "selector": "role=button[name=\"Terima Barang\"]"
+          "selector": "main.main-content a[href$=\"/receive/\"]"
         },
         {
-          "label": "Tombol Tutup Sisa",
-          "selector": "role=link[name=\"Tutup Sisa\"]"
+          "label": "Tombol Buat Amandemen",
+          "selector": "main.main-content a[href$=\"/amend/\"]"
         },
         {
           "label": "Tabel item pesanan",
-          "selector": "table"
+          "selector": "main.main-content table"
         }
       ],
       "chapters": [
@@ -1808,28 +1973,29 @@
       "labels": [
         {
           "label": "Kolom Sisa Rencana",
-          "selector": "[name$=planned_quantity]"
+          "selector": "#id_items-0-planned_quantity"
         },
         {
           "label": "Kolom Kuantitas Diterima",
-          "selector": "[name$=-quantity]"
+          "selector": "#id_items-0-quantity"
         },
         {
           "label": "Kolom Batch/Lot",
-          "selector": "[name$=batch_lot]"
+          "selector": "#id_items-0-batch_lot"
         },
         {
           "label": "Kolom Tanggal Kedaluwarsa",
-          "selector": "[name$=expiry_date]"
+          "selector": "#id_items-0-expiry_date"
         },
         {
           "label": "Tombol Simpan Penerimaan",
-          "selector": "role=button[name=\"Simpan Penerimaan\"]"
+          "selector": "main.main-content form button[type=submit].ims-btn--primary"
         }
       ],
       "chapters": [
         "T-RCV-04"
-      ]
+      ],
+      "wait_for": "#id_items-0-quantity"
     },
     {
       "id": "UI-044-rencana-tutup-sisa",
@@ -1848,29 +2014,34 @@
         "scale": 1
       },
       "module": "receiving",
-      "title": "Tutup Sisa Rencana",
-      "description": "Formulir tutup sisa per baris dengan Alasan Pembatalan.",
+      "title": "Tutup Sisa Rencana dari SPJ (dialihkan ke Amandemen)",
+      "description": "Rencana penerimaan dari SPJ yang diterima sebagian tidak memiliki Tutup Sisa sendiri: halaman ini dialihkan ke formulir Buat Amandemen SPJ dengan pesan penjelasan.",
       "data_state": [
         "items_stok",
         "spj_sebagian"
       ],
       "labels": [
         {
-          "label": "Kolom Sisa",
-          "selector": "table"
+          "label": "Pesan penutupan lewat amandemen",
+          "selector": "text=harus ditutup melalui amandemen pengadaan"
         },
         {
-          "label": "Kolom Alasan Pembatalan",
-          "selector": "[name$=cancel_reason]"
+          "label": "Ringkasan kontrak acuan",
+          "selector": "main.main-content .ims-alert--muted"
+        },
+        {
+          "label": "Kolom Notes",
+          "selector": "#id_notes"
         },
         {
           "label": "Tombol Simpan",
-          "selector": "role=button[name=\"Simpan\"]"
+          "selector": "main.main-content form button[type=submit].ims-btn--primary"
         }
       ],
       "chapters": [
         "T-RCV-05"
-      ]
+      ],
+      "wait_for": "#id_notes"
     },
     {
       "id": "UI-045-spj-daftar",
@@ -1895,11 +2066,11 @@
       "labels": [
         {
           "label": "Tombol Buat SPJ",
-          "selector": "role=link[name=\"Buat SPJ\"]"
+          "selector": "main.main-content a[href=\"/procurement/create/\"]"
         },
         {
           "label": "Tabel SPJ",
-          "selector": "table"
+          "selector": "main.main-content table"
         }
       ],
       "chapters": [
@@ -1941,16 +2112,17 @@
         },
         {
           "label": "Baris barang",
-          "selector": "table"
+          "selector": "main.main-content table"
         },
         {
           "label": "Tombol Simpan",
-          "selector": "role=button[name=\"Simpan\"]"
+          "selector": "main.main-content form button[type=submit].ims-btn--primary"
         }
       ],
       "chapters": [
         "T-SPJ-01"
-      ]
+      ],
+      "wait_for": "#id_supplier"
     },
     {
       "id": "UI-047-spj-detail",
@@ -1978,15 +2150,17 @@
       "labels": [
         {
           "label": "Tombol Setujui",
-          "selector": "role=button[name=\"Setujui\"]"
+          "selector": "main.main-content form[action$=\"/approve/\"] button[type=submit]"
         },
         {
           "label": "Tabel barang",
-          "selector": "table"
+          "selector": "main.main-content table"
         }
       ],
       "chapters": [
-        "T-SPJ-02"
+        "T-SPJ-01",
+        "T-SPJ-02",
+        "T-SPJ-03"
       ]
     },
     {
@@ -2014,21 +2188,22 @@
       ],
       "labels": [
         {
-          "label": "Alasan amandemen",
-          "selector": "textarea"
+          "label": "Kolom Notes",
+          "selector": "#id_notes"
         },
         {
-          "label": "Baris barang",
-          "selector": "table"
+          "label": "Baris amandemen",
+          "selector": "main.main-content table >> nth=1"
         },
         {
           "label": "Tombol Simpan",
-          "selector": "role=button[name=\"Simpan\"]"
+          "selector": "main.main-content form button[type=submit].ims-btn--primary"
         }
       ],
       "chapters": [
         "T-SPJ-03"
-      ]
+      ],
+      "wait_for": "#id_notes"
     },
     {
       "id": "UI-049-dist-daftar",
@@ -2036,8 +2211,8 @@
       "url_name": "distribution:distribution_list",
       "args": {},
       "query": {},
-      "role": "GUDANG",
-      "role_user": "gudang.contoh (Petugas Gudang)",
+      "role": "GUDANG2",
+      "role_user": "gudang2.contoh (Petugas Gudang Kedua)",
       "viewport": {
         "name": "desktop",
         "width": 1920,
@@ -2052,20 +2227,21 @@
       ],
       "labels": [
         {
-          "label": "Tombol Buat Distribusi",
-          "selector": "role=link[name=\"Buat Distribusi\"]"
+          "label": "Tombol Laporan Pengeluaran",
+          "selector": "main.main-content a[href=\"/distribution/report/\"]"
         },
         {
           "label": "Filter Distribusi dari",
-          "selector": "[name=date_from]"
+          "selector": "#id_delivered_from"
         },
         {
           "label": "Tabel distribusi",
-          "selector": "table"
+          "selector": "main.main-content table"
         }
       ],
       "chapters": [
-        "T-DST-02"
+        "T-DST-02",
+        "T-DST-08"
       ]
     },
     {
@@ -2074,8 +2250,8 @@
       "url_name": "distribution:special_request_list",
       "args": {},
       "query": {},
-      "role": "GUDANG",
-      "role_user": "gudang.contoh (Petugas Gudang)",
+      "role": "GUDANG2",
+      "role_user": "gudang2.contoh (Petugas Gudang Kedua)",
       "viewport": {
         "name": "desktop",
         "width": 1920,
@@ -2091,11 +2267,11 @@
       "labels": [
         {
           "label": "Tombol Buat Permintaan Khusus",
-          "selector": "role=link[name=\"Buat Permintaan Khusus\"]"
+          "selector": "main.main-content a[href=\"/distribution/special-requests/create/\"]"
         },
         {
           "label": "Tabel permintaan khusus",
-          "selector": "table"
+          "selector": "main.main-content table"
         }
       ],
       "chapters": [
@@ -2129,20 +2305,21 @@
         },
         {
           "label": "Pilihan Petugas",
-          "selector": "[name=staff]"
+          "selector": "main.main-content .staff-picker"
         },
         {
           "label": "Tabel baris barang",
-          "selector": "table"
+          "selector": "main.main-content table"
         },
         {
           "label": "Tombol Simpan",
-          "selector": "role=button[name=\"Simpan\"]"
+          "selector": "main.main-content form button[type=submit].ims-btn--primary"
         }
       ],
       "chapters": [
         "T-DST-01"
-      ]
+      ],
+      "wait_for": "#id_facility"
     },
     {
       "id": "UI-052-dist-detail-draft",
@@ -2170,19 +2347,20 @@
       "labels": [
         {
           "label": "Tombol Siap untuk Diajukan",
-          "selector": "role=button[name=\"Siap untuk Diajukan\"]"
+          "selector": "main.main-content form[action$=\"/prepare/\"] button[type=submit]"
         },
         {
-          "label": "Tombol Edit",
-          "selector": "role=link[name=\"Edit\"]"
+          "label": "Tombol Ubah",
+          "selector": "main.main-content a[href$=\"/edit/\"]"
         },
         {
           "label": "Tabel barang",
-          "selector": "table"
+          "selector": "main.main-content table"
         }
       ],
       "chapters": [
-        "T-DST-02"
+        "T-DST-02",
+        "T-DST-05"
       ]
     },
     {
@@ -2211,11 +2389,11 @@
       "labels": [
         {
           "label": "Tombol Ajukan ke Kepala",
-          "selector": "role=button[name=\"Ajukan ke Kepala\"]"
+          "selector": "main.main-content form[action$=\"/submit/\"] button[type=submit]"
         },
         {
           "label": "Kolom status",
-          "selector": "text=Status"
+          "selector": "main.main-content >> text=Status"
         }
       ],
       "chapters": [
@@ -2249,15 +2427,15 @@
       "labels": [
         {
           "label": "Tombol Setujui",
-          "selector": "role=button[name=\"Setujui\"]"
+          "selector": "main.main-content form[action$=\"/verify/\"] button[type=submit]"
         },
         {
           "label": "Tombol Kembalikan ke Petugas",
-          "selector": "role=button[name=\"Kembalikan ke Petugas\"]"
+          "selector": "main.main-content form[action$=\"/reject/\"] button[type=submit]"
         },
         {
           "label": "Tabel barang",
-          "selector": "table"
+          "selector": "main.main-content table"
         }
       ],
       "chapters": [
@@ -2290,11 +2468,11 @@
       "labels": [
         {
           "label": "Tombol Distribusikan",
-          "selector": "role=button[name=\"Distribusikan\"]"
+          "selector": "main.main-content button[data-bs-target=\"#distributeModal\"]"
         },
         {
           "label": "Tombol Cetak SBBK",
-          "selector": "role=link[name=\"Cetak SBBK\"]"
+          "selector": "main.main-content button[data-action=\"print\"]"
         }
       ],
       "chapters": [
@@ -2327,15 +2505,25 @@
       "labels": [
         {
           "label": "Judul dialog",
-          "selector": "text=Konfirmasi Distribusi"
+          "selector": "#distributeModalLabel"
         },
         {
           "label": "Tombol Ya, Distribusikan",
-          "selector": "role=button[name=\"Ya, Distribusikan\"]"
+          "selector": "#distributeModal button[type=submit]"
         }
       ],
       "chapters": [
         "T-DST-04"
+      ],
+      "actions": [
+        {
+          "type": "click",
+          "selector": "main.main-content button[data-bs-target=\"#distributeModal\"]"
+        },
+        {
+          "type": "wait",
+          "value": "600"
+        }
       ]
     },
     {
@@ -2364,11 +2552,11 @@
       "labels": [
         {
           "label": "Tombol Cetak SBBK",
-          "selector": "role=link[name=\"Cetak SBBK\"]"
+          "selector": "main.main-content button[data-action=\"print\"]"
         },
         {
           "label": "Kolom status",
-          "selector": "text=Status"
+          "selector": "main.main-content >> text=Status"
         }
       ],
       "chapters": [
@@ -2397,16 +2585,20 @@
       ],
       "labels": [
         {
-          "label": "Tautan template CSV",
-          "selector": "role=link[name=\"Unduh template CSV\"]"
+          "label": "Bagian Unduh Template dan Panduan CSV",
+          "selector": "main.main-content summary:has-text(\"1. Unduh Template\")"
         },
         {
           "label": "Kolom unggah",
           "selector": "input[type=file]"
         },
         {
+          "label": "Kolom Alasan",
+          "selector": "#id_reason"
+        },
+        {
           "label": "Tombol Validasi dan Pratinjau",
-          "selector": "role=button[name=\"Validasi dan Pratinjau\"]"
+          "selector": "main.main-content form button[type=submit].ims-btn--primary"
         }
       ],
       "chapters": [
@@ -2436,11 +2628,15 @@
       "labels": [
         {
           "label": "Filter periode",
-          "selector": "form"
+          "selector": "#id_start_date"
+        },
+        {
+          "label": "Tombol Terapkan Filter",
+          "selector": "main.main-content button:has-text(\"Terapkan Filter\")"
         },
         {
           "label": "Tabel laporan",
-          "selector": "table"
+          "selector": "main.main-content table"
         }
       ],
       "chapters": [
@@ -2474,16 +2670,17 @@
         },
         {
           "label": "Tabel baris barang",
-          "selector": "table"
+          "selector": "main.main-content table"
         },
         {
           "label": "Tombol Simpan",
-          "selector": "role=button[name=\"Simpan\"]"
+          "selector": "main.main-content form button[type=submit].ims-btn--primary"
         }
       ],
       "chapters": [
         "T-DST-07"
-      ]
+      ],
+      "wait_for": "#id_facility"
     },
     {
       "id": "UI-061-alokasi-daftar",
@@ -2508,11 +2705,11 @@
       "labels": [
         {
           "label": "Tombol Buat Alokasi",
-          "selector": "role=link[name=\"Buat Alokasi\"]"
+          "selector": "main.main-content a[href=\"/allocation/create/\"]"
         },
         {
           "label": "Tabel alokasi",
-          "selector": "table"
+          "selector": "main.main-content table"
         }
       ],
       "chapters": [
@@ -2542,19 +2739,51 @@
       "labels": [
         {
           "label": "Penunjuk langkah",
-          "selector": "text=Info Umum"
+          "selector": "main.main-content button.wizard-step-btn.active"
+        },
+        {
+          "label": "Kolom judul alokasi",
+          "selector": "#id_title"
         },
         {
           "label": "Kolom tanggal",
           "selector": "#id_allocation_date"
         },
         {
-          "label": "Pilihan sumber dana",
-          "selector": "#id_sumber_dana"
+          "label": "Pilihan fasilitas tujuan",
+          "selector": "#allocation-facility-picker-body"
         }
       ],
       "chapters": [
         "T-ALK-01"
+      ],
+      "actions": [
+        {
+          "type": "fill",
+          "selector": "#id_title",
+          "value": "Alokasi Parasetamol Triwulan I (contoh)"
+        },
+        {
+          "type": "click",
+          "selector": "main.main-content button[data-bs-target=\"#allocation-facility-picker-body\"]"
+        },
+        {
+          "type": "wait",
+          "selector": null,
+          "value": "400"
+        },
+        {
+          "type": "click",
+          "selector": "main.main-content label.selection-picker-item:has-text(\"Puskesmas Anggrek\")"
+        },
+        {
+          "type": "click",
+          "selector": "main.main-content label.selection-picker-item:has-text(\"Puskesmas Kenanga\")"
+        },
+        {
+          "type": "click",
+          "selector": "main.main-content label.selection-picker-item:has-text(\"Puskesmas Melati\")"
+        }
       ]
     },
     {
@@ -2580,15 +2809,100 @@
       "labels": [
         {
           "label": "Penunjuk langkah",
-          "selector": "text=Pilih Item"
+          "selector": "main.main-content button.wizard-step-btn.active"
         },
         {
-          "label": "Daftar pilihan barang",
-          "selector": "table"
+          "label": "Pilihan barang",
+          "selector": "#step-2 input.typeahead-input"
+        },
+        {
+          "label": "Pilihan batch stok",
+          "selector": "#step-2 .js-batch-picker-toggle"
+        },
+        {
+          "label": "Tombol Selanjutnya",
+          "selector": "#step-2 .js-wizard-next"
         }
       ],
       "chapters": [
         "T-ALK-01"
+      ],
+      "actions": [
+        {
+          "type": "fill",
+          "selector": "#id_title",
+          "value": "Alokasi Parasetamol Triwulan I (contoh)"
+        },
+        {
+          "type": "click",
+          "selector": "main.main-content button[data-bs-target=\"#allocation-facility-picker-body\"]"
+        },
+        {
+          "type": "wait",
+          "selector": null,
+          "value": "400"
+        },
+        {
+          "type": "click",
+          "selector": "main.main-content label.selection-picker-item:has-text(\"Puskesmas Anggrek\")"
+        },
+        {
+          "type": "click",
+          "selector": "main.main-content label.selection-picker-item:has-text(\"Puskesmas Kenanga\")"
+        },
+        {
+          "type": "click",
+          "selector": "main.main-content label.selection-picker-item:has-text(\"Puskesmas Melati\")"
+        },
+        {
+          "type": "click",
+          "selector": "main.main-content .js-wizard-next[data-next-step='2']"
+        },
+        {
+          "type": "click",
+          "selector": "#step-2 input.typeahead-input"
+        },
+        {
+          "type": "fill",
+          "selector": "#step-2 input.typeahead-input",
+          "value": "Parasetamol 500"
+        },
+        {
+          "type": "wait",
+          "selector": null,
+          "value": "500"
+        },
+        {
+          "type": "click",
+          "selector": "text=\"Parasetamol 500 mg Tablet\" >> visible=true"
+        },
+        {
+          "type": "wait",
+          "selector": null,
+          "value": "400"
+        },
+        {
+          "type": "click",
+          "selector": "#step-2 .js-batch-picker-toggle"
+        },
+        {
+          "type": "wait",
+          "selector": null,
+          "value": "400"
+        },
+        {
+          "type": "click",
+          "selector": "#step-2 .js-batch-checkbox[value=\"1\"]"
+        },
+        {
+          "type": "click",
+          "selector": "#step-2 .js-batch-picker-toggle"
+        },
+        {
+          "type": "wait",
+          "selector": null,
+          "value": "300"
+        }
       ]
     },
     {
@@ -2614,15 +2928,124 @@
       "labels": [
         {
           "label": "Penunjuk langkah",
-          "selector": "text=Alokasi per Fasilitas"
+          "selector": "main.main-content button.wizard-step-btn.active"
         },
         {
           "label": "Matriks alokasi",
-          "selector": "table"
+          "selector": "#alloc-matrix-table"
+        },
+        {
+          "label": "Kolom jumlah per fasilitas",
+          "selector": "input[name=alloc_0_1]"
+        },
+        {
+          "label": "Kolom Total",
+          "selector": "#matrix-body .js-row-total"
         }
       ],
       "chapters": [
         "T-ALK-01"
+      ],
+      "actions": [
+        {
+          "type": "fill",
+          "selector": "#id_title",
+          "value": "Alokasi Parasetamol Triwulan I (contoh)"
+        },
+        {
+          "type": "click",
+          "selector": "main.main-content button[data-bs-target=\"#allocation-facility-picker-body\"]"
+        },
+        {
+          "type": "wait",
+          "selector": null,
+          "value": "400"
+        },
+        {
+          "type": "click",
+          "selector": "main.main-content label.selection-picker-item:has-text(\"Puskesmas Anggrek\")"
+        },
+        {
+          "type": "click",
+          "selector": "main.main-content label.selection-picker-item:has-text(\"Puskesmas Kenanga\")"
+        },
+        {
+          "type": "click",
+          "selector": "main.main-content label.selection-picker-item:has-text(\"Puskesmas Melati\")"
+        },
+        {
+          "type": "click",
+          "selector": "main.main-content .js-wizard-next[data-next-step='2']"
+        },
+        {
+          "type": "click",
+          "selector": "#step-2 input.typeahead-input"
+        },
+        {
+          "type": "fill",
+          "selector": "#step-2 input.typeahead-input",
+          "value": "Parasetamol 500"
+        },
+        {
+          "type": "wait",
+          "selector": null,
+          "value": "500"
+        },
+        {
+          "type": "click",
+          "selector": "text=\"Parasetamol 500 mg Tablet\" >> visible=true"
+        },
+        {
+          "type": "wait",
+          "selector": null,
+          "value": "400"
+        },
+        {
+          "type": "click",
+          "selector": "#step-2 .js-batch-picker-toggle"
+        },
+        {
+          "type": "wait",
+          "selector": null,
+          "value": "400"
+        },
+        {
+          "type": "click",
+          "selector": "#step-2 .js-batch-checkbox[value=\"1\"]"
+        },
+        {
+          "type": "click",
+          "selector": "#step-2 .js-batch-picker-toggle"
+        },
+        {
+          "type": "wait",
+          "selector": null,
+          "value": "300"
+        },
+        {
+          "type": "click",
+          "selector": "main.main-content .js-wizard-next[data-next-step='3']"
+        },
+        {
+          "type": "wait",
+          "selector": null,
+          "value": "500"
+        },
+        {
+          "type": "fill",
+          "selector": "input[name=alloc_0_1]",
+          "value": "1000"
+        },
+        {
+          "type": "fill",
+          "selector": "input[name=alloc_0_2]",
+          "value": "800"
+        },
+        {
+          "type": "fill",
+          "selector": "input[name=alloc_0_3]",
+          "value": "600"
+        }
       ]
     },
     {
@@ -2648,15 +3071,129 @@
       "labels": [
         {
           "label": "Penunjuk langkah",
-          "selector": "text=Review & Simpan"
+          "selector": "main.main-content button.wizard-step-btn.active"
+        },
+        {
+          "label": "Ringkasan review",
+          "selector": "#step-4"
         },
         {
           "label": "Tombol Simpan",
-          "selector": "role=button[name=\"Simpan\"]"
+          "selector": "#step-4 button[type=submit]"
         }
       ],
       "chapters": [
         "T-ALK-01"
+      ],
+      "actions": [
+        {
+          "type": "fill",
+          "selector": "#id_title",
+          "value": "Alokasi Parasetamol Triwulan I (contoh)"
+        },
+        {
+          "type": "click",
+          "selector": "main.main-content button[data-bs-target=\"#allocation-facility-picker-body\"]"
+        },
+        {
+          "type": "wait",
+          "selector": null,
+          "value": "400"
+        },
+        {
+          "type": "click",
+          "selector": "main.main-content label.selection-picker-item:has-text(\"Puskesmas Anggrek\")"
+        },
+        {
+          "type": "click",
+          "selector": "main.main-content label.selection-picker-item:has-text(\"Puskesmas Kenanga\")"
+        },
+        {
+          "type": "click",
+          "selector": "main.main-content label.selection-picker-item:has-text(\"Puskesmas Melati\")"
+        },
+        {
+          "type": "click",
+          "selector": "main.main-content .js-wizard-next[data-next-step='2']"
+        },
+        {
+          "type": "click",
+          "selector": "#step-2 input.typeahead-input"
+        },
+        {
+          "type": "fill",
+          "selector": "#step-2 input.typeahead-input",
+          "value": "Parasetamol 500"
+        },
+        {
+          "type": "wait",
+          "selector": null,
+          "value": "500"
+        },
+        {
+          "type": "click",
+          "selector": "text=\"Parasetamol 500 mg Tablet\" >> visible=true"
+        },
+        {
+          "type": "wait",
+          "selector": null,
+          "value": "400"
+        },
+        {
+          "type": "click",
+          "selector": "#step-2 .js-batch-picker-toggle"
+        },
+        {
+          "type": "wait",
+          "selector": null,
+          "value": "400"
+        },
+        {
+          "type": "click",
+          "selector": "#step-2 .js-batch-checkbox[value=\"1\"]"
+        },
+        {
+          "type": "click",
+          "selector": "#step-2 .js-batch-picker-toggle"
+        },
+        {
+          "type": "wait",
+          "selector": null,
+          "value": "300"
+        },
+        {
+          "type": "click",
+          "selector": "main.main-content .js-wizard-next[data-next-step='3']"
+        },
+        {
+          "type": "wait",
+          "selector": null,
+          "value": "500"
+        },
+        {
+          "type": "fill",
+          "selector": "input[name=alloc_0_1]",
+          "value": "1000"
+        },
+        {
+          "type": "fill",
+          "selector": "input[name=alloc_0_2]",
+          "value": "800"
+        },
+        {
+          "type": "fill",
+          "selector": "input[name=alloc_0_3]",
+          "value": "600"
+        },
+        {
+          "type": "click",
+          "selector": "main.main-content .js-wizard-next[data-next-step='4']"
+        },
+        {
+          "type": "wait",
+          "selector": null,
+          "value": "500"
+        }
       ]
     },
     {
@@ -2685,15 +3222,15 @@
       "labels": [
         {
           "label": "Tombol Ajukan",
-          "selector": "role=button[name=\"Ajukan\"]"
+          "selector": "main.main-content form[action$=\"/submit/\"] button[type=submit]"
         },
         {
           "label": "Tombol Edit",
-          "selector": "role=link[name=\"Edit\"]"
+          "selector": "main.main-content a[href$=\"/edit/\"]"
         },
         {
           "label": "Matriks alokasi",
-          "selector": "table"
+          "selector": "main.main-content table"
         }
       ],
       "chapters": [
@@ -2727,15 +3264,15 @@
       "labels": [
         {
           "label": "Tombol Setujui",
-          "selector": "role=button[name=\"Setujui\"]"
+          "selector": "main.main-content form[action$=\"/approve/\"] button[type=submit]"
         },
         {
           "label": "Tombol Tolak",
-          "selector": "role=button[name=\"Tolak\"]"
+          "selector": "main.main-content button[data-bs-target=\"#rejectModal\"]"
         },
         {
           "label": "Matriks alokasi",
-          "selector": "table"
+          "selector": "main.main-content table"
         }
       ],
       "chapters": [
@@ -2768,11 +3305,11 @@
       "labels": [
         {
           "label": "Daftar distribusi anak",
-          "selector": "table"
+          "selector": "main.main-content >> text=Tracking Distribusi"
         },
         {
           "label": "Tombol Siapkan",
-          "selector": "role=button[name=\"Siapkan\"]"
+          "selector": "main.main-content form[action*=\"/prepare/\"] button[type=submit]"
         }
       ],
       "chapters": [
@@ -2801,12 +3338,12 @@
       ],
       "labels": [
         {
-          "label": "Tombol Buat Recall",
-          "selector": "role=link[name=\"Buat Recall\"]"
+          "label": "Tombol Buat Dokumen Recall",
+          "selector": "main.main-content a[href=\"/recall/create/\"]"
         },
         {
           "label": "Tabel recall",
-          "selector": "table"
+          "selector": "main.main-content table"
         }
       ],
       "chapters": [
@@ -2829,31 +3366,32 @@
       },
       "module": "recall",
       "title": "Buat Recall",
-      "description": "Formulir recall: tanggal, jenis, alasan, baris barang/batch.",
+      "description": "Formulir recall: tanggal, supplier, catatan, baris barang/batch/alasan.",
       "data_state": [
         "base"
       ],
       "labels": [
         {
-          "label": "Pilihan jenis recall",
-          "selector": "#id_recall_type"
+          "label": "Kolom tanggal recall",
+          "selector": "#id_recall_date"
         },
         {
-          "label": "Kolom alasan",
-          "selector": "#id_reason"
+          "label": "Pilihan supplier",
+          "selector": "#id_supplier"
         },
         {
           "label": "Baris barang",
-          "selector": "table"
+          "selector": "main.main-content table"
         },
         {
           "label": "Tombol Simpan",
-          "selector": "role=button[name=\"Simpan\"]"
+          "selector": "main.main-content form button[type=submit].ims-btn--primary"
         }
       ],
       "chapters": [
         "T-RCL-01"
-      ]
+      ],
+      "wait_for": "#id_recall_date"
     },
     {
       "id": "UI-071-recall-detail-draft",
@@ -2881,11 +3419,11 @@
       "labels": [
         {
           "label": "Tombol Ajukan",
-          "selector": "role=button[name=\"Ajukan\"]"
+          "selector": "main.main-content form[action$=\"/submit/\"] button[type=submit]"
         },
         {
           "label": "Tabel barang",
-          "selector": "table"
+          "selector": "main.main-content table"
         }
       ],
       "chapters": [
@@ -2918,11 +3456,11 @@
       "labels": [
         {
           "label": "Tombol Verifikasi",
-          "selector": "role=button[name=\"Verifikasi\"]"
+          "selector": "main.main-content form[action$=\"/verify/\"] button[type=submit]"
         },
         {
           "label": "Tabel barang",
-          "selector": "table"
+          "selector": "main.main-content table"
         }
       ],
       "chapters": [
@@ -2937,8 +3475,8 @@
         "pk": "@recall_1"
       },
       "query": {},
-      "role": "GUDANG",
-      "role_user": "gudang.contoh (Petugas Gudang)",
+      "role": "KEPALA",
+      "role_user": "kepala.contoh (Kepala Instalasi)",
       "viewport": {
         "name": "desktop",
         "width": 1920,
@@ -2955,11 +3493,11 @@
       "labels": [
         {
           "label": "Tombol Tandai Selesai",
-          "selector": "role=button[name=\"Tandai Selesai\"]"
+          "selector": "main.main-content form[action$=\"/complete/\"] button[type=submit]"
         },
         {
           "label": "Kolom status",
-          "selector": "text=Status"
+          "selector": "main.main-content >> text=Status"
         }
       ],
       "chapters": [
@@ -2988,16 +3526,16 @@
       ],
       "labels": [
         {
-          "label": "Filter horizon",
-          "selector": "[name=days]"
+          "label": "Filter tingkat",
+          "selector": "main.main-content select[name=level]"
         },
         {
           "label": "Tabel batch",
-          "selector": "table"
+          "selector": "main.main-content table"
         },
         {
           "label": "Tombol Buat Dokumen dari Pilihan",
-          "selector": "role=button[name=\"Buat Dokumen dari Pilihan\"]"
+          "selector": "#createExpiredFromSelected"
         }
       ],
       "chapters": [
@@ -3027,11 +3565,11 @@
       "labels": [
         {
           "label": "Tombol Buat Dokumen",
-          "selector": "role=link[name=\"Buat Dokumen\"]"
+          "selector": "main.main-content a[href=\"/expired/create/\"]"
         },
         {
           "label": "Tabel dokumen",
-          "selector": "table"
+          "selector": "main.main-content table"
         }
       ],
       "chapters": [
@@ -3065,16 +3603,17 @@
         },
         {
           "label": "Baris barang",
-          "selector": "table"
+          "selector": "main.main-content table"
         },
         {
           "label": "Tombol Simpan",
-          "selector": "role=button[name=\"Simpan\"]"
+          "selector": "main.main-content form button[type=submit].ims-btn--primary"
         }
       ],
       "chapters": [
         "T-EXP-02"
-      ]
+      ],
+      "wait_for": "#id_report_date"
     },
     {
       "id": "UI-077-exp-detail-draft",
@@ -3102,11 +3641,11 @@
       "labels": [
         {
           "label": "Tombol Ajukan",
-          "selector": "role=button[name=\"Ajukan\"]"
+          "selector": "main.main-content form[action$=\"/submit/\"] button[type=submit]"
         },
         {
           "label": "Tabel barang",
-          "selector": "table"
+          "selector": "main.main-content table"
         }
       ],
       "chapters": [
@@ -3139,11 +3678,11 @@
       "labels": [
         {
           "label": "Tombol Verifikasi",
-          "selector": "role=button[name=\"Verifikasi\"]"
+          "selector": "main.main-content form[action$=\"/verify/\"] button[type=submit]"
         },
         {
           "label": "Tabel barang",
-          "selector": "table"
+          "selector": "main.main-content table"
         }
       ],
       "chapters": [
@@ -3176,11 +3715,11 @@
       "labels": [
         {
           "label": "Tombol Tandai Dimusnahkan",
-          "selector": "role=button[name=\"Tandai Dimusnahkan\"]"
+          "selector": "main.main-content form[action$=\"/dispose/\"] button[type=submit]"
         },
         {
-          "label": "Tombol Cetak",
-          "selector": "role=link[name=\"Cetak\"]"
+          "label": "Tabel barang",
+          "selector": "main.main-content table"
         }
       ],
       "chapters": [
@@ -3190,7 +3729,7 @@
     {
       "id": "UI-080-exp-audit",
       "slug": "exp-audit",
-      "url_name": "expired:expired_audit_report",
+      "url_name": "expired:expired_list",
       "args": {},
       "query": {},
       "role": "AUDITOR",
@@ -3202,27 +3741,46 @@
         "scale": 1
       },
       "module": "expired",
-      "title": "Laporan Audit Kedaluwarsa",
-      "description": "Laporan audit kedaluwarsa dengan CSV dan Cetak.",
+      "title": "Dialog Generate Expired Audit Report",
+      "description": "Daftar Pemusnahan (Kedaluwarsa) dengan dialog filter laporan audit yang dibuka dari tombol Generate Expired Audit Report, berisi tombol Download CSV dan Print / Save PDF.",
       "data_state": [
         "base"
       ],
       "labels": [
         {
-          "label": "Tabel laporan",
-          "selector": "table"
+          "label": "Judul dialog",
+          "selector": "#expiredAuditReportModalLabel"
         },
         {
-          "label": "Tombol CSV",
-          "selector": "role=link[name=\"CSV\"]"
+          "label": "Pilihan Basis Tanggal",
+          "selector": "#expiredAuditReportModal #id_date_field"
         },
         {
-          "label": "Tombol Cetak",
-          "selector": "role=link[name=\"Cetak\"]"
+          "label": "Kolom Tanggal Mulai",
+          "selector": "#expiredAuditReportModal #id_start_date"
+        },
+        {
+          "label": "Tombol Download CSV",
+          "selector": "#expiredAuditReportModal button[value=\"csv\"]"
+        },
+        {
+          "label": "Tombol Print / Save PDF",
+          "selector": "#expiredAuditReportModal button[value=\"print\"]"
         }
       ],
       "chapters": [
         "T-EXP-04"
+      ],
+      "actions": [
+        {
+          "type": "click",
+          "selector": "main.main-content button[data-bs-target=\"#expiredAuditReportModal\"]"
+        },
+        {
+          "type": "wait",
+          "selector": null,
+          "value": "700"
+        }
       ]
     },
     {
@@ -3247,12 +3805,12 @@
       ],
       "labels": [
         {
-          "label": "Tombol Buat Opname",
-          "selector": "role=link[name=\"Buat Opname\"]"
+          "label": "Tombol Buat Baru",
+          "selector": "main.main-content a[href=\"/stock-opname/create/\"]"
         },
         {
           "label": "Tabel opname",
-          "selector": "table"
+          "selector": "main.main-content table"
         }
       ],
       "chapters": [
@@ -3281,21 +3839,23 @@
       ],
       "labels": [
         {
-          "label": "Kolom periode",
+          "label": "Pilihan tipe periode",
+          "selector": "#id_period_type"
+        },
+        {
+          "label": "Kolom periode selesai",
           "selector": "#id_period_end"
         },
         {
-          "label": "Pilihan lokasi",
-          "selector": "#id_location"
-        },
-        {
           "label": "Tombol Simpan",
-          "selector": "role=button[name=\"Simpan\"]"
+          "selector": "main.main-content form button[type=submit].ims-btn--primary"
         }
       ],
       "chapters": [
         "T-OPN-01"
-      ]
+      ],
+      "wait_for": "#id_period_type",
+      "full_page": true
     },
     {
       "id": "UI-083-opn-detail-draft",
@@ -3323,11 +3883,11 @@
       "labels": [
         {
           "label": "Tombol Mulai Opname",
-          "selector": "role=button[name=\"Mulai Opname\"]"
+          "selector": "main.main-content form[action$=\"/start/\"] button[type=submit]"
         },
         {
           "label": "Kolom status",
-          "selector": "text=Status"
+          "selector": "main.main-content >> text=Status"
         }
       ],
       "chapters": [
@@ -3359,21 +3919,26 @@
       ],
       "labels": [
         {
-          "label": "Kolom Stok Sistem",
-          "selector": "table"
+          "label": "Pilihan lokasi",
+          "selector": "#opname-location"
         },
         {
-          "label": "Kolom Hitung Fisik",
-          "selector": "[name$=physical_quantity]"
+          "label": "Kolom Stok Sistem",
+          "selector": "main.main-content table"
+        },
+        {
+          "label": "Kolom Stok Fisik",
+          "selector": "main.main-content input[name^=qty_] >> nth=0"
         },
         {
           "label": "Tombol Simpan",
-          "selector": "role=button[name=\"Simpan\"]"
+          "selector": "main.main-content form button[type=submit].ims-btn--primary"
         }
       ],
       "chapters": [
         "T-OPN-02"
-      ]
+      ],
+      "wait_for": "#opname-location"
     },
     {
       "id": "UI-085-opn-detail-berjalan",
@@ -3401,11 +3966,11 @@
       "labels": [
         {
           "label": "Tombol Input Hitung",
-          "selector": "role=button[name=\"Input Hitung\"]"
+          "selector": "main.main-content a[href$=\"/input/\"]"
         },
         {
           "label": "Tombol Selesaikan",
-          "selector": "role=button[name=\"Selesaikan\"]"
+          "selector": "main.main-content form[action$=\"/complete/\"] button[type=submit]"
         }
       ],
       "chapters": [
@@ -3439,11 +4004,11 @@
       "labels": [
         {
           "label": "Tombol Cetak Opname",
-          "selector": "role=link[name=\"Cetak Opname\"]"
+          "selector": "main.main-content a[href$=\"/report/\"]"
         },
         {
           "label": "Tombol Cetak Selisih",
-          "selector": "role=link[name=\"Cetak Selisih\"]"
+          "selector": "main.main-content a[href$=\"/print/\"]"
         }
       ],
       "chapters": [
@@ -3473,16 +4038,17 @@
       "labels": [
         {
           "label": "Filter periode",
-          "selector": "form"
+          "selector": "form:has(#id_start_date)"
         },
         {
           "label": "Tabel laporan",
-          "selector": "table"
+          "selector": ".ims-rincian-scroll"
         }
       ],
       "chapters": [
         "T-RPT-01"
-      ]
+      ],
+      "full_page": false
     },
     {
       "id": "UI-088-lap-rekap",
@@ -3507,7 +4073,7 @@
       "labels": [
         {
           "label": "Filter periode",
-          "selector": "form"
+          "selector": "form:has(#id_start_date)"
         },
         {
           "label": "Tabel rekap",
@@ -3550,7 +4116,8 @@
       ],
       "chapters": [
         "T-RPT-03"
-      ]
+      ],
+      "full_page": true
     },
     {
       "id": "UI-090-lap-hibah",
@@ -3575,7 +4142,7 @@
       "labels": [
         {
           "label": "Filter periode",
-          "selector": "form"
+          "selector": "form:has(#id_start_date)"
         },
         {
           "label": "Tabel laporan",
@@ -3609,7 +4176,7 @@
       "labels": [
         {
           "label": "Filter periode",
-          "selector": "form"
+          "selector": "form:has(#id_start_date)"
         },
         {
           "label": "Tabel laporan",
@@ -3618,7 +4185,8 @@
       ],
       "chapters": [
         "T-RPT-02"
-      ]
+      ],
+      "full_page": true
     },
     {
       "id": "UI-092-lap-kadaluarsa",
@@ -3643,7 +4211,7 @@
       "labels": [
         {
           "label": "Filter periode",
-          "selector": "form"
+          "selector": "form:has(#id_start_date)"
         },
         {
           "label": "Tabel laporan",
@@ -3677,7 +4245,7 @@
       "labels": [
         {
           "label": "Filter periode",
-          "selector": "form"
+          "selector": "form:has(#id_start_date)"
         },
         {
           "label": "Tabel laporan",
@@ -3728,6 +4296,12 @@
       ],
       "chapters": [
         "T-MOB-01"
+      ],
+      "actions": [
+        {
+          "type": "wait",
+          "value": 1500
+        }
       ]
     },
     {
@@ -3768,6 +4342,12 @@
       ],
       "chapters": [
         "T-MOB-01"
+      ],
+      "actions": [
+        {
+          "type": "wait",
+          "value": 1500
+        }
       ]
     },
     {
@@ -3798,7 +4378,7 @@
         },
         {
           "label": "Kartu Distribusi",
-          "selector": "text=Distribusi"
+          "selector": "article:has(h3:text-is(\"440/1/KD.F/2026\"))"
         },
         {
           "label": "Tombol Tinjau distribusi",
@@ -3807,6 +4387,12 @@
       ],
       "chapters": [
         "T-MOB-02"
+      ],
+      "actions": [
+        {
+          "type": "wait",
+          "value": 1500
+        }
       ]
     },
     {
@@ -3835,19 +4421,25 @@
       "labels": [
         {
           "label": "Rincian barang",
-          "selector": "text=Rincian Barang"
+          "selector": "#distribution-items-title"
         },
         {
           "label": "Tombol Kembalikan",
-          "selector": "role=button[name=\"Kembalikan\"]"
+          "selector": "role=button[name=/Kembalikan/]"
         },
         {
           "label": "Tombol Setujui",
-          "selector": "role=button[name=\"Setujui\"]"
+          "selector": "role=button[name=/Setujui/]"
         }
       ],
       "chapters": [
         "T-MOB-02"
+      ],
+      "actions": [
+        {
+          "type": "wait",
+          "value": 1500
+        }
       ]
     },
     {
@@ -3876,15 +4468,21 @@
       "labels": [
         {
           "label": "Rincian barang",
-          "selector": "text=Rincian Barang"
+          "selector": "#expired-items-title"
         },
         {
           "label": "Tombol Verifikasi & Keluarkan dari Stok",
-          "selector": "role=button[name=\"Verifikasi & Keluarkan dari Stok\"]"
+          "selector": "role=button[name=/Verifikasi & Keluarkan dari Stok/]"
         }
       ],
       "chapters": [
         "T-MOB-02"
+      ],
+      "actions": [
+        {
+          "type": "wait",
+          "value": 1500
+        }
       ]
     },
     {
@@ -3894,7 +4492,7 @@
       "args": {},
       "query": {},
       "role": "PUSKESMAS",
-      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "role_user": "pkm-anggrek.contoh (Operator Puskesmas Anggrek)",
       "viewport": {
         "name": "desktop",
         "width": 1920,
@@ -3910,11 +4508,11 @@
       "labels": [
         {
           "label": "Tombol Tambah",
-          "selector": "role=link[name=\"Tambah Poli/Pustu\"]"
+          "selector": "main a:text-is(\"Tambah Poli/Pustu\")"
         },
         {
           "label": "Tabel subunit",
-          "selector": "table"
+          "selector": "main table >> nth=0"
         }
       ],
       "chapters": [
@@ -3928,7 +4526,7 @@
       "args": {},
       "query": {},
       "role": "PUSKESMAS",
-      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "role_user": "pkm-anggrek.contoh (Operator Puskesmas Anggrek)",
       "viewport": {
         "name": "desktop",
         "width": 1920,
@@ -3952,11 +4550,18 @@
         },
         {
           "label": "Tombol Simpan",
-          "selector": "role=button[name=\"Simpan\"]"
+          "selector": "main button:text-is(\"Simpan Poli/Pustu\")"
         }
       ],
       "chapters": [
         "T-PKM-01"
+      ],
+      "actions": [
+        {
+          "type": "fill",
+          "selector": "#id_name",
+          "value": "Poli KIA (contoh)"
+        }
       ]
     },
     {
@@ -3966,7 +4571,7 @@
       "args": {},
       "query": {},
       "role": "PUSKESMAS",
-      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "role_user": "pkm-anggrek.contoh (Operator Puskesmas Anggrek)",
       "viewport": {
         "name": "desktop",
         "width": 1920,
@@ -3982,11 +4587,11 @@
       "labels": [
         {
           "label": "Tombol Buat Permintaan",
-          "selector": "role=link[name=\"Buat Permintaan\"]"
+          "selector": "main a:text-is(\"Buat Permintaan\")"
         },
         {
           "label": "Tabel permintaan",
-          "selector": "table"
+          "selector": "#request-table"
         }
       ],
       "chapters": [
@@ -4000,7 +4605,7 @@
       "args": {},
       "query": {},
       "role": "PUSKESMAS",
-      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "role_user": "pkm-anggrek.contoh (Operator Puskesmas Anggrek)",
       "viewport": {
         "name": "desktop",
         "width": 1920,
@@ -4016,19 +4621,26 @@
       "labels": [
         {
           "label": "Kolom catatan",
-          "selector": "textarea"
+          "selector": "#id_notes"
         },
         {
           "label": "Baris barang",
-          "selector": "table"
+          "selector": "#formset-table"
         },
         {
           "label": "Tombol Simpan",
-          "selector": "role=button[name=\"Simpan\"]"
+          "selector": "#save-btn"
         }
       ],
       "chapters": [
         "T-PKM-02"
+      ],
+      "actions": [
+        {
+          "type": "fill",
+          "selector": "#id_notes",
+          "value": "Permintaan tambahan di luar LPLPO (contoh)"
+        }
       ]
     },
     {
@@ -4040,7 +4652,7 @@
       },
       "query": {},
       "role": "PUSKESMAS",
-      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "role_user": "pkm-anggrek.contoh (Operator Puskesmas Anggrek)",
       "viewport": {
         "name": "desktop",
         "width": 1920,
@@ -4057,11 +4669,11 @@
       "labels": [
         {
           "label": "Tombol Ajukan",
-          "selector": "role=button[name=\"Ajukan\"]"
+          "selector": "#submit-btn"
         },
         {
           "label": "Tabel barang",
-          "selector": "table"
+          "selector": "#items-table"
         }
       ],
       "chapters": [
@@ -4076,8 +4688,8 @@
         "pk": "@req_1"
       },
       "query": {},
-      "role": "KEPALA",
-      "role_user": "kepala.contoh (Kepala Instalasi)",
+      "role": "ADMIN",
+      "role_user": "admin.contoh (Admin)",
       "viewport": {
         "name": "desktop",
         "width": 1920,
@@ -4094,15 +4706,15 @@
       "labels": [
         {
           "label": "Tombol Setujui Permintaan",
-          "selector": "role=button[name=\"Setujui Permintaan\"]"
+          "selector": "#approve-submit-btn"
         },
         {
           "label": "Tombol Tolak",
-          "selector": "role=button[name=\"Tolak\"]"
+          "selector": "#reject-open-btn"
         },
         {
           "label": "Tabel barang",
-          "selector": "table"
+          "selector": "#items-table"
         }
       ],
       "chapters": [
@@ -4117,8 +4729,8 @@
         "pk": "@req_1"
       },
       "query": {},
-      "role": "KEPALA",
-      "role_user": "kepala.contoh (Kepala Instalasi)",
+      "role": "ADMIN",
+      "role_user": "admin.contoh (Admin)",
       "viewport": {
         "name": "desktop",
         "width": 1920,
@@ -4135,11 +4747,11 @@
       "labels": [
         {
           "label": "Tombol Lihat Distribusi",
-          "selector": "role=link[name=\"Lihat Distribusi\"]"
+          "selector": "#view-distribution-btn"
         },
         {
           "label": "Kolom status",
-          "selector": "text=Status"
+          "selector": "#status-banner"
         }
       ],
       "chapters": [
@@ -4153,7 +4765,7 @@
       "args": {},
       "query": {},
       "role": "PUSKESMAS",
-      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "role_user": "pkm-anggrek.contoh (Operator Puskesmas Anggrek)",
       "viewport": {
         "name": "desktop",
         "width": 1920,
@@ -4170,11 +4782,15 @@
       "labels": [
         {
           "label": "Tombol Buat Konfirmasi",
-          "selector": "role=link[name=\"Buat Konfirmasi\"]"
+          "selector": "main a:text-is(\"Buka Form Konfirmasi\")"
+        },
+        {
+          "label": "Tautan Konfirmasi distribusi",
+          "selector": "main a[href^=\"/puskesmas/penerimaan/buat/?distribution=\"]"
         },
         {
           "label": "Tabel konfirmasi",
-          "selector": "table"
+          "selector": "main table >> nth=1"
         }
       ],
       "chapters": [
@@ -4188,7 +4804,7 @@
       "args": {},
       "query": {},
       "role": "PUSKESMAS",
-      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "role_user": "pkm-anggrek.contoh (Operator Puskesmas Anggrek)",
       "viewport": {
         "name": "desktop",
         "width": 1920,
@@ -4204,24 +4820,31 @@
       ],
       "labels": [
         {
+          "label": "Pilihan Distribusi Sumber",
+          "selector": ".typeahead-input"
+        },
+        {
           "label": "Tombol Muat Checklist",
-          "selector": "role=button[name=\"Muat Checklist\"]"
-        },
-        {
-          "label": "Daftar checklist",
-          "selector": "table"
-        },
-        {
-          "label": "Tombol Simpan Draft",
-          "selector": "role=button[name=\"Simpan Draft\"]"
-        },
-        {
-          "label": "Tombol Simpan Konfirmasi",
-          "selector": "role=button[name=\"Simpan Konfirmasi\"]"
+          "selector": "#preview-distribution-btn"
         }
       ],
       "chapters": [
         "T-PKM-04"
+      ],
+      "actions": [
+        {
+          "type": "click",
+          "selector": ".typeahead-input"
+        },
+        {
+          "type": "fill",
+          "selector": ".typeahead-input",
+          "value": "Anggrek"
+        },
+        {
+          "type": "click",
+          "selector": ".typeahead-item"
+        }
       ]
     },
     {
@@ -4231,7 +4854,7 @@
       "args": {},
       "query": {},
       "role": "PUSKESMAS",
-      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "role_user": "pkm-anggrek.contoh (Operator Puskesmas Anggrek)",
       "viewport": {
         "name": "desktop",
         "width": 1920,
@@ -4247,11 +4870,11 @@
       "labels": [
         {
           "label": "Tombol Buat Dokumen",
-          "selector": "role=link[name=\"Buat Dokumen\"]"
+          "selector": "main a:text-is(\"Buat Dokumen\")"
         },
         {
           "label": "Tabel pemakaian",
-          "selector": "table"
+          "selector": "main table >> nth=0"
         }
       ],
       "chapters": [
@@ -4267,7 +4890,7 @@
       },
       "query": {},
       "role": "PUSKESMAS",
-      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "role_user": "pkm-anggrek.contoh (Operator Puskesmas Anggrek)",
       "viewport": {
         "name": "desktop",
         "width": 1920,
@@ -4283,16 +4906,16 @@
       ],
       "labels": [
         {
-          "label": "Tombol Muat Matriks",
-          "selector": "role=button[name=\"Muat Matriks\"]"
+          "label": "Matriks pemakaian",
+          "selector": "main table >> nth=0"
         },
         {
-          "label": "Matriks pemakaian",
-          "selector": "table"
+          "label": "Tombol Ubah",
+          "selector": "main a:text-is(\"Ubah\")"
         },
         {
           "label": "Tombol Finalisasi",
-          "selector": "role=button[name=\"Finalisasi\"]"
+          "selector": "main button:text-is(\"Finalisasi\")"
         }
       ],
       "chapters": [
@@ -4306,7 +4929,7 @@
       "args": {},
       "query": {},
       "role": "PUSKESMAS",
-      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "role_user": "pkm-anggrek.contoh (Operator Puskesmas Anggrek)",
       "viewport": {
         "name": "desktop",
         "width": 1920,
@@ -4322,11 +4945,11 @@
       "labels": [
         {
           "label": "Tombol Catat penarikan",
-          "selector": "role=link[name=\"Catat penarikan\"]"
+          "selector": "main a:text-is(\"Catat penarikan\")"
         },
         {
           "label": "Tabel penarikan",
-          "selector": "table"
+          "selector": "main table >> nth=0"
         }
       ],
       "chapters": [
@@ -4340,7 +4963,7 @@
       "args": {},
       "query": {},
       "role": "PUSKESMAS",
-      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "role_user": "pkm-anggrek.contoh (Operator Puskesmas Anggrek)",
       "viewport": {
         "name": "desktop",
         "width": 1920,
@@ -4356,15 +4979,15 @@
       "labels": [
         {
           "label": "Kolom tanggal penarikan",
-          "selector": "#id_withdrawal_date"
+          "selector": "#id_effective_date"
         },
         {
           "label": "Daftar lapisan",
-          "selector": "table"
+          "selector": "#expiry-lines"
         },
         {
           "label": "Tombol Simpan dan kurangi stok",
-          "selector": "role=button[name=\"Simpan dan kurangi stok\"]"
+          "selector": "main button:text-is(\"Simpan dan kurangi stok\")"
         }
       ],
       "chapters": [
@@ -4380,7 +5003,7 @@
       },
       "query": {},
       "role": "PUSKESMAS",
-      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "role_user": "pkm-anggrek.contoh (Operator Puskesmas Anggrek)",
       "viewport": {
         "name": "desktop",
         "width": 1920,
@@ -4400,13 +5023,18 @@
           "selector": "#id_reason"
         },
         {
-          "label": "Tombol Koreksi / batalkan dengan alasan",
-          "selector": "role=button[name=\"Koreksi / batalkan dengan alasan\"]"
+          "label": "Tombol Simpan dan kurangi stok",
+          "selector": "main button:text-is(\"Simpan dan kurangi stok\")"
+        },
+        {
+          "label": "Tombol Batalkan penarikan dengan alasan",
+          "selector": "main button:text-is(\"Batalkan penarikan dengan alasan\")"
         }
       ],
       "chapters": [
         "T-PKM-07"
-      ]
+      ],
+      "full_page": true
     },
     {
       "id": "UI-113-pkm-stok",
@@ -4415,7 +5043,7 @@
       "args": {},
       "query": {},
       "role": "PUSKESMAS",
-      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "role_user": "pkm-anggrek.contoh (Operator Puskesmas Anggrek)",
       "viewport": {
         "name": "desktop",
         "width": 1920,
@@ -4431,11 +5059,11 @@
       "labels": [
         {
           "label": "Filter",
-          "selector": "form"
+          "selector": "main form:has(#id_q)"
         },
         {
           "label": "Tabel stok",
-          "selector": "table"
+          "selector": "main table >> nth=0"
         }
       ],
       "chapters": [
@@ -4448,8 +5076,8 @@
       "url_name": "puskesmas:opening_list",
       "args": {},
       "query": {},
-      "role": "GUDANG",
-      "role_user": "gudang.contoh (Petugas Gudang)",
+      "role": "PUSKESMAS_KENANGA",
+      "role_user": "pkm-kenanga.contoh (Operator Puskesmas Kenanga)",
       "viewport": {
         "name": "desktop",
         "width": 1920,
@@ -4465,11 +5093,11 @@
       "labels": [
         {
           "label": "Tombol Siapkan Saldo Awal Pertama",
-          "selector": "role=button[name=\"Siapkan Saldo Awal Pertama\"]"
+          "selector": "main a:text-is(\"Siapkan Saldo Awal Pertama\")"
         },
         {
           "label": "Tabel Puskesmas",
-          "selector": "table"
+          "selector": "main table >> nth=0"
         }
       ],
       "chapters": [
@@ -4482,8 +5110,8 @@
       "url_name": "puskesmas:opening_create",
       "args": {},
       "query": {},
-      "role": "GUDANG",
-      "role_user": "gudang.contoh (Petugas Gudang)",
+      "role": "PUSKESMAS_KENANGA",
+      "role_user": "pkm-kenanga.contoh (Operator Puskesmas Kenanga)",
       "viewport": {
         "name": "desktop",
         "width": 1920,
@@ -4498,16 +5126,16 @@
       ],
       "labels": [
         {
-          "label": "Tombol Unduh template CSV",
-          "selector": "role=link[name=\"Unduh template CSV\"]"
+          "label": "Bagian Unduh Template dan Panduan CSV",
+          "selector": "#opening-template-section > summary"
         },
         {
           "label": "Kolom unggah",
-          "selector": "input[type=file]"
+          "selector": "#id_csv_file"
         },
         {
           "label": "Tombol Validasi dan Pratinjau",
-          "selector": "role=button[name=\"Validasi dan Pratinjau\"]"
+          "selector": "main button:text-is(\"Validasi dan Pratinjau\")"
         }
       ],
       "chapters": [
@@ -4522,8 +5150,8 @@
         "pk": "@saldo_1"
       },
       "query": {},
-      "role": "GUDANG",
-      "role_user": "gudang.contoh (Petugas Gudang)",
+      "role": "PUSKESMAS_KENANGA",
+      "role_user": "pkm-kenanga.contoh (Operator Puskesmas Kenanga)",
       "viewport": {
         "name": "desktop",
         "width": 1920,
@@ -4540,15 +5168,15 @@
       "labels": [
         {
           "label": "Tabel pratinjau",
-          "selector": "table"
+          "selector": "main table >> nth=0"
         },
         {
           "label": "Tombol Ajukan untuk Verifikasi",
-          "selector": "role=button[name=\"Ajukan untuk Verifikasi\"]"
+          "selector": "main button:text-is(\"Ajukan untuk Verifikasi\")"
         },
         {
           "label": "Tombol Batalkan Pratinjau",
-          "selector": "role=button[name=\"Batalkan Pratinjau\"]"
+          "selector": "main button:text-is(\"Batalkan Pratinjau\")"
         }
       ],
       "chapters": [
@@ -4581,20 +5209,21 @@
       "labels": [
         {
           "label": "Tabel saldo",
-          "selector": "table"
+          "selector": "main table >> nth=0"
         },
         {
           "label": "Tombol Verifikasi dan Posting",
-          "selector": "role=button[name=\"Verifikasi dan Posting\"]"
+          "selector": "main button:text-is(\"Verifikasi dan Posting\")"
         },
         {
           "label": "Tombol Tolak Pengajuan",
-          "selector": "role=button[name=\"Tolak Pengajuan\"]"
+          "selector": "main button:text-is(\"Tolak Pengajuan\")"
         }
       ],
       "chapters": [
         "T-PKM-06"
-      ]
+      ],
+      "full_page": true
     },
     {
       "id": "UI-118-pkm-opn-daftar",
@@ -4603,7 +5232,7 @@
       "args": {},
       "query": {},
       "role": "PUSKESMAS",
-      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "role_user": "pkm-anggrek.contoh (Operator Puskesmas Anggrek)",
       "viewport": {
         "name": "desktop",
         "width": 1920,
@@ -4619,11 +5248,11 @@
       "labels": [
         {
           "label": "Tombol Mulai hitung",
-          "selector": "role=link[name=\"Mulai hitung\"]"
+          "selector": "main a:text-is(\"Mulai hitung\")"
         },
         {
           "label": "Tabel hitungan",
-          "selector": "table"
+          "selector": "main table >> nth=0"
         }
       ],
       "chapters": [
@@ -4637,7 +5266,7 @@
       "args": {},
       "query": {},
       "role": "PUSKESMAS",
-      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "role_user": "pkm-anggrek.contoh (Operator Puskesmas Anggrek)",
       "viewport": {
         "name": "desktop",
         "width": 1920,
@@ -4661,7 +5290,7 @@
         },
         {
           "label": "Tombol Simpan",
-          "selector": "role=button[name=\"Simpan\"]"
+          "selector": "main button:text-is(\"Simpan\")"
         }
       ],
       "chapters": [
@@ -4677,7 +5306,7 @@
       },
       "query": {},
       "role": "PUSKESMAS",
-      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "role_user": "pkm-anggrek.contoh (Operator Puskesmas Anggrek)",
       "viewport": {
         "name": "desktop",
         "width": 1920,
@@ -4694,15 +5323,15 @@
       "labels": [
         {
           "label": "Cakupan lokasi",
-          "selector": "text=Cakupan lokasi"
+          "selector": "main .ims-panel:has(h2:text-is(\"Cakupan lokasi\"))"
+        },
+        {
+          "label": "Peringatan perbandingan sementara",
+          "selector": "main .ims-alert--warning"
         },
         {
           "label": "Tabel perbandingan",
-          "selector": "table"
-        },
-        {
-          "label": "Tombol Tutup hasil hitung",
-          "selector": "role=button[name=\"Tutup hasil hitung\"]"
+          "selector": "main table >> nth=0"
         }
       ],
       "chapters": [
@@ -4720,7 +5349,7 @@
       },
       "query": {},
       "role": "PUSKESMAS",
-      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "role_user": "pkm-anggrek.contoh (Operator Puskesmas Anggrek)",
       "viewport": {
         "name": "desktop",
         "width": 1920,
@@ -4737,15 +5366,15 @@
       "labels": [
         {
           "label": "Tombol Tambah hasil hitung",
-          "selector": "role=link[name=\"Tambah hasil hitung\"]"
+          "selector": "main a:text-is(\"Tambah hasil hitung\")"
         },
         {
           "label": "Tabel hasil hitung",
-          "selector": "table"
+          "selector": "main table >> nth=0"
         },
         {
           "label": "Tombol Simpan lokasi",
-          "selector": "role=button[name=\"Simpan lokasi\"]"
+          "selector": "main button:text-is(\"Simpan lokasi\")"
         }
       ],
       "chapters": [
@@ -4762,7 +5391,7 @@
       },
       "query": {},
       "role": "PUSKESMAS",
-      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "role_user": "pkm-anggrek.contoh (Operator Puskesmas Anggrek)",
       "viewport": {
         "name": "desktop",
         "width": 1920,
@@ -4783,7 +5412,7 @@
         },
         {
           "label": "Kolom jumlah terhitung",
-          "selector": "#id_observed_quantity"
+          "selector": "#id_observed"
         },
         {
           "label": "Pilihan kondisi",
@@ -4791,7 +5420,7 @@
         },
         {
           "label": "Tombol Simpan",
-          "selector": "role=button[name=\"Simpan\"]"
+          "selector": "main button:text-is(\"Simpan\")"
         }
       ],
       "chapters": [
@@ -4807,7 +5436,7 @@
       },
       "query": {},
       "role": "PUSKESMAS",
-      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "role_user": "pkm-anggrek.contoh (Operator Puskesmas Anggrek)",
       "viewport": {
         "name": "desktop",
         "width": 1920,
@@ -4832,7 +5461,7 @@
         },
         {
           "label": "Tombol Simpan",
-          "selector": "role=button[name=\"Simpan\"]"
+          "selector": "main button:text-is(\"Simpan\")"
         }
       ],
       "chapters": [
@@ -4866,11 +5495,15 @@
       "labels": [
         {
           "label": "Rincian permintaan",
-          "selector": "form"
+          "selector": "main h1"
+        },
+        {
+          "label": "Pilihan keputusan",
+          "selector": "#id_approve"
         },
         {
           "label": "Tombol Simpan",
-          "selector": "role=button[name=\"Simpan\"]"
+          "selector": "main button:text-is(\"Simpan\")"
         }
       ],
       "chapters": [
@@ -4887,7 +5520,7 @@
       },
       "query": {},
       "role": "PUSKESMAS",
-      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "role_user": "pkm-anggrek.contoh (Operator Puskesmas Anggrek)",
       "viewport": {
         "name": "desktop",
         "width": 1920,
@@ -4904,11 +5537,11 @@
       "labels": [
         {
           "label": "Judul cetak",
-          "selector": "text=Stock Opname"
+          "selector": "h1"
         },
         {
           "label": "Tabel perbandingan",
-          "selector": "table"
+          "selector": "table >> nth=0"
         }
       ],
       "chapters": [
@@ -4922,7 +5555,7 @@
       "args": {},
       "query": {},
       "role": "PUSKESMAS",
-      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "role_user": "pkm-anggrek.contoh (Operator Puskesmas Anggrek)",
       "viewport": {
         "name": "desktop",
         "width": 1920,
@@ -4938,11 +5571,11 @@
       "labels": [
         {
           "label": "Filter",
-          "selector": "form"
+          "selector": "main form:has(#id_start_date)"
         },
         {
           "label": "Tabel laporan",
-          "selector": "table"
+          "selector": "main table >> nth=0"
         }
       ],
       "chapters": [
@@ -4956,7 +5589,7 @@
       "args": {},
       "query": {},
       "role": "PUSKESMAS",
-      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "role_user": "pkm-anggrek.contoh (Operator Puskesmas Anggrek)",
       "viewport": {
         "name": "desktop",
         "width": 1920,
@@ -4972,11 +5605,11 @@
       "labels": [
         {
           "label": "Filter",
-          "selector": "form"
+          "selector": "main form:has(#id_month)"
         },
         {
           "label": "Tabel laporan",
-          "selector": "table"
+          "selector": "main table >> nth=0"
         }
       ],
       "chapters": [
@@ -4990,7 +5623,7 @@
       "args": {},
       "query": {},
       "role": "PUSKESMAS",
-      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "role_user": "pkm-anggrek.contoh (Operator Puskesmas Anggrek)",
       "viewport": {
         "name": "desktop",
         "width": 1920,
@@ -5006,11 +5639,11 @@
       "labels": [
         {
           "label": "Filter",
-          "selector": "form"
+          "selector": "main form:has(#id_year)"
         },
         {
           "label": "Tabel laporan",
-          "selector": "table"
+          "selector": "main table >> nth=0"
         }
       ],
       "chapters": [
@@ -5023,8 +5656,8 @@
       "url_name": "puskesmas:report_rekap_persediaan",
       "args": {},
       "query": {},
-      "role": "GUDANG",
-      "role_user": "gudang.contoh (Petugas Gudang)",
+      "role": "ADMIN",
+      "role_user": "admin.contoh (Admin)",
       "viewport": {
         "name": "desktop",
         "width": 1920,
@@ -5040,11 +5673,11 @@
       "labels": [
         {
           "label": "Filter",
-          "selector": "form"
+          "selector": "main form:has(#id_year)"
         },
         {
           "label": "Tabel rekap",
-          "selector": "table"
+          "selector": "main table >> nth=0"
         }
       ],
       "chapters": [
@@ -5058,7 +5691,7 @@
       "args": {},
       "query": {},
       "role": "PUSKESMAS",
-      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "role_user": "pkm-anggrek.contoh (Operator Puskesmas Anggrek)",
       "viewport": {
         "name": "desktop",
         "width": 1920,
@@ -5074,11 +5707,11 @@
       "labels": [
         {
           "label": "Filter",
-          "selector": "form"
+          "selector": "main form:has(#id_start_month)"
         },
         {
           "label": "Tabel persediaan",
-          "selector": "table"
+          "selector": "main table >> nth=2"
         }
       ],
       "chapters": [
@@ -5109,11 +5742,11 @@
       "labels": [
         {
           "label": "Filter status",
-          "selector": "select[name=status]"
+          "selector": "#status-filter"
         },
         {
           "label": "Tabel LPLPO",
-          "selector": "table"
+          "selector": "#lplpo-table"
         }
       ],
       "chapters": [
@@ -5127,7 +5760,7 @@
       "args": {},
       "query": {},
       "role": "PUSKESMAS",
-      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "role_user": "pkm-anggrek.contoh (Operator Puskesmas Anggrek)",
       "viewport": {
         "name": "desktop",
         "width": 1920,
@@ -5143,11 +5776,11 @@
       "labels": [
         {
           "label": "Tombol Buat LPLPO",
-          "selector": "role=link[name=\"Buat LPLPO\"]"
+          "selector": "#create-lplpo-btn"
         },
         {
           "label": "Tabel LPLPO",
-          "selector": "table"
+          "selector": "#lplpo-table"
         }
       ],
       "chapters": [
@@ -5161,7 +5794,7 @@
       "args": {},
       "query": {},
       "role": "PUSKESMAS",
-      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "role_user": "pkm-anggrek.contoh (Operator Puskesmas Anggrek)",
       "viewport": {
         "name": "desktop",
         "width": 1920,
@@ -5178,15 +5811,15 @@
       "labels": [
         {
           "label": "Pilihan bulan",
-          "selector": "#id_month"
+          "selector": "#id_bulan"
         },
         {
           "label": "Pilihan tahun",
-          "selector": "#id_year"
+          "selector": "#id_tahun"
         },
         {
           "label": "Tombol Simpan",
-          "selector": "role=button[name=\"Simpan\"]"
+          "selector": "#submit-create-btn"
         }
       ],
       "chapters": [
@@ -5202,7 +5835,7 @@
       },
       "query": {},
       "role": "PUSKESMAS",
-      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "role_user": "pkm-anggrek.contoh (Operator Puskesmas Anggrek)",
       "viewport": {
         "name": "desktop",
         "width": 1920,
@@ -5219,24 +5852,25 @@
       "labels": [
         {
           "label": "Tabel barang LPLPO",
-          "selector": "table"
+          "selector": "main table >> nth=0"
         },
         {
           "label": "Tombol Export XLSX",
-          "selector": "role=button[name=\"Export XLSX\"]"
+          "selector": "#edit-export-xlsx-btn"
         },
         {
           "label": "Tombol Import XLSX",
-          "selector": "role=button[name=\"Import XLSX\"]"
+          "selector": "#edit-import-xlsx-btn"
         },
         {
           "label": "Tombol Simpan",
-          "selector": "role=button[name=\"Simpan\"]"
+          "selector": "#save-btn"
         }
       ],
       "chapters": [
         "T-LPL-02"
-      ]
+      ],
+      "full_page": true
     },
     {
       "id": "UI-135-lplpo-detail-draft",
@@ -5247,7 +5881,7 @@
       },
       "query": {},
       "role": "PUSKESMAS",
-      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "role_user": "pkm-anggrek.contoh (Operator Puskesmas Anggrek)",
       "viewport": {
         "name": "desktop",
         "width": 1920,
@@ -5264,11 +5898,11 @@
       "labels": [
         {
           "label": "Tombol Ajukan",
-          "selector": "role=button[name=\"Ajukan\"]"
+          "selector": "#submit-btn"
         },
         {
           "label": "Tabel barang",
-          "selector": "table"
+          "selector": "main table >> nth=0"
         }
       ],
       "chapters": [
@@ -5301,15 +5935,15 @@
       "labels": [
         {
           "label": "Tombol Verifikasi Awal PIC",
-          "selector": "role=button[name=\"Verifikasi Awal PIC\"]"
+          "selector": "#verify-btn"
         },
         {
-          "label": "Tombol Tolak ke Puskesmas",
-          "selector": "role=button[name=\"Tolak ke Puskesmas\"]"
+          "label": "Tombol Tolak",
+          "selector": "#reject-btn"
         },
         {
           "label": "Tabel barang",
-          "selector": "table"
+          "selector": "main table >> nth=0"
         }
       ],
       "chapters": [
@@ -5319,7 +5953,7 @@
     {
       "id": "UI-137-lplpo-tolak",
       "slug": "lplpo-tolak",
-      "url_name": "lplpo:lplpo_reject",
+      "url_name": "lplpo:lplpo_detail",
       "args": {
         "pk": "@lplpo_1"
       },
@@ -5342,16 +5976,27 @@
       "labels": [
         {
           "label": "Kolom alasan",
-          "selector": "textarea"
+          "selector": "#rejection_reason"
         },
         {
-          "label": "Tombol Tolak ke Puskesmas",
-          "selector": "role=button[name=\"Tolak ke Puskesmas\"]"
+          "label": "Tombol Tolak LPLPO",
+          "selector": "#reject-submit-btn"
         }
       ],
       "chapters": [
         "T-LPL-03"
-      ]
+      ],
+      "actions": [
+        {
+          "type": "click",
+          "selector": "#reject-btn"
+        },
+        {
+          "type": "wait",
+          "value": 400
+        }
+      ],
+      "wait_for": "#reject-btn"
     },
     {
       "id": "UI-138-lplpo-review",
@@ -5379,20 +6024,21 @@
       "labels": [
         {
           "label": "Kolom Pemberian",
-          "selector": "[name$=quantity_given]"
+          "selector": "input[name$=\"pemberian_jumlah\"]"
         },
         {
           "label": "Tabel barang",
-          "selector": "table"
+          "selector": "main table >> nth=0"
         },
         {
           "label": "Tombol Simpan & Buat Distribusi",
-          "selector": "role=button[name=\"Simpan & Buat Distribusi\"]"
+          "selector": "#save-review-btn"
         }
       ],
       "chapters": [
         "T-LPL-04"
-      ]
+      ],
+      "full_page": true
     },
     {
       "id": "UI-139-lplpo-detail-siap",
@@ -5420,11 +6066,11 @@
       "labels": [
         {
           "label": "Kolom status",
-          "selector": "text=Status"
+          "selector": "#status-banner"
         },
         {
           "label": "Tautan distribusi",
-          "selector": "role=link[name=\"Lihat Distribusi\"]"
+          "selector": "#view-dist-btn"
         }
       ],
       "chapters": [
@@ -5439,8 +6085,8 @@
         "pk": "@lplpo_1"
       },
       "query": {},
-      "role": "GUDANG",
-      "role_user": "gudang.contoh (Petugas Gudang)",
+      "role": "PUSKESMAS_DAHLIA",
+      "role_user": "pkm-dahlia.contoh (Operator Puskesmas Dahlia)",
       "viewport": {
         "name": "desktop",
         "width": 1920,
@@ -5457,12 +6103,12 @@
       ],
       "labels": [
         {
-          "label": "Tombol Bandingkan / Adopsi Saldo Awal Terverifikasi",
-          "selector": "role=button[name=\"Bandingkan / Adopsi Saldo Awal Terverifikasi\"]"
+          "label": "Tabel perbandingan",
+          "selector": "main table >> nth=0"
         },
         {
-          "label": "Tabel perbandingan",
-          "selector": "table"
+          "label": "Tombol Konfirmasi Adopsi",
+          "selector": "main button:text-is(\"Konfirmasi Adopsi\")"
         }
       ],
       "chapters": [
@@ -5478,7 +6124,7 @@
       },
       "query": {},
       "role": "PUSKESMAS",
-      "role_user": "puskesmas.a.contoh (Operator Puskesmas)",
+      "role_user": "pkm-anggrek.contoh (Operator Puskesmas Anggrek)",
       "viewport": {
         "name": "desktop",
         "width": 1920,
@@ -5495,16 +6141,117 @@
       "labels": [
         {
           "label": "Judul",
-          "selector": "text=LPLPO"
+          "selector": "h2"
         },
         {
           "label": "Tabel barang",
-          "selector": "table"
+          "selector": "table >> nth=0"
         }
       ],
       "chapters": [
         "T-LPL-06"
       ]
+    },
+    {
+      "id": "UI-301-pkm-terima-checklist",
+      "slug": "pkm-terima-checklist",
+      "url_name": "puskesmas:receiving_create",
+      "args": {},
+      "query": {},
+      "role": "PUSKESMAS",
+      "role_user": "pkm-anggrek.contoh (Operator Puskesmas Anggrek)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "puskesmas",
+      "title": "Checklist Konfirmasi Penerimaan",
+      "description": "Formulir konfirmasi penerimaan setelah checklist dimuat dari distribusi sumber.",
+      "data_state": [
+        "pkm_dasar",
+        "distribusi_selesai"
+      ],
+      "labels": [
+        {
+          "label": "Daftar checklist",
+          "selector": "#receipt-checklist-table"
+        },
+        {
+          "label": "Tombol Simpan Draft",
+          "selector": "#save-draft-btn"
+        },
+        {
+          "label": "Tombol Simpan Konfirmasi",
+          "selector": "#save-btn"
+        }
+      ],
+      "chapters": [
+        "T-PKM-04"
+      ],
+      "actions": [
+        {
+          "type": "click",
+          "selector": ".typeahead-input"
+        },
+        {
+          "type": "fill",
+          "selector": ".typeahead-input",
+          "value": "Anggrek"
+        },
+        {
+          "type": "click",
+          "selector": ".typeahead-item"
+        },
+        {
+          "type": "click",
+          "selector": "#preview-distribution-btn"
+        },
+        {
+          "type": "wait",
+          "value": 800
+        }
+      ]
+    },
+    {
+      "id": "UI-302-pkm-pakai-buat",
+      "slug": "pkm-pakai-buat",
+      "url_name": "puskesmas:consumption_create",
+      "args": {},
+      "query": {},
+      "role": "PUSKESMAS",
+      "role_user": "pkm-anggrek.contoh (Operator Puskesmas Anggrek)",
+      "viewport": {
+        "name": "desktop",
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "module": "puskesmas",
+      "title": "Buat Pemakaian Rinci Puskesmas",
+      "description": "Formulir pemakaian rinci: matriks barang dan poli/pustu.",
+      "data_state": [
+        "pkm_dasar"
+      ],
+      "labels": [
+        {
+          "label": "Pilihan bulan",
+          "selector": "#id_bulan"
+        },
+        {
+          "label": "Matriks pemakaian",
+          "selector": "main table >> nth=0"
+        },
+        {
+          "label": "Tombol Simpan Pemakaian",
+          "selector": "main button:text-is(\"Simpan Pemakaian\")"
+        }
+      ],
+      "chapters": [
+        "T-PKM-05"
+      ],
+      "full_page": true
     }
   ]
 }

@@ -37,6 +37,10 @@ ENABLE_VARIABLE = "DOCUMENT_CAPTURE"
 PASSWORD_VARIABLE = "DOCUMENT_CAPTURE_PASSWORD"
 EMAIL_DOMAIN = "example.org"
 SUFFIX = " (contoh)"
+# Synthetic username that screen UI-003 shows as locked out, and the documentation-range
+# source address the seeder fails its login from (RFC 5737).
+LOCKOUT_USERNAME = "akun.terkunci.contoh"
+LOCKOUT_SOURCE_ADDRESS = "203.0.113.77"
 # A tiny valid one-page PDF used as the synthetic attachment.
 MINIMAL_PDF = (
     b"%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n"
@@ -213,6 +217,7 @@ class Command(BaseCommand):
             self.seed_opnames()
             self.seed_puskesmas_extras()
             self.seed_delegation()
+            self.seed_login_lockout()
         self.stdout.write(self.style.SUCCESS("Synthetic capture data created."))
 
     # -- helpers ---------------------------------------------------------
@@ -1488,3 +1493,25 @@ class Command(BaseCommand):
         )
         if not AuthorityDelegation.objects.filter(revoked_at__isnull=True).exists():
             raise CommandError("The acting-authority delegation was not created.")
+
+    # -- stage 11: locked-out login (screen UI-003) -----------------------------------
+
+    def seed_login_lockout(self):
+        """Lock one synthetic username by failing its login through the real login view.
+
+        The failures come from a documentation-range address (203.0.113.0/24), so the lock
+        applies to the username only; the loopback address used by the capture browser
+        stays usable and every capture account can still sign in.
+        """
+        from axes.models import AccessAttempt
+
+        client = Client(SERVER_NAME="localhost", REMOTE_ADDR=LOCKOUT_SOURCE_ADDRESS)
+        for _ in range(settings.AXES_FAILURE_LIMIT):
+            client.post(
+                reverse("login"),
+                {"username": LOCKOUT_USERNAME, "password": "WrongPassword-Example1"},
+                secure=True,
+            )
+        attempt = AccessAttempt.objects.filter(username=LOCKOUT_USERNAME).first()
+        if attempt is None or attempt.failures_since_start < settings.AXES_FAILURE_LIMIT:
+            raise CommandError("The synthetic lockout state was not created.")

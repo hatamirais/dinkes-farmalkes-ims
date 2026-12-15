@@ -1,0 +1,1746 @@
+[
+  {
+    "id": "UI-099-pkm-subunit-daftar",
+    "screen": "UI-099",
+    "route": "/puskesmas/subunit/",
+    "role": "PUSKESMAS",
+    "description": "Daftar subunit (Ruang Tindakan, Puskesmas Pembantu).",
+    "title": "Poli/Pustu Puskesmas",
+    "module": "puskesmas",
+    "chapters": [
+      "T-PKM-01"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Tombol Tambah",
+        "x": 1694,
+        "y": 115,
+        "w": 202,
+        "h": 40
+      },
+      {
+        "label": "Tabel subunit",
+        "x": 285,
+        "y": 258,
+        "w": 1610,
+        "h": 201
+      }
+    ]
+  },
+  {
+    "id": "UI-100-pkm-subunit-buat",
+    "screen": "UI-100",
+    "route": "/puskesmas/subunit/buat/",
+    "role": "PUSKESMAS",
+    "description": "Formulir subunit: nama, jenis.",
+    "title": "Tambah Poli/Pustu",
+    "module": "puskesmas",
+    "chapters": [
+      "T-PKM-01"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Kolom Nama",
+        "x": 805,
+        "y": 302,
+        "w": 570,
+        "h": 40
+      },
+      {
+        "label": "Pilihan Jenis",
+        "x": 805,
+        "y": 389,
+        "w": 570,
+        "h": 40
+      },
+      {
+        "label": "Tombol Simpan",
+        "x": 805,
+        "y": 540,
+        "w": 181,
+        "h": 40
+      }
+    ]
+  },
+  {
+    "id": "UI-101-pkm-minta-daftar",
+    "screen": "UI-101",
+    "route": "/puskesmas/permintaan/",
+    "role": "PUSKESMAS",
+    "description": "Daftar permintaan barang Puskesmas.",
+    "title": "Permintaan Barang",
+    "module": "puskesmas",
+    "chapters": [
+      "T-PKM-02"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Tombol Buat Permintaan",
+        "x": 1724,
+        "y": 112,
+        "w": 172,
+        "h": 38
+      },
+      {
+        "label": "Tabel permintaan",
+        "x": 286,
+        "y": 247,
+        "w": 1608,
+        "h": 94
+      }
+    ]
+  },
+  {
+    "id": "UI-102-pkm-minta-buat",
+    "screen": "UI-102",
+    "route": "/puskesmas/permintaan/buat/",
+    "role": "PUSKESMAS",
+    "description": "Formulir permintaan: baris barang dan jumlah.",
+    "title": "Buat Permintaan Barang",
+    "module": "puskesmas",
+    "chapters": [
+      "T-PKM-02"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Kolom catatan",
+        "x": 529,
+        "y": 316,
+        "w": 1122,
+        "h": 58
+      },
+      {
+        "label": "Baris barang",
+        "x": 530,
+        "y": 488,
+        "w": 1120,
+        "h": 277
+      },
+      {
+        "label": "Tombol Simpan",
+        "x": 510,
+        "y": 800,
+        "w": 145,
+        "h": 38
+      }
+    ]
+  },
+  {
+    "id": "UI-103-pkm-minta-detail-draft",
+    "screen": "UI-103",
+    "route": "/puskesmas/permintaan/1/",
+    "role": "PUSKESMAS",
+    "description": "Detail Draft dengan tombol Ajukan.",
+    "title": "Detail Permintaan (Draft)",
+    "module": "puskesmas",
+    "chapters": [
+      "T-PKM-02"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Tombol Ajukan",
+        "x": 1386,
+        "y": 231,
+        "w": 491,
+        "h": 38
+      },
+      {
+        "label": "Tabel barang",
+        "x": 286,
+        "y": 424,
+        "w": 1067,
+        "h": 104
+      }
+    ]
+  },
+  {
+    "id": "UI-104-pkm-minta-detail-diajukan",
+    "screen": "UI-104",
+    "route": "/puskesmas/permintaan/2/",
+    "role": "ADMIN",
+    "description": "Detail Diajukan dengan Setujui Permintaan dan Tolak.",
+    "title": "Detail Permintaan (Diajukan)",
+    "module": "puskesmas",
+    "chapters": [
+      "T-PKM-03"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Tombol Setujui Permintaan",
+        "x": 303,
+        "y": 542,
+        "w": 189,
+        "h": 38
+      },
+      {
+        "label": "Tombol Tolak",
+        "x": 500,
+        "y": 542,
+        "w": 86,
+        "h": 38
+      },
+      {
+        "label": "Tabel barang",
+        "x": 286,
+        "y": 424,
+        "w": 1067,
+        "h": 104
+      }
+    ]
+  },
+  {
+    "id": "UI-105-pkm-minta-detail-setuju",
+    "screen": "UI-105",
+    "route": "/puskesmas/permintaan/3/",
+    "role": "ADMIN",
+    "description": "Detail Disetujui dengan tautan Lihat Distribusi.",
+    "title": "Detail Permintaan (Disetujui)",
+    "module": "puskesmas",
+    "chapters": [
+      "T-PKM-03"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Tombol Lihat Distribusi",
+        "x": 1386,
+        "y": 231,
+        "w": 491,
+        "h": 38
+      },
+      {
+        "label": "Kolom status",
+        "x": 284,
+        "y": 105,
+        "w": 1612,
+        "h": 43
+      }
+    ]
+  },
+  {
+    "id": "UI-106-pkm-terima-daftar",
+    "screen": "UI-106",
+    "route": "/puskesmas/penerimaan/",
+    "role": "PUSKESMAS",
+    "description": "Daftar konfirmasi penerimaan dengan Draft/Terkonfirmasi.",
+    "title": "Konfirmasi Penerimaan",
+    "module": "puskesmas",
+    "chapters": [
+      "T-PKM-04"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Tombol Buat Konfirmasi",
+        "x": 985,
+        "y": 169,
+        "w": 209,
+        "h": 38
+      },
+      {
+        "label": "Tautan Konfirmasi distribusi",
+        "x": 1783,
+        "y": 324,
+        "w": 99,
+        "h": 32
+      },
+      {
+        "label": "Tabel konfirmasi",
+        "x": 304,
+        "y": 508,
+        "w": 1572,
+        "h": 94
+      }
+    ]
+  },
+  {
+    "id": "UI-107-pkm-terima-buat",
+    "screen": "UI-107",
+    "route": "/puskesmas/penerimaan/buat/",
+    "role": "PUSKESMAS",
+    "description": "Formulir dengan tombol Muat Checklist, baris diterima, Simpan Draft, Simpan Konfirmasi.",
+    "title": "Buat Konfirmasi Penerimaan",
+    "module": "puskesmas",
+    "chapters": [
+      "T-PKM-04"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Pilihan Distribusi Sumber",
+        "x": 467,
+        "y": 329,
+        "w": 1246,
+        "h": 38
+      },
+      {
+        "label": "Tombol Muat Checklist",
+        "x": 467,
+        "y": 400,
+        "w": 157,
+        "h": 38
+      }
+    ]
+  },
+  {
+    "id": "UI-108-pkm-pakai-daftar",
+    "screen": "UI-108",
+    "route": "/puskesmas/pemakaian/",
+    "role": "PUSKESMAS",
+    "description": "Daftar dokumen pemakaian per bulan.",
+    "title": "Pemakaian Rinci Puskesmas",
+    "module": "puskesmas",
+    "chapters": [
+      "T-PKM-05"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Tombol Buat Dokumen",
+        "x": 1012,
+        "y": 169,
+        "w": 156,
+        "h": 38
+      },
+      {
+        "label": "Tabel pemakaian",
+        "x": 304,
+        "y": 307,
+        "w": 1572,
+        "h": 147
+      }
+    ]
+  },
+  {
+    "id": "UI-109-pkm-pakai-detail",
+    "screen": "UI-109",
+    "route": "/puskesmas/pemakaian/4/",
+    "role": "PUSKESMAS",
+    "description": "Matriks pemakaian per hari/subunit dengan Muat Matriks dan Finalisasi.",
+    "title": "Detail Pemakaian",
+    "module": "puskesmas",
+    "chapters": [
+      "T-PKM-05"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Matriks pemakaian",
+        "x": 286,
+        "y": 467,
+        "w": 1608,
+        "h": 221
+      },
+      {
+        "label": "Tombol Ubah",
+        "x": 1070,
+        "y": 169,
+        "w": 64,
+        "h": 38
+      },
+      {
+        "label": "Tombol Finalisasi",
+        "x": 967,
+        "y": 169,
+        "w": 95,
+        "h": 38
+      }
+    ]
+  },
+  {
+    "id": "UI-110-pkm-kdl-daftar",
+    "screen": "UI-110",
+    "route": "/puskesmas/kedaluwarsa/",
+    "role": "PUSKESMAS",
+    "description": "Daftar penarikan kedaluwarsa Puskesmas.",
+    "title": "Kedaluwarsa Puskesmas",
+    "module": "puskesmas",
+    "chapters": [
+      "T-PKM-07"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Tombol Catat penarikan",
+        "x": 414,
+        "y": 400,
+        "w": 161,
+        "h": 40
+      },
+      {
+        "label": "Tabel penarikan",
+        "x": 284,
+        "y": 474,
+        "w": 1612,
+        "h": 125
+      }
+    ]
+  },
+  {
+    "id": "UI-111-pkm-kdl-buat",
+    "screen": "UI-111",
+    "route": "/puskesmas/kedaluwarsa/buat/",
+    "role": "PUSKESMAS",
+    "description": "Formulir penarikan kedaluwarsa per lapisan stok.",
+    "title": "Catat Penarikan Kedaluwarsa",
+    "module": "puskesmas",
+    "chapters": [
+      "T-PKM-07"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Kolom tanggal penarikan",
+        "x": 302,
+        "y": 229,
+        "w": 1576,
+        "h": 38
+      },
+      {
+        "label": "Daftar lapisan",
+        "x": 284,
+        "y": 471,
+        "w": 1612,
+        "h": 271
+      },
+      {
+        "label": "Tombol Simpan dan kurangi stok",
+        "x": 284,
+        "y": 904,
+        "w": 208,
+        "h": 40
+      }
+    ]
+  },
+  {
+    "id": "UI-112-pkm-kdl-koreksi",
+    "screen": "UI-112",
+    "route": "/puskesmas/kedaluwarsa/1/koreksi/",
+    "role": "PUSKESMAS",
+    "description": "Formulir koreksi dengan alasan wajib.",
+    "title": "Koreksi / batalkan penarikan",
+    "module": "puskesmas",
+    "chapters": [
+      "T-PKM-07"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": true,
+    "boxes": [
+      {
+        "label": "Kolom alasan",
+        "x": 302,
+        "y": 358,
+        "w": 1576,
+        "h": 79
+      },
+      {
+        "label": "Tombol Simpan dan kurangi stok",
+        "x": 284,
+        "y": 1240,
+        "w": 208,
+        "h": 40
+      },
+      {
+        "label": "Tombol Batalkan penarikan dengan alasan",
+        "x": 500,
+        "y": 1240,
+        "w": 277,
+        "h": 40
+      }
+    ]
+  },
+  {
+    "id": "UI-113-pkm-stok",
+    "screen": "UI-113",
+    "route": "/puskesmas/stok/",
+    "role": "PUSKESMAS",
+    "description": "Stok Puskesmas hasil perhitungan dari jurnal.",
+    "title": "Stok Puskesmas (cek mandiri)",
+    "module": "puskesmas",
+    "chapters": [
+      "T-PKM-08"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Filter",
+        "x": 309,
+        "y": 231,
+        "w": 1562,
+        "h": 63
+      },
+      {
+        "label": "Tabel stok",
+        "x": 310,
+        "y": 425,
+        "w": 1560,
+        "h": 708
+      }
+    ]
+  },
+  {
+    "id": "UI-114-pkm-saldo-list",
+    "screen": "UI-114",
+    "route": "/puskesmas/saldo-awal/",
+    "role": "PUSKESMAS_KENANGA",
+    "description": "Daftar Puskesmas dengan status saldo awal dan tombol Siapkan Saldo Awal Pertama.",
+    "title": "Saldo Awal Puskesmas",
+    "module": "puskesmas",
+    "chapters": [
+      "T-PKM-06"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Tombol Siapkan Saldo Awal Pertama",
+        "x": 284,
+        "y": 152,
+        "w": 261,
+        "h": 40
+      },
+      {
+        "label": "Tabel Puskesmas",
+        "x": 284,
+        "y": 208,
+        "w": 1612,
+        "h": 125
+      }
+    ]
+  },
+  {
+    "id": "UI-115-pkm-saldo-buat",
+    "screen": "UI-115",
+    "route": "/puskesmas/saldo-awal/buat/",
+    "role": "PUSKESMAS_KENANGA",
+    "description": "Halaman unggah CSV saldo awal: Unduh template CSV dan Validasi dan Pratinjau.",
+    "title": "Siapkan Saldo Awal",
+    "module": "puskesmas",
+    "chapters": [
+      "T-PKM-06"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Bagian Unduh Template dan Panduan CSV",
+        "x": 579,
+        "y": 164,
+        "w": 1022,
+        "h": 60
+      },
+      {
+        "label": "Kolom unggah",
+        "x": 603,
+        "y": 869,
+        "w": 974,
+        "h": 53
+      },
+      {
+        "label": "Tombol Validasi dan Pratinjau",
+        "x": 603,
+        "y": 967,
+        "w": 185,
+        "h": 40
+      }
+    ]
+  },
+  {
+    "id": "UI-116-pkm-saldo-pratinjau",
+    "screen": "UI-116",
+    "route": "/puskesmas/saldo-awal/5/",
+    "role": "PUSKESMAS_KENANGA",
+    "description": "Pratinjau dengan Ajukan untuk Verifikasi dan Batalkan Pratinjau.",
+    "title": "Pratinjau Saldo Awal",
+    "module": "puskesmas",
+    "chapters": [
+      "T-PKM-06"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Tabel pratinjau",
+        "x": 284,
+        "y": 252,
+        "w": 1612,
+        "h": 501
+      },
+      {
+        "label": "Tombol Ajukan untuk Verifikasi",
+        "x": 284,
+        "y": 856,
+        "w": 194,
+        "h": 40
+      },
+      {
+        "label": "Tombol Batalkan Pratinjau",
+        "x": 486,
+        "y": 856,
+        "w": 162,
+        "h": 40
+      }
+    ]
+  },
+  {
+    "id": "UI-117-pkm-saldo-verif",
+    "screen": "UI-117",
+    "route": "/puskesmas/saldo-awal/3/",
+    "role": "GUDANG",
+    "description": "Peninjau berbeda dengan penyusun: Verifikasi dan Posting atau Tolak Pengajuan.",
+    "title": "Verifikasi Saldo Awal (peninjau)",
+    "module": "puskesmas",
+    "chapters": [
+      "T-PKM-06"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": true,
+    "boxes": [
+      {
+        "label": "Tabel saldo",
+        "x": 284,
+        "y": 231,
+        "w": 1612,
+        "h": 501
+      },
+      {
+        "label": "Tombol Verifikasi dan Posting",
+        "x": 284,
+        "y": 860,
+        "w": 1612,
+        "h": 40
+      },
+      {
+        "label": "Tombol Tolak Pengajuan",
+        "x": 284,
+        "y": 1082,
+        "w": 1612,
+        "h": 40
+      }
+    ]
+  },
+  {
+    "id": "UI-118-pkm-opn-daftar",
+    "screen": "UI-118",
+    "route": "/puskesmas/stock-opname/",
+    "role": "PUSKESMAS",
+    "description": "Daftar hitungan stock opname per batas bulan.",
+    "title": "Stock Opname Puskesmas",
+    "module": "puskesmas",
+    "chapters": [
+      "T-PKM-09"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Tombol Mulai hitung",
+        "x": 1778,
+        "y": 105,
+        "w": 118,
+        "h": 38
+      },
+      {
+        "label": "Tabel hitungan",
+        "x": 285,
+        "y": 160,
+        "w": 1610,
+        "h": 122
+      }
+    ]
+  },
+  {
+    "id": "UI-119-pkm-opn-mulai",
+    "screen": "UI-119",
+    "route": "/puskesmas/stock-opname/mulai/",
+    "role": "PUSKESMAS",
+    "description": "Formulir pilih tahun, bulan, dan lokasi nonaktif.",
+    "title": "Mulai Stock Opname",
+    "module": "puskesmas",
+    "chapters": [
+      "T-PKM-09"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Pilihan tahun",
+        "x": 303,
+        "y": 194,
+        "w": 781,
+        "h": 38
+      },
+      {
+        "label": "Pilihan bulan",
+        "x": 1096,
+        "y": 194,
+        "w": 781,
+        "h": 38
+      },
+      {
+        "label": "Tombol Simpan",
+        "x": 303,
+        "y": 370,
+        "w": 81,
+        "h": 38
+      }
+    ]
+  },
+  {
+    "id": "UI-120-pkm-opn-detail",
+    "screen": "UI-120",
+    "route": "/puskesmas/stock-opname/2/",
+    "role": "PUSKESMAS",
+    "description": "Detail hitungan: cakupan lokasi, perbandingan, tombol Tutup hasil hitung.",
+    "title": "Detail Stock Opname",
+    "module": "puskesmas",
+    "chapters": [
+      "T-PKM-09",
+      "T-PKM-10"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Cakupan lokasi",
+        "x": 284,
+        "y": 292,
+        "w": 1612,
+        "h": 158
+      },
+      {
+        "label": "Peringatan perbandingan sementara",
+        "x": 284,
+        "y": 170,
+        "w": 1612,
+        "h": 106
+      },
+      {
+        "label": "Tabel perbandingan",
+        "x": 303,
+        "y": 521,
+        "w": 1574,
+        "h": 486
+      }
+    ]
+  },
+  {
+    "id": "UI-121-pkm-opn-lokasi",
+    "screen": "UI-121",
+    "route": "/puskesmas/stock-opname/2/lokasi/warehouse/",
+    "role": "PUSKESMAS",
+    "description": "Daftar hasil hitung per lokasi dengan Tambah hasil hitung.",
+    "title": "Hitungan per Lokasi",
+    "module": "puskesmas",
+    "chapters": [
+      "T-PKM-09"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Tombol Tambah hasil hitung",
+        "x": 1722,
+        "y": 105,
+        "w": 174,
+        "h": 38
+      },
+      {
+        "label": "Tabel hasil hitung",
+        "x": 285,
+        "y": 160,
+        "w": 1610,
+        "h": 486
+      },
+      {
+        "label": "Tombol Simpan lokasi",
+        "x": 303,
+        "y": 885,
+        "w": 128,
+        "h": 38
+      }
+    ]
+  },
+  {
+    "id": "UI-122-pkm-opn-barang",
+    "screen": "UI-122",
+    "route": "/puskesmas/stock-opname/2/lokasi/warehouse/barang/",
+    "role": "PUSKESMAS",
+    "description": "Formulir hasil hitung barang/batch.",
+    "title": "Tambah Hasil Hitung",
+    "module": "puskesmas",
+    "chapters": [
+      "T-PKM-09"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Pilihan barang",
+        "x": 303,
+        "y": 194,
+        "w": 781,
+        "h": 38
+      },
+      {
+        "label": "Kolom jumlah terhitung",
+        "x": 303,
+        "y": 347,
+        "w": 781,
+        "h": 38
+      },
+      {
+        "label": "Pilihan kondisi",
+        "x": 303,
+        "y": 575,
+        "w": 781,
+        "h": 38
+      },
+      {
+        "label": "Tombol Simpan",
+        "x": 303,
+        "y": 629,
+        "w": 81,
+        "h": 38
+      }
+    ]
+  },
+  {
+    "id": "UI-123-pkm-opn-tindakan",
+    "screen": "UI-123",
+    "route": "/puskesmas/stock-opname/1/tindakan/",
+    "role": "PUSKESMAS",
+    "description": "Formulir tindakan: Pengurangan karena hilang atau rusak, Koreksi kelebihan penerimaan, dst.",
+    "title": "Ajukan Tindakan Rekonsiliasi",
+    "module": "puskesmas",
+    "chapters": [
+      "T-PKM-10"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Pilihan jenis tindakan",
+        "x": 303,
+        "y": 194,
+        "w": 781,
+        "h": 38
+      },
+      {
+        "label": "Kolom alasan",
+        "x": 303,
+        "y": 423,
+        "w": 781,
+        "h": 58
+      },
+      {
+        "label": "Tombol Simpan",
+        "x": 303,
+        "y": 573,
+        "w": 81,
+        "h": 38
+      }
+    ]
+  },
+  {
+    "id": "UI-124-pkm-opn-putus",
+    "screen": "UI-124",
+    "route": "/puskesmas/stock-opname/1/tindakan/1/",
+    "role": "GUDANG",
+    "description": "Peninjau Gudang memutuskan permintaan tindakan.",
+    "title": "Tinjau Permintaan Tindakan",
+    "module": "puskesmas",
+    "chapters": [
+      "T-PKM-10"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Rincian permintaan",
+        "x": 284,
+        "y": 105,
+        "w": 1612,
+        "h": 28
+      },
+      {
+        "label": "Pilihan keputusan",
+        "x": 303,
+        "y": 462,
+        "w": 781,
+        "h": 38
+      },
+      {
+        "label": "Tombol Simpan",
+        "x": 303,
+        "y": 516,
+        "w": 81,
+        "h": 38
+      }
+    ]
+  },
+  {
+    "id": "UI-125-pkm-opn-cetak",
+    "screen": "UI-125",
+    "route": "/puskesmas/stock-opname/1/cetak/6/",
+    "role": "PUSKESMAS",
+    "description": "Halaman cetak revisi hitungan.",
+    "title": "Cetak Revisi Stock Opname",
+    "module": "puskesmas",
+    "chapters": [
+      "T-PKM-10"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Judul cetak",
+        "x": 16,
+        "y": 16,
+        "w": 1888,
+        "h": 28
+      },
+      {
+        "label": "Tabel perbandingan",
+        "x": 16,
+        "y": 284,
+        "w": 1888,
+        "h": 325
+      }
+    ]
+  },
+  {
+    "id": "UI-126-pkm-lap-terima",
+    "screen": "UI-126",
+    "route": "/puskesmas/laporan/penerimaan/",
+    "role": "PUSKESMAS",
+    "description": "Riwayat penerimaan Puskesmas.",
+    "title": "Laporan: Riwayat Penerimaan",
+    "module": "puskesmas",
+    "chapters": [
+      "T-PKM-11"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Filter",
+        "x": 302,
+        "y": 107,
+        "w": 1576,
+        "h": 65
+      },
+      {
+        "label": "Tabel laporan",
+        "x": 302,
+        "y": 250,
+        "w": 1576,
+        "h": 322
+      }
+    ]
+  },
+  {
+    "id": "UI-127-pkm-lap-pakai",
+    "screen": "UI-127",
+    "route": "/puskesmas/laporan/pemakaian/",
+    "role": "PUSKESMAS",
+    "description": "Riwayat pemakaian.",
+    "title": "Laporan: Riwayat Pemakaian",
+    "module": "puskesmas",
+    "chapters": [
+      "T-PKM-11"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Filter",
+        "x": 302,
+        "y": 107,
+        "w": 1576,
+        "h": 65
+      },
+      {
+        "label": "Tabel laporan",
+        "x": 302,
+        "y": 299,
+        "w": 1576,
+        "h": 150
+      }
+    ]
+  },
+  {
+    "id": "UI-128-pkm-lap-persediaan",
+    "screen": "UI-128",
+    "route": "/puskesmas/laporan/persediaan/",
+    "role": "PUSKESMAS",
+    "description": "Rincian persediaan.",
+    "title": "Laporan: Rincian Laporan Persediaan",
+    "module": "puskesmas",
+    "chapters": [
+      "T-PKM-11"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Filter",
+        "x": 302,
+        "y": 107,
+        "w": 1576,
+        "h": 65
+      },
+      {
+        "label": "Tabel laporan",
+        "x": 302,
+        "y": 549,
+        "w": 1576,
+        "h": 168
+      }
+    ]
+  },
+  {
+    "id": "UI-129-pkm-lap-rekap",
+    "screen": "UI-129",
+    "route": "/puskesmas/laporan/rekap-persediaan/",
+    "role": "ADMIN",
+    "description": "Rekap persediaan lintas Puskesmas (staf berhak agregat).",
+    "title": "Laporan: Rekap Laporan Persediaan",
+    "module": "puskesmas",
+    "chapters": [
+      "T-PKM-11"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Filter",
+        "x": 302,
+        "y": 107,
+        "w": 1576,
+        "h": 88
+      },
+      {
+        "label": "Tabel rekap",
+        "x": 284,
+        "y": 631,
+        "w": 1612,
+        "h": 545
+      }
+    ]
+  },
+  {
+    "id": "UI-130-pkm-persediaan",
+    "screen": "UI-130",
+    "route": "/puskesmas/persediaan/",
+    "role": "PUSKESMAS",
+    "description": "Laporan Stok Akhir Digital.",
+    "title": "Persediaan Puskesmas",
+    "module": "puskesmas",
+    "chapters": [
+      "T-PKM-11"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Filter",
+        "x": 303,
+        "y": 108,
+        "w": 1574,
+        "h": 116
+      },
+      {
+        "label": "Tabel persediaan",
+        "x": 285,
+        "y": 1057,
+        "w": 1610,
+        "h": 598
+      }
+    ]
+  },
+  {
+    "id": "UI-131-lplpo-daftar",
+    "screen": "UI-131",
+    "route": "/lplpo/",
+    "role": "GUDANG",
+    "description": "Daftar LPLPO lintas Puskesmas untuk PIC Gudang.",
+    "title": "Daftar LPLPO",
+    "module": "lplpo",
+    "chapters": [
+      "T-LPL-03"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Filter status",
+        "x": 731,
+        "y": 166,
+        "w": 338,
+        "h": 38
+      },
+      {
+        "label": "Tabel LPLPO",
+        "x": 285,
+        "y": 230,
+        "w": 1610,
+        "h": 200
+      }
+    ]
+  },
+  {
+    "id": "UI-132-lplpo-saya",
+    "screen": "UI-132",
+    "route": "/lplpo/my/",
+    "role": "PUSKESMAS",
+    "description": "Daftar LPLPO fasilitas sendiri.",
+    "title": "LPLPO Saya",
+    "module": "lplpo",
+    "chapters": [
+      "T-LPL-01"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Tombol Buat LPLPO",
+        "x": 1702,
+        "y": 95,
+        "w": 194,
+        "h": 40
+      },
+      {
+        "label": "Tabel LPLPO",
+        "x": 285,
+        "y": 230,
+        "w": 1610,
+        "h": 147
+      }
+    ]
+  },
+  {
+    "id": "UI-133-lplpo-buat",
+    "screen": "UI-133",
+    "route": "/lplpo/create/",
+    "role": "PUSKESMAS",
+    "description": "Formulir buat LPLPO bulanan: pilih periode (bulan berurutan dari Januari).",
+    "title": "Buat LPLPO",
+    "module": "lplpo",
+    "chapters": [
+      "T-LPL-01"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Pilihan bulan",
+        "x": 769,
+        "y": 198,
+        "w": 642,
+        "h": 38
+      },
+      {
+        "label": "Pilihan tahun",
+        "x": 769,
+        "y": 284,
+        "w": 642,
+        "h": 38
+      },
+      {
+        "label": "Tombol Simpan",
+        "x": 769,
+        "y": 441,
+        "w": 133,
+        "h": 38
+      }
+    ]
+  },
+  {
+    "id": "UI-134-lplpo-edit",
+    "screen": "UI-134",
+    "route": "/lplpo/5/edit/",
+    "role": "PUSKESMAS",
+    "description": "Tabel LPLPO yang diisi Puskesmas, dengan Export XLSX dan Import XLSX.",
+    "title": "Ubah LPLPO (Draft)",
+    "module": "lplpo",
+    "chapters": [
+      "T-LPL-02"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": true,
+    "boxes": [
+      {
+        "label": "Tabel barang LPLPO",
+        "x": 285,
+        "y": 265,
+        "w": 1800,
+        "h": 945
+      },
+      {
+        "label": "Tombol Export XLSX",
+        "x": 1610,
+        "y": 107,
+        "w": 138,
+        "h": 38
+      },
+      {
+        "label": "Tombol Import XLSX",
+        "x": 1757,
+        "y": 107,
+        "w": 139,
+        "h": 38
+      },
+      {
+        "label": "Tombol Simpan",
+        "x": 284,
+        "y": 2598,
+        "w": 103,
+        "h": 38
+      }
+    ]
+  },
+  {
+    "id": "UI-135-lplpo-detail-draft",
+    "screen": "UI-135",
+    "route": "/lplpo/5/",
+    "role": "PUSKESMAS",
+    "description": "Detail Draft dengan tombol Ajukan.",
+    "title": "Detail LPLPO (Draft)",
+    "module": "lplpo",
+    "chapters": [
+      "T-LPL-02"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Tombol Ajukan",
+        "x": 1521,
+        "y": 418,
+        "w": 356,
+        "h": 40
+      },
+      {
+        "label": "Tabel barang",
+        "x": 285,
+        "y": 429,
+        "w": 1450,
+        "h": 521
+      }
+    ]
+  },
+  {
+    "id": "UI-136-lplpo-detail-diajukan",
+    "screen": "UI-136",
+    "route": "/lplpo/3/",
+    "role": "GUDANG",
+    "description": "Detail Diajukan dengan Verifikasi Awal PIC dan Tolak ke Puskesmas.",
+    "title": "Detail LPLPO (Diajukan)",
+    "module": "lplpo",
+    "chapters": [
+      "T-LPL-03"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Tombol Verifikasi Awal PIC",
+        "x": 1521,
+        "y": 215,
+        "w": 356,
+        "h": 40
+      },
+      {
+        "label": "Tombol Tolak",
+        "x": 1521,
+        "y": 263,
+        "w": 356,
+        "h": 40
+      },
+      {
+        "label": "Tabel barang",
+        "x": 285,
+        "y": 399,
+        "w": 1450,
+        "h": 521
+      }
+    ]
+  },
+  {
+    "id": "UI-137-lplpo-tolak",
+    "screen": "UI-137",
+    "route": "/lplpo/3/",
+    "role": "GUDANG",
+    "description": "Dialog penolakan dengan alasan wajib.",
+    "title": "Tolak ke Puskesmas",
+    "module": "lplpo",
+    "chapters": [
+      "T-LPL-03"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Kolom alasan",
+        "x": 719,
+        "y": 177,
+        "w": 482,
+        "h": 100
+      },
+      {
+        "label": "Tombol Tolak LPLPO",
+        "x": 1058,
+        "y": 310,
+        "w": 143,
+        "h": 40
+      }
+    ]
+  },
+  {
+    "id": "UI-138-lplpo-review",
+    "screen": "UI-138",
+    "route": "/lplpo/2/review/",
+    "role": "GUDANG",
+    "description": "Formulir PIC mengisi pemberian per barang.",
+    "title": "Tinjau & Isi Pemberian",
+    "module": "lplpo",
+    "chapters": [
+      "T-LPL-04"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": true,
+    "boxes": [
+      {
+        "label": "Kolom Pemberian",
+        "x": 1466,
+        "y": 267,
+        "w": 102,
+        "h": 38
+      },
+      {
+        "label": "Tabel barang",
+        "x": 285,
+        "y": 200,
+        "w": 1610,
+        "h": 785
+      },
+      {
+        "label": "Tombol Simpan & Buat Distribusi",
+        "x": 284,
+        "y": 2213,
+        "w": 233,
+        "h": 38
+      }
+    ]
+  },
+  {
+    "id": "UI-139-lplpo-detail-siap",
+    "screen": "UI-139",
+    "route": "/lplpo/1/",
+    "role": "GUDANG",
+    "description": "Detail Siap Distribusi dengan tautan ke dokumen distribusi.",
+    "title": "Detail LPLPO (Siap Distribusi)",
+    "module": "lplpo",
+    "chapters": [
+      "T-LPL-04"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Kolom status",
+        "x": 284,
+        "y": 148,
+        "w": 1612,
+        "h": 43
+      },
+      {
+        "label": "Tautan distribusi",
+        "x": 1521,
+        "y": 274,
+        "w": 356,
+        "h": 40
+      }
+    ]
+  },
+  {
+    "id": "UI-140-lplpo-adopsi",
+    "screen": "UI-140",
+    "route": "/puskesmas/lplpo/4/adopsi/",
+    "role": "PUSKESMAS_DAHLIA",
+    "description": "Perbandingan saldo LPLPO dan saldo awal terverifikasi dengan tombol Bandingkan / Adopsi Saldo Awal Terverifikasi.",
+    "title": "Adopsi Saldo Awal untuk LPLPO",
+    "module": "lplpo",
+    "chapters": [
+      "T-LPL-05"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Tabel perbandingan",
+        "x": 284,
+        "y": 190,
+        "w": 1612,
+        "h": 689
+      },
+      {
+        "label": "Tombol Konfirmasi Adopsi",
+        "x": 284,
+        "y": 879,
+        "w": 159,
+        "h": 40
+      }
+    ]
+  },
+  {
+    "id": "UI-141-lplpo-cetak",
+    "screen": "UI-141",
+    "route": "/lplpo/1/print/",
+    "role": "PUSKESMAS",
+    "description": "Halaman cetak LPLPO.",
+    "title": "Cetak LPLPO",
+    "module": "lplpo",
+    "chapters": [
+      "T-LPL-06"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Judul",
+        "x": 0,
+        "y": 124,
+        "w": 1920,
+        "h": 18
+      },
+      {
+        "label": "Tabel barang",
+        "x": 0,
+        "y": 182,
+        "w": 1920,
+        "h": 185
+      }
+    ]
+  },
+  {
+    "id": "UI-301-pkm-terima-checklist",
+    "screen": "UI-301",
+    "route": "/puskesmas/penerimaan/buat/",
+    "role": "PUSKESMAS",
+    "description": "Formulir konfirmasi penerimaan setelah checklist dimuat dari distribusi sumber.",
+    "title": "Checklist Konfirmasi Penerimaan",
+    "module": "puskesmas",
+    "chapters": [
+      "T-PKM-04"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Daftar checklist",
+        "x": 452,
+        "y": 458,
+        "w": 1276,
+        "h": 158
+      },
+      {
+        "label": "Tombol Simpan Draft",
+        "x": 450,
+        "y": 850,
+        "w": 145,
+        "h": 38
+      },
+      {
+        "label": "Tombol Simpan Konfirmasi",
+        "x": 603,
+        "y": 850,
+        "w": 186,
+        "h": 38
+      }
+    ]
+  },
+  {
+    "id": "UI-302-pkm-pakai-buat",
+    "screen": "UI-302",
+    "route": "/puskesmas/pemakaian/buat/",
+    "role": "PUSKESMAS",
+    "description": "Formulir pemakaian rinci: matriks barang dan poli/pustu.",
+    "title": "Buat Pemakaian Rinci Puskesmas",
+    "module": "puskesmas",
+    "chapters": [
+      "T-PKM-05"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": true,
+    "boxes": [
+      {
+        "label": "Pilihan bulan",
+        "x": 833,
+        "y": 198,
+        "w": 249,
+        "h": 38
+      },
+      {
+        "label": "Matriks pemakaian",
+        "x": 286,
+        "y": 341,
+        "w": 1608,
+        "h": 1757
+      },
+      {
+        "label": "Tombol Simpan Pemakaian",
+        "x": 284,
+        "y": 2116,
+        "w": 188,
+        "h": 38
+      }
+    ]
+  }
+]

@@ -57,10 +57,11 @@ Setiap rilis aplikasi yang mengubah layar, menu, alur, hak akses, atau aturan da
 
 ## Status persiapan
 
-- Peta bab: 70 bab tugas untuk 15 modul, 141 layar (136 desktop, 5 seluler). Peta SOP: 10 prosedur, 65 kegiatan. Storyboard: 6 bagian per peran, sekitar 50 menit.
-- Butir bertanda `[cek]` dan bagian "Pertanyaan terbuka" di `peta-bab.md` diselesaikan saat tangkap layar, dengan mencocokkan label dan pesan yang benar-benar tampil.
-- Sebanyak 74 kalimat narasi bertanda `[pangkas]` perlu ditulis ulang sebelum produksi video.
-- Perangkat tangkap sudah diuji pada 5 layar contoh (`tools/dokumen-formal/screens.contoh.json`). Pengubah dari `screens.json` (nama URL, argumen, dan token data) ke format layar skrip tangkap (rute, aksi, sorotan) tersedia sebagai perintah `build_capture_screens`; tangkap berjalan per kelompok (`inti`, `gudang`, `puskesmas`) dengan `manifest.<kelompok>.json` yang digabung menjadi `manifest.json`. Lihat `tools/dokumen-formal/README.md`.
+- Tahap 1 selesai: peta bab 70 bab tugas untuk 15 modul, peta SOP 10 prosedur (65 kegiatan), storyboard 6 bagian per peran (sekitar 50 menit), dan perangkat tangkap.
+- Tahap 2 selesai: 143 layar (138 desktop, 5 seluler) tertangkap dari satu run dengan basis data tangkap baru. Kotak di `screenshots/manifest.json` memakai piksel CSS; kalikan dengan `viewport.scale` untuk piksel gambar (seluler: 2). Semua butir `[cek]` pada bab tugas sudah dicocokkan dengan layar dan kode. Hal yang hanya bisa dijawab instansi ditandai `[pemilik]` di `peta-bab.md` bagian 9.
+- Temuan tingkat layar per kelompok ada di `temuan/inti.md`, `temuan/gudang.md`, dan `temuan/puskesmas.md`.
+- Sebanyak 74 kalimat narasi bertanda `[pangkas]` perlu ditulis ulang sebelum produksi video (tahap 4).
+- PNG tidak disimpan di repo; buat ulang dengan `tools/dokumen-formal/jalankan-lokal.sh` (lihat `tools/dokumen-formal/README.md`).
 
 ## Temuan saat uji tangkap
 

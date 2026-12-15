@@ -131,7 +131,7 @@ Durasi sudah termasuk jeda 1,0 detik per adegan. Estimasi kasar; durasi akhir di
 | 3.1 | layar | `UI-012-pengguna-tambah` | Isi Nama pengguna . | Isi Nama pengguna . | Kolom Nama pengguna | 2. Isi Nama pengguna  | 2.3 |
 | 3.2 |  |  | Pilih Jabatan. | Pilih Jabatan. | Pilihan Jabatan | 3. Pilih Jabatan. Bila Operator Puskesmas, pilih Facility  | 1.9 |
 | 3.3 |  |  | Isi Password dan konfirmasinya. [pangkas] | Isi Password dan konfirmasinya. | Kolom Password | 4. Isi Password dan konfirmasinya. Minimal 10 karakter | 3.2 |
-| 3.4 |  |  | Periksa bagian Akses Modul. [pangkas] | Periksa bagian Akses Modul. | Bagian Akses Modul | 5. Periksa bagian Akses Modul. Nilai awal mengikuti | 2.9 |
+| 3.4 |  |  | Buka tab Akses Modul. [pangkas] | Buka tab Akses Modul. | Tab Akses Modul | 5. Buka tab Akses Modul di bagian atas formulir Nilai awal mengikuti | 2.9 |
 | 4.1 | layar | `UI-012-pengguna-tambah` | Anda berada di halaman Tambah Pengguna. | Anda berada di halaman Tambah Pengguna. | - | - | 3.8 |
 | 4.2 |  |  | Tekan Simpan. | Tekan Simpan. | Tombol Simpan | 6. Tekan Simpan | 1.8 |
 | 5.1 | penutup | - | Pesan 'User <nama> berhasil ditambahkan.' tampil dan pengguna muncul di daftar. | Pesan 'User <nama> berhasil ditambahkan.' tampil dan pengguna muncul di daftar. | - | - | 6.9 |
@@ -220,7 +220,7 @@ Durasi sudah termasuk jeda 1,0 detik per adegan. Estimasi kasar; durasi akhir di
 | 1.2 |  |  | Tujuan: Kepala atau Plh. | Tujuan: Kepala atau pelaksana harian | - | - | 2.6 |
 | 2.1 | layar | `UI-054-dist-detail-diajukan` | Buka dokumen Diajukan dan periksa barang serta jumlah. | Buka dokumen Diajukan dan periksa barang serta jumlah. | Tabel barang | 1. Buka dokumen Diajukan dan periksa barang serta jumlah | 5.0 |
 | 2.2 |  |  | Tekan Setujui untuk mencadangkan stok. | Tekan Setujui untuk mencadangkan stok. | Tombol Setujui | 2. Tekan Setujui untuk mencadangkan stok | 3.7 |
-| 2.3 |  |  | Atau tekan Kembalikan ke Petugas dan isi alasan. | Atau tekan Kembalikan ke Petugas dan isi alasan. | Tombol Kembalikan ke Petugas | 3. Atau tekan Kembalikan ke Petugas dan isi alasan | 4.5 |
+| 2.3 |  |  | Atau tekan Kembalikan ke Petugas dan setujui konfirmasi. | Atau tekan Kembalikan ke Petugas dan setujui konfirmasi. | Tombol Kembalikan ke Petugas | 3. Atau tekan Kembalikan ke Petugas | 4.5 |
 | 3.1 | penutup | - | Status Terverifikasi dan stok tercadangkan ; stok fisik belum berkurang. | Status Terverifikasi dan stok tercadangkan ; stok fisik belum berkurang. | - | - | 6.3 |
 | 3.2 |  |  | Sampai jumpa pada bab berikutnya. | Sampai jumpa pada bab berikutnya. | - | - | 3.3 |
 
@@ -286,7 +286,7 @@ Durasi sudah termasuk jeda 1,0 detik per adegan. Estimasi kasar; durasi akhir di
 | 1.2 |  |  | Tujuan: Menemukan barang di master data dan mengunduh daftarnya. | Tujuan: Menemukan barang di master data dan mengunduh daftarnya. | - | - | 5.7 |
 | 2.1 | layar | `UI-022-barang-daftar` | Buka Barang di bagian Master Data. | Buka Barang di bagian Master Data. | Tabel barang | 1. Buka Barang di bagian Master Data | 3.4 |
 | 2.2 |  |  | Ketik nama atau kode pada kolom pencarian, lalu tekan Enter. [pangkas] | Ketik nama atau kode pada kolom pencarian, lalu tekan Enter. | Kolom pencarian | 2. Ketik nama atau kode pada kolom pencarian | 5.4 |
-| 2.3 |  |  | Tekan Export untuk mengunduh daftar hasil pencarian. | Tekan Export untuk mengunduh daftar hasil pencarian. | Tombol Export | 3. Tekan Export untuk mengunduh daftar hasil pencarian | 4.8 |
+| 2.3 |  |  | Tekan Export XLSX untuk mengunduh daftar hasil pencarian. | Tekan Export eks el es eks untuk mengunduh daftar hasil pencarian. | Tombol Export XLSX | 3. Tekan Export XLSX untuk mengunduh daftar hasil pencarian | 4.8 |
 | 3.1 | penutup | - | Daftar barang tersaring tampil; berkas unduhan tersimpan di komputer. | Daftar barang tersaring tampil; berkas unduhan tersimpan di komputer. | - | - | 6.1 |
 | 3.2 |  |  | Sampai jumpa pada bab berikutnya. | Sampai jumpa pada bab berikutnya. | - | - | 3.3 |
 
@@ -328,7 +328,7 @@ Durasi sudah termasuk jeda 1,0 detik per adegan. Estimasi kasar; durasi akhir di
 | 1.2 |  |  | Tujuan: Mengetahui jumlah fisik, cadangan (reserved), dan tersedia per barang. | Tujuan: Mengetahui jumlah fisik, cadangan (reserved), dan tersedia per barang. | - | - | 6.8 |
 | 2.1 | layar | `UI-027-stok-daftar` | Buka Stok di bagian Master Data. | Buka Stok di bagian Master Data. | Tabel stok | 1. Buka Stok di bagian Master Data | 3.3 |
 | 2.2 |  |  | Gunakan kolom pencarian atau filter lokasi untuk mempersempit daftar. [pangkas] | Gunakan kolom pencarian atau filter lokasi untuk mempersempit daftar. | Filter lokasi | 2. Gunakan kolom pencarian atau filter lokasi untuk | 6.1 |
-| 2.3 |  |  | Tekan Export CSV untuk mengunduh hasil. | Tekan Export ce es ve untuk mengunduh hasil. | Tombol Export CSV | 3. Tekan Export CSV untuk mengunduh hasil | 3.8 |
+| 2.3 |  |  | Tekan Unduh CSV untuk mengunduh hasil. | Tekan Unduh ce es ve untuk mengunduh hasil. | Tombol Unduh CSV | 3. Tekan Unduh CSV untuk mengunduh hasil | 3.8 |
 | 3.1 | penutup | - | Stok tampil per lapisan . | Stok tampil per lapisan . | - | - | 2.7 |
 | 3.2 |  |  | Sampai jumpa pada bab berikutnya. | Sampai jumpa pada bab berikutnya. | - | - | 3.3 |
 
@@ -352,8 +352,8 @@ Durasi sudah termasuk jeda 1,0 detik per adegan. Estimasi kasar; durasi akhir di
 | 1.1 | kartu | - | Bab 16. Melihat Log Transaksi stok. | Bab 16. Melihat Log Transaksi stok. | - | - | 3.5 |
 | 1.2 |  |  | Tujuan: Memeriksa catatan transaksi stok (ledger) tanpa dapat mengubahnya. | Tujuan: Memeriksa catatan transaksi stok (ledger) tanpa dapat mengubahnya. | - | - | 6.5 |
 | 2.1 | layar | `UI-030-log-transaksi` | Buka Log Transaksi. | Buka Log Transaksi. | Tabel transaksi | 1. Buka Log Transaksi | 2.3 |
-| 2.2 |  |  | Saring menurut jenis dan tanggal. | Saring menurut jenis dan tanggal. | Filter jenis transaksi | 2. Saring menurut jenis dan tanggal | 3.3 |
-| 3.1 | penutup | - | Daftar transaksi IN/OUT/ADJUST tampil; catatan tidak dapat diubah . | Daftar transaksi IN/OUT/ADJUST tampil; catatan tidak dapat diubah . | - | - | 6.0 |
+| 2.2 |  |  | Ketik kata kunci dan pilih tipe transaksi, lalu tekan tombol cari. | Ketik kata kunci dan pilih tipe transaksi, lalu tekan tombol cari. | Filter jenis transaksi | 2. Ketik kode, nama, batch, atau catatan | 3.3 |
+| 3.1 | penutup | - | Daftar transaksi Masuk, Keluar, Penyesuaian, dan Retur tampil; catatan tidak dapat diubah . | Daftar transaksi Masuk, Keluar, Penyesuaian, dan Retur tampil; catatan tidak dapat diubah . | - | - | 6.0 |
 | 3.2 |  |  | Sampai jumpa pada bab berikutnya. | Sampai jumpa pada bab berikutnya. | - | - | 3.3 |
 
 ### T-STK-04 Memindahkan stok antarlokasi (Mutasi Lokasi) (perkiraan 54 detik)
@@ -364,8 +364,8 @@ Durasi sudah termasuk jeda 1,0 detik per adegan. Estimasi kasar; durasi akhir di
 | 1.2 |  |  | Tujuan: Memindahkan stok dari satu lokasi gudang ke lokasi lain. | Tujuan: Memindahkan stok dari satu lokasi gudang ke lokasi lain. | - | - | 5.7 |
 | 2.1 | layar | `UI-031-mutasi-daftar` | Anda berada di halaman Daftar Mutasi Lokasi. | Anda berada di halaman Daftar Mutasi Lokasi. | - | - | 4.2 |
 | 2.2 |  |  | Buka Mutasi Lokasi, tekan Buat Mutasi. | Buka Mutasi Lokasi, tekan Buat Mutasi. | Tombol Buat Mutasi | 1. Buka Mutasi Lokasi, tekan Buat Mutasi | 3.7 |
-| 3.1 | layar | `UI-032-mutasi-buat` | Pilih lokasi asal dan tujuan. | Pilih lokasi asal dan tujuan. | Pilihan lokasi asal | 2. Pilih lokasi asal dan tujuan | 3.0 |
-| 3.2 |  |  | Tambahkan baris barang, batch, dan jumlah. | Tambahkan baris barang, batch, dan jumlah. | Baris barang | 3. Tambahkan baris barang, batch, dan jumlah | 4.0 |
+| 3.1 | layar | `UI-032-mutasi-buat` | Isi tanggal mutasi, lalu pilih lokasi asal dan tujuan. | Isi tanggal mutasi, lalu pilih lokasi asal dan tujuan. | Pilihan lokasi asal | 2. Isi Tanggal Mutasi | 3.0 |
+| 3.2 |  |  | Isi kuantitas mutasi pada baris batch yang dipindahkan. | Isi kuantitas mutasi pada baris batch yang dipindahkan. | Kolom Kuantitas Mutasi | 3. Tabel Daftar Stok di Lokasi Asal | 4.0 |
 | 3.3 |  |  | Tekan Simpan Draft. [pangkas] | Tekan Simpan Draft. | Tombol Simpan Draft | 4. Tekan Simpan Draft. Draft belum bernomor | 2.3 |
 | 4.1 | layar | `UI-033-mutasi-detail` | Anda berada di halaman Detail Mutasi Lokasi (Draft). | Anda berada di halaman Detail Mutasi Lokasi (Draft). | - | - | 4.8 |
 | 4.2 |  |  | Periksa detail, lalu tekan Selesaikan Mutasi dan setujui konfirmasi. [pangkas] | Periksa detail, lalu tekan Selesaikan Mutasi dan setujui konfirmasi. | Tombol Selesaikan Mutasi | 5. Periksa detail, lalu tekan Selesaikan Mutasi | 6.0 |
@@ -389,7 +389,7 @@ Durasi sudah termasuk jeda 1,0 detik per adegan. Estimasi kasar; durasi akhir di
 |---|---|---|---|---|---|---|---|
 | 1.1 | kartu | - | Bab 19. Mengimpor saldo awal gudang IFK (Admin). | Bab 19. Mengimpor saldo awal gudang i ef ka (Admin). | - | - | 4.5 |
 | 1.2 |  |  | Tujuan: Memasukkan stok awal gudang dari CSV sekali pada saat go-live. | Tujuan: Memasukkan stok awal gudang dari ce es ve sekali pada saat go-live. | - | - | 6.2 |
-| 2.1 | layar | `UI-035-admin-saldo-awal` | Buka Admin Panel, pilih Stocks, lalu Import Saldo Awal. | Buka Admin Panel, pilih Stocks, lalu Import Saldo Awal. | Format CSV | 1. Buka Admin Panel, pilih Stocks, lalu Import Saldo Awal | 5.0 |
+| 2.1 | layar | `UI-035-admin-saldo-awal` | Buka Admin Panel, pilih Stocks, lalu Import Saldo Awal. | Buka Admin Panel, pilih Stocks, lalu Import Saldo Awal. | Panduan format CSV | 1. Buka Admin Panel, pilih Stocks, lalu Import Saldo Awal | 5.0 |
 | 2.2 |  |  | Pilih berkas CSV lalu ikuti pratinjau dan konfirmasi. | Pilih berkas ce es ve lalu ikuti pratinjau dan konfirmasi. | Kolom unggah | 2. Pilih berkas CSV lalu ikuti pratinjau dan konfirmasi | 4.9 |
 | 3.1 | penutup | - | Stok awal terposting sebagai transaksi saldo awal . | Stok awal terposting sebagai transaksi saldo awal . | - | - | 4.7 |
 | 3.2 |  |  | Sampai jumpa pada bab berikutnya. | Sampai jumpa pada bab berikutnya. | - | - | 3.3 |
@@ -404,7 +404,7 @@ Durasi sudah termasuk jeda 1,0 detik per adegan. Estimasi kasar; durasi akhir di
 | 2.2 |  |  | Buka Penerimaan > Buat Penerimaan. | Buka Penerimaan > Buat Penerimaan. | Tombol Buat Penerimaan | 1. Buka Penerimaan > Buat Penerimaan | 3.4 |
 | 3.1 | layar | `UI-037-terima-buat` | Isi tanggal, tipe penerimaan, supplier, dan sumber dana. | Isi tanggal, tipe penerimaan, supplier, dan sumber dana. | Pilihan tipe penerimaan | 2. Isi tanggal, tipe penerimaan, supplier, dan sumber dana | 5.1 |
 | 3.2 |  |  | Tambahkan baris barang: jumlah, batch/lot, tanggal kedaluwarsa, harga, dan lokasi. [pangkas] | Tambahkan baris barang: jumlah, batch/lot, tanggal kedaluwarsa, harga, dan lokasi. | Tabel baris barang | 3. Tambahkan baris barang: jumlah, batch/lot | 7.1 |
-| 3.3 |  |  | Lampirkan dokumen bila ada, lalu tekan Simpan. | Lampirkan dokumen bila ada, lalu tekan Simpan. | Tombol Simpan | 4. Lampirkan dokumen bila ada, lalu tekan Simpan | 4.3 |
+| 3.3 |  |  | Periksa isian, lalu tekan Simpan. | Periksa isian, lalu tekan Simpan. | Tombol Simpan | 4. Periksa isian, lalu tekan Simpan | 4.3 |
 | 4.1 | layar | `UI-038-terima-detail` | Anda berada di halaman Detail Penerimaan. | Anda berada di halaman Detail Penerimaan. | - | - | 4.0 |
 | 4.2 |  |  | Periksa detail yang tampil. | Periksa detail yang tampil. | Nomor dokumen | 5. Periksa detail yang tampil | 2.9 |
 | 5.1 | penutup | - | Penerimaan langsung berstatus Terverifikasi, nomor terbit, stok. [pangkas] | Penerimaan langsung berstatus Terverifikasi, nomor terbit, stok. | - | - | 5.7 |
@@ -417,7 +417,7 @@ Durasi sudah termasuk jeda 1,0 detik per adegan. Estimasi kasar; durasi akhir di
 | 1.1 | kartu | - | Bab 21. Mengoreksi atau membatalkan penerimaan. | Bab 21. Mengoreksi atau membatalkan penerimaan. | - | - | 4.4 |
 | 1.2 |  |  | Tujuan: Memperbaiki atau membatalkan penerimaan yang salah catat melalui pembalikan. | Tujuan: Memperbaiki atau membatalkan penerimaan yang salah catat melalui pembalikan. | - | - | 7.3 |
 | 2.1 | layar | `UI-038-terima-detail` | Buka detail penerimaan, tekan Edit untuk koreksi. | Buka detail penerimaan, tekan Edit untuk koreksi. | Tombol Edit | 1. Buka detail penerimaan, tekan Edit untuk koreksi | 4.6 |
-| 2.2 |  |  | Untuk membatalkan, pilih tombol batal dan isi alasan [cek: label tombol]. [pangkas] | Untuk membatalkan, pilih tombol batal dan isi alasan [cek: label tombol]. | Tabel barang | 2. Untuk membatalkan, pilih tombol batal | 6.4 |
+| 2.2 |  |  | Untuk membatalkan, tekan Batalkan dan isi Alasan Pembatalan. | Untuk membatalkan, tekan Batalkan dan isi Alasan Pembatalan. | Tombol Batalkan | 2. Untuk membatalkan, tekan Batalkan | 6.4 |
 | 3.1 | penutup | - | Perubahan diposting sebagai pembalikan dan transaksi baru; riwayat tetap utuh. | Perubahan diposting sebagai pembalikan dan transaksi baru; riwayat tetap utuh. | - | - | 6.8 |
 | 3.2 |  |  | Sampai jumpa pada bab berikutnya. | Sampai jumpa pada bab berikutnya. | - | - | 3.3 |
 
@@ -427,9 +427,9 @@ Durasi sudah termasuk jeda 1,0 detik per adegan. Estimasi kasar; durasi akhir di
 |---|---|---|---|---|---|---|---|
 | 1.1 | kartu | - | Bab 22. Mengimpor penerimaan dari CSV. | Bab 22. Mengimpor penerimaan dari ce es ve. | - | - | 3.7 |
 | 1.2 |  |  | Tujuan: Memasukkan banyak baris penerimaan sekaligus lewat CSV dengan pratinjau. | Tujuan: Memasukkan banyak baris penerimaan sekaligus lewat ce es ve dengan pratinjau. | - | - | 7.0 |
-| 2.1 | layar | `UI-036-terima-daftar` | Anda berada di halaman Penerimaan Barang. | Anda berada di halaman Penerimaan Barang. | - | - | 4.0 |
-| 2.2 |  |  | Tekan Import Penerimaan. | Tekan Import Penerimaan. | Tombol Buat Penerimaan | 1. Tekan Import Penerimaan | 2.6 |
-| 3.1 | layar | `UI-039-terima-impor` | Unduh templat, isi, lalu unggah dan tulis alasan. | Unduh templat, isi, lalu unggah dan tulis alasan. | Tautan template CSV | 2. Unduh templat, isi, lalu unggah dan tulis alasan | 4.6 |
+| 2.1 | layar | `UI-039-terima-impor` | Anda berada di halaman Import Penerimaan CSV. | Anda berada di halaman Import Penerimaan ce es ve. | - | - | 4.0 |
+| 2.2 |  |  | Buka bagian 1 dan unduh templat CSV. | Buka bagian 1 dan unduh templat ce es ve. | Bagian Unduh Template dan Panduan CSV | 1. Buka bagian 1 dan unduh templat CSV | 2.6 |
+| 3.1 | layar | `UI-039-terima-impor` | Pilih File CSV dan tulis Alasan Import. | Pilih File ce es ve dan tulis Alasan Import. | Kolom unggah | 2. Pilih File CSV dan tulis Alasan Import | 4.6 |
 | 3.2 |  |  | Tekan Validasi dan Pratinjau. | Tekan Validasi dan Pratinjau. | Tombol Validasi dan Pratinjau | 3. Tekan Validasi dan Pratinjau | 3.0 |
 | 4.1 | layar | `UI-040-terima-impor-pratinjau` | Anda berada di halaman Pratinjau Import Penerimaan. | Anda berada di halaman Pratinjau Import Penerimaan. | - | - | 4.7 |
 | 4.2 |  |  | Periksa pratinjau lalu tekan Konfirmasi dan Posting Stok . [pangkas] | Periksa pratinjau lalu tekan Konfirmasi dan Posting Stok . | Tombol Konfirmasi dan Posting Stok | 4. Periksa pratinjau lalu tekan Konfirmasi | 5.3 |
@@ -458,10 +458,10 @@ Durasi sudah termasuk jeda 1,0 detik per adegan. Estimasi kasar; durasi akhir di
 | 1.1 | kartu | - | Bab 24. Menutup sisa rencana penerimaan. | Bab 24. Menutup sisa rencana penerimaan. | - | - | 3.9 |
 | 1.2 |  |  | Tujuan: Menghentikan sisa barang yang tidak akan datang dengan alasan tercatat. | Tujuan: Menghentikan sisa barang yang tidak akan datang dengan alasan tercatat. | - | - | 6.9 |
 | 2.1 | layar | `UI-042-rencana-detail` | Anda berada di halaman Detail Rencana Penerimaan. | Anda berada di halaman Detail Rencana Penerimaan. | - | - | 4.6 |
-| 2.2 |  |  | Pada detail rencana tekan Tutup Sisa. | Pada detail rencana tekan Tutup Sisa. | Tombol Tutup Sisa | 1. Pada detail rencana tekan Tutup Sisa | 3.6 |
-| 3.1 | layar | `UI-044-rencana-tutup-sisa` | Anda berada di halaman Tutup Sisa Rencana. | Anda berada di halaman Tutup Sisa Rencana. | - | - | 4.0 |
-| 3.2 |  |  | Centang Batalkan pada baris, isi Alasan Pembatalan, lalu simpan. [pangkas] | Centang Batalkan pada baris, isi Alasan Pembatalan, lalu simpan. | Kolom Alasan Pembatalan | 2. Centang Batalkan pada baris, isi Alasan Pembatalan | 5.7 |
-| 4.1 | penutup | - | Sisa dibatalkan; rencana ditutup. | Sisa dibatalkan; rencana ditutup. | - | - | 3.3 |
+| 2.2 |  |  | Pada detail rencana dari SPJ tekan Buat Amandemen. | Pada detail rencana dari es pe je tekan Buat Amandemen. | Tombol Buat Amandemen | 1. Pada detail rencana tekan Buat Amandemen | 3.6 |
+| 3.1 | layar | `UI-044-rencana-tutup-sisa` | Rencana dari SPJ dialihkan ke Buat Amandemen SPJ. | Rencana dari es pe je dialihkan ke Buat Amandemen es pe je. | - | - | 4.0 |
+| 3.2 |  |  | Ubah Qty Kontrak Baru, isi Notes, lalu Simpan. | Ubah Qty Kontrak Baru, isi Notes, lalu Simpan. | Kolom Notes | 2. Ubah Qty Kontrak Baru, isi Notes, lalu Simpan | 5.7 |
+| 4.1 | penutup | - | Sisa disesuaikan lewat amandemen; rencana disinkronkan setelah disetujui. | Sisa disesuaikan lewat amandemen; rencana disinkronkan setelah disetujui. | - | - | 3.3 |
 | 4.2 |  |  | Sampai jumpa pada bab berikutnya. | Sampai jumpa pada bab berikutnya. | - | - | 3.3 |
 
 ### T-SPJ-01 Membuat dan mengajukan SPJ / pengadaan (perkiraan 46 detik)
@@ -485,7 +485,7 @@ Durasi sudah termasuk jeda 1,0 detik per adegan. Estimasi kasar; durasi akhir di
 | 1.1 | kartu | - | Bab 27. Membuat amandemen SPJ, menutup, atau membatalkan SPJ. | Bab 27. Membuat amandemen es pe je, menutup, atau membatalkan es pe je. | - | - | 5.5 |
 | 1.2 |  |  | Tujuan: Mengubah SPJ yang telah disetujui lewat amandemen, atau menutup/membatalkan. | Tujuan: Mengubah es pe je yang telah disetujui lewat amandemen, atau menutup/membatalkan. | - | - | 7.3 |
 | 2.1 | layar | `UI-048-spj-amandemen` | Anda berada di halaman Buat Amandemen SPJ. | Anda berada di halaman Buat Amandemen es pe je. | - | - | 4.0 |
-| 2.2 |  |  | Pada detail SPJ tekan Amandemen; ubah baris atau alasan, simpan, lalu ajukan. [pangkas] | Pada detail es pe je tekan Amandemen; ubah baris atau alasan, simpan, lalu ajukan. | Baris barang | 1. Pada detail SPJ tekan Amandemen; ubah baris | 6.7 |
+| 2.2 |  |  | Pada detail SPJ tekan Buat Amandemen; ubah baris, simpan, lalu ajukan. | Pada detail es pe je tekan Buat Amandemen; ubah baris, simpan, lalu ajukan. | Baris amandemen | 1. Pada detail SPJ tekan Buat Amandemen | 6.7 |
 | 3.1 | penutup | - | Nomor amandemen terbit saat diajukan; setelah disetujui Kepala. [pangkas] | Nomor amandemen terbit saat diajukan; setelah disetujui Kepala. | - | - | 5.6 |
 | 3.2 |  |  | Sampai jumpa pada bab berikutnya. | Sampai jumpa pada bab berikutnya. | - | - | 3.3 |
 
@@ -513,7 +513,7 @@ Durasi sudah termasuk jeda 1,0 detik per adegan. Estimasi kasar; durasi akhir di
 | 2.2 |  |  | Buka detail distribusi Draft, tekan Siap untuk Diajukan. | Buka detail distribusi Draft, tekan Siap untuk Diajukan. | Tombol Siap untuk Diajukan | 1. Buka detail distribusi Draft, tekan Siap untuk Diajukan | 5.1 |
 | 3.1 | layar | `UI-053-dist-detail-prepared` | Anda berada di halaman Detail Distribusi (Siap diajukan). | Anda berada di halaman Detail Distribusi (Siap diajukan). | - | - | 5.2 |
 | 3.2 |  |  | Tekan Ajukan ke Kepala. | Tekan Ajukan ke Kepala. | Tombol Ajukan ke Kepala | 2. Tekan Ajukan ke Kepala | 2.6 |
-| 4.1 | penutup | - | Status berubah Siap untuk Diajukan lalu Diajukan; nomor dokumen terbit saat. [pangkas] | Status berubah Siap untuk Diajukan lalu Diajukan; nomor dokumen terbit saat. | - | - | 6.6 |
+| 4.1 | penutup | - | Status berubah Disiapkan lalu Diajukan; nomor dokumen terbit saat diajukan. | Status berubah Disiapkan lalu Diajukan; nomor dokumen terbit saat diajukan. | - | - | 6.6 |
 | 4.2 |  |  | Sampai jumpa pada bab berikutnya. | Sampai jumpa pada bab berikutnya. | - | - | 3.3 |
 
 ### T-DST-04 Mendistribusikan barang dan mencetak SBBK (perkiraan 57 detik)
@@ -528,7 +528,7 @@ Durasi sudah termasuk jeda 1,0 detik per adegan. Estimasi kasar; durasi akhir di
 | 3.2 |  |  | Pada dialog Konfirmasi Distribusi tekan Ya, Distribusikan. [pangkas] | Pada dialog Konfirmasi Distribusi tekan Ya, Distribusikan. | Tombol Ya, Distribusikan | 2. Pada dialog Konfirmasi Distribusi tekan Ya | 5.3 |
 | 4.1 | layar | `UI-057-dist-detail-selesai` | Anda berada di halaman Detail Distribusi (Didistribusikan). | Anda berada di halaman Detail Distribusi (Didistribusikan). | - | - | 5.3 |
 | 4.2 |  |  | Tekan Cetak SBBK untuk mencetak surat bukti barang keluar. [pangkas] | Tekan Cetak es be be ka untuk mencetak surat bukti barang keluar. | Tombol Cetak SBBK | 3. Tekan Cetak SBBK untuk mencetak surat bukti barang | 5.3 |
-| 5.1 | penutup | - | Status Didistribusikan; stok fisik berkurang; transaksi keluar tercatat; SBBK dapat. [pangkas] | Status Didistribusikan; stok fisik berkurang; transaksi keluar tercatat; es be be ka dapat. | - | - | 7.3 |
+| 5.1 | penutup | - | Status Terdistribusi; stok fisik berkurang; transaksi keluar tercatat. | Status Terdistribusi; stok fisik berkurang; transaksi keluar tercatat. | - | - | 7.3 |
 | 5.2 |  |  | Sampai jumpa pada bab berikutnya. | Sampai jumpa pada bab berikutnya. | - | - | 3.3 |
 
 ### T-DST-05 Membatalkan, mengembalikan ke Draft, atau menghapus distribusi (perkiraan 38 detik)
@@ -548,7 +548,7 @@ Durasi sudah termasuk jeda 1,0 detik per adegan. Estimasi kasar; durasi akhir di
 |---|---|---|---|---|---|---|---|
 | 1.1 | kartu | - | Bab 33. Mengimpor distribusi dari CSV. | Bab 33. Mengimpor distribusi dari ce es ve. | - | - | 3.7 |
 | 1.2 |  |  | Tujuan: Memasukkan distribusi historis lewat CSV dengan pratinjau. | Tujuan: Memasukkan distribusi historis lewat ce es ve dengan pratinjau. | - | - | 5.9 |
-| 2.1 | layar | `UI-058-dist-impor` | Unduh templat, isi, unggah, dan tulis alasan. | Unduh templat, isi, unggah, dan tulis alasan. | Tautan template CSV | 1. Unduh templat, isi, unggah, dan tulis alasan | 4.3 |
+| 2.1 | layar | `UI-058-dist-impor` | Buka bagian Unduh Template, isi, unggah, dan tulis alasan. | Buka bagian Unduh Template, isi, unggah, dan tulis alasan. | Bagian Unduh Template dan Panduan CSV | 1. Buka bagian Unduh Template, isi, unggah | 4.3 |
 | 2.2 |  |  | Tekan Validasi dan Pratinjau lalu Konfirmasi dan Posting Stok . [pangkas] | Tekan Validasi dan Pratinjau lalu Konfirmasi dan Posting Stok . | Tombol Validasi dan Pratinjau | 2. Tekan Validasi dan Pratinjau lalu Konfirmasi | 5.6 |
 | 3.1 | penutup | - | Distribusi diposting dan stok berkurang. | Distribusi diposting dan stok berkurang. | - | - | 3.9 |
 | 3.2 |  |  | Sampai jumpa pada bab berikutnya. | Sampai jumpa pada bab berikutnya. | - | - | 3.3 |
@@ -560,7 +560,7 @@ Durasi sudah termasuk jeda 1,0 detik per adegan. Estimasi kasar; durasi akhir di
 | 1.1 | kartu | - | Bab 34. Membuat distribusi LPLPO manual. | Bab 34. Membuat distribusi el pe el pe o manual. | - | - | 3.9 |
 | 1.2 |  |  | Tujuan: Membuat dokumen distribusi bertipe LPLPO tanpa dokumen LPLPO Puskesmas. | Tujuan: Membuat dokumen distribusi bertipe el pe el pe o tanpa dokumen el pe el pe o Puskesmas. | - | - | 6.9 |
 | 2.1 | layar | `UI-060-dist-lplpo-manual` | Anda berada di halaman Buat Distribusi LPLPO Manual. | Anda berada di halaman Buat Distribusi el pe el pe o Manual. | - | - | 4.8 |
-| 2.2 |  |  | Buka formulir distribusi LPLPO manual, pilih fasilitas, isi baris, simpan. [pangkas] | Buka formulir distribusi el pe el pe o manual, pilih fasilitas, isi baris, simpan. | Pilihan fasilitas | 1. Buka formulir distribusi LPLPO manual, pilih fasilitas | 6.5 |
+| 2.2 |  |  | Dari Daftar LPLPO tekan Buat Distribusi LPLPO, isi baris, simpan. | Dari Daftar el pe el pe o tekan Buat Distribusi el pe el pe o, isi baris, simpan. | Pilihan fasilitas | 1. Dari Daftar LPLPO tekan Buat Distribusi | 6.5 |
 | 3.1 | penutup | - | Distribusi LPLPO Draft tersimpan. | Distribusi el pe el pe o Draft tersimpan. | - | - | 3.3 |
 | 3.2 |  |  | Sampai jumpa pada bab berikutnya. | Sampai jumpa pada bab berikutnya. | - | - | 3.3 |
 
@@ -584,9 +584,9 @@ Durasi sudah termasuk jeda 1,0 detik per adegan. Estimasi kasar; durasi akhir di
 | 2.1 | layar | `UI-061-alokasi-daftar` | Anda berada di halaman Daftar Alokasi. | Anda berada di halaman Daftar Alokasi. | - | - | 3.7 |
 | 2.2 |  |  | Buka Alokasi > Buat Alokasi. | Buka Alokasi > Buat Alokasi. | Tombol Buat Alokasi | 1. Buka Alokasi > Buat Alokasi | 3.0 |
 | 3.1 | layar | `UI-062-alokasi-langkah1` | Anda berada di halaman Alokasi: Info Umum. | Anda berada di halaman Alokasi: Info Umum. | - | - | 4.0 |
-| 3.2 |  |  | Langkah 1 Info Umum: isi tanggal dan sumber dana. | Langkah 1 Info Umum: isi tanggal dan sumber dana. | Kolom tanggal | 2. Langkah 1 Info Umum: isi tanggal dan sumber dana | 4.6 |
+| 3.2 |  |  | Langkah 1 Info Umum: isi judul alokasi dan pilih fasilitas. | Langkah 1 Info Umum: isi judul alokasi dan pilih fasilitas. | Kolom judul alokasi | 2. Langkah 1 Info Umum: isi judul dan fasilitas | 4.6 |
 | 4.1 | layar | `UI-063-alokasi-langkah2` | Anda berada di halaman Alokasi: Pilih Item. | Anda berada di halaman Alokasi: Pilih Item. | - | - | 4.1 |
-| 4.2 |  |  | Langkah 2 Pilih Item: pilih barang. | Langkah 2 Pilih Item: pilih barang. | Daftar pilihan barang | 3. Langkah 2 Pilih Item: pilih barang | 3.5 |
+| 4.2 |  |  | Langkah 2 Pilih Item: pilih barang dan batch stok. | Langkah 2 Pilih Item: pilih barang dan batch stok. | Pilihan barang | 3. Langkah 2 Pilih Item: pilih barang | 3.5 |
 | 5.1 | layar | `UI-064-alokasi-langkah3` | Anda berada di halaman Alokasi: Alokasi per Fasilitas. | Anda berada di halaman Alokasi: Alokasi per Fasilitas. | - | - | 5.0 |
 | 5.2 |  |  | Langkah 3 Alokasi per Fasilitas: isi jumlah tiap fasilitas. [pangkas] | Langkah 3 Alokasi per Fasilitas: isi jumlah tiap fasilitas. | Matriks alokasi | 4. Langkah 3 Alokasi per Fasilitas: isi jumlah tiap | 5.3 |
 | 6.1 | layar | `UI-065-alokasi-langkah4` | Anda berada di halaman Alokasi: Review & Simpan. | Anda berada di halaman Alokasi: Review & Simpan. | - | - | 4.5 |
@@ -601,8 +601,8 @@ Durasi sudah termasuk jeda 1,0 detik per adegan. Estimasi kasar; durasi akhir di
 | 1.1 | kartu | - | Bab 38. Menyiapkan dan menyerahkan distribusi anak alokasi. | Bab 38. Menyiapkan dan menyerahkan distribusi anak alokasi. | - | - | 5.3 |
 | 1.2 |  |  | Tujuan: Menyelesaikan pengiriman tiap Puskesmas dari alokasi yang disetujui. | Tujuan: Menyelesaikan pengiriman tiap Puskesmas dari alokasi yang disetujui. | - | - | 6.6 |
 | 2.1 | layar | `UI-068-alokasi-detail-anak` | Pada daftar distribusi anak, tekan Siapkan untuk satu Puskesmas. [pangkas] | Pada daftar distribusi anak, tekan Siapkan untuk satu Puskesmas. | Tombol Siapkan | 1. Pada daftar distribusi anak | 5.7 |
-| 2.2 |  |  | Setelah barang dikirim tekan Distribusikan. | Setelah barang dikirim tekan Distribusikan. | Daftar distribusi anak | 2. Setelah barang dikirim tekan Distribusikan | 4.1 |
-| 3.1 | penutup | - | Anak berstatus Didistribusikan, stok berkurang; alokasi menjadi Sebagian Terpenuhi. [pangkas] | Anak berstatus Didistribusikan, stok berkurang; alokasi menjadi Sebagian Terpenuhi. | - | - | 7.2 |
+| 2.2 |  |  | Setelah barang dikirim tekan Konfirmasi Kirim. | Setelah barang dikirim tekan Konfirmasi Kirim. | Daftar distribusi anak | 2. Setelah barang dikirim tekan Konfirmasi Kirim | 4.1 |
+| 3.1 | penutup | - | Kartu berstatus Terkirim, stok berkurang; alokasi menjadi Sebagian Terpenuhi. | Kartu berstatus Terkirim, stok berkurang; alokasi menjadi Sebagian Terpenuhi. | - | - | 7.2 |
 | 3.2 |  |  | Sampai jumpa pada bab berikutnya. | Sampai jumpa pada bab berikutnya. | - | - | 3.3 |
 
 ### T-ALK-04 Mengembalikan, mereset, atau menghapus alokasi (perkiraan 29 detik)
@@ -623,8 +623,8 @@ Durasi sudah termasuk jeda 1,0 detik per adegan. Estimasi kasar; durasi akhir di
 | 1.1 | kartu | - | Bab 40. Membuat dan mengajukan recall / retur. | Bab 40. Membuat dan mengajukan recall / retur. | - | - | 4.3 |
 | 1.2 |  |  | Tujuan: Mencatat penarikan barang dari stok (mis. | Tujuan: Mencatat penarikan barang dari stok (mis. | - | - | 4.6 |
 | 2.1 | layar | `UI-069-recall-daftar` | Anda berada di halaman Recall / Retur. | Anda berada di halaman Recall / Retur. | - | - | 3.7 |
-| 2.2 |  |  | Buka Recall / Retur > Buat Recall. | Buka Recall / Retur > Buat Recall. | Tombol Buat Recall | 1. Buka Recall / Retur > Buat Recall | 3.4 |
-| 3.1 | layar | `UI-070-recall-buat` | Isi jenis, alasan, dan baris barang. | Isi jenis, alasan, dan baris barang. | Pilihan jenis recall | 2. Isi jenis, alasan, dan baris barang | 3.6 |
+| 2.2 |  |  | Buka Recall / Retur > Buat Dokumen Recall. | Buka Recall / Retur > Buat Dokumen Recall. | Tombol Buat Dokumen Recall | 1. Buka Recall / Retur > Buat Dokumen Recall | 3.4 |
+| 3.1 | layar | `UI-070-recall-buat` | Isi tanggal, supplier, dan baris barang. | Isi tanggal, supplier, dan baris barang. | Pilihan supplier | 2. Isi tanggal, supplier, dan baris barang | 3.6 |
 | 3.2 |  |  | Tekan Simpan. | Tekan Simpan. | Tombol Simpan | 3. Tekan Simpan | 1.8 |
 | 4.1 | layar | `UI-071-recall-detail-draft` | Anda berada di halaman Detail Recall (Draft). | Anda berada di halaman Detail Recall (Draft). | - | - | 4.3 |
 | 4.2 |  |  | Tekan Ajukan; nomor recall terbit. | Tekan Ajukan; nomor recall terbit. | Tombol Ajukan | 4. Tekan Ajukan; nomor recall terbit | 3.4 |
@@ -664,9 +664,9 @@ Durasi sudah termasuk jeda 1,0 detik per adegan. Estimasi kasar; durasi akhir di
 | 1.1 | kartu | - | Bab 46. Membuat dan memulai stock opname IFK. | Bab 46. Membuat dan memulai stock opname i ef ka. | - | - | 4.3 |
 | 1.2 |  |  | Tujuan: Menyiapkan hitung fisik gudang. | Tujuan: Menyiapkan hitung fisik gudang. | - | - | 3.8 |
 | 2.1 | layar | `UI-081-opn-daftar` | Anda berada di halaman Stock Opname. | Anda berada di halaman Stock Opname. | - | - | 3.6 |
-| 2.2 |  |  | Buka Stock Opname > Buat Opname. | Buka Stock Opname > Buat Opname. | Tombol Buat Opname | 1. Buka Stock Opname > Buat Opname | 3.3 |
+| 2.2 |  |  | Buka Stock Opname > Buat Baru. | Buka Stock Opname > Buat Baru. | Tombol Buat Baru | 1. Buka Stock Opname > Buat Baru | 3.3 |
 | 3.1 | layar | `UI-082-opn-buat` | Anda berada di halaman Buat Stock Opname. | Anda berada di halaman Buat Stock Opname. | - | - | 4.0 |
-| 3.2 |  |  | Isi periode dan lokasi; simpan. | Isi periode dan lokasi; simpan. | Kolom periode | 2. Isi periode dan lokasi; simpan | 3.2 |
+| 3.2 |  |  | Isi periode dan kategori barang; simpan. | Isi periode dan kategori barang; simpan. | Kolom periode selesai | 2. Isi periode dan kategori barang; simpan | 3.2 |
 | 4.1 | layar | `UI-083-opn-detail-draft` | Anda berada di halaman Detail Opname (Draft). | Anda berada di halaman Detail Opname (Draft). | - | - | 4.3 |
 | 4.2 |  |  | Tekan Mulai Opname; sistem mengambil foto stok dan menerbitkan nomor. [pangkas] | Tekan Mulai Opname; sistem mengambil foto stok dan menerbitkan nomor. | Tombol Mulai Opname | 3. Tekan Mulai Opname; sistem mengambil foto stok | 6.1 |
 | 5.1 | penutup | - | Status Sedang Berjalan; nomor terbit; baris stok sistem terisi. | Status Sedang Berjalan; nomor terbit; baris stok sistem terisi. | - | - | 5.6 |
@@ -681,7 +681,7 @@ Durasi sudah termasuk jeda 1,0 detik per adegan. Estimasi kasar; durasi akhir di
 | 2.1 | layar | `UI-085-opn-detail-berjalan` | Anda berada di halaman Detail Opname (Sedang Berjalan). | Anda berada di halaman Detail Opname (Sedang Berjalan). | - | - | 5.0 |
 | 2.2 |  |  | Tekan Input Hitung. | Tekan Input Hitung. | Tombol Input Hitung | 1. Tekan Input Hitung | 2.3 |
 | 3.1 | layar | `UI-084-opn-input` | Anda berada di halaman Input Hitung Opname. | Anda berada di halaman Input Hitung Opname. | - | - | 4.1 |
-| 3.2 |  |  | Isi Hitung Fisik tiap baris lalu Simpan. | Isi Hitung Fisik tiap baris lalu Simpan. | Kolom Hitung Fisik | 2. Isi Hitung Fisik tiap baris lalu Simpan | 3.9 |
+| 3.2 |  |  | Isi Stok Fisik tiap baris lalu Simpan. | Isi Stok Fisik tiap baris lalu Simpan. | Kolom Stok Fisik | 2. Isi Stok Fisik tiap baris lalu Simpan | 3.9 |
 | 4.1 | penutup | - | Hitungan tersimpan; selisih tampil di detail. | Hitungan tersimpan; selisih tampil di detail. | - | - | 4.3 |
 | 4.2 |  |  | Sampai jumpa pada bab berikutnya. | Sampai jumpa pada bab berikutnya. | - | - | 3.3 |
 
@@ -706,7 +706,7 @@ Durasi sudah termasuk jeda 1,0 detik per adegan. Estimasi kasar; durasi akhir di
 | 1.2 |  |  | Tujuan: Memasukkan stok awal Puskesmas lewat CSV. | Tujuan: Memasukkan stok awal Puskesmas lewat ce es ve. | - | - | 4.6 |
 | 2.1 | layar | `UI-114-pkm-saldo-list` | Anda berada di halaman Saldo Awal Puskesmas. | Anda berada di halaman Saldo Awal Puskesmas. | - | - | 4.2 |
 | 2.2 |  |  | Buka Saldo Awal Puskesmas, tekan Siapkan Saldo Awal Pertama. [pangkas] | Buka Saldo Awal Puskesmas, tekan Siapkan Saldo Awal Pertama. | Tombol Siapkan Saldo Awal Pertama | 1. Buka Saldo Awal Puskesmas, tekan Siapkan Saldo Awal | 5.4 |
-| 3.1 | layar | `UI-115-pkm-saldo-buat` | Tekan Unduh template CSV, isi, lalu unggah. | Tekan Unduh template ce es ve, isi, lalu unggah. | Tombol Unduh template CSV | 2. Tekan Unduh template CSV, isi, lalu unggah | 4.1 |
+| 3.1 | layar | `UI-115-pkm-saldo-buat` | Buka bagian Unduh Template dan Panduan CSV, tekan Unduh template CSV, isi, lalu unggah. | Buka bagian Unduh Template dan Panduan ce es ve, tekan Unduh template ce es ve, isi, lalu unggah. | Bagian Unduh Template dan Panduan CSV | 2. Buka bagian 1. Unduh Template dan Panduan CSV, tekan Unduh template CSV | 4.1 |
 | 3.2 |  |  | Tekan Validasi dan Pratinjau. | Tekan Validasi dan Pratinjau. | Tombol Validasi dan Pratinjau | 3. Tekan Validasi dan Pratinjau | 3.0 |
 | 4.1 | layar | `UI-116-pkm-saldo-pratinjau` | Anda berada di halaman Pratinjau Saldo Awal. | Anda berada di halaman Pratinjau Saldo Awal. | - | - | 4.2 |
 | 4.2 |  |  | Periksa pratinjau lalu tekan Ajukan untuk Verifikasi . | Periksa pratinjau lalu tekan Ajukan untuk Verifikasi . | Tombol Ajukan untuk Verifikasi | 4. Periksa pratinjau lalu tekan Ajukan untuk Verifikasi  | 5.0 |
@@ -726,7 +726,7 @@ Durasi sudah termasuk jeda 1,0 detik per adegan. Estimasi kasar; durasi akhir di
 | 3.1 | layar | `UI-136-lplpo-detail-diajukan` | Anda berada di halaman Detail LPLPO (Diajukan). | Anda berada di halaman Detail el pe el pe o (Diajukan). | - | - | 4.4 |
 | 3.2 |  |  | Periksa isi; tekan Verifikasi Awal PIC. | Periksa isi; tekan Verifikasi Awal pik. | Tombol Verifikasi Awal PIC | 2. Periksa isi; tekan Verifikasi Awal PIC | 3.8 |
 | 4.1 | layar | `UI-137-lplpo-tolak` | Anda berada di halaman Tolak ke Puskesmas. | Anda berada di halaman Tolak ke Puskesmas. | - | - | 4.0 |
-| 4.2 |  |  | Bila tidak sesuai, tekan Tolak ke Puskesmas dan isi alasan. [pangkas] | Bila tidak sesuai, tekan Tolak ke Puskesmas dan isi alasan. | Kolom alasan | 3. Bila tidak sesuai, tekan Tolak ke Puskesmas | 5.3 |
+| 4.2 |  |  | Bila tidak sesuai, tekan Tolak, isi Alasan Penolakan, lalu tekan Tolak LPLPO. | Bila tidak sesuai, tekan Tolak, isi Alasan Penolakan, lalu tekan Tolak el pe el pe o. | Tombol Tolak LPLPO | 4. Pada jendela Tolak LPLPO ke Puskesmas, isi Alasan Penolakan lalu tekan Tolak LPLPO | 5.3 |
 | 5.1 | penutup | - | Terverifikasi PIC, atau Ditolak ke Puskesmas dengan alasan. | Terverifikasi pik, atau Ditolak ke Puskesmas dengan alasan. | - | - | 5.3 |
 | 5.2 |  |  | Sampai jumpa pada bab berikutnya. | Sampai jumpa pada bab berikutnya. | - | - | 3.3 |
 
@@ -751,7 +751,7 @@ Durasi sudah termasuk jeda 1,0 detik per adegan. Estimasi kasar; durasi akhir di
 | 1.1 | kartu | - | Bab 69. Mengadopsi saldo awal terverifikasi ke LPLPO. | Bab 69. Mengadopsi saldo awal terverifikasi ke el pe el pe o. | - | - | 4.9 |
 | 1.2 |  |  | Tujuan: Menyelaraskan LPLPO terikat jurnal dengan saldo awal Puskesmas yang sudah. | Tujuan: Menyelaraskan el pe el pe o terikat jurnal dengan saldo awal Puskesmas yang sudah. | - | - | 7.1 |
 | 2.1 | layar | `UI-140-lplpo-adopsi` | Buka halaman adopsi dari LPLPO terkait. | Buka halaman adopsi dari el pe el pe o terkait. | Tabel perbandingan | 1. Buka halaman adopsi dari LPLPO terkait | 3.8 |
-| 2.2 |  |  | Tekan Bandingkan / Adopsi Saldo Awal Terverifikasi. | Tekan Bandingkan / Adopsi Saldo Awal Terverifikasi. | Tombol Bandingkan / Adopsi Saldo Awal Terverifikasi | 2. Tekan Bandingkan / Adopsi Saldo Awal Terverifikasi | 4.7 |
+| 2.2 |  |  | Periksa perbandingan, lalu tekan Konfirmasi Adopsi. | Periksa perbandingan, lalu tekan Konfirmasi Adopsi. | Tombol Konfirmasi Adopsi | 3. Tekan Konfirmasi Adopsi | 4.7 |
 | 3.1 | penutup | - | Saldo awal LPLPO sesuai saldo awal terverifikasi. | Saldo awal el pe el pe o sesuai saldo awal terverifikasi. | - | - | 4.6 |
 | 3.2 |  |  | Sampai jumpa pada bab berikutnya. | Sampai jumpa pada bab berikutnya. | - | - | 3.3 |
 
@@ -763,8 +763,8 @@ Durasi sudah termasuk jeda 1,0 detik per adegan. Estimasi kasar; durasi akhir di
 |---|---|---|---|---|---|---|---|
 | 1.1 | kartu | - | Bab 45. Membaca laporan audit kedaluwarsa. | Bab 45. Membaca laporan audit kedaluwarsa. | - | - | 4.0 |
 | 1.2 |  |  | Tujuan: Melihat riwayat dokumen kedaluwarsa untuk audit, dengan CSV dan cetak. | Tujuan: Melihat riwayat dokumen kedaluwarsa untuk audit, dengan ce es ve dan cetak. | - | - | 6.8 |
-| 2.1 | layar | `UI-080-exp-audit` | Buka laporan audit; saring bila perlu. | Buka laporan audit; saring bila perlu. | Tabel laporan | 1. Buka laporan audit; saring bila perlu | 3.7 |
-| 2.2 |  |  | Unduh CSV atau Cetak. | Unduh ce es ve atau Cetak. | Tombol CSV | 2. Unduh CSV atau Cetak | 2.4 |
+| 2.1 | layar | `UI-080-exp-audit` | Tekan Generate Expired Audit Report; atur filter. | Tekan Generate Expired Audit Report; atur filter. | Pilihan Basis Tanggal | 1. Tekan Generate Expired Audit Report | 3.7 |
+| 2.2 |  |  | Tekan Download CSV atau Print / Save PDF. | Tekan Download ce es ve atau Print / Save PDF. | Tombol Download CSV | 2. Tekan Download CSV atau Print / Save PDF | 2.4 |
 | 3.1 | penutup | - | Laporan tampil dan dapat diunduh. | Laporan tampil dan dapat diunduh. | - | - | 3.3 |
 | 3.2 |  |  | Sampai jumpa pada bab berikutnya. | Sampai jumpa pada bab berikutnya. | - | - | 3.3 |
 
@@ -842,10 +842,10 @@ Durasi sudah termasuk jeda 1,0 detik per adegan. Estimasi kasar; durasi akhir di
 | 1.1 | kartu | - | Bab 57. Mengonfirmasi penerimaan barang di Puskesmas. | Bab 57. Mengonfirmasi penerimaan barang di Puskesmas. | - | - | 4.9 |
 | 1.2 |  |  | Tujuan: Mengecek barang yang tiba dan menyimpan konfirmasi; hanya yang. | Tujuan: Mengecek barang yang tiba dan menyimpan konfirmasi; hanya yang. | - | - | 6.3 |
 | 2.1 | layar | `UI-106-pkm-terima-daftar` | Anda berada di halaman Konfirmasi Penerimaan. | Anda berada di halaman Konfirmasi Penerimaan. | - | - | 4.3 |
-| 2.2 |  |  | Buka Konfirmasi Penerimaan > buat baru. | Buka Konfirmasi Penerimaan > buat baru. | Tombol Buat Konfirmasi | 1. Buka Konfirmasi Penerimaan > buat baru | 3.8 |
+| 2.2 |  |  | Tekan Konfirmasi pada distribusi yang menunggu, atau tekan Buka Form Konfirmasi. | Tekan Konfirmasi pada distribusi yang menunggu, atau tekan Buka Form Konfirmasi. | Tautan Konfirmasi distribusi | 1. Tekan Konfirmasi pada distribusi yang menunggu | 3.8 |
 | 3.1 | layar | `UI-107-pkm-terima-buat` | Tekan Muat Checklist untuk memuat barang dari distribusi. | Tekan Muat Checklist untuk memuat barang dari distribusi. | Tombol Muat Checklist | 2. Tekan Muat Checklist untuk memuat barang dari distribusi | 5.2 |
-| 3.2 |  |  | Isi jumlah yang benar-benar diterima. | Isi jumlah yang benar-benar diterima. | Daftar checklist | 3. Isi jumlah yang benar-benar diterima | 3.6 |
-| 3.3 |  |  | Tekan Simpan Draft untuk menyimpan sementara. [pangkas] | Tekan Simpan Draft untuk menyimpan sementara. | Tombol Simpan Konfirmasi | 4. Tekan Simpan Draft untuk menyimpan sementara | 4.3 |
+| 3.2 | layar | `UI-301-pkm-terima-checklist` | Centang Sesuai pada tiap barang yang benar-benar diterima. | Centang Sesuai pada tiap barang yang benar-benar diterima. | Daftar checklist | 3. Centang Sesuai pada tiap barang yang diterima | 3.6 |
+| 3.3 |  |  | Tekan Simpan Draft untuk menyimpan sementara, atau Simpan Konfirmasi bila semua baris sesuai. [pangkas] | Tekan Simpan Draft untuk menyimpan sementara, atau Simpan Konfirmasi bila semua baris sesuai. | Tombol Simpan Konfirmasi | 5. Tekan Simpan Konfirmasi bila semua baris sudah dicentang | 4.3 |
 | 4.1 | penutup | - | Status Terkonfirmasi; stok digital Puskesmas bertambah dan masuk penerimaan LPLPO. | Status Terkonfirmasi; stok digital Puskesmas bertambah dan masuk penerimaan el pe el pe o. | - | - | 7.1 |
 | 4.2 |  |  | Sampai jumpa pada bab berikutnya. | Sampai jumpa pada bab berikutnya. | - | - | 3.3 |
 
@@ -857,9 +857,9 @@ Durasi sudah termasuk jeda 1,0 detik per adegan. Estimasi kasar; durasi akhir di
 | 1.2 |  |  | Tujuan: Mengisi pemakaian harian per subunit. | Tujuan: Mengisi pemakaian harian per subunit. | - | - | 4.3 |
 | 2.1 | layar | `UI-108-pkm-pakai-daftar` | Anda berada di halaman Pemakaian Rinci Puskesmas. | Anda berada di halaman Pemakaian Rinci Puskesmas. | - | - | 4.6 |
 | 2.2 |  |  | Buka Input Pemakaian > Buat Dokumen. | Buka Input Pemakaian > Buat Dokumen. | Tombol Buat Dokumen | 1. Buka Input Pemakaian > Buat Dokumen | 3.6 |
-| 3.1 | layar | `UI-109-pkm-pakai-detail` | Tekan Muat Matriks untuk menampilkan barang dan subunit. | Tekan Muat Matriks untuk menampilkan barang dan subunit. | Tombol Muat Matriks | 2. Tekan Muat Matriks untuk menampilkan barang dan subunit | 5.1 |
-| 3.2 |  |  | Isi jumlah pemakaian dan simpan. | Isi jumlah pemakaian dan simpan. | Matriks pemakaian | 3. Isi jumlah pemakaian dan simpan | 3.3 |
-| 3.3 |  |  | Setelah lengkap pada akhir bulan, tekan Finalisasi. | Setelah lengkap pada akhir bulan, tekan Finalisasi. | Tombol Finalisasi | 4. Setelah lengkap pada akhir bulan, tekan Finalisasi | 4.7 |
+| 3.1 | layar | `UI-302-pkm-pakai-buat` | Pilih bulan; matriks barang dan subunit langsung tampil. | Pilih bulan; matriks barang dan subunit langsung tampil. | Pilihan bulan | 2. Pilih bulan; matriks langsung tampil | 5.1 |
+| 3.2 |  |  | Isi jumlah pemakaian dan tekan Simpan Pemakaian. | Isi jumlah pemakaian dan tekan Simpan Pemakaian. | Matriks pemakaian | 3. Isi jumlah pemakaian dan tekan Simpan Pemakaian | 3.3 |
+| 3.3 | layar | `UI-109-pkm-pakai-detail` | Setelah lengkap pada akhir bulan, tekan Finalisasi. | Setelah lengkap pada akhir bulan, tekan Finalisasi. | Tombol Finalisasi | 5. Setelah lengkap pada akhir bulan, tekan Finalisasi | 4.7 |
 | 4.1 | penutup | - | Pemakaian bulan terkunci dan dapat dipakai LPLPO. | Pemakaian bulan terkunci dan dapat dipakai el pe el pe o. | - | - | 4.6 |
 | 4.2 |  |  | Sampai jumpa pada bab berikutnya. | Sampai jumpa pada bab berikutnya. | - | - | 3.3 |
 
@@ -874,7 +874,7 @@ Durasi sudah termasuk jeda 1,0 detik per adegan. Estimasi kasar; durasi akhir di
 | 3.1 | layar | `UI-111-pkm-kdl-buat` | Isi tanggal penarikan dan jumlah pada lapisan yang kedaluwarsa. [pangkas] | Isi tanggal penarikan dan jumlah pada lapisan yang kedaluwarsa. | Kolom tanggal penarikan | 2. Isi tanggal penarikan dan jumlah pada lapisan yang | 5.6 |
 | 3.2 |  |  | Tekan Simpan dan kurangi stok. | Tekan Simpan dan kurangi stok. | Tombol Simpan dan kurangi stok | 3. Tekan Simpan dan kurangi stok | 3.1 |
 | 4.1 | layar | `UI-112-pkm-kdl-koreksi` | Anda berada di halaman Koreksi / batalkan penarikan. | Anda berada di halaman Koreksi / batalkan penarikan. | - | - | 4.8 |
-| 4.2 |  |  | Untuk koreksi, buka dokumen, isi alasan, tekan Koreksi / batalkan dengan alasan. [pangkas] | Untuk koreksi, buka dokumen, isi alasan, tekan Koreksi / batalkan dengan alasan. | Tombol Koreksi / batalkan dengan alasan | 4. Untuk koreksi, buka dokumen, isi alasan | 7.0 |
+| 4.2 |  |  | Untuk koreksi, buka dokumen, isi alasan, tekan Batalkan penarikan dengan alasan. [pangkas] | Untuk koreksi, buka dokumen, isi alasan, tekan Batalkan penarikan dengan alasan. | Tombol Batalkan penarikan dengan alasan | 5. Untuk koreksi, buka dokumen, isi alasan | 7.0 |
 | 5.1 | penutup | - | Stok berkurang; laporan terdampak disimpan dengan jejak revisi. | Stok berkurang; laporan terdampak disimpan dengan jejak revisi. | - | - | 5.6 |
 | 5.2 |  |  | Sampai jumpa pada bab berikutnya. | Sampai jumpa pada bab berikutnya. | - | - | 3.3 |
 
@@ -900,7 +900,7 @@ Durasi sudah termasuk jeda 1,0 detik per adegan. Estimasi kasar; durasi akhir di
 | 3.1 | layar | `UI-119-pkm-opn-mulai` | Anda berada di halaman Mulai Stock Opname. | Anda berada di halaman Mulai Stock Opname. | - | - | 4.0 |
 | 3.2 |  |  | Pilih tahun dan bulan, lalu Simpan. | Pilih tahun dan bulan, lalu Simpan. | Pilihan bulan | 2. Pilih tahun dan bulan, lalu Simpan | 3.5 |
 | 4.1 | layar | `UI-120-pkm-opn-detail` | Anda berada di halaman Detail Stock Opname. | Anda berada di halaman Detail Stock Opname. | - | - | 4.1 |
-| 4.2 |  |  | Pada detail, buka tiap lokasi di Cakupan lokasi. | Pada detail, buka tiap lokasi di Cakupan lokasi. | Cakupan lokasi | 3. Pada detail, buka tiap lokasi di Cakupan lokasi | 4.5 |
+| 4.2 |  |  | Pada detail, tekan Isi hitungan pada tiap lokasi di Cakupan lokasi. | Pada detail, tekan Isi hitungan pada tiap lokasi di Cakupan lokasi. | Cakupan lokasi | 3. Pada detail, tekan Isi hitungan pada tiap lokasi | 4.5 |
 | 5.1 | layar | `UI-121-pkm-opn-lokasi` | Anda berada di halaman Hitungan per Lokasi. | Anda berada di halaman Hitungan per Lokasi. | - | - | 4.1 |
 | 5.2 |  |  | Tekan Tambah hasil hitung. | Tekan Tambah hasil hitung. | Tombol Tambah hasil hitung | 4. Tekan Tambah hasil hitung | 2.8 |
 | 6.1 | layar | `UI-122-pkm-opn-barang` | Anda berada di halaman Tambah Hasil Hitung. | Anda berada di halaman Tambah Hasil Hitung. | - | - | 4.1 |
@@ -908,7 +908,7 @@ Durasi sudah termasuk jeda 1,0 detik per adegan. Estimasi kasar; durasi akhir di
 | 7.1 | layar | `UI-121-pkm-opn-lokasi` | Anda berada di halaman Hitungan per Lokasi. | Anda berada di halaman Hitungan per Lokasi. | - | - | 4.1 |
 | 7.2 |  |  | Tekan Simpan lokasi. | Tekan Simpan lokasi. | Tombol Simpan lokasi | 6. Tekan Simpan lokasi | 2.3 |
 | 8.1 | layar | `UI-120-pkm-opn-detail` | Anda berada di halaman Detail Stock Opname. | Anda berada di halaman Detail Stock Opname. | - | - | 4.1 |
-| 8.2 |  |  | Bila tidak ada hambatan, tekan Tutup hasil hitung. | Bila tidak ada hambatan, tekan Tutup hasil hitung. | Tombol Tutup hasil hitung | 7. Bila tidak ada hambatan, tekan Tutup hasil hitung | 4.6 |
+| 8.2 |  |  | Selama ada hambatan pada Perbandingan sementara, tombol penutup belum tampil; bila tidak ada hambatan, tekan Tutup hasil hitung. | Selama ada hambatan pada Perbandingan sementara, tombol penutup belum tampil; bila tidak ada hambatan, tekan Tutup hasil hitung. | Peringatan perbandingan sementara | 7. Periksa Perbandingan sementara; bila tidak ada hambatan, tekan Tutup hasil hitung | 4.6 |
 | 9.1 | penutup | - | Hitungan ditutup; revisi dapat dicetak. | Hitungan ditutup; revisi dapat dicetak. | - | - | 3.8 |
 | 9.2 |  |  | Sampai jumpa pada bab berikutnya. | Sampai jumpa pada bab berikutnya. | - | - | 3.3 |
 
@@ -965,7 +965,7 @@ Durasi sudah termasuk jeda 1,0 detik per adegan. Estimasi kasar; durasi akhir di
 |---|---|---|---|---|---|---|---|
 | 1.1 | kartu | - | Bab 66. Mengisi LPLPO dan mengajukannya. | Bab 66. Mengisi el pe el pe o dan mengajukannya. | - | - | 3.9 |
 | 1.2 |  |  | Tujuan: Melengkapi data LPLPO (langsung atau lewat XLSX). | Tujuan: Melengkapi data el pe el pe o (langsung atau lewat eks el es eks). | - | - | 5.2 |
-| 2.1 | layar | `UI-134-lplpo-edit` | Buka LPLPO Draft lalu Ubah. | Buka el pe el pe o Draft lalu Ubah. | Tabel barang LPLPO | 1. Buka LPLPO Draft lalu Ubah | 2.9 |
+| 2.1 | layar | `UI-134-lplpo-edit` | Buka LPLPO Draft lalu tekan Isi Data. | Buka el pe el pe o Draft lalu tekan Isi Data. | Tabel barang LPLPO | 1. Buka LPLPO Draft lalu tekan Isi Data | 2.9 |
 | 2.2 |  |  | Untuk isian luring: Export XLSX, isi, lalu Import XLSX. | Untuk isian luring: Export eks el es eks, isi, lalu Import eks el es eks. | Tombol Export XLSX | 2. Untuk isian luring: Export XLSX, isi, lalu Import XLSX | 5.0 |
 | 2.3 |  |  | Isi kolom, lalu Simpan. | Isi kolom, lalu Simpan. | Tombol Simpan | 3. Isi kolom, lalu Simpan | 2.6 |
 | 3.1 | layar | `UI-135-lplpo-detail-draft` | Anda berada di halaman Detail LPLPO (Draft). | Anda berada di halaman Detail el pe el pe o (Draft). | - | - | 4.2 |
