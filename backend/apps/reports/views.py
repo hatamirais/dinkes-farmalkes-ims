@@ -12,6 +12,7 @@ from django.views.decorators.vary import vary_on_headers
 from apps.core.decimal_validation import multiply_decimals, sum_decimals
 from apps.core.decorators import perm_required
 from apps.core.models import DocumentNumberIssue
+from apps.core.query_params import parse_id_param
 from apps.distribution.models import Distribution
 from apps.stock.models import Transaction
 
@@ -265,7 +266,11 @@ def reports_rekap(request):
 
     # Get selected sumber_dana IDs from GET params
     selected_sd_ids = request.GET.getlist('sumber_dana')
-    selected_sd_ids = [int(x) for x in selected_sd_ids if x.isdigit()]
+    selected_sd_ids = [
+        parsed
+        for parsed in (parse_id_param(x) for x in selected_sd_ids[:100])
+        if parsed is not None
+    ]
 
     rekap_data = []
     grand_totals = {

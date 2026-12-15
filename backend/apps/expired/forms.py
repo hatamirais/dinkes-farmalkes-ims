@@ -9,6 +9,7 @@ from django.forms import BaseInlineFormSet, inlineformset_factory
 
 from apps.core.decimal_validation import validate_finite_decimal
 from apps.core.form_fields import ItemBatchSelect as StockByItemSelect
+from apps.core.query_params import MAX_YEAR, MIN_YEAR
 from apps.items.models import FundingSource, Item, Location
 from apps.stock.models import Stock
 
@@ -235,6 +236,12 @@ class ExpiredAuditReportFilterForm(forms.Form):
         start_date = cleaned_data.get("start_date")
         end_date = cleaned_data.get("end_date")
         cleaned_data["outcome_type"] = "DESTROY"
+        for name in ("start_date", "end_date"):
+            value = cleaned_data.get(name)
+            if value is not None and not MIN_YEAR <= value.year <= MAX_YEAR:
+                self.add_error(name, f"Tahun harus antara {MIN_YEAR} dan {MAX_YEAR}.")
+        start_date = cleaned_data.get("start_date")
+        end_date = cleaned_data.get("end_date")
         if start_date and end_date and start_date > end_date:
             raise forms.ValidationError("Tanggal mulai tidak boleh lebih dari tanggal selesai.")
         return cleaned_data
