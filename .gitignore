@@ -25,6 +25,7 @@ env/
 db.sqlite3
 staticfiles/
 media/
+private_media/
 
 # IDE
 .vscode/
