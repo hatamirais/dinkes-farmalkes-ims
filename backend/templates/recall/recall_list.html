@@ -78,17 +78,17 @@
             <ul class="ims-pagination ims-pagination--compact mb-0">
                 {% if recalls.has_previous %}
                 <li class="ims-page-item">
-                    <a class="ims-page-link ims-page-link" href="?page={{ recalls.previous_page_number }}{% if search %}&q={{ search }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}">&laquo;</a>
+                    <a class="ims-page-link ims-page-link" href="?page={{ recalls.previous_page_number }}{% if search %}&q={{ search|urlencode }}{% endif %}{% if selected_status %}&status={{ selected_status|urlencode }}{% endif %}">&laquo;</a>
                 </li>
                 {% endif %}
                 {% for num in recalls.paginator.page_range %}
                 <li class="ims-page-item {% if recalls.number == num %}active{% endif %}">
-                    <a class="ims-page-link ims-page-link" href="?page={{ num }}{% if search %}&q={{ search }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}">{{ num }}</a>
+                    <a class="ims-page-link ims-page-link" href="?page={{ num }}{% if search %}&q={{ search|urlencode }}{% endif %}{% if selected_status %}&status={{ selected_status|urlencode }}{% endif %}">{{ num }}</a>
                 </li>
                 {% endfor %}
                 {% if recalls.has_next %}
                 <li class="ims-page-item">
-                    <a class="ims-page-link ims-page-link" href="?page={{ recalls.next_page_number }}{% if search %}&q={{ search }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}">&raquo;</a>
+                    <a class="ims-page-link ims-page-link" href="?page={{ recalls.next_page_number }}{% if search %}&q={{ search|urlencode }}{% endif %}{% if selected_status %}&status={{ selected_status|urlencode }}{% endif %}">&raquo;</a>
                 </li>
                 {% endif %}
             </ul>

@@ -1768,7 +1768,7 @@ class StockAdmin(ImportGuideMixin, ImportExportModelAdmin):
         }
         queryset = Stock.objects.filter(**stock_filters)
         if lock:
-            queryset = queryset.select_for_update()
+            queryset = queryset.select_for_update().order_by("pk")
         existing_stock = queryset.values("expiry_date", "unit_price").first()
         if existing_stock and existing_stock["expiry_date"] != expiry_date:
             raise ValueError(
@@ -2052,6 +2052,9 @@ class TransactionAdmin(admin.ModelAdmin):
     search_fields = ("item__kode_barang", "item__nama_barang", "batch_lot", "notes")
     date_hierarchy = "created_at"
     list_per_page = 50
+
+    def has_add_permission(self, request):
+        return False
 
     def has_change_permission(self, request, obj=None):
         return False

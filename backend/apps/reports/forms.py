@@ -3,6 +3,7 @@ from unicodedata import normalize
 from django import forms
 from django.utils import timezone
 
+from apps.core.query_params import MAX_YEAR, MIN_YEAR
 from apps.distribution.models import Distribution
 from apps.items.models import Category, FundingSource, Location
 
@@ -22,6 +23,10 @@ class InventoryReportFilterForm(forms.Form):
 
     def clean(self):
         cleaned_data = super().clean()
+        for name in ('start_date', 'end_date'):
+            value = cleaned_data.get(name)
+            if value is not None and not MIN_YEAR <= value.year <= MAX_YEAR:
+                self.add_error(name, f'Tahun harus antara {MIN_YEAR} dan {MAX_YEAR}.')
         start = cleaned_data.get('start_date')
         end = cleaned_data.get('end_date')
 
@@ -87,13 +92,6 @@ class RincianReportFilterForm(InventoryReportFilterForm):
 
     def clean_q(self):
         return self.fields["q"].clean(normalize("NFC", self.cleaned_data["q"]))
-
-    def clean(self):
-        data = super().clean()
-        for name in ("start_date", "end_date"):
-            if data.get(name) and data[name].year < 1000:
-                self.add_error(name, "Tahun harus antara 1000 dan 9999.")
-        return data
 
 
 class PengeluaranReportFilterForm(InventoryReportFilterForm):

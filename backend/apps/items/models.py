@@ -1,7 +1,9 @@
 import re
 import unicodedata
 
-from django.db import models
+from django.db import IntegrityError, connection, models, transaction
+from django.db.models import IntegerField, Max
+from django.db.models.functions import Cast, Substr
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 from apps.core.models import TimeStampedModel
@@ -270,26 +272,57 @@ class Item(TimeStampedModel):
 
     @staticmethod
     def generate_kode_barang():
-        """Generate next sequential code: ITM-YYYY-00001, ITM-YYYY-00002, etc."""
+        """Generate next sequential code: ITM-YYYY-00001, ITM-YYYY-00002, etc.
+
+        The next number is the numeric maximum of the existing sequence for the
+        year (a lexical maximum breaks once the sequence outgrows five digits).
+        Codes that do not follow the generated pattern are ignored.
+        """
         year = timezone.now().year
         prefix = f"ITM-{year}-"
-        last = (
-            Item.objects.filter(kode_barang__startswith=prefix)
-            .order_by("-kode_barang")
-            .values_list("kode_barang", flat=True)
-            .first()
+        last_number = (
+            Item.objects.filter(kode_barang__regex=rf"^ITM-{year}-[0-9]{{1,9}}$")
+            .annotate(
+                sequence_number=Cast(
+                    Substr("kode_barang", len(prefix) + 1), IntegerField()
+                )
+            )
+            .aggregate(last=Max("sequence_number"))["last"]
         )
-        if last:
-            try:
-                num = int(last.split("-")[-1]) + 1
-            except (ValueError, IndexError):
-                num = 1
-        else:
-            num = 1
-        return f"{prefix}{num:05d}"
+        return f"{prefix}{(last_number or 0) + 1:05d}"
+
+    KODE_BARANG_LOCK_KEY = "items.item.kode_barang"
+    KODE_BARANG_MAX_ATTEMPTS = 5
+
+    def _save_with_generated_kode_barang(self, *args, **kwargs):
+        """Insert with a generated code, serialized and retried on collisions."""
+        for attempt in range(self.KODE_BARANG_MAX_ATTEMPTS):
+            with transaction.atomic():
+                if connection.vendor == "postgresql":
+                    # Serialize generation across concurrent writers; the lock
+                    # is released when this transaction ends.
+                    with connection.cursor() as cursor:
+                        cursor.execute(
+                            "SELECT pg_advisory_xact_lock(hashtext(%s))",
+                            [self.KODE_BARANG_LOCK_KEY],
+                        )
+                self.kode_barang = self.generate_kode_barang()
+                try:
+                    with transaction.atomic():
+                        super().save(*args, **kwargs)
+                    return
+                except IntegrityError:
+                    # Retry only when the generated code was taken meanwhile;
+                    # any other integrity problem (barcode, FK) is real.
+                    taken = Item.objects.filter(kode_barang=self.kode_barang).exists()
+                    if not taken or attempt == self.KODE_BARANG_MAX_ATTEMPTS - 1:
+                        self.kode_barang = ""
+                        raise
+                    self.kode_barang = ""
 
     def save(self, *args, **kwargs):
-        if not self.kode_barang:
-            self.kode_barang = self.generate_kode_barang()
         self.barcode = (self.barcode or "").strip() or None
+        if not self.kode_barang:
+            self._save_with_generated_kode_barang(*args, **kwargs)
+            return
         super().save(*args, **kwargs)

@@ -14,6 +14,15 @@ from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
+from apps.core.query_params import (
+    MIN_YEAR,
+    MAX_YEAR,
+    clean_search_term,
+    parse_id_param,
+    parse_int_param,
+    parse_month_param,
+    parse_year_param,
+)
 from apps.core.decorators import (
     delegated_approval_fallback,
     module_scope_required,
@@ -399,23 +408,25 @@ def _get_filtered_lplpo_queryset(request, *, submitted_only=True):
         queryset = queryset.filter(submitted_at__isnull=False)
     queryset = queryset.order_by("-submitted_at", "-tahun", "-bulan", "facility__name")
 
-    q = request.GET.get("q", "").strip()
+    q = clean_search_term(request.GET.get("q", ""))
     if q:
         queryset = queryset.filter(
             Q(document_number__icontains=q) | Q(facility__name__icontains=q)
         )
 
-    status = request.GET.get("status", "").strip()
+    status = clean_search_term(request.GET.get("status", ""), 50)
     if status:
         queryset = queryset.filter(status=status)
 
-    submitted_month = request.GET.get("submitted_month", "").strip()
-    if submitted_month:
-        queryset = queryset.filter(submitted_at__month=submitted_month)
+    month_value = parse_month_param(request.GET.get("submitted_month"))
+    submitted_month = str(month_value) if month_value else ""
+    if month_value:
+        queryset = queryset.filter(submitted_at__month=month_value)
 
-    submitted_year = request.GET.get("submitted_year", "").strip()
-    if submitted_year:
-        queryset = queryset.filter(submitted_at__year=submitted_year)
+    year_value = parse_year_param(request.GET.get("submitted_year"))
+    submitted_year = str(year_value) if year_value else ""
+    if year_value:
+        queryset = queryset.filter(submitted_at__year=year_value)
 
     queryset = scope_lplpo_queue(queryset, request.user)
 
@@ -481,7 +492,7 @@ def lplpo_my_list(request):
         "facility", "created_by"
     ).order_by("-tahun", "-bulan")
 
-    status = request.GET.get("status", "")
+    status = clean_search_term(request.GET.get("status", ""), 50)
     if status:
         queryset = queryset.filter(status=status)
 
@@ -701,7 +712,9 @@ def api_prefill_penerimaan(request):
 
     facility = None
     if is_super_admin(request.user):
-        facility_id = request.GET.get("facility")
+        facility_id = parse_id_param(request.GET.get("facility"))
+        if request.GET.get("facility") and facility_id is None:
+            return JsonResponse({"detail": "Invalid facility."}, status=400)
         if facility_id:
             facility = get_object_or_404(
                 Facility,
@@ -726,14 +739,17 @@ def api_prefill_penerimaan(request):
             status=400,
         )
 
-    try:
-        bulan = int(request.GET.get("bulan", ""))
-        tahun = int(request.GET.get("tahun", ""))
-    except ValueError:
+    bulan = parse_int_param(request.GET.get("bulan"))
+    tahun = parse_int_param(request.GET.get("tahun"))
+    if bulan is None or tahun is None:
         return JsonResponse({"detail": "Invalid bulan or tahun."}, status=400)
 
     if bulan < 1 or bulan > 12:
         return JsonResponse({"detail": "Bulan harus antara 1 dan 12."}, status=400)
+    if tahun < MIN_YEAR or tahun > MAX_YEAR:
+        return JsonResponse(
+            {"detail": f"Tahun harus antara {MIN_YEAR} dan {MAX_YEAR}."}, status=400
+        )
 
     data = get_penerimaan_for_facility_period(facility, bulan, tahun)
     unit_price_data = get_penerimaan_unit_prices_for_facility_period(

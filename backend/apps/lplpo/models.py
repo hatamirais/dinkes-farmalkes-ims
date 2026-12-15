@@ -1,7 +1,7 @@
 from decimal import Decimal, ROUND_HALF_UP
 
 from django.conf import settings
-from django.db import models
+from django.db import IntegrityError, models, transaction
 from django.db.models import DecimalField, ExpressionWrapper, F, Sum, Value
 from django.db.models.functions import Coalesce
 from django.utils import timezone
@@ -219,23 +219,43 @@ class LPLPO(TimeStampedModel):
     def is_rejected_for_pic(self):
         return self.status == self.Status.REJECTED_PIC
 
-    def save(self, *args, **kwargs):
-        if not self.document_number:
-            prefix = f"LPLPO-{self.tahun}{str(self.bulan).zfill(2)}-"
-            last = (
-                LPLPO.objects.filter(document_number__startswith=prefix)
-                .order_by("-document_number")
-                .first()
-            )
-            if last:
-                try:
-                    num = int(last.document_number.split("-")[-1]) + 1
-                except (ValueError, IndexError):
-                    num = 1
-            else:
+    DOCUMENT_NUMBER_MAX_ATTEMPTS = 5
+
+    def _generate_document_number(self):
+        prefix = f"LPLPO-{self.tahun}{str(self.bulan).zfill(2)}-"
+        last = (
+            LPLPO.objects.filter(document_number__startswith=prefix)
+            .order_by("-document_number")
+            .first()
+        )
+        if last:
+            try:
+                num = int(last.document_number.split("-")[-1]) + 1
+            except (ValueError, IndexError):
                 num = 1
-            self.document_number = f"{prefix}{str(num).zfill(5)}"
-        super().save(*args, **kwargs)
+        else:
+            num = 1
+        return f"{prefix}{str(num).zfill(5)}"
+
+    def save(self, *args, **kwargs):
+        if self.document_number:
+            return super().save(*args, **kwargs)
+
+        # Numbers are allocated per period across all facilities, so two
+        # concurrent creations can pick the same value. Retry a bounded number
+        # of times inside a savepoint so the surrounding transaction survives.
+        for attempt in range(1, self.DOCUMENT_NUMBER_MAX_ATTEMPTS + 1):
+            self.document_number = self._generate_document_number()
+            try:
+                with transaction.atomic():
+                    return super().save(*args, **kwargs)
+            except IntegrityError:
+                collided = (
+                    LPLPO.objects.filter(document_number=self.document_number).exists()
+                )
+                if not collided or attempt == self.DOCUMENT_NUMBER_MAX_ATTEMPTS:
+                    raise
+                self.document_number = ""
 
 
 class LPLPOItem(models.Model):
