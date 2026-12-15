@@ -10,10 +10,12 @@ from django.urls import reverse
 from django.views.decorators.vary import vary_on_headers
 
 from apps.core.decimal_validation import multiply_decimals, sum_decimals
-from apps.core.decorators import perm_required
+from apps.core.decorators import module_scope_required, perm_required
 from apps.core.models import DocumentNumberIssue
+from apps.core.query_params import parse_id_param
 from apps.distribution.models import Distribution
 from apps.stock.models import Transaction
+from apps.users.models import ModuleAccess
 
 from .exports import (
     export_numbering_history_excel,
@@ -38,6 +40,7 @@ _PENGELUARAN_REPORT_TAB_URL_NAMES = {
 
 @login_required
 @perm_required("reports.view_reports")
+@module_scope_required(ModuleAccess.Module.REPORTS, ModuleAccess.Scope.VIEW)
 @vary_on_headers("HX-Request", "HX-Target")
 def reports_index(request):
     form = RincianReportFilterForm(request.GET)
@@ -152,6 +155,7 @@ def _numbering_workflow_url(target):
 
 @login_required
 @perm_required('reports.view_reports')
+@module_scope_required(ModuleAccess.Module.REPORTS, ModuleAccess.Scope.VIEW)
 def reports_numbering_history(request):
     form = NumberingHistoryFilterForm(
         request.GET or NumberingHistoryFilterForm.get_default_initial()
@@ -255,6 +259,7 @@ def reports_numbering_history(request):
 
 @login_required
 @perm_required('reports.view_reports')
+@module_scope_required(ModuleAccess.Module.REPORTS, ModuleAccess.Scope.VIEW)
 def reports_rekap(request):
     from apps.items.models import FundingSource
     from decimal import Decimal
@@ -265,7 +270,11 @@ def reports_rekap(request):
 
     # Get selected sumber_dana IDs from GET params
     selected_sd_ids = request.GET.getlist('sumber_dana')
-    selected_sd_ids = [int(x) for x in selected_sd_ids if x.isdigit()]
+    selected_sd_ids = [
+        parsed
+        for parsed in (parse_id_param(x) for x in selected_sd_ids[:100])
+        if parsed is not None
+    ]
 
     rekap_data = []
     grand_totals = {
@@ -402,6 +411,7 @@ def reports_rekap(request):
 
 @login_required
 @perm_required('reports.view_reports')
+@module_scope_required(ModuleAccess.Module.REPORTS, ModuleAccess.Scope.VIEW)
 def reports_penerimaan_hibah(request):
     from apps.receiving.models import ReceivingItem
     from .exports import export_penerimaan_hibah_excel
@@ -456,6 +466,7 @@ def reports_penerimaan_hibah(request):
 
 @login_required
 @perm_required('reports.view_reports')
+@module_scope_required(ModuleAccess.Module.REPORTS, ModuleAccess.Scope.VIEW)
 def reports_pengadaan(request):
     from apps.receiving.models import ReceivingItem
     from .exports import export_pengadaan_excel
@@ -517,6 +528,7 @@ def reports_pengadaan(request):
 
 @login_required
 @perm_required('reports.view_reports')
+@module_scope_required(ModuleAccess.Module.REPORTS, ModuleAccess.Scope.VIEW)
 def reports_kadaluarsa(request):
     from apps.expired.models import ExpiredItem
     from .exports import export_kadaluarsa_excel
@@ -569,6 +581,7 @@ def reports_kadaluarsa(request):
 
 @login_required
 @perm_required('reports.view_reports')
+@module_scope_required(ModuleAccess.Module.REPORTS, ModuleAccess.Scope.VIEW)
 def reports_pengeluaran(request):
     return render_pengeluaran_report(request)
 

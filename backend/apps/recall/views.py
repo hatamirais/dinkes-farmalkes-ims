@@ -7,12 +7,15 @@ from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
+from apps.core.query_params import clean_search_term
 from apps.core.decorators import module_scope_required, perm_required
 from apps.core.models import DocumentNumberRule
 from apps.core.numbering import issue_document_number, void_document_number
 from apps.stock.models import Stock, Transaction
 from apps.users.access import (
+    can_approve_module,
     has_authority_exercise,
+    has_module_scope,
     record_authority_exercise,
     resolve_approval_authority,
 )
@@ -28,13 +31,13 @@ def recall_list(request):
         "-recall_date"
     )
 
-    search = request.GET.get("q", "").strip()
+    search = clean_search_term(request.GET.get("q", ""))
     if search:
         queryset = queryset.filter(
             Q(document_number__icontains=search) | Q(supplier__name__icontains=search)
         )
 
-    status = request.GET.get("status")
+    status = clean_search_term(request.GET.get("status"), 50)
     if status:
         queryset = queryset.filter(status=status)
 
@@ -226,8 +229,20 @@ def recall_verify(request, pk):
                 )
                 return redirect("recall:recall_detail", pk=pk)
             recall_items = list(recall.items.select_related("item", "stock"))
+            # Lock every affected stock row in one query ordered by primary key
+            # so concurrent workflows acquire row locks in the same order.
+            locked_stocks = {
+                locked.pk: locked
+                for locked in Stock.objects.select_for_update()
+                .filter(pk__in={recall_item.stock_id for recall_item in recall_items})
+                .order_by("pk")
+            }
             for recall_item in recall_items:
-                stock = Stock.objects.select_for_update().get(pk=recall_item.stock_id)
+                stock = locked_stocks.get(recall_item.stock_id)
+                if stock is None:
+                    raise Stock.DoesNotExist(
+                        f"Batch stok untuk {recall_item.item.nama_barang} tidak ditemukan."
+                    )
 
                 if stock.item_id != recall_item.item_id:
                     raise ValueError(
@@ -366,6 +381,17 @@ def recall_step_back(request, pk):
         recall.status = Recall.Status.DRAFT
         recall.save(update_fields=["status", "updated_at"])
     elif recall.status == Recall.Status.COMPLETED:
+        # Reopening a completed document needs the same scope as completing it.
+        if not (
+            request.user.is_superuser
+            or has_module_scope(
+                request.user, ModuleAccess.Module.RECALL, ModuleAccess.Scope.APPROVE
+            )
+            or can_approve_module(request.user, ModuleAccess.Module.RECALL)
+        ):
+            raise PermissionDenied(
+                "Anda tidak memiliki level akses modul yang diperlukan."
+            )
         recall.status = Recall.Status.VERIFIED
         recall.completed_by = None
         recall.completed_at = None

@@ -9,6 +9,7 @@ App-specific guidance for accounts, roles, module scopes, Acting Kepala authorit
 - Puskesmas Stock Opname uses separate `OpnameAuthority` grants per facility and action. Assigned `GUDANG` reviewers may close a complete count with open discrepancies. Adjustment approval, posted-receipt correction and reopening require the corresponding grant plus LPLPO module scope `OPERATE` or higher and a different requester and approver.
 
 - `apps.users.User` is the configured auth model.
+- Role changes through the user edit form re-baseline module scopes on the server. With scope-management rights (superuser or Users module `MANAGE`), a role change whose posted scopes all still equal the previous stored/effective scopes (the client did not re-baseline) is saved with the new role's defaults; any deviation is treated as the admin's explicit choice and saved as posted. Without scope-management rights, a role change saves the new role's defaults, the same bound as user creation without those rights; unchanged roles never touch scopes. Re-baselining only ever applies `ROLE_DEFAULT_SCOPES` and never exceeds what the actor could grant explicitly. `static/js/user-form.js` keeps pre-selecting the same defaults client-side.
 - `ModuleAccess` supplements Django permissions. Scopes are `NONE`, `VIEW`, `OPERATE`, `APPROVE`, and `MANAGE`; default role scopes live in `apps.users.access`.
 - Elevated module scope alone does not turn a user into an approver where the owning workflow also requires role `ADMIN` / `KEPALA`.
 - `AUDITOR` keeps read-only scopes for directly authorized pages. Its sidebar is report-only, and its dashboard must not link into operational menu pages.
@@ -28,6 +29,7 @@ App-specific guidance for accounts, roles, module scopes, Acting Kepala authorit
 - Only superusers, `ADMIN`, and `KEPALA` manage delegations under `/users/acting-authority/`.
 - Delegates must be active `ADMIN_UMUM` or `GUDANG` users with existing access to the delegated module.
 - `ADMIN_UMUM` and `GUDANG` may have an optional active Puskesmas facility link for Puskesmas/LPLPO delegation. Other facility types are not valid delegate links. `PUSKESMAS` still requires a Puskesmas facility but is never an eligible delegate.
+- The create form rejects a `starts_at` earlier than now minus a 5-minute tolerance (`START_BACKDATE_TOLERANCE`), so delegations cannot be back-dated; there is no edit form, only create and revoke.
 - Delegations are module-specific and either finite with timezone-aware bounds or open-ended (`ends_at=NULL`, `Sampai dicabut`). Non-revoked delegations cannot overlap for one module.
 - Creation locks and reloads the grantor, delegate, and their relevant module-access rows; facility-bound creation then locks the linked facility and revalidates it as an active Puskesmas before inserting any delegation rows.
 - Revocation locks and reloads the actor plus relevant module access before locking the delegation, then rechecks both module authority and the current end time. A finite delegation at or past `ends_at` remains naturally `Berakhir` and must not receive revocation actor/time/reason metadata.
@@ -53,6 +55,7 @@ App-specific guidance for accounts, roles, module scopes, Acting Kepala authorit
 - Password-reset and password-change flows use their dedicated settings-backed limits.
 - `django-auditlog` records database-backed create/update/delete history for selected critical models; its current UI is the `LogEntry` Django Admin at `/admin/`, not a custom IMS sidebar page.
 - Auditlog is signal-driven and does not automatically cover `bulk_create`, `bulk_update`, or `QuerySet.update()`. Critical bulk paths need explicit workflow logs or tests where row-level history is required.
+- Password and access audit events go to the `security` logger through `apps.core.audit_logging` (never new tables): `admin_password_reset` is emitted after a successful admin reset in `user_reset_password` (actor, target; never the password), and `user_access_change` comes from `m2m_changed` receivers in `apps/users/signals.py` for `User.groups` and `User.user_permissions` (only effective changes, actor from the django-auditlog request context). The role-to-group sync logs its net change once with `source=role_sync`. `ModuleAccess` scope changes are already recorded by django-auditlog.
 - User bulk activate/deactivate intentionally locks rows and calls per-row `save(update_fields=["is_active"])` so each status change emits an audit entry.
 
 

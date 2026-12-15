@@ -11,6 +11,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
+from apps.core.query_params import clean_search_term
 from apps.core.rate_limits import item_mutation_ratelimit, procurement_mutation_ratelimit
 from apps.users.access import (
     record_authority_exercise,
@@ -140,7 +141,7 @@ def contract_list(request):
         .order_by("-contract_date", "-created_at")
     )
 
-    search = request.GET.get("q", "").strip()
+    search = clean_search_term(request.GET.get("q", ""))
     if search:
         queryset = queryset.filter(
             Q(document_number__icontains=search)
@@ -149,7 +150,7 @@ def contract_list(request):
             | Q(lines__item__nama_barang__icontains=search)
         ).distinct()
 
-    status = request.GET.get("status", "").strip()
+    status = clean_search_term(request.GET.get("status", ""))
     if status:
         queryset = queryset.filter(status=status)
 

@@ -549,6 +549,25 @@ def has_module_permission(user: User, perm: str) -> bool:
     return has_module_scope(user, app_label, required_scope_for_perm(perm))
 
 
+def can_view_global_reports(user: User) -> bool:
+    """Return whether the global report screens would admit ``user``.
+
+    Mirrors the gate on those views: the ``reports.view_reports`` Django
+    permission (or its module-scope fallback) and ``reports`` module scope
+    VIEW. Superusers pass, like both decorators.
+    """
+    if not getattr(user, "is_authenticated", False):
+        return False
+    if getattr(user, "is_superuser", False):
+        return True
+    has_permission = user.has_perm("reports.view_reports") or has_module_permission(
+        user, "reports.view_reports"
+    )
+    return has_permission and has_module_scope(
+        user, ModuleAccess.Module.REPORTS, ModuleAccess.Scope.VIEW
+    )
+
+
 def ensure_default_module_access(user: User, overwrite: bool = False) -> int:
     defaults = ROLE_DEFAULT_SCOPES.get(user.role, {})
     created_or_updated = 0

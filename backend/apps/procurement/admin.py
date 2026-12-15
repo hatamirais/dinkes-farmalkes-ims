@@ -80,10 +80,20 @@ class ProcurementContractAdmin(admin.ModelAdmin):
     )
     actions = None
 
+    # Supplier and funding source identify the contract counterparty and the
+    # stock layers received against it; they are frozen once approved.
+    LOCKED_COUNTERPARTY_STATUSES = (
+        ProcurementContract.Status.APPROVED,
+        ProcurementContract.Status.CLOSED,
+        ProcurementContract.Status.CANCELLED,
+    )
+
     def get_readonly_fields(self, request, obj=None):
         readonly_fields = list(super().get_readonly_fields(request, obj))
         if obj is not None and obj.document_number:
             readonly_fields.append("contract_date")
+        if obj is not None and obj.status in self.LOCKED_COUNTERPARTY_STATUSES:
+            readonly_fields.extend(["supplier", "sumber_dana"])
         return tuple(readonly_fields)
 
     def has_delete_permission(self, request, obj=None):
