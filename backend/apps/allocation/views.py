@@ -7,14 +7,17 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import F, Q
+from django.db.models import Count, F, OuterRef, Q, Subquery
+from django.db.models.functions import Coalesce
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 
+from apps.core.query_params import clean_search_term
 from apps.core.decorators import module_scope_required, perm_required
 from apps.core.numbering import void_document_number
+from apps.distribution.models import Distribution
 from apps.stock.models import Stock
 from apps.users.access import (
     can_approve_module,
@@ -206,11 +209,34 @@ def _matrix_initial_values(formset):
 @perm_required("allocation.view_allocation")
 def allocation_list(request):
 
-    queryset = Allocation.objects.select_related("created_by").order_by(
-        "-allocation_date", "-created_at"
+    # Subqueries (not joins) keep the counts correct when the search filter below
+    # joins facilities and items.
+    distributions = Distribution.objects.filter(allocation=OuterRef("pk")).order_by()
+    queryset = (
+        Allocation.objects.select_related("created_by")
+        .annotate(
+            total_distribution_count=Coalesce(
+                Subquery(
+                    distributions.values("allocation")
+                    .annotate(total=Count("pk"))
+                    .values("total")
+                ),
+                0,
+            ),
+            delivered_distribution_count=Coalesce(
+                Subquery(
+                    distributions.filter(status=Distribution.Status.DISTRIBUTED)
+                    .values("allocation")
+                    .annotate(total=Count("pk"))
+                    .values("total")
+                ),
+                0,
+            ),
+        )
+        .order_by("-allocation_date", "-created_at")
     )
 
-    search = normalize("NFC", request.GET.get("q", "").strip())
+    search = normalize("NFC", clean_search_term(request.GET.get("q", "")))
     if search:
         queryset = queryset.filter(
             Q(document_number__icontains=search)
@@ -222,7 +248,7 @@ def allocation_list(request):
             | Q(items__item__nama_barang__icontains=search)
         ).distinct()
 
-    status = request.GET.get("status", "").strip()
+    status = clean_search_term(request.GET.get("status", ""))
     if status:
         queryset = queryset.filter(status=status)
 

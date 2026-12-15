@@ -22,6 +22,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods
 
+from apps.core.query_params import clean_search_term
 from apps.core.decimal_validation import multiply_decimals, sum_decimals
 from apps.core.decorators import module_scope_required, perm_required
 from apps.core.numbering import void_document_number
@@ -36,6 +37,7 @@ from apps.reports.views import (
 from apps.stock.models import Stock
 from apps.users.access import (
     can_approve_workflow,
+    can_view_global_reports,
     get_delegated_signature,
     has_authority_exercise,
     has_module_permission,
@@ -141,9 +143,7 @@ def _can_return_generated_lplpo_to_puskesmas(user, distribution):
 
 
 def _can_view_reports(user):
-    return user.is_superuser or user.has_perm("reports.view_reports") or has_module_permission(
-        user, "reports.view_reports"
-    )
+    return can_view_global_reports(user)
 
 
 def _render_distribution_list(
@@ -162,7 +162,7 @@ def _render_distribution_list(
     report_url_name=None,
     report_button_label=None,
 ):
-    search = request.GET.get("q", "").strip()
+    search = clean_search_term(request.GET.get("q", ""))
     if search:
         queryset = queryset.filter(
             Q(document_number__icontains=search)
@@ -171,11 +171,11 @@ def _render_distribution_list(
             | Q(paper_reference__icontains=search)
         )
 
-    status = request.GET.get("status")
+    status = clean_search_term(request.GET.get("status"), 50)
     if status:
         queryset = queryset.filter(status=status)
 
-    d_type = request.GET.get("type")
+    d_type = clean_search_term(request.GET.get("type"), 50)
     if show_type_filter and d_type:
         queryset = queryset.filter(distribution_type=d_type)
     else:
@@ -550,6 +550,7 @@ def import_csv_template(request):
 
 @login_required
 @perm_required("reports.view_reports")
+@module_scope_required(ModuleAccess.Module.REPORTS, ModuleAccess.Scope.VIEW)
 def distribution_report(request):
     return render_pengeluaran_report(
         request,
@@ -560,6 +561,7 @@ def distribution_report(request):
 
 @login_required
 @perm_required("reports.view_reports")
+@module_scope_required(ModuleAccess.Module.REPORTS, ModuleAccess.Scope.VIEW)
 def distribution_report_special_request(request):
     return render_pengeluaran_report(
         request,
@@ -571,6 +573,7 @@ def distribution_report_special_request(request):
 
 @login_required
 @perm_required("reports.view_reports")
+@module_scope_required(ModuleAccess.Module.REPORTS, ModuleAccess.Scope.VIEW)
 def distribution_report_allocation(request):
     return render_pengeluaran_report(
         request,
@@ -582,6 +585,7 @@ def distribution_report_allocation(request):
 
 @login_required
 @perm_required("reports.view_reports")
+@module_scope_required(ModuleAccess.Module.REPORTS, ModuleAccess.Scope.VIEW)
 def distribution_report_lplpo(request):
     return render_pengeluaran_report(
         request,

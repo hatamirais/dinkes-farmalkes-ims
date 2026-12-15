@@ -40,6 +40,8 @@ App-specific guidance for Puskesmas facility workflows.
 - Receipt mutations and LPLPO create/edit/import/submit share actor/module then facility locks before binding forms/checking periods. Row locks and unique constraints protect concurrent opening/receipt posting. Warehouse stock is not deducted again.
 - Receipt administration retains the existing is_super_admin policy, including active legacy role ADMIN accounts without is_superuser. Their create/edit saves may invoke post_receipt and use the selected facility mutex, subject to the existing view permissions. This does not grant legacy ADMIN initial-opening preparation/verification authority; can_prepare/can_verify remain unchanged.
 - Accounts remain `FOUNDATION_INCOMPLETE`. Public consumption finalization now integrates explicit expiry withdrawals; it does not certify complete physical movement coverage. Never present the projection as reliable current physical availability. Journal and layer/balance mutations are application-guarded; direct database SQL is outside those guards.
+- The opening template download (`/puskesmas/saldo-awal/template/`) is throttled per user with `puskesmas_opening_template_ratelimit` (`PUSKESMAS_OPENING_TEMPLATE_RATE_LIMIT`, default `10/m`, GET) and streams warehouse stock through `.values()` with only the worksheet columns.
+- Consumption finalize/correction (`_post_revision_locked`) indexes FEFO layers per item and writes allocations, movements and re-created entries with `_insert_many`. It uses the base `QuerySet.bulk_create` inside the same locked transaction, the same way `_change_balance` bypasses the immutable `update`; the guarded managers still reject `bulk_create` for every other caller. None of these models register signals or auditlog (the durable trail is `PuskesmasConsumptionAudit`), so the rows are identical to per-row `save()`.
 - Initial CSV contract: `backend/seed/README.md`; decision record and feature-2 boundary: `docs/puskesmas-opening-inventory-design.md`. Focused tests: `apps.puskesmas.test_inventory`.
 
 ## Rincian Persediaan Report
@@ -73,7 +75,7 @@ App-specific guidance for Puskesmas facility workflows.
 
 - The receipt-confirmation list, detail, and shared create/edit form use the Tailwind desktop base. The form keeps its distribution preview GET, fixed linked checklist, legacy unlinked row formset, and draft/final POST action values. Bootstrap JavaScript still owns the delete modal; `puskesmas-form.js` owns the preview and checklist state.
 
-- Puskesmas `Riwayat Penerimaan` is sourced from `PuskesmasReceiptConfirmation` and `PuskesmasReceiptConfirmationItem`.
+- Puskesmas `Riwayat Penerimaan` is sourced from `PuskesmasReceiptConfirmation` and `PuskesmasReceiptConfirmationItem` and lists only `CONFIRMED` confirmations (HTML and Excel); incomplete `DRAFT` saves are excluded, consistent with LPLPO and inventory reporting. Its date range is capped at 24 months (`range_exceeds_months`, form validation error); `Riwayat Pemakaian` is bounded by its single-year filter. The Penerimaan, Pemakaian, Persediaan, Rekap Persediaan and inventory report views are throttled per user when `?format=` is present (`report_export_ratelimit`, `REPORT_EXPORT_RATE_LIMIT`, default `20/m`); the decorator sits below `login_required` and does not replace the facility checks in `_resolve_report_facility`.
 - Linked receipt-confirmation create/edit uses a fixed checklist sourced from `DistributionItem` rows.
 - Operators can save an incomplete document as `DRAFT` when goods are still missing.
 - Operators may only finalize with `CONFIRMED` once every source row is checked as physically received.
@@ -103,6 +105,7 @@ App-specific guidance for Puskesmas facility workflows.
 - The matrix Total cell displays the sum of that item's visible subunit quantities, including saved values on edit, and updates while the operator types. Blank cells count as zero; invalid values show `—` until corrected. The display does not submit a separate field or replace server validation and LPLPO synchronization.
 
 - Detailed consumption is sourced from `PuskesmasConsumption` and `PuskesmasConsumptionEntry`.
+- Each matrix cell must be a finite whole number from 0 to `MAX_CONSUMPTION_QUANTITY` (2,147,483,647, the integer range behind `PuskesmasConsumptionEntry.quantity`); NaN/Infinity, negative, fractional and oversized values are field errors, and the number input carries the same `max`.
 - Consumption is stored separately per facility/month and per facility-defined subunit.
 - For legacy LPLPO, the sum of `PuskesmasConsumptionEntry.quantity` per item remains the editable-period source of truth for `LPLPOItem.pemakaian`. Inventory-bound LPLPO instead uses posted journal quantities; saving a draft does not deduct inventory.
 - Saving, editing, or deleting detailed consumption atomically re-syncs only same-month editable LPLPO rows in `DRAFT` or `REJECTED_PUSKESMAS`.

@@ -8,6 +8,7 @@ User CSV creation runs in the main application at `/users/import/` (not Admin).
 Apply migrations before serving the new routes. Schedule
 `python manage.py cleanup_user_imports` every 15 minutes; valid previews expire
 after 15 minutes and contain hashes only. Cleanup also runs on import-page access.
+Also schedule `python manage.py cleanup_import_previews` every 15 minutes for abandoned opening-balance CSV preview files under `PRIVATE_MEDIA_ROOT`.
 See [the CSV contract](../backend/seed/README.md#user-creation-csv-main-application).
 
 Run focused checks with `./scripts/run-django-test.ps1 -Target apps.users.test_csv_import -KeepDb`,
@@ -81,19 +82,31 @@ Variabel opsional yang saat ini dibaca oleh aplikasi:
 - `PUSKESMAS_CONSUMPTION_MUTATION_RATE_LIMIT`
 - `PROCUREMENT_MUTATION_RATE_LIMIT`
 - `LPLPO_IMPORT_RATE_LIMIT`
+- `PUSKESMAS_OPENING_TEMPLATE_RATE_LIMIT`
+- `REPORT_EXPORT_RATE_LIMIT` (default `20/m` per user; berlaku untuk GET export/cetak laporan dengan `?format=` serta endpoint export daftar barang dan CSV stok; tampilan HTML biasa tidak dihitung)
 - `DATA_UPLOAD_MAX_NUMBER_FIELDS`
 - `FEATURE_ALLOCATION_UI_ENABLED`
 - `REDIS_URL`
+- `RATELIMIT_FAIL_OPEN`
+- `DB_CONN_MAX_AGE`
 - `DJANGO_LOG_LEVEL`
+- `APP_LOG_LEVEL`
+- `LOG_FORMAT`
 - `SECURE_SSL_REDIRECT`
 - `AUTH_AUDIT_TRUSTED_PROXIES`
+
+Variabel khusus container (dibaca `backend/entrypoint.sh`, hanya untuk perintah default `gunicorn`): `GUNICORN_WORKERS` (default 3), `GUNICORN_TIMEOUT` (120), `GUNICORN_MAX_REQUESTS` (1000), `GUNICORN_MAX_REQUESTS_JITTER` (100), `DJANGO_MIGRATE_ON_START` (true), `DB_WAIT_TIMEOUT` (60).
 
 Catatan:
 
 - `manage.py`, `config/wsgi.py`, dan `config/asgi.py` sudah default ke `config.settings`, sehingga `DJANGO_SETTINGS_MODULE` tidak perlu diubah untuk setup standar.
 - Gunakan `DJANGO_DEBUG=True` untuk development lokal. Nama ini diprioritaskan di atas fallback lama `DEBUG` agar environment variable generik dari tool lain (misalnya `DEBUG=release`) tidak mengaktifkan hardening produksi dan redirect HTTPS secara tidak sengaja.
+- Saat `DJANGO_DEBUG=False`, settings menolak (`ImproperlyConfigured`) `DJANGO_SECRET_KEY` yang sama dengan placeholder `.env.example`; kunci lemah lainnya dilaporkan sebagai peringatan `security.W009` oleh `python manage.py check --deploy`. `.env.example` sengaja memakai `DJANGO_DEBUG=True` agar nyaman untuk development lokal; production wajib `DJANGO_DEBUG=False` (default aplikasi bila variabel tidak diisi).
+- `DB_CONN_MAX_AGE` (default 60 detik) mengatur reuse koneksi database; `CONN_HEALTH_CHECKS` selalu aktif sehingga koneksi yang sudah putus diganti sebelum dipakai. Nilai `0` menutup koneksi setiap request; nilai negatif atau non-integer ditolak saat startup.
+- Tanpa `REDIS_URL`, cache default adalah LocMemCache per proses sehingga counter rate limit terpisah di setiap worker Gunicorn (batas efektif dikali jumlah worker). `python manage.py check --deploy` mengeluarkan warning `core.W001` untuk kondisi ini saat `DJANGO_DEBUG=False`; production sebaiknya mengisi `REDIS_URL`. `RATELIMIT_FAIL_OPEN` (default `True`) meloloskan request bila cache rate limit error (misalnya Redis mati); isi `False` untuk menolaknya.
 - `DATA_UPLOAD_MAX_NUMBER_FIELDS` default `10000` untuk mengakomodasi form LPLPO dan form bulk serupa yang mengirim banyak field dalam satu request.
 - `FEATURE_ALLOCATION_UI_ENABLED` masih dibaca ke Django settings untuk kompatibilitas dan test override, tetapi route/UI runtime Allocation saat ini tidak bercabang pada flag tersebut; akses tetap dikendalikan oleh permission Django + `ModuleAccess`.
+- Rentang tanggal laporan dibatasi maksimal 24 bulan (`MAX_REPORT_RANGE_MONTHS` di `apps/core/date_ranges.py`) pada laporan Rincian/Rekap/Hibah/Pengadaan/Kadaluarsa/Pengeluaran dan Riwayat Penerimaan Puskesmas; rentang lebih panjang ditolak dengan pesan validasi.
 - Endpoint POST sensitif memakai `django-ratelimit`; saat limit terlampaui aplikasi mengembalikan halaman `429` melalui handler error terpusat.
 - Delegasi Plh. Kepala dikelola pada `/users/acting-authority/`. Create/revoke memakai bucket `USER_MUTATION_RATE_LIMIT`; record tidak diedit atau dihapus. Form mewajibkan pilihan eksplisit antara periode tertentu dan `Sampai dicabut`; mode kedua menyimpan `ends_at=NULL`. Field tanggal/waktunya memakai aset Flatpickr 4.6.13 yang disimpan lokal di `backend/static/vendor/flatpickr/`, menampilkan format Indonesia 24 jam `DD/MM/YYYY HH:mm`, dan tetap mengirim `YYYY-MM-DDTHH:mm` ke Django. Konflik per modul ditolak oleh validasi aplikasi plus PostgreSQL `ExclusionConstraint` (`btree_gist`), dan rentang tanpa batas atas memblokir delegasi berikutnya sampai record dicabut. Pencabutan hanya tersedia selama aktor masih berwenang mendelegasikan modul terkait; endpoint mengunci dan memuat ulang aktor serta `ModuleAccess` sebelum mengunci row delegasi dan memeriksa ulang kewenangannya. Aksi approval harus memakai resolver di `apps.users.access`, mengunci/revalidasi delegasi sebelum row workflow dengan urutan yang konsisten, dan menulis `AuthorityExercise` hanya setelah mutasi workflow berhasil. Akun `ADMIN_UMUM`/`GUDANG` boleh diberi fasilitas Puskesmas aktif secara opsional untuk delegasi Puskesmas/LPLPO; jenis fasilitas lain ditolak dan `PUSKESMAS` tidak pernah menjadi delegat. Target yang sudah direferensikan `AuthorityExercise` dilindungi dari hard delete, termasuk bulk/queryset delete. View approval harus menandai fallback delegasi sebelum outer `perm_required` dijalankan; generated Distribution dari Allocation membaca signature Plh. dari exercise `approve` induk tanpa membuat exercise `verify` turunan. Queue LPLPO untuk `GUDANG` tetap lintas fasilitas pada status operasional biasa, tetapi tambahan legacy `REVIEWED` dari delegasi harus selalu difilter ke `user.facility` dan hanya muncul selama delegasi aktif.
 - Pada workflow permintaan Puskesmas, delegasi hanya membuka approve/reject yang diaudit dan tidak membuka reset-to-draft; reset tersebut tetap membutuhkan kewenangan review permanen atau kewenangan manage yang sesuai.
@@ -103,6 +116,8 @@ Catatan:
 - Log autentikasi, error terpusat, dan lockout IP `django-axes` memakai `REMOTE_ADDR` sebagai IP klien default. Isi `AUTH_AUDIT_TRUSTED_PROXIES` hanya dengan IP/CIDR reverse proxy langsung yang Anda kontrol dan yang menghapus header `X-Forwarded-For` dari client sebelum menulis nilainya sendiri. Jika deployment berada di belakang reverse proxy tetapi setting ini kosong atau salah, counter IP Axes dapat memakai IP proxy bersama dan mengunci banyak pengguna yang tidak terkait selama cooldown.
 - Perubahan create/update/delete pada model penting dicatat melalui `django-auditlog`. Webview awalnya tersedia di Django Admin `/admin/` sebagai `LogEntry` untuk staff/admin yang berwenang.
 - Auditlog bersifat signal-driven; `bulk_create`, `bulk_update`, dan `QuerySet.update()` tidak otomatis menghasilkan audit entry per objek. Untuk jalur bulk yang kritis, tambahkan log eksplisit atau test yang mendokumentasikan gap tersebut. Bulk activate/deactivate user memakai per-row `save(update_fields=["is_active"])` dengan row lock agar perubahan status akun tetap tercatat.
+- Logging berjalan ke stdout. Logger `apps` (mencakup semua modul yang memakai `logging.getLogger(__name__)`, yaitu `apps.<app>.<modul>`), `core`, `security`, dan `axes` memakai handler yang sama; level logger proyek diatur `APP_LOG_LEVEL` (default `INFO`), sedangkan logger `django` tetap memakai `DJANGO_LOG_LEVEL` (default `WARNING`). `LOG_FORMAT=plain` (default) mencetak baris teks diikuti pasangan `key=value` untuk semua field `extra` (misalnya `username`, `ip`, `actor`, `target_user`); `LOG_FORMAT=json` mencetak satu objek JSON per baris. Field `extra` yang namanya mengandung `password`, `token`, `session`, `cookie`, `secret`, `authorization`, atau `credential` tidak pernah dicetak. Semua pesan dan nilai `extra` di-escape (CR/LF/NUL/karakter kontrol) oleh `apps.core.logging_utils`; gunakan `sanitize_for_log()` untuk string turunan request yang ditulis ke pesan log.
+- Selain `django-auditlog`, event audit akses dicatat ke logger `security`: `admin_password_reset` (reset password oleh admin; tanpa nilai password), dan `user_access_change` (perubahan `User.groups` dan `User.user_permissions`, termasuk sinkronisasi grup dari role dengan `source=role_sync`). Perubahan `ModuleAccess` sudah tercatat oleh `django-auditlog` (model terdaftar).
 - `stock.Transaction` tetap menjadi ledger mutasi stok yang authoritative dan append-only; jangan menggantinya dengan auditlog.
 - Mutasi simpan/edit/hapus konfirmasi penerimaan Puskesmas (`/puskesmas/penerimaan/*`) juga memakai `django-ratelimit`; gunakan `PUSKESMAS_RECEIPT_CONFIRMATION_MUTATION_RATE_LIMIT` bila perlu menyesuaikan throughput operator fasilitas. Pratinjau pemuatan baris distribusi pada form buat berjalan lewat `GET` non-mutasi dan tidak memakai kuota ini. Nama lama `PUSKESMAS_SBBK_MUTATION_RATE_LIMIT` tetap dibaca sebagai fallback kompatibilitas.
 - Mutasi pemakaian rinci Puskesmas (`/puskesmas/pemakaian/*`) juga memakai `django-ratelimit`; gunakan `PUSKESMAS_CONSUMPTION_MUTATION_RATE_LIMIT` bila perlu menyesuaikan throughput operator fasilitas.
@@ -117,7 +132,9 @@ Catatan:
 - Surface mobile/PWA tersedia di `/mobile/` dan tetap memakai login/session, CSRF, permission Django, serta fallback `ModuleAccess` yang sama dengan aplikasi utama. Shell desktop menampilkan discovery link untuk pengguna yang dapat melihat stok atau menyetujui Distribusi/Kedaluwarsa. Pintasan PWA dan brand mobile menuju `/mobile/`, yang membuka stok bagi pengguna dengan akses stok atau antrean bagi approval-only; tanpa keduanya akses ditolak 403. Shell mobile menampilkan panduan install PWA yang dapat ditutup. Alur stok mobile memakai pencarian barang teragregasi lebih dulu, lalu detail batch/lokasi pada kartu stok barang.
 - Antrean `/mobile/approvals/` hanya tersedia bagi superuser atau role `ADMIN`/`KEPALA` yang memiliki module scope `APPROVE` pada modul terkait. Antrean menampilkan Distribusi berstatus `SUBMITTED` selain child Allocation dan dokumen Kedaluwarsa berstatus `SUBMITTED`. Detail persetujuan menampilkan sumber dana dan nomor dokumen asal dari layer stok yang dipilih agar approver dapat membedakan batch/lokasi yang tampak sama. Approval Distribusi hanya mereservasi stok; verifikasi Kedaluwarsa langsung mengurangi stok dan menambahkan `Transaction(OUT)`. Seluruh aksi approval mobile wajib memakai POST online dengan CSRF; penyelesaian distribusi dan pemusnahan fisik tetap dilakukan melalui workflow desktop oleh petugas yang berwenang.
 - `REDIS_URL` mengaktifkan Django Redis cache untuk `CACHES["default"]`; bila kosong, aplikasi memakai fallback `LocMemCache` untuk development dan test lokal.
-- Lampiran dokumen penerimaan disimpan di `PRIVATE_MEDIA_ROOT` dan diunduh melalui route aplikasi yang membutuhkan login, jadi jangan arahkan web server publik langsung ke direktori ini.
+- Unduhan template saldo awal Puskesmas (`/puskesmas/saldo-awal/template/`) dibatasi per pengguna lewat `PUSKESMAS_OPENING_TEMPLATE_RATE_LIMIT` (default `10/m`).
+- Pratinjau import saldo awal Stock Admin disimpan sebagai berkas privat di `PRIVATE_MEDIA_ROOT/import_previews/opening_balance/` (bukan di session; tanpa migrasi) dan kedaluwarsa setelah 30 menit. Konfirmasi, pembatalan, dan kedaluwarsa menghapus berkas. Jadwalkan `python manage.py cleanup_import_previews` setiap 15 menit (opsi `--max-age-minutes`, default 30) untuk membersihkan berkas yatim, seperti `cleanup_user_imports`.
+- Lampiran dokumen penerimaan disimpan di `PRIVATE_MEDIA_ROOT` dan diunduh melalui route aplikasi yang membutuhkan login, jadi jangan arahkan web server publik langsung ke direktori ini. Bila `PRIVATE_MEDIA_ROOT` kosong, default-nya `backend/private_media/`; direktori ini di-ignore Git dan Docker agar lampiran tidak ter-commit atau ikut ke image. Di produksi, arahkan `PRIVATE_MEDIA_ROOT` ke volume persisten di luar direktori kode dan di luar direktori yang disajikan web server, lalu sertakan volume itu dalam backup.
 - Setelah sebuah migration pernah dibagikan, di-review, atau diaplikasikan di environment mana pun, nama file migration tersebut harus dianggap immutable. Jangan rename, hapus, atau tulis ulang history migration yang sudah terpublikasi; gunakan migration kompatibilitas dan merge migration bila ada dua lineage yang sempat beredar.
 
 ### Penomoran dokumen terpusat
@@ -130,6 +147,17 @@ Catatan:
 - Puskesmas dan dokumen induk LPLPO tetap memakai generator modul masing-masing dan tidak boleh dipindahkan ke ledger ini tanpa keputusan terpisah.
 - Data migration backfill ledger bersifat forward-only karena setelah nomor diterbitkan tidak ada reverse migration yang aman untuk mengembalikan counter, issue, nomor draft lama, dan klaim source document secara konsisten. Pada environment development tanpa data produksi, rollback dilakukan dengan reset database atau restore backup sebelum migration; jangan migrate mundur melewati backfill setelah workflow baru dipakai.
 - Validasi minimum setelah mengubah numbering: `python manage.py check`, `python manage.py makemigrations --check --dry-run`, `python manage.py test apps.core.tests.test_numbering`, lalu suite workflow modul yang checkpoint-nya berubah.
+
+### Image container dan deployment
+
+Build dari root repositori: `docker build -f backend/Dockerfile -t healthcare-ims .`
+
+- Image multi-stage: wheel dibangun di stage builder (`build-essential`, `libpq-dev`), image runtime hanya membawa `libpq5` dan berjalan sebagai user non-root `app` (UID/GID 10001). Base image dipin dengan digest `python:3.13-slim@sha256:...`; cara memperbarui digest ada di komentar `backend/Dockerfile`. Pohon aplikasi milik root dan hanya `staticfiles/`, `private_media/`, dan `media/` yang dapat ditulis user `app`; mount volume pada path tersebut harus dapat ditulis UID 10001.
+- `.dockerignore` memakai pola `**/` sehingga file dev bersarang (scratch, cache, `.env`, `private_media`) tidak masuk image.
+- Perintah default (`gunicorn config.wsgi:application --bind 0.0.0.0:8000`): entrypoint menunggu PostgreSQL (bila `DB_HOST` dan `DB_PORT` terisi), menjalankan `migrate` dan `collectstatic`, lalu memulai Gunicorn dengan `--workers`, `--timeout`, `--max-requests`, dan `--max-requests-jitter` dari variabel `GUNICORN_*`. Worker didaur ulang setelah sekitar 1000 request (ditambah jitter) untuk membatasi kebocoran memori.
+- Perintah selain `gunicorn` dijalankan apa adanya tanpa menunggu database, migrate, atau collectstatic, mis. `docker run --rm --env-file .env healthcare-ims python manage.py createsuperuser`.
+- Migrasi saat start dapat dimatikan dengan `DJANGO_MIGRATE_ON_START=false` (juga `0`, `no`, `off`); jalankan `python manage.py migrate --noinput` sebagai langkah release eksplisit sebelum rollout. Default tetap `true` demi kompatibilitas.
+- Dependensi hanya didefinisikan di `backend/requirements.txt`; `requirements.txt` di root hanya berisi `-r backend/requirements.txt`.
 
 ### 3. Jalankan infrastruktur
 
@@ -369,6 +397,12 @@ Gunakan siklus berikut agar dokumentasi tetap sinkron dengan kode:
 - Periksa layar serta print preview untuk satu fasilitas dan `Semua Fasilitas`: label `Stok Akhir Digital`, bulan batas, status baseline termasuk Draft, rentang penyesuaian, jumlah baris sumber, dan fasilitas yang dilewati harus sama. Nilai nol berbeda dari baseline yang tidak ada. Filter triwulan/semester menentukan batas akhir stok.
 - Unduh Excel dan cocokkan baris barang dengan layar. Header tetap pada baris 4 dan barang mulai baris 5; sheet `Sumber dan Cakupan` menyimpan metadata dan fasilitas yang dilewati. Hasil valid tanpa barang tetap menghasilkan workbook berisi penjelasan; filter tidak valid tetap menampilkan error HTML. Teks harus tetap diamankan terhadap formula Excel.
 - Verifikasi desktop, viewport sempit, dan print preview; informasi sumber tidak boleh tersembunyi saat mencetak. Setelah mengubah template/CSS jalankan `bun run css:build` dan `bun run css:check`.
+
+## Perilaku Session dan Cache Hak Akses
+
+- Session berlaku 1 jam (`SESSION_COOKIE_AGE = 3600`) dan berakhir saat browser ditutup. Masa berlaku tetap bergeser selama pengguna aktif, tetapi baris session di database tidak lagi ditulis pada setiap request: `SESSION_SAVE_EVERY_REQUEST = False` dan `apps.core.middleware.SessionSlidingExpiryMiddleware` memperpanjang session hanya bila penyimpanan terakhir sudah lebih lama dari `SESSION_REFRESH_INTERVAL` detik (default 300, dibatasi setengah `SESSION_COOKIE_AGE`). Session yang menganggur tetap kedaluwarsa sekitar satu jam setelah request terakhir (selisih maksimal 5 menit).
+- Skop modul pengguna dimuat dengan satu query per request dan disimpan pada instance `request.user`. Bila kode menulis `ModuleAccess` lalu membaca skop pada instance yang sama, panggil `invalidate_module_scope_cache(user)` atau muat ulang pengguna dari database.
+- Verifikasi: `.\scripts\run-django-test.ps1 -Target apps.core.tests.test_session_expiry` dan `-Target apps.users.test_module_scope_cache`.
 
 ## Referensi Teknis
 

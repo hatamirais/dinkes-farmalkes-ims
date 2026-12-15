@@ -21,7 +21,11 @@
                     <div class="ims-layout-col-md-auto flex flex-wrap gap-2">
                         <button type="submit" class="ims-btn ims-btn--primary ims-btn ims-btn--primary"><i class="bi bi-filter"></i> Terapkan Filter</button>
                         <a href="{% url 'reports:numbering_history' %}" class="ims-btn ims-btn--neutral ims-btn ims-btn--neutral">Reset</a>
+                        {% if print_mode %}
                         <button type="button" class="ims-btn ims-btn--ink ims-btn ims-btn--neutral" data-action="print"><i class="bi bi-printer"></i> Cetak</button>
+                        {% else %}
+                        <button type="submit" name="format" value="print" class="ims-btn ims-btn--ink ims-btn ims-btn--neutral" formtarget="_blank"><i class="bi bi-printer"></i> Cetak</button>
+                        {% endif %}
                         <button type="submit" name="format" value="excel" class="ims-btn ims-btn--confirm ims-btn ims-btn--secondary"><i class="bi bi-file-earmark-excel"></i> Export Excel</button>
                     </div>
                 </form>
@@ -45,7 +49,7 @@
             <h5 class="card-title mb-1">Ledger Nomor Resmi</h5>
             <p class="text-muted mb-0 text-ims-xs">Nomor yang sudah diterbitkan tetap tercatat; pembatalan ditandai VOID dan tidak menggunakan ulang urutan.</p>
         </div>
-        <span class="ims-badge text-bg-light">{{ history_rows|length }} nomor</span>
+        <span class="ims-badge text-bg-light">{{ history_total }} nomor</span>
     </div>
     <div class="ims-panel-body">
         <div class="table-responsive ims-table-scroll" role="region" aria-label="Riwayat penomoran dokumen" tabindex="0">
@@ -67,7 +71,7 @@
                 <tbody>
                     {% for row in history_rows %}
                     <tr>
-                        <td class="text-center">{{ forloop.counter }}</td>
+                        <td class="text-center">{{ row.row_number }}</td>
                         <td>
                             <div class="fw-semibold">{{ row.document_number }}</div>
                             <div class="text-ims-xs text-muted">{{ row.target_label }}</div>
@@ -112,6 +116,16 @@
                 </tbody>
             </table>
         </div>
+        {% if history_page.has_other_pages %}
+        <div class="ims-stock-footer d-print-none">
+            <small class="text-ims-muted">{{ history_page.start_index }}-{{ history_page.end_index }} dari {{ history_page.paginator.count }}</small>
+            <nav aria-label="Paginasi riwayat penomoran"><ul class="ims-pagination">
+                {% if history_page.has_previous %}<li><a class="ims-page-link" href="{% querystring page=history_page.previous_page_number %}" aria-label="Halaman sebelumnya">&laquo;</a></li>{% endif %}
+                {% for num in history_page.paginator.page_range %}{% if history_page.number == num %}<li><span class="ims-page-link" aria-current="page">{{ num }}</span></li>{% elif num == 1 or num == history_page.paginator.num_pages or num >= history_page.number|add:"-2" and num <= history_page.number|add:"2" %}<li><a class="ims-page-link" href="{% querystring page=num %}">{{ num }}</a></li>{% endif %}{% endfor %}
+                {% if history_page.has_next %}<li><a class="ims-page-link" href="{% querystring page=history_page.next_page_number %}" aria-label="Halaman berikutnya">&raquo;</a></li>{% endif %}
+            </ul></nav>
+        </div>
+        {% endif %}
     </div>
 </div>
 </div>

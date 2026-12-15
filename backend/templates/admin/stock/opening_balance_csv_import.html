@@ -117,7 +117,12 @@
             <input type="hidden" name="preview_token" value="{{ preview_token }}">
             <button type="submit" class="default">CONFIRM IMPORT</button>
             <a href="{% url 'admin:stock_opening_balance_import_csv' %}" class="button cancel-link">Upload another file</a>
-            <a href="{% url 'admin:stock_openingbalanceimport_changelist' %}" class="button cancel-link">Cancel</a>
+            <button type="submit" form="opening-balance-cancel-form" class="button cancel-link">Cancel</button>
+        </form>
+        <form id="opening-balance-cancel-form" method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="cancel">
+            <input type="hidden" name="preview_token" value="{{ preview_token }}">
         </form>
     </div>
 

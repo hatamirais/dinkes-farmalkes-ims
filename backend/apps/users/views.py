@@ -18,6 +18,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods
 
+from apps.core.query_params import clean_search_term, parse_id_param
 from apps.core.csv_exports import sanitize_csv_row
 from apps.core.rate_limits import (
     password_change_ratelimit,
@@ -45,6 +46,7 @@ from .csv_import import (
     require_import_access, stage_import,
 )
 from .models import AuthorityDelegation, ModuleAccess, User
+from apps.core.audit_logging import log_admin_password_reset
 
 
 def _role_defaults_json():
@@ -178,7 +180,7 @@ def user_list(request):
             "role", "is_active", "last_login", "facility_id", "facility__name",
         )
 
-    search = request.GET.get("q", "").strip()
+    search = clean_search_term(request.GET.get("q", ""))
     if search:
         queryset = (
             queryset.filter(username__icontains=search)
@@ -186,9 +188,9 @@ def user_list(request):
             | queryset.filter(email__icontains=search)
         )
 
-    jabatan = request.GET.get("jabatan", "").strip()
+    jabatan = clean_search_term(request.GET.get("jabatan", ""))
     if not jabatan:
-        jabatan = request.GET.get("role", "").strip()
+        jabatan = clean_search_term(request.GET.get("role", ""))
     if jabatan:
         queryset = queryset.filter(role=jabatan)
 
@@ -513,13 +515,13 @@ def authority_delegation_list(request):
     _require_authority_delegation_access(request.user)
     now = timezone.now()
     module_authority = {}
-    delegations = list(
-        AuthorityDelegation.objects.select_related(
-            "delegate",
-            "granted_by",
-            "revoked_by",
-        ).all()
-    )
+    queryset = AuthorityDelegation.objects.select_related(
+        "delegate",
+        "granted_by",
+        "revoked_by",
+    ).all()
+    paginator = Paginator(queryset, 25)
+    delegations = paginator.get_page(request.GET.get("page"))
     for delegation in delegations:
         if delegation.module not in module_authority:
             module_authority[delegation.module] = can_delegate_module(
@@ -657,10 +659,15 @@ def user_bulk_action(request):
         required_perm,
         "Anda tidak memiliki izin untuk aksi massal.",
     )
-    pks = request.POST.getlist("selected_users", [])
+    raw_pks = request.POST.getlist("selected_users", [])
 
-    if not pks:
+    if not raw_pks:
         messages.error(request, "Tidak ada pengguna yang dipilih.")
+        return redirect("users:user_list")
+
+    pks = [parse_id_param(raw_pk) for raw_pk in raw_pks]
+    if any(pk is None for pk in pks):
+        messages.error(request, "Pilihan pengguna tidak valid.")
         return redirect("users:user_list")
 
     queryset = User.objects.filter(pk__in=pks)
@@ -785,6 +792,7 @@ def user_reset_password(request, pk):
     target_user.save(update_fields=["password"])
     if target_user == request.user:
         update_session_auth_hash(request, target_user)
+    log_admin_password_reset(request, target_user)
     messages.success(
         request, f"Password untuk {target_user.username} berhasil direset."
     )
@@ -818,7 +826,7 @@ def _build_user_export_queryset(request):
         "is_active", "last_login", "facility",
     )
 
-    search = request.GET.get("q", "").strip()
+    search = clean_search_term(request.GET.get("q", ""))
     if search:
         queryset = (
             queryset.filter(username__icontains=search)
@@ -826,9 +834,9 @@ def _build_user_export_queryset(request):
             | queryset.filter(email__icontains=search)
         )
 
-    jabatan = request.GET.get("jabatan", "").strip()
+    jabatan = clean_search_term(request.GET.get("jabatan", ""))
     if not jabatan:
-        jabatan = request.GET.get("role", "").strip()
+        jabatan = clean_search_term(request.GET.get("role", ""))
     if jabatan:
         queryset = queryset.filter(role=jabatan)
 
