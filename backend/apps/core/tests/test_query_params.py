@@ -103,10 +103,17 @@ class ReportFormYearRangeTests(TestCase):
     def test_report_filter_form_accepts_boundary_year(self):
         from apps.reports.forms import InventoryReportFilterForm
 
-        form = InventoryReportFilterForm(
-            {"start_date": "1000-01-01", "end_date": "9999-12-31"}
-        )
-        self.assertTrue(form.is_valid(), form.errors)
+        # Each boundary year is checked with its own short range, because a
+        # single 1000..9999 range exceeds the report range cap.
+        for start, end in (
+            ("1000-01-01", "1000-12-31"),
+            ("9999-01-01", "9999-12-31"),
+        ):
+            with self.subTest(start=start, end=end):
+                form = InventoryReportFilterForm(
+                    {"start_date": start, "end_date": end}
+                )
+                self.assertTrue(form.is_valid(), form.errors)
 
 
 class TemplatePaginationQueryTests(SimpleTestCase):
