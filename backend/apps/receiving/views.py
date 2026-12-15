@@ -15,6 +15,7 @@ from django.db import transaction
 from django.db.models.deletion import ProtectedError
 from django.utils import timezone
 
+from apps.core.query_params import clean_search_term
 from apps.core.decorators import module_scope_required, perm_required
 from apps.core.decimal_validation import format_price_exact
 from apps.core.models import DocumentNumberRule
@@ -221,6 +222,7 @@ def _get_original_receiving_stock(receiving, item):
         Stock.objects.select_for_update(of=("self",))
         .select_related("sumber_dana")
         .filter(receiving_ref=receiving, **stock_filters)
+        .order_by("pk")
     )
     if not candidates:
         transaction_layers = list(
@@ -241,6 +243,7 @@ def _get_original_receiving_stock(receiving, item):
                     **stock_filters,
                     sumber_dana_id=funding_id,
                 )
+                .order_by("pk")
             )
 
     stock = _select_single_stock_candidate(receiving, item, candidates)
@@ -529,14 +532,14 @@ def receiving_list(request):
         .order_by("-receiving_date")
     )
 
-    search = request.GET.get("q", "").strip()
+    search = clean_search_term(request.GET.get("q", ""))
     if search:
         queryset = queryset.filter(
             Q(document_number__icontains=search) | Q(supplier__name__icontains=search)
             | Q(paper_reference__icontains=search)
         )
 
-    r_type = request.GET.get("type")
+    r_type = clean_search_term(request.GET.get("type"), 50)
     if r_type:
         queryset = queryset.filter(receiving_type=r_type)
 
@@ -587,17 +590,17 @@ def receiving_plan_list(request):
         .order_by("-receiving_date")
     )
 
-    search = request.GET.get("q", "").strip()
+    search = clean_search_term(request.GET.get("q", ""))
     if search:
         queryset = queryset.filter(
             Q(document_number__icontains=search) | Q(supplier__name__icontains=search)
         )
 
-    status = request.GET.get("status")
+    status = clean_search_term(request.GET.get("status"), 50)
     if status:
         queryset = queryset.filter(status=status)
 
-    r_type = request.GET.get("type")
+    r_type = clean_search_term(request.GET.get("type"), 50)
     if r_type:
         queryset = queryset.filter(receiving_type=r_type)
 

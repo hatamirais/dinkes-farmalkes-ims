@@ -1,8 +1,13 @@
+import threading
+from decimal import Decimal
 from io import BytesIO
+from unittest.mock import patch
 
 from django.contrib.admin.sites import AdminSite
 from django.core.exceptions import ValidationError
-from django.test import TestCase, override_settings
+from django.db import IntegrityError, connections, transaction
+from django.test import TestCase, TransactionTestCase, override_settings
+from django.utils import timezone
 from django.urls import reverse
 from openpyxl import load_workbook
 from tablib import Dataset
@@ -218,6 +223,148 @@ class ItemTherapeuticClassTests(TestCase):
             ItemResource().import_data(dataset, dry_run=False, raise_errors=True)
 
         self.assertIn("Kode kelas terapi tidak ditemukan", str(exc.exception))
+
+    def test_item_resource_rejects_non_finite_or_invalid_minimum_stock(self):
+        for bad in ("NaN", "nan", "Infinity", "-Infinity", "-1", "1.005", "abc"):
+            with self.subTest(minimum_stock=bad):
+                csv = (
+                    "nama_barang,satuan,kategori,is_program_item,program,therapeutic_classes,minimum_stock,description,is_active\n"
+                    f"Bad Stock Item,TAB,OBAT,0,,,{bad},desc,1\n"
+                )
+                dataset = Dataset().load(csv, format="csv")
+
+                result = ItemResource().import_data(dataset, dry_run=False)
+
+                self.assertTrue(result.has_errors() or result.has_validation_errors())
+                self.assertFalse(Item.objects.filter(nama_barang="Bad Stock Item").exists())
+
+    def test_item_resource_accepts_decimal_comma_minimum_stock(self):
+        csv = (
+            "nama_barang,satuan,kategori,is_program_item,program,therapeutic_classes,minimum_stock,description,is_active\n"
+            'Comma Stock Item,TAB,OBAT,0,,,"2,5",desc,1\n'
+        )
+        dataset = Dataset().load(csv, format="csv")
+
+        result = ItemResource().import_data(dataset, dry_run=False, raise_errors=True)
+
+        self.assertFalse(result.has_errors())
+        self.assertEqual(
+            Item.objects.get(nama_barang="Comma Stock Item").minimum_stock,
+            Decimal("2.50"),
+        )
+
+    def test_item_resource_blank_minimum_stock_keeps_model_default(self):
+        csv = (
+            "nama_barang,satuan,kategori,is_program_item,program,therapeutic_classes,minimum_stock,description,is_active\n"
+            "Blank Stock Item,TAB,OBAT,0,,,,desc,1\n"
+        )
+        dataset = Dataset().load(csv, format="csv")
+
+        result = ItemResource().import_data(dataset, dry_run=False, raise_errors=True)
+
+        self.assertFalse(result.has_errors())
+        self.assertEqual(
+            Item.objects.get(nama_barang="Blank Stock Item").minimum_stock, 0
+        )
+
+
+class ItemCodeGenerationTests(TestCase):
+    def setUp(self):
+        self.unit = Unit.objects.create(code="TAB", name="Tablet")
+        self.category = Category.objects.create(code="OBAT", name="Obat")
+        self.year = timezone.now().year
+
+    def _item(self, name, code=""):
+        return Item.objects.create(
+            nama_barang=name,
+            satuan=self.unit,
+            kategori=self.category,
+            kode_barang=code,
+        )
+
+    def test_first_code_of_the_year_starts_at_one(self):
+        self.assertEqual(self._item("A").kode_barang, f"ITM-{self.year}-00001")
+
+    def test_next_code_uses_numeric_not_lexical_maximum(self):
+        self._item("Old", f"ITM-{self.year}-99999")
+        self._item("Big", f"ITM-{self.year}-100000")
+
+        self.assertEqual(Item.generate_kode_barang(), f"ITM-{self.year}-100001")
+
+    def test_manual_codes_outside_the_generated_pattern_are_ignored(self):
+        self._item("Manual", "ITM-MANUAL-7")
+        self._item("Other year", f"ITM-{self.year - 1}-00050")
+        self._item("Suffixed", f"ITM-{self.year}-00009-X")
+        self._item("Seq", f"ITM-{self.year}-00004")
+
+        self.assertEqual(Item.generate_kode_barang(), f"ITM-{self.year}-00005")
+
+    def test_save_retries_when_generated_code_was_taken_concurrently(self):
+        taken = f"ITM-{self.year}-00001"
+        calls = []
+        real_generate = Item.generate_kode_barang
+
+        def racing_generate():
+            calls.append(1)
+            if len(calls) == 1:
+                # Another writer commits the same code after we computed it.
+                Item.objects.create(
+                    nama_barang="Racer",
+                    satuan=self.unit,
+                    kategori=self.category,
+                    kode_barang=taken,
+                )
+                return taken
+            return real_generate()
+
+        with patch.object(Item, "generate_kode_barang", staticmethod(racing_generate)):
+            item = self._item("Retried")
+
+        self.assertEqual(item.kode_barang, f"ITM-{self.year}-00002")
+        self.assertEqual(len(calls), 2)
+
+    def test_integrity_errors_unrelated_to_the_code_are_not_retried(self):
+        self._item("First")
+        Item.objects.filter(nama_barang="First").update(barcode="DUP-1")
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                Item.objects.create(
+                    nama_barang="Second",
+                    satuan=self.unit,
+                    kategori=self.category,
+                    barcode="DUP-1",
+                )
+
+
+class ItemCodeGenerationConcurrencyTests(TransactionTestCase):
+    def test_concurrent_creates_get_distinct_sequential_codes(self):
+        unit = Unit.objects.create(code="TAB", name="Tablet")
+        category = Category.objects.create(code="OBAT", name="Obat")
+        workers = 6
+        barrier = threading.Barrier(workers)
+        results = {}
+
+        def create(index):
+            try:
+                barrier.wait(timeout=10)
+                item = Item.objects.create(
+                    nama_barang=f"Concurrent {index}", satuan=unit, kategori=category
+                )
+                results[index] = item.kode_barang
+            except Exception as exc:  # pragma: no cover - reported by assertion
+                results[index] = repr(exc)
+            finally:
+                connections.close_all()
+
+        threads = [threading.Thread(target=create, args=(i,)) for i in range(workers)]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join(timeout=30)
+
+        year = timezone.now().year
+        expected = {f"ITM-{year}-{n:05d}" for n in range(1, workers + 1)}
+        self.assertEqual(set(results.values()), expected, results)
 
 
 class ItemEssentialTagTests(TestCase):

@@ -18,6 +18,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods
 
+from apps.core.query_params import clean_search_term, parse_id_param
 from apps.core.csv_exports import sanitize_csv_row
 from apps.core.rate_limits import (
     password_change_ratelimit,
@@ -179,7 +180,7 @@ def user_list(request):
             "role", "is_active", "last_login", "facility_id", "facility__name",
         )
 
-    search = request.GET.get("q", "").strip()
+    search = clean_search_term(request.GET.get("q", ""))
     if search:
         queryset = (
             queryset.filter(username__icontains=search)
@@ -187,9 +188,9 @@ def user_list(request):
             | queryset.filter(email__icontains=search)
         )
 
-    jabatan = request.GET.get("jabatan", "").strip()
+    jabatan = clean_search_term(request.GET.get("jabatan", ""))
     if not jabatan:
-        jabatan = request.GET.get("role", "").strip()
+        jabatan = clean_search_term(request.GET.get("role", ""))
     if jabatan:
         queryset = queryset.filter(role=jabatan)
 
@@ -658,10 +659,15 @@ def user_bulk_action(request):
         required_perm,
         "Anda tidak memiliki izin untuk aksi massal.",
     )
-    pks = request.POST.getlist("selected_users", [])
+    raw_pks = request.POST.getlist("selected_users", [])
 
-    if not pks:
+    if not raw_pks:
         messages.error(request, "Tidak ada pengguna yang dipilih.")
+        return redirect("users:user_list")
+
+    pks = [parse_id_param(raw_pk) for raw_pk in raw_pks]
+    if any(pk is None for pk in pks):
+        messages.error(request, "Pilihan pengguna tidak valid.")
         return redirect("users:user_list")
 
     queryset = User.objects.filter(pk__in=pks)
@@ -820,7 +826,7 @@ def _build_user_export_queryset(request):
         "is_active", "last_login", "facility",
     )
 
-    search = request.GET.get("q", "").strip()
+    search = clean_search_term(request.GET.get("q", ""))
     if search:
         queryset = (
             queryset.filter(username__icontains=search)
@@ -828,9 +834,9 @@ def _build_user_export_queryset(request):
             | queryset.filter(email__icontains=search)
         )
 
-    jabatan = request.GET.get("jabatan", "").strip()
+    jabatan = clean_search_term(request.GET.get("jabatan", ""))
     if not jabatan:
-        jabatan = request.GET.get("role", "").strip()
+        jabatan = clean_search_term(request.GET.get("role", ""))
     if jabatan:
         queryset = queryset.filter(role=jabatan)
 

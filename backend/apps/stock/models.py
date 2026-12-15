@@ -7,7 +7,10 @@ from datetime import timedelta
 from apps.core.decimal_validation import (
     SOURCE_PRICE_DECIMAL_PLACES,
     SOURCE_PRICE_MAX_DIGITS,
+    STOCK_QUANTITY_DECIMAL_PLACES,
+    STOCK_QUANTITY_MAX_DIGITS,
     multiply_decimals,
+    validate_decimal_precision,
     validate_finite_decimal,
 )
 from apps.core.models import TimeStampedModel
@@ -18,6 +21,32 @@ def format_decimal_label(value):
     if "." in label:
         label = label.rstrip("0").rstrip(".")
     return label or "0"
+
+
+class ImmutableLedgerError(Exception):
+    """Raised when code tries to update or delete a posted ledger row."""
+
+
+class LedgerQuerySet(models.QuerySet):
+    """Queryset that refuses bulk updates and deletes of ledger rows.
+
+    ``bulk_update()`` funnels through ``update()``, so it is covered as well.
+    """
+
+    def update(self, **kwargs):
+        raise ImmutableLedgerError(
+            "Transaksi stok bersifat append-only dan tidak dapat diubah."
+        )
+
+    def delete(self):
+        raise ImmutableLedgerError(
+            "Transaksi stok bersifat append-only dan tidak dapat dihapus."
+        )
+
+    def _raw_delete(self, using):
+        raise ImmutableLedgerError(
+            "Transaksi stok bersifat append-only dan tidak dapat dihapus."
+        )
 
 
 class Stock(TimeStampedModel):
@@ -75,6 +104,10 @@ class Stock(TimeStampedModel):
             models.CheckConstraint(
                 condition=models.Q(reserved__gte=0),
                 name="chk_stock_reserved_gte_0",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(reserved__lte=models.F("quantity")),
+                name="chk_stock_reserved_lte_quantity",
             ),
             models.UniqueConstraint(
                 fields=[
@@ -228,6 +261,8 @@ class Transaction(models.Model):
     notes = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
+    objects = LedgerQuerySet.as_manager()
+
     class Meta:
         db_table = "transactions"
         indexes = [
@@ -244,6 +279,20 @@ class Transaction(models.Model):
 
     def __str__(self):
         return f"{self.transaction_type} | {self.item} | {self.quantity} | {self.created_at}"
+
+    def save(self, *args, **kwargs):
+        # The ledger is append-only: a row may only ever be inserted once.
+        if not self._state.adding:
+            raise ImmutableLedgerError(
+                "Transaksi stok bersifat append-only dan tidak dapat diubah."
+            )
+        kwargs["force_insert"] = True
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise ImmutableLedgerError(
+            "Transaksi stok bersifat append-only dan tidak dapat dihapus."
+        )
 
 
 class OpeningBalanceImport(TimeStampedModel):
@@ -438,6 +487,16 @@ class StockTransferItem(models.Model):
 
         if self.quantity is not None and self.quantity <= 0:
             errors["quantity"] = "Jumlah mutasi harus lebih dari 0."
+        elif self.quantity is not None:
+            try:
+                self.quantity = validate_decimal_precision(
+                    self.quantity,
+                    max_digits=STOCK_QUANTITY_MAX_DIGITS,
+                    decimal_places=STOCK_QUANTITY_DECIMAL_PLACES,
+                    field_label="Jumlah mutasi",
+                )
+            except ValidationError as exc:
+                errors["quantity"] = exc.messages
 
         if self.stock_id and self.item_id and self.stock.item_id != self.item_id:
             errors["item"] = "Barang tidak sesuai dengan batch stok sumber."

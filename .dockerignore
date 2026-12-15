@@ -1,20 +1,39 @@
-.git
-.github
-.vscode
-.idea
-.pytest_cache
-.ruff_cache
-.agents
-.dev
-.error
-venv
-.venv
-env
-__pycache__
-*.py[cod]
-*.sqlite3
-.env
+# Patterns use **/ so nested copies (for example backend/scratch or
+# backend/apps/*/__pycache__) are excluded, not only entries at the context root.
+
+# Version control and editor/agent tooling
+**/.git
+**/.github
+**/.vscode
+**/.idea
+**/.agents
+**/.dev
+**/.error
+
+# Python caches and virtual environments
+**/.pytest_cache
+**/.ruff_cache
+**/.mypy_cache
+**/__pycache__
+**/*.py[cod]
+**/venv
+**/.venv
+**/env
+
+# Local databases, secrets, and runtime data
+**/*.sqlite3
+**/.env
+**/.env.*
+**/private_media
 backend/staticfiles
 backend/media
-docs/work-report
+
+# Development-only files
+**/scratch
+**/node_modules
+**/*.log
+playwright
+playwright-report
+test-results
+docs
 security-audit
