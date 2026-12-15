@@ -1,0 +1,266 @@
+{
+ "versi_skrip": 1,
+ "episode": 12,
+ "slug": "puskesmas-laporan-lplpo",
+ "judul": "Tindak lanjut selisih, laporan Puskesmas, dan LPLPO",
+ "untuk": "Untuk Operator Puskesmas, Petugas Gudang, Kepala Instalasi, dan Admin",
+ "bab": [
+  {
+   "id": "T-PKM-10",
+   "judul": "Menindaklanjuti selisih opname Puskesmas",
+   "tujuan": "Mengajukan tindakan atas selisih opname yang masih terbuka, lalu meninjau."
+  },
+  {
+   "id": "T-PKM-11",
+   "judul": "Membaca laporan Puskesmas dan Persediaan Puskesmas",
+   "tujuan": "Membaca riwayat penerimaan, riwayat pemakaian, dan persediaan Puskesmas."
+  },
+  {
+   "id": "T-LPL-01",
+   "judul": "Membuat LPLPO bulanan Puskesmas",
+   "tujuan": "Membuat dokumen LPLPO untuk periode berikutnya yang wajib dibuat."
+  },
+  {
+   "id": "T-LPL-02",
+   "judul": "Mengisi LPLPO dan mengajukannya",
+   "tujuan": "Melengkapi data LPLPO, lalu mengajukannya ke Instalasi."
+  }
+ ],
+ "adegan": [
+  {
+   "bab": "T-PKM-10",
+   "layar": "UI-120-pkm-opn-detail",
+   "kalimat": [
+    {
+     "teks": "Pada Perbandingan pada batas bulan, cari baris berstatus Selisih terbuka.",
+     "fokus": "Tabel perbandingan",
+     "langkah": "Tekan Catat bukti pada baris selisih"
+    },
+    {
+     "teks": "Tekan Catat bukti.",
+     "fokus": "Tabel perbandingan"
+    },
+    {
+     "teks": "Isi bukti atau hasil penyelidikan.",
+     "fokus": "Tabel perbandingan"
+    }
+   ]
+  },
+  {
+   "bab": "T-PKM-10",
+   "layar": "UI-123-pkm-opn-tindakan",
+   "kalimat": [
+    {
+     "teks": "Pada bagian Penyelidikan dan keputusan, tekan Ajukan tindakan.",
+     "fokus": "Pilihan jenis tindakan",
+     "langkah": "Pilih jenis Tindakan"
+    },
+    {
+     "teks": "Pilih jenis Tindakan.",
+     "fokus": "Pilihan jenis tindakan"
+    },
+    {
+     "teks": "Isi Alasan dan Referensi bukti, lalu tekan Simpan.",
+     "fokus": "Kolom alasan"
+    }
+   ]
+  },
+  {
+   "bab": "T-PKM-10",
+   "layar": "UI-124-pkm-opn-putus",
+   "kalimat": [
+    {
+     "teks": "Peninjau Gudang menekan Tinjau permintaan.",
+     "fokus": "Pilihan keputusan",
+     "langkah": "Peninjau memilih Keputusan"
+    },
+    {
+     "teks": "Lalu memilih Keputusan: Setujui atau Tolak.",
+     "fokus": "Pilihan keputusan"
+    },
+    {
+     "teks": "Bila menolak, isi Alasan penolakan.",
+     "fokus": "Tombol Simpan"
+    },
+    {
+     "teks": "Lalu tekan Simpan.",
+     "fokus": "Tombol Simpan"
+    }
+   ]
+  },
+  {
+   "bab": "T-PKM-10",
+   "layar": "UI-125-pkm-opn-cetak",
+   "kalimat": [
+    {
+     "teks": "Cetak revisi dengan Cetak revisi pada Riwayat penutupan.",
+     "fokus": "Tabel perbandingan",
+     "langkah": "Cetak revisi penutupan"
+    },
+    {
+     "teks": "Tindakan yang disetujui diposting."
+    },
+    {
+     "teks": "Setelah semua selisih selesai, hitungan menjadi Direkonsiliasi."
+    }
+   ]
+  },
+  {
+   "bab": "T-PKM-11",
+   "layar": "UI-126-pkm-lap-terima",
+   "kalimat": [
+    {
+     "teks": "Buka Laporan Puskesmas, lalu Riwayat Penerimaan.",
+     "fokus": "Filter",
+     "langkah": "Atur tanggal, lalu Terapkan Filter"
+    },
+    {
+     "teks": "Atur tanggal, lalu tekan Terapkan Filter.",
+     "fokus": "Filter"
+    }
+   ]
+  },
+  {
+   "bab": "T-PKM-11",
+   "layar": "UI-127-pkm-lap-pakai",
+   "kalimat": [
+    {
+     "teks": "Atau buka Riwayat Pemakaian.",
+     "fokus": "Tabel laporan",
+     "langkah": "Buka Riwayat Pemakaian"
+    },
+    {
+     "teks": "Pilih Tahun dan Bulan.",
+     "fokus": "Tabel laporan"
+    }
+   ]
+  },
+  {
+   "bab": "T-PKM-11",
+   "layar": "UI-128-pkm-lap-persediaan",
+   "kalimat": [
+    {
+     "teks": "Atau buka Rincian Laporan Persediaan, dengan pilihan Periode.",
+     "fokus": "Tabel laporan",
+     "langkah": "Buka Rincian Laporan Persediaan"
+    }
+   ]
+  },
+  {
+   "bab": "T-PKM-11",
+   "layar": "UI-129-pkm-lap-rekap",
+   "kalimat": [
+    {
+     "teks": "Admin atau staf yang berhak membuka Rekap Laporan Persediaan.",
+     "fokus": "Tabel rekap",
+     "langkah": "Buka Rekap Laporan Persediaan"
+    },
+    {
+     "teks": "Pilih Fasilitas bila perlu.",
+     "fokus": "Tabel rekap"
+    }
+   ]
+  },
+  {
+   "bab": "T-PKM-11",
+   "layar": "UI-130-pkm-persediaan",
+   "kalimat": [
+    {
+     "teks": "Untuk harga asli per lapisan, buka Persediaan Puskesmas dan tekan Tampilkan.",
+     "fokus": "Tabel persediaan",
+     "langkah": "Buka Persediaan Puskesmas"
+    },
+    {
+     "teks": "Setiap laporan memiliki tombol Cetak Laporan dan Export Excel."
+    }
+   ]
+  },
+  {
+   "bab": "T-LPL-01",
+   "layar": "UI-132-lplpo-saya",
+   "kalimat": [
+    {
+     "teks": "Buka LPLPO Saya, lalu tekan Buat LPLPO Baru.",
+     "fokus": "Tombol Buat LPLPO",
+     "langkah": "Tekan Buat LPLPO Baru"
+    }
+   ]
+  },
+  {
+   "bab": "T-LPL-01",
+   "layar": "UI-133-lplpo-buat",
+   "kalimat": [
+    {
+     "teks": "Pilih Bulan.",
+     "fokus": "Pilihan bulan",
+     "langkah": "Pilih Bulan"
+    },
+    {
+     "teks": "Petunjuk di bawahnya menyebut periode berikutnya yang wajib dibuat.",
+     "fokus": "Pilihan bulan"
+    },
+    {
+     "teks": "Isi Catatan bila perlu, lalu tekan Buat LPLPO.",
+     "fokus": "Tombol Simpan",
+     "langkah": "Isi Catatan, lalu tekan Buat LPLPO"
+    },
+    {
+     "teks": "LPLPO Draft terbentuk."
+    },
+    {
+     "teks": "Saldo awal, penerimaan, dan pemakaian terisi otomatis."
+    }
+   ]
+  },
+  {
+   "bab": "T-LPL-02",
+   "layar": "UI-135-lplpo-detail-draft",
+   "kalimat": [
+    {
+     "teks": "Buka LPLPO Draft, lalu tekan Isi Data.",
+     "fokus": "Tabel barang",
+     "langkah": "Tekan Isi Data"
+    }
+   ]
+  },
+  {
+   "bab": "T-LPL-02",
+   "layar": "UI-134-lplpo-edit",
+   "kalimat": [
+    {
+     "teks": "Untuk isian luring, tekan Export XLSX, isi berkasnya, lalu Import XLSX.",
+     "fokus": "Tombol Export XLSX",
+     "langkah": "Gunakan Export dan Import XLSX"
+    },
+    {
+     "teks": "Isi kolom yang dapat diubah: Hari Kosong, Jml Diminta, dan Alasan.",
+     "fokus": "Tabel barang LPLPO",
+     "langkah": "Isi kolom yang dapat diubah"
+    },
+    {
+     "teks": "Kolom Stock Awal, Penerimaan, dan Pemakaian terisi otomatis dan terkunci.",
+     "fokus": "Tabel barang LPLPO"
+    },
+    {
+     "teks": "Tekan Simpan.",
+     "fokus": "Tombol Simpan",
+     "langkah": "Tekan Simpan"
+    }
+   ]
+  },
+  {
+   "bab": "T-LPL-02",
+   "layar": "UI-135-lplpo-detail-draft",
+   "kalimat": [
+    {
+     "teks": "Pada detail LPLPO, tekan Ajukan.",
+     "fokus": "Tombol Ajukan",
+     "langkah": "Tekan Ajukan"
+    },
+    {
+     "teks": "Status menjadi Diajukan, dan menunggu verifikasi Petugas Gudang."
+    }
+   ]
+  }
+ ]
+}

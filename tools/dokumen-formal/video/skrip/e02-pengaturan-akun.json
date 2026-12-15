@@ -1,0 +1,322 @@
+{
+ "versi_skrip": 1,
+ "episode": 2,
+ "slug": "pengaturan-akun",
+ "judul": "Pengaturan sistem dan akun pengguna",
+ "untuk": "Untuk Admin dan Kepala Instalasi",
+ "bab": [
+  {
+   "id": "T-SET-01",
+   "judul": "Mengatur identitas sistem (Pengaturan Umum)",
+   "tujuan": "Mengubah nama dan identitas sistem yang tampil di aplikasi dan cetakan."
+  },
+  {
+   "id": "T-SET-02",
+   "judul": "Mengatur format penomoran dokumen",
+   "tujuan": "Mengatur templat nomor resmi, periode reset urutan, dan jumlah digit."
+  },
+  {
+   "id": "T-USR-01",
+   "judul": "Membuat akun pengguna baru",
+   "tujuan": "Menambahkan akun pengguna lengkap dengan jabatan dan akses modul."
+  },
+  {
+   "id": "T-USR-02",
+   "judul": "Mengubah, menonaktifkan, mereset kata sandi, dan menghapus pengguna",
+   "tujuan": "Memelihara akun: mengubah, menonaktifkan, mereset sandi, atau menghapus."
+  },
+  {
+   "id": "T-USR-03",
+   "judul": "Menambah banyak pengguna dengan impor CSV",
+   "tujuan": "Membuat hingga dua puluh lima akun sekaligus dari berkas CSV."
+  }
+ ],
+ "adegan": [
+  {
+   "bab": "T-SET-01",
+   "layar": "UI-009-pengaturan-umum",
+   "kalimat": [
+    {
+     "teks": "Buka menu Pengaturan, lalu Umum, di bagian Konfigurasi.",
+     "fokus": "Kolom Platform label",
+     "langkah": "Buka Pengaturan, lalu Umum"
+    },
+    {
+     "teks": "Isi Platform label.",
+     "fokus": "Kolom Platform label",
+     "langkah": "Isi Platform label, Facility name, Header title"
+    },
+    {
+     "teks": "Kolom ini wajib diisi.",
+     "fokus": "Kolom Platform label"
+    },
+    {
+     "teks": "Isi Facility name dengan nama fasilitas.",
+     "fokus": "Kolom Facility name"
+    },
+    {
+     "teks": "Kolom ini wajib.",
+     "fokus": "Kolom Facility name"
+    },
+    {
+     "teks": "Isi Header title, judul pada kepala laporan.",
+     "fokus": "Kolom Header title"
+    },
+    {
+     "teks": "Kolom ini wajib.",
+     "fokus": "Kolom Header title"
+    },
+    {
+     "teks": "Bila perlu, pilih berkas gambar pada Logo.",
+     "fokus": "Kolom Logo",
+     "langkah": "Pilih berkas Logo bila perlu"
+    },
+    {
+     "teks": "Biarkan kosong bila tidak ada.",
+     "fokus": "Kolom Logo"
+    },
+    {
+     "teks": "Tekan Simpan Pengaturan Umum.",
+     "fokus": "Tombol Simpan Pengaturan Umum",
+     "langkah": "Tekan Simpan Pengaturan Umum"
+    },
+    {
+     "teks": "Pesan keberhasilan tampil, lalu nama dan logo baru muncul di menu dan cetakan."
+    }
+   ]
+  },
+  {
+   "bab": "T-SET-02",
+   "layar": "UI-010-pengaturan-penomoran",
+   "kalimat": [
+    {
+     "teks": "Buka Pengaturan, lalu pilih Penomoran.",
+     "fokus": "Baris aturan Penerimaan",
+     "langkah": "Buka Pengaturan, pilih Penomoran"
+    },
+    {
+     "teks": "Daftar aturan per jenis dokumen tampil.",
+     "fokus": "Baris aturan Penerimaan"
+    },
+    {
+     "teks": "Ubah Template nomor.",
+     "fokus": "Kolom Template",
+     "langkah": "Ubah Template nomor"
+    },
+    {
+     "teks": "Hanya tanda seq, year, dan month yang didukung.",
+     "fokus": "Kolom Template"
+    },
+    {
+     "teks": "Pilih Reset urutan: Tidak pernah, Tahunan, atau Bulanan.",
+     "fokus": "Pilihan Reset urutan",
+     "langkah": "Pilih Reset urutan"
+    },
+    {
+     "teks": "Isi Minimum digit urutan, antara satu sampai dua belas.",
+     "fokus": "Kolom Minimum digit urutan",
+     "langkah": "Isi Minimum digit urutan"
+    },
+    {
+     "teks": "Tekan Simpan Pengaturan Penomoran.",
+     "fokus": "Tombol Simpan Pengaturan Penomoran",
+     "langkah": "Tekan Simpan Pengaturan Penomoran"
+    },
+    {
+     "teks": "Dokumen berikutnya memakai format baru."
+    },
+    {
+     "teks": "Nomor yang sudah terbit tidak berubah."
+    }
+   ]
+  },
+  {
+   "bab": "T-USR-01",
+   "layar": "UI-011-pengguna-daftar",
+   "kalimat": [
+    {
+     "teks": "Buka Manajemen Pengguna di bagian Administrasi, lalu tekan Tambah Pengguna.",
+     "fokus": "Tombol Tambah Pengguna",
+     "langkah": "Tekan Tambah Pengguna"
+    }
+   ]
+  },
+  {
+   "bab": "T-USR-01",
+   "layar": "UI-012-pengguna-tambah",
+   "kalimat": [
+    {
+     "teks": "Isi Nama pengguna.",
+     "fokus": "Kolom Nama pengguna",
+     "langkah": "Isi Nama pengguna dan data diri"
+    },
+    {
+     "teks": "Lengkapi juga nama lengkap, NIP, dan email bila ada.",
+     "fokus": "Kolom Nama pengguna"
+    },
+    {
+     "teks": "Pilih Jabatan.",
+     "fokus": "Pilihan Jabatan",
+     "langkah": "Pilih Jabatan"
+    },
+    {
+     "teks": "Untuk Operator Puskesmas, pilih Facility.",
+     "fokus": "Pilihan Facility"
+    },
+    {
+     "teks": "Kolom ini wajib.",
+     "fokus": "Pilihan Facility"
+    },
+    {
+     "teks": "Isi Password dan konfirmasinya, minimal sepuluh karakter.",
+     "fokus": "Kolom Password",
+     "langkah": "Isi Password dan konfirmasinya"
+    },
+    {
+     "teks": "Buka tab Akses Modul.",
+     "fokus": "Tab Akses Modul",
+     "langkah": "Buka tab Akses Modul"
+    },
+    {
+     "teks": "Nilai awalnya mengikuti jabatan.",
+     "fokus": "Tab Akses Modul"
+    },
+    {
+     "teks": "Tekan Simpan.",
+     "fokus": "Tombol Simpan",
+     "langkah": "Tekan Simpan"
+    },
+    {
+     "teks": "Pesan keberhasilan tampil, dan pengguna baru muncul di daftar."
+    }
+   ]
+  },
+  {
+   "bab": "T-USR-02",
+   "layar": "UI-011-pengguna-daftar",
+   "kalimat": [
+    {
+     "teks": "Pada daftar, klik nama pengguna untuk membuka detailnya.",
+     "fokus": "Tabel pengguna",
+     "langkah": "Buka detail pengguna"
+    }
+   ]
+  },
+  {
+   "bab": "T-USR-02",
+   "layar": "UI-013-pengguna-detail",
+   "kalimat": [
+    {
+     "teks": "Detail menampilkan profil, Akses Modul, dan Riwayat Delegasi Wewenang.",
+     "fokus": "Tombol Edit",
+     "langkah": "Tekan Edit"
+    },
+    {
+     "teks": "Tekan Edit.",
+     "fokus": "Tombol Edit"
+    }
+   ]
+  },
+  {
+   "bab": "T-USR-02",
+   "layar": "UI-014-pengguna-edit",
+   "kalimat": [
+    {
+     "teks": "Ubah data atau akses modul, lalu tekan Simpan.",
+     "fokus": "Tombol Simpan",
+     "langkah": "Ubah data, lalu tekan Simpan"
+    },
+    {
+     "teks": "Tombol Reset ke Default mengembalikan akses mengikuti jabatan.",
+     "fokus": "Tombol Reset ke Default"
+    },
+    {
+     "teks": "Untuk mengganti kata sandi pengguna, tekan Reset Password.",
+     "fokus": "Tombol Reset Password",
+     "langkah": "Tekan Reset Password"
+    }
+   ]
+  },
+  {
+   "bab": "T-USR-02",
+   "layar": "UI-015-pengguna-reset-sandi",
+   "kalimat": [
+    {
+     "teks": "Isi Password Baru dan Konfirmasi Password, lalu tekan Reset Password.",
+     "fokus": "Tombol Reset Password",
+     "langkah": "Isi Password Baru, lalu Reset"
+    }
+   ]
+  },
+  {
+   "bab": "T-USR-02",
+   "layar": "UI-016-pengguna-pilih-massal",
+   "kalimat": [
+    {
+     "teks": "Untuk beberapa akun sekaligus, centang barisnya, lalu pilih Nonaktifkan.",
+     "fokus": "Tombol Nonaktifkan",
+     "langkah": "Centang akun, pilih Nonaktifkan"
+    },
+    {
+     "teks": "Tombol Aktifkan dan Hapus juga tersedia pada bilah aksi.",
+     "fokus": "Tombol Aktifkan"
+    },
+    {
+     "teks": "Pesan keberhasilan tampil sesuai tindakan yang Anda pilih."
+    }
+   ]
+  },
+  {
+   "bab": "T-USR-03",
+   "layar": "UI-011-pengguna-daftar",
+   "kalimat": [
+    {
+     "teks": "Pada Manajemen Pengguna, tekan Import CSV.",
+     "fokus": "Tombol Import CSV",
+     "langkah": "Pada Manajemen Pengguna, tekan Import CSV"
+    }
+   ]
+  },
+  {
+   "bab": "T-USR-03",
+   "layar": "UI-017-pengguna-import",
+   "kalimat": [
+    {
+     "teks": "Unduh templat CSV dari halaman ini, lalu isi sesuai panduan kolom.",
+     "fokus": "Tautan unduh template",
+     "langkah": "Unduh templat, lalu isi"
+    },
+    {
+     "teks": "Pilih berkas CSV yang sudah diisi, lalu tekan Validasi dan Pratinjau.",
+     "fokus": "Tombol Validasi dan Pratinjau",
+     "langkah": "Pilih berkas, tekan Validasi dan Pratinjau"
+    }
+   ]
+  },
+  {
+   "bab": "T-USR-03",
+   "layar": "UI-018-pengguna-import-pratinjau",
+   "kalimat": [
+    {
+     "teks": "Periksa pratinjau.",
+     "fokus": "Tombol Konfirmasi Import",
+     "langkah": "Tekan Konfirmasi Import"
+    },
+    {
+     "teks": "Bila sudah benar, tekan Konfirmasi Import.",
+     "fokus": "Tombol Konfirmasi Import"
+    },
+    {
+     "teks": "Untuk membatalkan, tekan Batalkan Import.",
+     "fokus": "Tombol Batalkan Import"
+    },
+    {
+     "teks": "Pratinjau berlaku lima belas menit."
+    },
+    {
+     "teks": "Lewat dari itu, unggah ulang berkasnya."
+    }
+   ]
+  }
+ ]
+}

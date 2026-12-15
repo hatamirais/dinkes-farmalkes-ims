@@ -1,0 +1,310 @@
+{
+ "versi_skrip": 1,
+ "episode": 11,
+ "slug": "puskesmas-saldo-opname",
+ "judul": "Saldo awal, kedaluwarsa, dan stock opname Puskesmas",
+ "untuk": "Untuk Operator Puskesmas, Petugas Gudang, dan Admin",
+ "bab": [
+  {
+   "id": "T-PKM-06",
+   "judul": "Menyiapkan dan memverifikasi saldo awal Puskesmas",
+   "tujuan": "Memasukkan stok awal Puskesmas dari CSV, lalu diperiksa petugas lain."
+  },
+  {
+   "id": "T-PKM-07",
+   "judul": "Mencatat penarikan barang kedaluwarsa di Puskesmas",
+   "tujuan": "Mengurangi stok Puskesmas atas barang kedaluwarsa, dengan jejak revisi."
+  },
+  {
+   "id": "T-PKM-08",
+   "judul": "Memeriksa stok Puskesmas sendiri",
+   "tujuan": "Membandingkan stok digital pada LPLPO terakhir dengan stok fisik gudang."
+  },
+  {
+   "id": "T-PKM-09",
+   "judul": "Menghitung Stock Opname Puskesmas dan menutup hasil",
+   "tujuan": "Menghitung fisik per lokasi pada batas bulan dan menutup hasilnya."
+  }
+ ],
+ "adegan": [
+  {
+   "bab": "T-PKM-06",
+   "layar": "UI-114-pkm-saldo-list",
+   "kalimat": [
+    {
+     "teks": "Operator membuka Saldo Awal Puskesmas di menu Administrasi.",
+     "fokus": "Tombol Siapkan Saldo Awal Pertama",
+     "langkah": "Tekan Siapkan Saldo Awal Pertama"
+    },
+    {
+     "teks": "Tekan Siapkan Saldo Awal Pertama.",
+     "fokus": "Tombol Siapkan Saldo Awal Pertama"
+    }
+   ]
+  },
+  {
+   "bab": "T-PKM-06",
+   "layar": "UI-115-pkm-saldo-buat",
+   "kalimat": [
+    {
+     "teks": "Di bagian satu, tekan Unduh template CSV, lalu isi berkas sesuai panduan kolom.",
+     "fokus": "Bagian Unduh Template dan Panduan CSV",
+     "langkah": "Unduh templat CSV, lalu isi"
+    },
+    {
+     "teks": "Di bagian dua, isi Referensi bukti verifikasi dan pilih berkas CSV saldo awal.",
+     "fokus": "Kolom unggah",
+     "langkah": "Isi referensi dan pilih berkas CSV"
+    },
+    {
+     "teks": "Tekan Validasi dan Pratinjau.",
+     "fokus": "Tombol Validasi dan Pratinjau",
+     "langkah": "Tekan Validasi dan Pratinjau"
+    }
+   ]
+  },
+  {
+   "bab": "T-PKM-06",
+   "layar": "UI-116-pkm-saldo-pratinjau",
+   "kalimat": [
+    {
+     "teks": "Periksa tabel pratinjau dan total nilai.",
+     "fokus": "Tombol Ajukan untuk Verifikasi",
+     "langkah": "Periksa pratinjau, lalu Ajukan"
+    },
+    {
+     "teks": "Tekan Ajukan untuk Verifikasi.",
+     "fokus": "Tombol Ajukan untuk Verifikasi"
+    },
+    {
+     "teks": "Atau tekan Batalkan Pratinjau.",
+     "fokus": "Tombol Batalkan Pratinjau"
+    },
+    {
+     "teks": "Pratinjau berlaku dua puluh empat jam.",
+     "fokus": "Tombol Batalkan Pratinjau"
+    }
+   ]
+  },
+  {
+   "bab": "T-PKM-06",
+   "layar": "UI-117-pkm-saldo-verif",
+   "kalimat": [
+    {
+     "teks": "Peninjau membuka pengajuan, memeriksa tabel, dan mencentang pernyataan.",
+     "fokus": "Tombol Verifikasi dan Posting",
+     "langkah": "Peninjau menekan Verifikasi dan Posting"
+    },
+    {
+     "teks": "Lalu tekan Verifikasi dan Posting.",
+     "fokus": "Tombol Verifikasi dan Posting"
+    },
+    {
+     "teks": "Bila tidak sesuai, isi Alasan penolakan, lalu tekan Tolak Pengajuan.",
+     "fokus": "Tombol Tolak Pengajuan",
+     "langkah": "Atau tolak dengan Tolak Pengajuan"
+    },
+    {
+     "teks": "Penyusun dan peninjau harus orang yang berbeda."
+    }
+   ]
+  },
+  {
+   "bab": "T-PKM-07",
+   "layar": "UI-110-pkm-kdl-daftar",
+   "kalimat": [
+    {
+     "teks": "Buka Kedaluwarsa Puskesmas, dan tinjau batch yang mendekati batas.",
+     "fokus": "Tombol Catat penarikan",
+     "langkah": "Tekan Catat penarikan"
+    },
+    {
+     "teks": "Tekan Catat penarikan.",
+     "fokus": "Tombol Catat penarikan"
+    }
+   ]
+  },
+  {
+   "bab": "T-PKM-07",
+   "layar": "UI-111-pkm-kdl-buat",
+   "kalimat": [
+    {
+     "teks": "Isi Tanggal aktual penarikan dari stok.",
+     "fokus": "Kolom tanggal penarikan",
+     "langkah": "Isi tanggal penarikan"
+    },
+    {
+     "teks": "Isi Referensi bukti bila ada.",
+     "fokus": "Kolom tanggal penarikan"
+    },
+    {
+     "teks": "Pilih barang, pilih Batch atau lapisan stok, lalu isi Jumlah ditarik.",
+     "fokus": "Daftar lapisan",
+     "langkah": "Pilih barang, batch, dan jumlah"
+    },
+    {
+     "teks": "Centang pernyataan pemastian, lalu tekan Simpan dan kurangi stok.",
+     "fokus": "Tombol Simpan dan kurangi stok",
+     "langkah": "Centang pernyataan, lalu simpan"
+    },
+    {
+     "teks": "Sistem meminta konfirmasi sebelum stok dikurangi.",
+     "fokus": "Tombol Simpan dan kurangi stok"
+    }
+   ]
+  },
+  {
+   "bab": "T-PKM-07",
+   "layar": "UI-112-pkm-kdl-koreksi",
+   "kalimat": [
+    {
+     "teks": "Untuk koreksi, buka dokumen dari daftar.",
+     "fokus": "Tombol Batalkan penarikan dengan alasan",
+     "langkah": "Koreksi atau batalkan dengan alasan"
+    },
+    {
+     "teks": "Isi Alasan penandaan atau koreksi.",
+     "fokus": "Tombol Batalkan penarikan dengan alasan"
+    },
+    {
+     "teks": "Lalu tekan Simpan dan kurangi stok, atau Batalkan penarikan dengan alasan.",
+     "fokus": "Tombol Batalkan penarikan dengan alasan"
+    },
+    {
+     "teks": "Dokumen tampil pada Dokumen penarikan dengan nomor revisi."
+    }
+   ]
+  },
+  {
+   "bab": "T-PKM-08",
+   "layar": "UI-113-pkm-stok",
+   "kalimat": [
+    {
+     "teks": "Buka Stok Puskesmas.",
+     "fokus": "Filter",
+     "langkah": "Pilih Tahun, lalu tekan Filter"
+    },
+    {
+     "teks": "Pilih Tahun, atau cari barang, lalu tekan Filter.",
+     "fokus": "Filter"
+    },
+    {
+     "teks": "Baca tabel: Stok Digital, Stok Fisik, Selisih, dan Status.",
+     "fokus": "Tabel stok",
+     "langkah": "Baca tabel stok"
+    },
+    {
+     "teks": "Status Sesuai berarti cocok."
+    },
+    {
+     "teks": "Perlu Dicek berarti ada selisih."
+    }
+   ]
+  },
+  {
+   "bab": "T-PKM-09",
+   "layar": "UI-118-pkm-opn-daftar",
+   "kalimat": [
+    {
+     "teks": "Buka Stock Opname Puskesmas, lalu tekan Mulai hitung.",
+     "fokus": "Tombol Mulai hitung",
+     "langkah": "Tekan Mulai hitung"
+    }
+   ]
+  },
+  {
+   "bab": "T-PKM-09",
+   "layar": "UI-119-pkm-opn-mulai",
+   "kalimat": [
+    {
+     "teks": "Isi Tahun dan Bulan, lalu tekan Simpan.",
+     "fokus": "Pilihan bulan",
+     "langkah": "Isi Tahun dan Bulan, lalu Simpan"
+    }
+   ]
+  },
+  {
+   "bab": "T-PKM-09",
+   "layar": "UI-120-pkm-opn-detail",
+   "kalimat": [
+    {
+     "teks": "Pada detail, lihat Cakupan lokasi.",
+     "fokus": "Cakupan lokasi",
+     "langkah": "Tekan Isi hitungan pada tiap lokasi"
+    },
+    {
+     "teks": "Tekan Isi hitungan pada tiap lokasi.",
+     "fokus": "Cakupan lokasi"
+    }
+   ]
+  },
+  {
+   "bab": "T-PKM-09",
+   "layar": "UI-121-pkm-opn-lokasi",
+   "kalimat": [
+    {
+     "teks": "Pada halaman lokasi, tekan Tambah hasil hitung.",
+     "fokus": "Tombol Tambah hasil hitung",
+     "langkah": "Pada halaman lokasi, tekan Tambah hasil hitung"
+    }
+   ]
+  },
+  {
+   "bab": "T-PKM-09",
+   "layar": "UI-122-pkm-opn-barang",
+   "kalimat": [
+    {
+     "teks": "Pilih Barang, lalu isi Jumlah terhitung dan Kondisi dan penyimpanan.",
+     "fokus": "Kolom jumlah terhitung",
+     "langkah": "Isi barang dan jumlah terhitung"
+    },
+    {
+     "teks": "Tekan Simpan.",
+     "fokus": "Tombol Simpan"
+    }
+   ]
+  },
+  {
+   "bab": "T-PKM-09",
+   "layar": "UI-121-pkm-opn-lokasi",
+   "kalimat": [
+    {
+     "teks": "Isi Waktu hitung aktual dan bukti cakupan mutasi.",
+     "fokus": "Tombol Simpan lokasi",
+     "langkah": "Centang selesai, lalu Simpan lokasi"
+    },
+    {
+     "teks": "Centang Lokasi selesai dihitung.",
+     "fokus": "Tombol Simpan lokasi"
+    },
+    {
+     "teks": "Tekan Simpan lokasi.",
+     "fokus": "Tombol Simpan lokasi"
+    }
+   ]
+  },
+  {
+   "bab": "T-PKM-09",
+   "layar": "UI-120-pkm-opn-detail",
+   "kalimat": [
+    {
+     "teks": "Periksa Perbandingan pada batas bulan.",
+     "fokus": "Peringatan perbandingan sementara",
+     "langkah": "Periksa Perbandingan pada batas bulan"
+    },
+    {
+     "teks": "Selama ada hambatan, tombol penutup belum muncul.",
+     "fokus": "Peringatan perbandingan sementara"
+    },
+    {
+     "teks": "Bila tidak ada hambatan, tekan Tutup hasil hitung.",
+     "fokus": "Tabel perbandingan",
+     "langkah": "Tekan Tutup hasil hitung"
+    },
+    {
+     "teks": "Selisih yang terbuka menahan LPLPO sampai diselesaikan."
+    }
+   ]
+  }
+ ]
+}

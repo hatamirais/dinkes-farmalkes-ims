@@ -1,0 +1,291 @@
+{
+ "versi_skrip": 1,
+ "episode": 10,
+ "slug": "puskesmas-permintaan-pemakaian",
+ "judul": "Permintaan dan pemakaian di Puskesmas",
+ "untuk": "Untuk Operator Puskesmas, Kepala Instalasi, dan Admin",
+ "bab": [
+  {
+   "id": "T-PKM-01",
+   "judul": "Mengelola Poli/Pustu (subunit) Puskesmas",
+   "tujuan": "Mendaftarkan ruang tindakan atau pustu yang menjadi kolom pemakaian rinci."
+  },
+  {
+   "id": "T-PKM-02",
+   "judul": "Membuat dan mengajukan Permintaan Barang Puskesmas",
+   "tujuan": "Meminta barang ke Instalasi di luar siklus LPLPO."
+  },
+  {
+   "id": "T-PKM-03",
+   "judul": "Menyetujui atau menolak Permintaan Barang",
+   "tujuan": "Menyetujui permintaan Puskesmas, atau menolaknya dengan alasan."
+  },
+  {
+   "id": "T-PKM-04",
+   "judul": "Mengonfirmasi penerimaan barang di Puskesmas",
+   "tujuan": "Memeriksa barang yang tiba dan menyimpan konfirmasi penerimaan."
+  },
+  {
+   "id": "T-PKM-05",
+   "judul": "Mencatat pemakaian rinci dan memfinalisasi bulan",
+   "tujuan": "Mengisi pemakaian per barang dan poli atau pustu, lalu mengunci bulan."
+  }
+ ],
+ "adegan": [
+  {
+   "bab": "T-PKM-01",
+   "layar": "UI-099-pkm-subunit-daftar",
+   "kalimat": [
+    {
+     "teks": "Buka menu Poli atau Pustu Puskesmas, lalu tekan Tambah Poli atau Pustu.",
+     "fokus": "Tombol Tambah",
+     "langkah": "Tekan Tambah Poli atau Pustu"
+    }
+   ]
+  },
+  {
+   "bab": "T-PKM-01",
+   "layar": "UI-100-pkm-subunit-buat",
+   "kalimat": [
+    {
+     "teks": "Isi Nama Poli atau Pustu.",
+     "fokus": "Kolom Nama",
+     "langkah": "Isi Nama Poli atau Pustu"
+    },
+    {
+     "teks": "Pilih Jenis: Ruang Tindakan atau Puskesmas Pembantu.",
+     "fokus": "Pilihan Jenis",
+     "langkah": "Pilih Jenis Poli atau Pustu"
+    },
+    {
+     "teks": "Biarkan Aktif menyala.",
+     "fokus": "Pilihan Jenis"
+    },
+    {
+     "teks": "Tekan Simpan Poli atau Pustu.",
+     "fokus": "Tombol Simpan",
+     "langkah": "Tekan Simpan Poli atau Pustu"
+    },
+    {
+     "teks": "Subunit muncul di daftar, dan menjadi kolom pada pemakaian rinci."
+    }
+   ]
+  },
+  {
+   "bab": "T-PKM-02",
+   "layar": "UI-101-pkm-minta-daftar",
+   "kalimat": [
+    {
+     "teks": "Buka Permintaan Barang, lalu tekan Buat Permintaan.",
+     "fokus": "Tombol Buat Permintaan",
+     "langkah": "Tekan Buat Permintaan"
+    }
+   ]
+  },
+  {
+   "bab": "T-PKM-02",
+   "layar": "UI-102-pkm-minta-buat",
+   "kalimat": [
+    {
+     "teks": "Isi Tanggal Permintaan dan Catatan.",
+     "fokus": "Kolom catatan",
+     "langkah": "Isi Tanggal Permintaan dan Catatan"
+    },
+    {
+     "teks": "Nomor dokumen boleh dikosongkan.",
+     "fokus": "Kolom catatan"
+    },
+    {
+     "teks": "Pada Daftar Barang, ketik nama barang, lalu isi Jumlah Diminta.",
+     "fokus": "Baris barang",
+     "langkah": "Isi Daftar Barang dan Jumlah Diminta"
+    },
+    {
+     "teks": "Tekan Tambah Baris bila barangnya lebih banyak.",
+     "fokus": "Baris barang"
+    },
+    {
+     "teks": "Tekan Simpan Draft.",
+     "fokus": "Tombol Simpan",
+     "langkah": "Tekan Simpan Draft"
+    }
+   ]
+  },
+  {
+   "bab": "T-PKM-02",
+   "layar": "UI-103-pkm-minta-detail-draft",
+   "kalimat": [
+    {
+     "teks": "Pada detail permintaan Draft, tekan Ajukan Permintaan.",
+     "fokus": "Tombol Ajukan",
+     "langkah": "Tekan Ajukan Permintaan"
+    },
+    {
+     "teks": "Status menjadi Diajukan, dan menunggu persetujuan."
+    }
+   ]
+  },
+  {
+   "bab": "T-PKM-03",
+   "layar": "UI-104-pkm-minta-detail-diajukan",
+   "kalimat": [
+    {
+     "teks": "Periksa isi permintaan pada Daftar Barang.",
+     "fokus": "Tabel barang",
+     "langkah": "Periksa Daftar Barang, isi Disetujui"
+    },
+    {
+     "teks": "Isi kolom Disetujui pada sedikitnya satu baris.",
+     "fokus": "Tabel barang"
+    },
+    {
+     "teks": "Tekan Setujui Permintaan.",
+     "fokus": "Tombol Setujui Permintaan",
+     "langkah": "Tekan Setujui Permintaan"
+    },
+    {
+     "teks": "Untuk menolak, tekan Tolak.",
+     "fokus": "Tombol Tolak",
+     "langkah": "Atau tekan Tolak Permintaan"
+    },
+    {
+     "teks": "Alasan penolakan boleh diisi.",
+     "fokus": "Tombol Tolak"
+    },
+    {
+     "teks": "Lalu tekan Tolak Permintaan.",
+     "fokus": "Tombol Tolak"
+    }
+   ]
+  },
+  {
+   "bab": "T-PKM-03",
+   "layar": "UI-105-pkm-minta-detail-setuju",
+   "kalimat": [
+    {
+     "teks": "Setelah disetujui, tekan Lihat Distribusi untuk melanjutkan.",
+     "fokus": "Tombol Lihat Distribusi",
+     "langkah": "Tekan Lihat Distribusi"
+    },
+    {
+     "teks": "Distribusi dibuat otomatis sebagai Draft."
+    }
+   ]
+  },
+  {
+   "bab": "T-PKM-04",
+   "layar": "UI-106-pkm-terima-daftar",
+   "kalimat": [
+    {
+     "teks": "Buka Konfirmasi Penerimaan.",
+     "fokus": "Tautan Konfirmasi distribusi",
+     "langkah": "Tekan Konfirmasi pada distribusi"
+    },
+    {
+     "teks": "Pada Distribusi Menunggu Konfirmasi, tekan Konfirmasi.",
+     "fokus": "Tautan Konfirmasi distribusi"
+    }
+   ]
+  },
+  {
+   "bab": "T-PKM-04",
+   "layar": "UI-107-pkm-terima-buat",
+   "kalimat": [
+    {
+     "teks": "Atau tekan Buka Form Konfirmasi, lalu pilih distribusi pada Distribusi Sumber.",
+     "fokus": "Pilihan Distribusi Sumber",
+     "langkah": "Pilih Distribusi Sumber"
+    },
+    {
+     "teks": "Tekan Muat Checklist.",
+     "fokus": "Tombol Muat Checklist"
+    }
+   ]
+  },
+  {
+   "bab": "T-PKM-04",
+   "layar": "UI-301-pkm-terima-checklist",
+   "kalimat": [
+    {
+     "teks": "Periksa daftar barang.",
+     "fokus": "Daftar checklist",
+     "langkah": "Centang Sesuai pada barang diterima"
+    },
+    {
+     "teks": "Centang Sesuai pada barang yang benar-benar diterima.",
+     "fokus": "Daftar checklist"
+    },
+    {
+     "teks": "Bila ada yang kurang atau berbeda, isi Catatan Selisih.",
+     "fokus": "Tombol Simpan Draft",
+     "langkah": "Isi Catatan Selisih bila perlu"
+    },
+    {
+     "teks": "Tekan Simpan Draft.",
+     "fokus": "Tombol Simpan Draft"
+    },
+    {
+     "teks": "Bila semua baris sudah dicentang, tekan Simpan Konfirmasi.",
+     "fokus": "Tombol Simpan Konfirmasi",
+     "langkah": "Tekan Simpan Konfirmasi"
+    },
+    {
+     "teks": "Hanya penerimaan yang terkonfirmasi masuk ke LPLPO."
+    }
+   ]
+  },
+  {
+   "bab": "T-PKM-05",
+   "layar": "UI-108-pkm-pakai-daftar",
+   "kalimat": [
+    {
+     "teks": "Buka Input Pemakaian, lalu tekan Buat Dokumen.",
+     "fokus": "Tombol Buat Dokumen",
+     "langkah": "Tekan Buat Dokumen"
+    }
+   ]
+  },
+  {
+   "bab": "T-PKM-05",
+   "layar": "UI-302-pkm-pakai-buat",
+   "kalimat": [
+    {
+     "teks": "Pilih Bulan.",
+     "fokus": "Pilihan bulan",
+     "langkah": "Pilih Bulan"
+    },
+    {
+     "teks": "Matriks barang dan poli atau pustu langsung tampil.",
+     "fokus": "Pilihan bulan"
+    },
+    {
+     "teks": "Isi jumlah pemakaian pada tiap sel Matriks Pemakaian, lalu tekan Simpan Pemakaian.",
+     "fokus": "Matriks pemakaian",
+     "langkah": "Isi matriks, tekan Simpan Pemakaian"
+    }
+   ]
+  },
+  {
+   "bab": "T-PKM-05",
+   "layar": "UI-109-pkm-pakai-detail",
+   "kalimat": [
+    {
+     "teks": "Untuk mengubah draf, buka dokumen dari daftar dan tekan Ubah.",
+     "fokus": "Tombol Ubah",
+     "langkah": "Ubah draf dengan tombol Ubah"
+    },
+    {
+     "teks": "Pada hari terakhir bulan atau sesudahnya, tekan Finalisasi.",
+     "fokus": "Tombol Finalisasi",
+     "langkah": "Tekan Finalisasi"
+    },
+    {
+     "teks": "Pastikan penarikan barang kedaluwarsa sudah tercatat sebelum finalisasi."
+    },
+    {
+     "teks": "Pemakaian terkunci, dan jumlahnya dikurangkan dari stok."
+    }
+   ]
+  }
+ ]
+}

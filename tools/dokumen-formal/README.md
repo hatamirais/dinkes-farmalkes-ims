@@ -17,6 +17,7 @@ Perangkat ini menghasilkan tangkapan layar yang dapat diulang untuk panduan peng
 | `buat-pdf.sh` | Membangun panduan pengguna dan SOP (PDF draf) ke `docs/dokumen-formal/keluaran/` beserta `SHA256SUMS` |
 | `pdf/` | Generator PDF (Python, pustaka standar): `dokumen_lib.py` (profil, pembersih teks, penanda gambar, Chrome), `parse_peta.py` (pengurai ketat peta-bab, peta-sop, panduan-umum), `panduan.py` + `panduan.css`, `sop.py` + `sop.css`, `base.css` |
 | `out/` | Keluaran buatan (tidak masuk git): `screens.<kelompok>.json`, `fixtures/` (CSV unggahan), `capture-report.<kelompok>.json`, `private-media-<akhiran>/` |
+| `video/` | Seri video panduan (DRAF) dengan suara sintetis lokal: skrip, komposisi, dan perintah `video/bangun.sh`; lihat `video/README.md` |
 
 Keluaran gambar: `docs/dokumen-formal/screenshots/UI-<NNN>-<slug>.png` (layar seluler diberi akhiran `-mobile`), `manifest.<kelompok>.json` per kelompok, dan `manifest.json` hasil gabungan. Folder itu dihasilkan skrip dan tidak diedit tangan. PNG tidak masuk git (`.gitignore`); manifest boleh dilacak.
 

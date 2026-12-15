@@ -1,0 +1,109 @@
+{
+ "versi_skrip": 1,
+ "episode": 14,
+ "slug": "ims-mobile",
+ "judul": "IMS Mobile",
+ "untuk": "Untuk Admin, Kepala Instalasi, Admin Umum, Petugas Gudang, dan Auditor",
+ "bab": [
+  {
+   "id": "T-MOB-01",
+   "judul": "Memeriksa stok lewat IMS Mobile",
+   "tujuan": "Mencari stok dan kartu stok dari ponsel."
+  },
+  {
+   "id": "T-MOB-02",
+   "judul": "Menyetujui distribusi atau verifikasi kedaluwarsa lewat ponsel",
+   "tujuan": "Memutuskan dokumen dari ponsel oleh Kepala atau pelaksana harian."
+  }
+ ],
+ "adegan": [
+  {
+   "bab": "T-MOB-01",
+   "layar": "UI-094-mob-stok-mobile",
+   "kalimat": [
+    {
+     "teks": "Buka IMS Mobile.",
+     "fokus": "Kolom Cari stok",
+     "langkah": "Buka IMS Mobile"
+    },
+    {
+     "teks": "Daftar Stok Barang tampil.",
+     "fokus": "Kolom Cari stok"
+    },
+    {
+     "teks": "Ketuk Filter detail untuk memilih lokasi, dana, dan tipe.",
+     "fokus": "Tombol Filter detail",
+     "langkah": "Ketuk Filter detail"
+    },
+    {
+     "teks": "Chip Expired dan Aman menyaring dengan cepat.",
+     "fokus": "Hitungan Expired"
+    }
+   ]
+  },
+  {
+   "bab": "T-MOB-01",
+   "layar": "UI-095-mob-kartu-mobile",
+   "kalimat": [
+    {
+     "teks": "Ketuk barang untuk membuka kartu stok per batch.",
+     "fokus": "Ringkasan Tersedia",
+     "langkah": "Ketuk barang untuk membuka kartu stok"
+    },
+    {
+     "teks": "Kartu menampilkan Fisik, Reserved, dan Tersedia.",
+     "fokus": "Ringkasan Fisik"
+    }
+   ]
+  },
+  {
+   "bab": "T-MOB-02",
+   "layar": "UI-096-mob-setuju-inbox-mobile",
+   "kalimat": [
+    {
+     "teks": "Buka tab Persetujuan.",
+     "fokus": "Jumlah menunggu",
+     "langkah": "Buka tab Persetujuan"
+    },
+    {
+     "teks": "Baca jumlah dokumen yang menunggu.",
+     "fokus": "Jumlah menunggu"
+    },
+    {
+     "teks": "Ketuk Tinjau distribusi.",
+     "fokus": "Tombol Tinjau distribusi",
+     "langkah": "Ketuk Tinjau distribusi"
+    }
+   ]
+  },
+  {
+   "bab": "T-MOB-02",
+   "layar": "UI-097-mob-setuju-detail-mobile",
+   "kalimat": [
+    {
+     "teks": "Periksa barangnya, lalu ketuk Setujui dan konfirmasi.",
+     "fokus": "Tombol Setujui",
+     "langkah": "Ketuk Setujui dan konfirmasi"
+    },
+    {
+     "teks": "Atau ketuk Kembalikan.",
+     "fokus": "Tombol Kembalikan"
+    }
+   ]
+  },
+  {
+   "bab": "T-MOB-02",
+   "layar": "UI-098-mob-exp-detail-mobile",
+   "kalimat": [
+    {
+     "teks": "Untuk kedaluwarsa, ketuk Verifikasi dan Keluarkan dari Stok.",
+     "fokus": "Tombol Verifikasi & Keluarkan dari Stok",
+     "langkah": "Ketuk Verifikasi dan Keluarkan dari Stok"
+    },
+    {
+     "teks": "Stok langsung berkurang, dan tidak dapat dikembalikan ke Draft."
+    }
+   ]
+  }
+ ]
+}

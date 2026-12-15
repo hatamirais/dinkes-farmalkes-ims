@@ -72,7 +72,7 @@ Perintah ini membaca `VERSION`, profil, `peta-bab.md`, `panduan-umum.md`, `peta-
 - Tahap 1 selesai: peta bab 70 bab tugas untuk 15 modul, peta SOP 10 prosedur (65 kegiatan), storyboard 6 bagian per peran (sekitar 50 menit), dan perangkat tangkap.
 - Tahap 2 selesai: 143 layar (138 desktop, 5 seluler) tertangkap dari satu run dengan basis data tangkap baru. Kotak di `screenshots/manifest.json` memakai piksel CSS; kalikan dengan `viewport.scale` untuk piksel gambar (seluler: 2). Semua butir `[cek]` pada bab tugas sudah dicocokkan dengan layar dan kode. Hal yang hanya bisa dijawab instansi ditandai `[pemilik]` di `peta-bab.md` bagian 9.
 - Temuan tingkat layar per kelompok ada di `temuan/inti.md`, `temuan/gudang.md`, dan `temuan/puskesmas.md`.
-- Sebanyak 74 kalimat narasi bertanda `[pangkas]` perlu ditulis ulang sebelum produksi video (tahap 4).
+- Tahap 4 selesai (draf): 14 episode video 1920x1080 (sekitar 70 menit; e05 dan e08 sedikit di atas 6 menit, di bawah 10 menit) dengan narasi TTS lokal (Supertonic 3, suara "Nusa", berlabel suara sintetis), teks bantu VTT terpisah (paling banyak 14 karakter per detik), dan pemutar HTML satu berkas. Naskah akhir ada di `tools/dokumen-formal/video/skrip/`; kalimat bertanda `[pangkas]` di storyboard sudah ditulis ulang di sana. MP4, VTT, dan pemutar tidak disimpan di repo; buat ulang dengan `tools/dokumen-formal/video/bangun.sh` (lihat `tools/dokumen-formal/video/README.md`). Kualitas suara masih perlu dinilai pendengar manusia.
 - PNG tidak disimpan di repo; buat ulang dengan `tools/dokumen-formal/jalankan-lokal.sh` (lihat `tools/dokumen-formal/README.md`).
 
 ## Temuan saat uji tangkap

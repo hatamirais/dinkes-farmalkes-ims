@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>IMS step-by-step guide (composition)</title>
+<meta name="viewport" content="width=1920">
+<style>
+  html, body { margin: 0; background: #0b1220; }
+  #layar { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: system-ui, "Segoe UI", Roboto, "DejaVu Sans", sans-serif; color: #f8fafc; background: #0b1220; }
+  #layar .l { position: absolute; }
+  #pandangan { left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; background: linear-gradient(135deg, #0b1220 0%, #16294d 100%); }
+  #pandangan img { position: absolute; left: 0; top: 0; transform-origin: 0 0; display: none; max-width: none; }
+  #teks { left: 0; top: 0; width: 1920px; height: 1080px; }
+  #teks > div, #teks > span { position: absolute; }
+  .b { font-weight: 800; }
+  #kursor { display: none; width: 56px; height: 68px; }
+  #riak { display: none; border-radius: 50%; box-sizing: border-box; }
+  #sorot, #lencana, #panel, #kepala { display: none; }
+  #lencana, #nomor { align-items: center; justify-content: center; font-weight: 800; color: #fff; background: #9a3412; box-sizing: border-box; border-radius: 50%; }
+  #lencana { box-shadow: 0 0 0 4px #fff, 0 0 0 8px #0f172a; }
+  #panel { left: 120px; top: 806px; width: 1680px; height: 200px; box-sizing: border-box; border-radius: 28px; background: rgba(11, 18, 32, .94); border: 4px solid #fbbf24; align-items: center; gap: 36px; padding: 0 44px; line-height: 1.18; }
+  #nomor { flex: none; width: 124px; height: 124px; box-shadow: 0 0 0 4px #fff; }
+  #kepala { left: 96px; top: 54px; max-width: 1500px; align-items: center; padding: 10px 28px; border-radius: 16px; background: rgba(11, 18, 32, .92); border: 3px solid #fbbf24; font-weight: 700; line-height: 1.15; box-sizing: border-box; }
+  #draf { display: none; right: 96px; top: 54px; align-items: center; padding: 10px 24px; border-radius: 16px; background: #9a3412; border: 3px solid #fff; font-weight: 800; letter-spacing: .08em; box-sizing: border-box; }
+  #gelap { left: 0; top: 0; width: 1920px; height: 1080px; background: #0b1220; opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="layar">
+  <div id="pandangan" class="l"></div>
+  <div id="teks" class="l"></div>
+  <div id="sorot" class="l"></div>
+  <div id="riak" class="l"></div>
+  <div id="lencana" class="l"></div>
+  <svg id="kursor" class="l" viewBox="0 0 40 52" aria-hidden="true"><polygon points="2,2 2,40 12,31 19,48 27,45 20,29 33,29" fill="#ffffff" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/></svg>
+  <div id="kepala" class="l"></div>
+  <div id="draf" class="l"></div>
+  <div id="panel" class="l"><div id="nomor"></div><div id="isi"></div></div>
+  <div id="gelap" class="l"></div>
+</div>
+<script src="runtime.js"></script>
+<script src="panduan.js"></script>
+<script>
+// IMS step-by-step guide video (sample data only). All motion is a function of the frame number.
+// Derived from the awvd template templates/panduan-langkah/index.html (MIT, AhliWeb). Props come
+// from tools/dokumen-formal/video/bangun.mjs (render with --props-file). The build script copies this
+// file, panduan.js, and awvd's runtime.js into one working folder, so the relative script paths hold.
+(function () {
+  "use strict";
+  var W = 1920, H = 1080, FPS = 30;
+  var PL = window.PanduanLangkah;
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  var px = function (v) { return Math.round(v * 10) / 10 + "px"; };
+
+  // ---- props dan rencana; galat naskah (mis. label fokus tak ada) muncul saat render
+  var props = window.videoProps || null;
+  if ((!props || !props.adegan) && window.location) {
+    try { var q = new URLSearchParams(window.location.search).get("props"); if (q) props = JSON.parse(q); } catch (e) { props = null; }
+  }
+  var R = null, galat = null;
+  try {
+    if (!props || !props.adegan) throw new Error("empty props: run tools/dokumen-formal/video/bangun.mjs, which renders with --props-file");
+    R = PL.rencana(props, { durasiBaca: durasiBaca });
+    if (R.fps !== FPS) throw new Error("templat ini 30 fps; props.fps = " + R.fps);
+  } catch (e) { galat = e; }
+
+  // ---- ukuran teks dari profil audiens: pengali paling ketat (umum dan lansia = 1,5)
+  var AU = (props && props.audiensEfektif) || { pengaliUkuranTeks: 1.5 };
+  var KONTEKS = (props && props.konteks) || "ponselLanskap";
+  var TS = {};
+  ["judul", "subjudul", "isi", "keterangan"].forEach(function (p) { TS[p] = ukuranTeks(H, p, AU.pengaliUkuranTeks, KONTEKS).px; });
+  var GERAK = (props && props.gerak) || "standar";
+  var AMAN = areaAman(W, H).grafis;
+  var PANEL = { x: 120, y: 806, w: 1680, h: 200 };
+
+  // ---- gambar layar: dimuat sebelum frame pertama (renderer menunggu document.images)
+  var gambar = {};
+  var pandangan = $("pandangan");
+  if (R) {
+    props.manifest.tangkapan.forEach(function (t) {
+      var im = document.createElement("img");
+      im.alt = ""; im.setAttribute("aria-hidden", "true");
+      im.src = t.berkas;
+      im.width = t.lebar; im.height = t.tinggi;
+      pandangan.appendChild(im);
+      gambar[t.id] = im;
+    });
+  }
+  var pronto = Promise.all(Object.keys(gambar).map(function (k) { return gambar[k].decode ? gambar[k].decode().catch(function () {}) : null; }));
+
+  var C = { teks: "#f8fafc", redup: "#cbd5e1", aksen: "#fbbf24", gelap: "#0b1220", oranye: "#9a3412" };
+  var masuk = function (lokal, mulai, dur) { return PL.keluarCubic((lokal - mulai) / dur); };
+  var geser = function (nilai) { return GERAK === "kurangiGerak" ? 0 : nilai; };
+
+  // ---- non-screen scenes (HTML). LOCAL CHANGE: flow layout, so long titles wrap without overlapping.
+  function latar(a) { return '<div style="left:0;top:0;width:1920px;height:1080px;background:linear-gradient(135deg,#0b1220 0%,#16294d 100%)"></div>'; }
+  function titleSize(text, charsPerLine) { return Array.from(text).length <= charsPerLine ? TS.judul : TS.subjudul; }
+  function rise(a, d) { return "transform:translateY(" + px(geser((1 - a) * d)) + ")"; }
+  function htmlPembuka(A, lokal) {
+    var a1 = masuk(lokal, 6, 18), a2 = masuk(lokal, 20, 18), a3 = masuk(lokal, 36, 18);
+    var title = A.judul || props.judul;
+    return latar() +
+      '<div style="left:160px;top:90px;width:1600px;display:flex;flex-direction:column;gap:30px">' +
+      '<div style="font-size:' + TS.keterangan + 'px;letter-spacing:.12em;color:' + C.aksen + ';opacity:' + a1 + '">' + esc(String(props.organisasi || "").toUpperCase()) + "</div>" +
+      '<div class="b" style="font-size:' + titleSize(title, 22) + 'px;line-height:1.1;opacity:' + a2 + ";" + rise(a2, 30) + '">' + esc(title) + "</div>" +
+      '<div style="height:12px;width:1560px;background:' + C.aksen + ';opacity:' + a2 + '"></div>' +
+      '<div style="font-size:' + TS.isi + 'px;line-height:1.2;color:' + C.teks + ';opacity:' + a3 + '">' + esc(props.untuk || "") + "</div>" +
+      '<div style="font-size:' + TS.keterangan + 'px;line-height:1.2;color:' + C.redup + ';opacity:' + a3 + '">' + esc(A.subjudul || "") + "</div>" +
+      "</div>";
+  }
+  function htmlKartu(A, lokal) {
+    var b = R.bab[A.nomorBab - 1];
+    var a1 = masuk(lokal, 6, 16), a2 = masuk(lokal, 16, 18), a3 = masuk(lokal, 30, 18), h = latar();
+    h += '<div style="left:160px;top:120px;width:1600px;display:flex;gap:56px;align-items:flex-start">' +
+      '<div class="b" style="flex:none;width:220px;height:220px;border-radius:110px;background:' + C.oranye + ';box-shadow:0 0 0 6px #fff;font-size:' + TS.judul + 'px;line-height:220px;text-align:center;opacity:' + a1 + ";" + rise(a1, 30) + '">' + b.nomor + "</div>" +
+      '<div style="width:1324px;display:flex;flex-direction:column;gap:26px">' +
+      '<div style="font-size:' + TS.keterangan + 'px;letter-spacing:.1em;color:' + C.aksen + ';opacity:' + a2 + '">BAB ' + b.nomor + " DARI " + R.bab.length + " | KODE " + esc(b.id) + "</div>" +
+      '<div class="b" style="font-size:' + titleSize(b.judul, 17) + 'px;line-height:1.1;opacity:' + a2 + ";" + rise(a2, 24) + '">' + esc(b.judul) + "</div>" +
+      (b.ringkas ? '<div style="font-size:' + TS.isi + 'px;line-height:1.2;color:' + C.redup + ';opacity:' + a3 + '">' + esc(b.ringkas) + "</div>" : "") +
+      "</div></div>";
+    for (var i = 1; i <= R.bab.length; i++) {
+      var aktif = i === b.nomor, d = aktif ? 40 : 24;
+      h += '<div style="left:' + (440 + (i - 1) * 64) + "px;top:" + (960 + (aktif ? 0 : 8)) + "px;width:" + d + "px;height:" + d + "px;border-radius:" + d / 2 + "px;background:" + (aktif ? C.aksen : "#94a3b8") + ';opacity:' + a3 + '"></div>';
+    }
+    return h;
+  }
+  function htmlPenutup(A, lokal) {
+    var a1 = masuk(lokal, 6, 18), a2 = masuk(lokal, 20, 18), a3 = masuk(lokal, 36, 18), h = latar();
+    var kredit = (props.kredit || []).slice();
+    var narasi = { sintetis: "Suara narasi dihasilkan komputer (sintetis).", manusia: "" }[props.narasi || "tanpa"];
+    if (narasi) kredit.push(narasi);
+    h += '<div style="left:160px;top:60px;width:1600px;display:flex;flex-direction:column;gap:28px">' +
+      '<div class="b" style="font-size:' + titleSize(A.judul || "Selesai", 22) + 'px;line-height:1.1;opacity:' + a1 + ";" + rise(a1, 30) + '">' + esc(A.judul || "Selesai") + "</div>" +
+      '<div style="height:12px;width:1560px;background:' + C.aksen + ';opacity:' + a1 + '"></div>' +
+      '<div style="font-size:' + TS.keterangan + 'px;line-height:1.2;color:' + C.teks + ';opacity:' + a2 + '">' + esc(A.subjudul || "") + "</div>" +
+      kredit.map(function (t) { return '<div style="font-size:' + TS.keterangan + 'px;line-height:1.1;color:' + C.redup + ';opacity:' + a3 + '">' + esc(t) + "</div>"; }).join("") +
+      "</div>";
+    return h;
+  }
+
+  // ---- gambar satu frame
+  function lukis(frame) {
+    var lokal = 0, A = null;
+    for (var i = 0; i < R.adegan.length; i++) {
+      if (frame >= R.adegan[i].mulai) { A = R.adegan[i]; lokal = frame - A.mulai; }
+    }
+    var teks = $("teks"), gelap;
+    var sorot = $("sorot"), lencana = $("lencana"), panel = $("panel"), kursor = $("kursor"), riak = $("riak"), kepala = $("kepala");
+    [sorot, lencana, panel, kursor, riak, kepala].forEach(function (e) { e.style.display = "none"; });
+    Object.keys(gambar).forEach(function (k) { gambar[k].style.display = "none"; });
+
+    if (A.jenis !== "layar") {
+      teks.style.display = "block";
+      teks.innerHTML = A.jenis === "pembuka" ? htmlPembuka(A, lokal) : A.jenis === "kartu" ? htmlKartu(A, lokal) : htmlPenutup(A, lokal);
+      $("gelap").style.opacity = String(PL.gelapAdegan(A, lokal));
+      return;
+    }
+    teks.style.display = "none"; teks.innerHTML = "";
+    var S = PL.keadaanLayar(A, lokal, { W: W, H: H, gerak: GERAK });
+    var im = gambar[A.layar], k = S.kamera;
+    im.style.display = "block";
+    im.style.transform = "translate(" + px(W / 2 - k.cx * k.z) + "," + px(k.ay - k.cy * k.z) + ") scale(" + (Math.round(k.z * 100000) / 100000) + ")";
+
+    // kepala bab
+    kepala.style.display = "flex";
+    kepala.style.fontSize = TS.keterangan + "px";
+    kepala.textContent = "Bab " + A.nomorBab + ": " + R.bab[A.nomorBab - 1].judul;
+    var draf = $("draf");
+    draf.style.display = "flex"; draf.style.fontSize = TS.keterangan + "px"; draf.textContent = props.tandaStatus || "";
+
+    // sorot: cincin tebal (>= 2 px agar tahan encode 4:2:0) dan peredupan sekitarnya
+    if (S.sorot) {
+      var s = S.sorot;
+      var redup = s.redup ? ",0 0 0 4000px rgba(2,6,23," + (0.5 * s.alfa).toFixed(3) + ")" : "";
+      sorot.style.display = "block";
+      sorot.style.cssText = "display:block;position:absolute;left:" + s.x + "px;top:" + s.y + "px;width:" + s.w + "px;height:" + s.h + "px;border-radius:16px;opacity:" + (s.redup ? 1 : s.alfa) +
+        ";box-shadow:0 0 0 4px rgba(255,255,255," + s.alfa + "),0 0 0 11px rgba(251,191,36," + s.alfa + "),0 0 0 13px rgba(15,23,42," + (0.9 * s.alfa).toFixed(3) + ")" + redup;
+      if (S.lencana) {
+        var d = 104;
+        var pos = PL.posisiLencana(s, d, AMAN, PANEL, 22);
+        lencana.style.cssText = "display:flex;position:absolute;left:" + pos.x + "px;top:" + pos.y + "px;width:" + d + "px;height:" + d + "px;font-size:" + Math.round(TS.isi * 0.9) + "px;opacity:" + S.lencana.alfa;
+        lencana.textContent = String(S.lencana.nomor);
+      }
+    }
+
+    // klik: cincin melebar di titik kursor
+    if (S.riak) {
+      var rk = S.riak, dia = rk.r * 2;
+      riak.style.cssText = "display:block;position:absolute;left:" + (rk.x - rk.r) + "px;top:" + (rk.y - rk.r) + "px;width:" + dia + "px;height:" + dia + "px;border:7px solid rgba(255,255,255," + rk.alfa + ");box-shadow:0 0 0 3px rgba(15,23,42," + (0.8 * rk.alfa).toFixed(3) + ");border-radius:50%";
+    }
+    kursor.style.cssText = "display:block;position:absolute;width:56px;height:68px;left:" + (S.kursor.x - 3) + "px;top:" + (S.kursor.y - 3) + "px";
+
+    // panel langkah di sepertiga bawah
+    if (S.panel) {
+      panel.style.cssText = "display:flex;position:absolute;left:" + PANEL.x + "px;top:" + PANEL.y + "px;width:" + PANEL.w + "px;height:" + PANEL.h + "px;opacity:" + S.panel.alfa;
+      var nm = $("nomor");
+      nm.style.display = S.panel.nomor ? "flex" : "none";
+      nm.style.fontSize = Math.round(TS.isi * 1.1) + "px";
+      nm.textContent = S.panel.nomor ? String(S.panel.nomor) : "";
+      var isi = $("isi");
+      isi.style.fontSize = TS.isi + "px";
+      isi.style.fontWeight = S.panel.nomor ? "700" : "400";
+      isi.textContent = S.panel.teks;
+    }
+    $("gelap").style.opacity = String(S.gelap);
+  }
+
+  defineVideo({
+    width: W, height: H, fps: FPS, durationInFrames: R ? R.total : 1,
+    render: async function (frame) {
+      if (galat) throw galat;
+      await pronto;
+      lukis(frame);
+    },
+  });
+})();
+</script>
+</body>
+</html>

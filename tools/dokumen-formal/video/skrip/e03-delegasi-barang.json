@@ -1,0 +1,255 @@
+{
+ "versi_skrip": 1,
+ "episode": 3,
+ "slug": "delegasi-barang",
+ "judul": "Delegasi wewenang dan master barang",
+ "untuk": "Untuk Admin dan Kepala Instalasi",
+ "bab": [
+  {
+   "id": "T-USR-04",
+   "judul": "Memberi wewenang Plh. Kepala Instalasi (delegasi)",
+   "tujuan": "Menugaskan pelaksana harian untuk modul tertentu pada waktu tertentu."
+  },
+  {
+   "id": "T-USR-05",
+   "judul": "Mencabut delegasi wewenang",
+   "tujuan": "Mengakhiri lebih awal delegasi yang masih aktif atau terjadwal."
+  },
+  {
+   "id": "T-ITM-01",
+   "judul": "Mencari dan mengekspor daftar barang",
+   "tujuan": "Menemukan barang di master data dan mengunduh daftarnya."
+  },
+  {
+   "id": "T-ITM-02",
+   "judul": "Menambah barang baru",
+   "tujuan": "Mendaftarkan barang baru agar dapat dipakai pada penerimaan dan distribusi."
+  },
+  {
+   "id": "T-ITM-03",
+   "judul": "Mengubah atau menonaktifkan barang",
+   "tujuan": "Memperbaiki data barang atau menonaktifkannya tanpa menghapus riwayat."
+  }
+ ],
+ "adegan": [
+  {
+   "bab": "T-USR-04",
+   "layar": "UI-019-delegasi-daftar",
+   "kalimat": [
+    {
+     "teks": "Buka Delegasi Wewenang di bagian Administrasi, lalu tekan Buat Delegasi.",
+     "fokus": "Tombol Buat Delegasi",
+     "langkah": "Tekan Buat Delegasi"
+    }
+   ]
+  },
+  {
+   "bab": "T-USR-04",
+   "layar": "UI-020-delegasi-buat",
+   "kalimat": [
+    {
+     "teks": "Pilih orangnya pada Pelaksana Harian.",
+     "fokus": "Pilihan Pelaksana Harian",
+     "langkah": "Pilih orangnya pada Pelaksana Harian"
+    },
+    {
+     "teks": "Centang satu atau lebih Modul yang Didelegasikan.",
+     "fokus": "Pilihan Modul yang Didelegasikan",
+     "langkah": "Centang satu atau lebih Modul yang Didelegasikan"
+    },
+    {
+     "teks": "Pilih Durasi: Sampai waktu tertentu, atau Berlaku sampai dicabut.",
+     "fokus": "Pilihan Durasi",
+     "langkah": "Pilih Durasi"
+    },
+    {
+     "teks": "Untuk durasi tertentu, isi Mulai Berlaku dan Berakhir.",
+     "fokus": "Kolom Mulai Berlaku"
+    },
+    {
+     "teks": "Tulis Alasan atau Dasar Penugasan, misalnya nomor surat tugas.",
+     "fokus": "Kolom Alasan",
+     "langkah": "Tulis Alasan atau Dasar Penugasan"
+    },
+    {
+     "teks": "Tekan Simpan Delegasi.",
+     "fokus": "Tombol Simpan Delegasi",
+     "langkah": "Tekan Simpan Delegasi"
+    },
+    {
+     "teks": "Delegasi tampil di daftar."
+    },
+    {
+     "teks": "Sesudah waktu mulai, pelaksana harian dapat menyetujui modul itu."
+    }
+   ]
+  },
+  {
+   "bab": "T-USR-05",
+   "layar": "UI-019-delegasi-daftar",
+   "kalimat": [
+    {
+     "teks": "Pada Delegasi Wewenang, cari delegasinya, lalu tekan Cabut.",
+     "fokus": "Tombol Cabut",
+     "langkah": "Tekan Cabut"
+    }
+   ]
+  },
+  {
+   "bab": "T-USR-05",
+   "layar": "UI-021-delegasi-cabut",
+   "kalimat": [
+    {
+     "teks": "Tulis Alasan Pencabutan.",
+     "fokus": "Kolom Alasan Pencabutan",
+     "langkah": "Tulis Alasan Pencabutan"
+    },
+    {
+     "teks": "Tekan Cabut Delegasi.",
+     "fokus": "Tombol Cabut Delegasi",
+     "langkah": "Tekan Cabut Delegasi"
+    },
+    {
+     "teks": "Pelaksana harian kehilangan wewenangnya seketika."
+    }
+   ]
+  },
+  {
+   "bab": "T-ITM-01",
+   "layar": "UI-022-barang-daftar",
+   "kalimat": [
+    {
+     "teks": "Buka Barang di bagian Master Data.",
+     "fokus": "Tabel barang",
+     "langkah": "Buka Barang di bagian Master Data"
+    },
+    {
+     "teks": "Ketik kode, barcode, atau nama barang pada kolom Pencarian.",
+     "fokus": "Kolom pencarian",
+     "langkah": "Ketik kata kunci pada Pencarian"
+    },
+    {
+     "teks": "Anda juga dapat menyaring dengan Kategori atau Tipe, lalu tekan tombol cari.",
+     "fokus": "Kolom pencarian"
+    },
+    {
+     "teks": "Tekan Export XLSX untuk mengunduh daftar hasil pencarian.",
+     "fokus": "Tombol Export XLSX",
+     "langkah": "Tekan Export XLSX"
+    },
+    {
+     "teks": "Daftar barang tersaring tampil, dan berkas unduhan tersimpan di komputer."
+    }
+   ]
+  },
+  {
+   "bab": "T-ITM-02",
+   "layar": "UI-022-barang-daftar",
+   "kalimat": [
+    {
+     "teks": "Pada Barang, tekan Tambah Barang.",
+     "fokus": "Tombol Tambah Barang",
+     "langkah": "Pada Barang, tekan Tambah Barang"
+    }
+   ]
+  },
+  {
+   "bab": "T-ITM-02",
+   "layar": "UI-023-barang-tambah",
+   "kalimat": [
+    {
+     "teks": "Isi Nama barang.",
+     "fokus": "Kolom Nama barang",
+     "langkah": "Isi Nama barang"
+    },
+    {
+     "teks": "Barcode boleh dikosongkan.",
+     "fokus": "Kolom Nama barang"
+    },
+    {
+     "teks": "Kode barang dibuat otomatis oleh sistem.",
+     "fokus": "Kolom Nama barang"
+    },
+    {
+     "teks": "Pilih Satuan.",
+     "fokus": "Pilihan Satuan",
+     "langkah": "Pilih Satuan dan Kategori"
+    },
+    {
+     "teks": "Pilih juga Kategori.",
+     "fokus": "Pilihan Kategori"
+    },
+    {
+     "teks": "Bila belum ada, tekan tombol tambah di samping judul kolom.",
+     "fokus": "Pilihan Kategori"
+    },
+    {
+     "teks": "Atur Minimum stock bila Anda ingin peringatan stok rendah.",
+     "fokus": "Kolom Minimum stock",
+     "langkah": "Atur Minimum stock"
+    },
+    {
+     "teks": "Tekan Simpan.",
+     "fokus": "Tombol Simpan",
+     "langkah": "Tekan Simpan"
+    },
+    {
+     "teks": "Pesan keberhasilan tampil, dan barang muncul di daftar dengan kode otomatis."
+    }
+   ]
+  },
+  {
+   "bab": "T-ITM-03",
+   "layar": "UI-022-barang-daftar",
+   "kalimat": [
+    {
+     "teks": "Cari barang, lalu tekan ikon Ubah pada barisnya.",
+     "fokus": "Tabel barang",
+     "langkah": "Tekan ikon Ubah pada baris barang"
+    }
+   ]
+  },
+  {
+   "bab": "T-ITM-03",
+   "layar": "UI-024-barang-edit",
+   "kalimat": [
+    {
+     "teks": "Ubah datanya, lalu tekan Simpan.",
+     "fokus": "Tombol Simpan",
+     "langkah": "Ubah data, lalu tekan Simpan"
+    }
+   ]
+  },
+  {
+   "bab": "T-ITM-03",
+   "layar": "UI-022-barang-daftar",
+   "kalimat": [
+    {
+     "teks": "Untuk menonaktifkan, tekan ikon Hapus pada baris barang.",
+     "fokus": "Tabel barang",
+     "langkah": "Tekan ikon Hapus pada baris"
+    }
+   ]
+  },
+  {
+   "bab": "T-ITM-03",
+   "layar": "UI-025-barang-hapus",
+   "kalimat": [
+    {
+     "teks": "Halaman Konfirmasi Penghapusan bertanya apakah Anda yakin.",
+     "fokus": "Pertanyaan konfirmasi"
+    },
+    {
+     "teks": "Tekan Hapus untuk melanjutkan, atau Batal untuk kembali.",
+     "fokus": "Tombol Hapus"
+    },
+    {
+     "teks": "Barang menjadi nonaktif dan tidak muncul untuk dokumen baru."
+    },
+    {
+     "teks": "Riwayatnya tetap ada."
+    }
+   ]
+  }
+ ]
+}

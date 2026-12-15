@@ -11,6 +11,7 @@
 - Tiap adegan 2 sampai 4 kalimat. Adegan `layar` memakai tangkapan `UI-NNN-...` dari `screens.json`. Adegan `kartu` membuka tiap bab dan `penutup` menutup.
 - Kalimat yang ditandai `[MED]` memuat istilah bernuansa medis. Aplikasi ini bukan konten medis: `jenisKonten` diusulkan `umum` (logistik). Untuk bab yang memuat istilah label seperti Terapi Obat (T-ITM-02), diusulkan `kesehatan` dengan kalimat tetap berupa petunjuk menu, bukan saran klinis. Nilai `medis` tidak dipakai (ditolak TTS lokal).
 - Kalimat yang dipotong otomatis dari teks panduan ditandai `[pangkas]` dan harus ditulis ulang manual sebelum produksi.
+- Storyboard ini rancangan tahap 1. Naskah produksi yang dipakai video ada di `tools/dokumen-formal/video/skrip/*.json`; di sana semua kalimat `[pangkas]` sudah ditulis ulang dan episode dibagi ulang menjadi 14 episode.
 
 ## Ringkasan durasi
 
