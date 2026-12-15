@@ -1,3 +1,4 @@
+from apps.core.tests.ledger import unguarded_ledger
 import importlib
 from datetime import date, timedelta
 from decimal import Decimal
@@ -1125,7 +1126,7 @@ class StockOpnameCompletionBackfillMigrationTests(StockOpnameTestMixin, TestCase
             reference_id=2,
             user=self.admin,
         )
-        Transaction.objects.filter(pk=in_period_transaction.pk).update(
+        unguarded_ledger().filter(pk=in_period_transaction.pk).update(
             created_at=snapshot_at + timedelta(days=1)
         )
         self._run_backfill()
@@ -1179,7 +1180,7 @@ class StockOpnameCompletionBackfillMigrationTests(StockOpnameTestMixin, TestCase
             reference_id=1,
             user=self.admin,
         )
-        Transaction.objects.filter(pk=transaction.pk).update(
+        unguarded_ledger().filter(pk=transaction.pk).update(
             created_at=draft_created_at + timedelta(days=1)
         )
 

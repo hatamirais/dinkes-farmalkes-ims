@@ -400,6 +400,153 @@ class UserManagementViewsTest(TestCase):
         self.assertEqual(self.target.email, "updated@example.com")
         self.assertEqual(self.target.role, User.Role.ADMIN_UMUM)
 
+    def _update_payload(self, role, scopes=None):
+        payload = {
+            "username": self.target.username,
+            "full_name": self.target.full_name,
+            "nip": self.target.nip,
+            "email": self.target.email,
+            "role": role,
+            "is_active": "on",
+        }
+        if scopes is not None:
+            payload.update(scopes)
+        return payload
+
+    def _scope_map(self, user):
+        return {
+            access.module: access.scope for access in user.module_accesses.all()
+        }
+
+    def test_user_update_role_change_rebaselines_stale_scopes(self):
+        ensure_default_module_access(self.target, overwrite=True)
+        stale = {
+            f"module_scope__{access.module}": str(access.scope)
+            for access in self.target.module_accesses.all()
+        }
+
+        response = self.client.post(
+            reverse("users:user_update", args=[self.target.pk]),
+            self._update_payload(User.Role.AUDITOR, stale),
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.target.refresh_from_db()
+        self.assertEqual(self.target.role, User.Role.AUDITOR)
+        scopes = self._scope_map(self.target)
+        for module_code, _ in ModuleAccess.Module.choices:
+            self.assertEqual(
+                scopes[module_code],
+                default_scope_for_role(User.Role.AUDITOR, module_code),
+                module_code,
+            )
+
+    def test_user_update_role_change_keeps_explicit_scope_choices(self):
+        ensure_default_module_access(self.target, overwrite=True)
+        explicit = {
+            f"module_scope__{module_code}": str(
+                default_scope_for_role(User.Role.AUDITOR, module_code)
+            )
+            for module_code, _ in ModuleAccess.Module.choices
+        }
+        explicit[f"module_scope__{ModuleAccess.Module.STOCK}"] = str(
+            ModuleAccess.Scope.OPERATE
+        )
+
+        response = self.client.post(
+            reverse("users:user_update", args=[self.target.pk]),
+            self._update_payload(User.Role.AUDITOR, explicit),
+        )
+
+        self.assertEqual(response.status_code, 302)
+        scopes = self._scope_map(self.target)
+        self.assertEqual(
+            scopes[ModuleAccess.Module.STOCK], ModuleAccess.Scope.OPERATE
+        )
+        self.assertEqual(
+            scopes[ModuleAccess.Module.RECALL],
+            default_scope_for_role(User.Role.AUDITOR, ModuleAccess.Module.RECALL),
+        )
+
+    def test_user_update_without_role_change_keeps_stored_scopes(self):
+        ensure_default_module_access(self.target, overwrite=True)
+        stored = {
+            f"module_scope__{access.module}": str(access.scope)
+            for access in self.target.module_accesses.all()
+        }
+        stored[f"module_scope__{ModuleAccess.Module.RECALL}"] = str(
+            ModuleAccess.Scope.NONE
+        )
+
+        response = self.client.post(
+            reverse("users:user_update", args=[self.target.pk]),
+            self._update_payload(User.Role.GUDANG, stored),
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(
+            self._scope_map(self.target)[ModuleAccess.Module.RECALL],
+            ModuleAccess.Scope.NONE,
+        )
+
+    def test_user_update_role_change_without_scope_rights_applies_role_defaults(self):
+        ensure_default_module_access(self.target, overwrite=True)
+        editor = User.objects.create_user(
+            username="editor_no_scope",
+            password="secret12345",
+            role=User.Role.ADMIN_UMUM,
+        )
+        ensure_default_module_access(editor, overwrite=True)
+        editor.user_permissions.add(
+            Permission.objects.get(
+                content_type__app_label="users", codename="change_user"
+            )
+        )
+        self.client.force_login(editor)
+
+        response = self.client.post(
+            reverse("users:user_update", args=[self.target.pk]),
+            self._update_payload(User.Role.AUDITOR),
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.target.refresh_from_db()
+        self.assertEqual(self.target.role, User.Role.AUDITOR)
+        scopes = self._scope_map(self.target)
+        for module_code, _ in ModuleAccess.Module.choices:
+            self.assertEqual(
+                scopes[module_code],
+                default_scope_for_role(User.Role.AUDITOR, module_code),
+                module_code,
+            )
+        self.assertLess(
+            scopes[ModuleAccess.Module.STOCK], ModuleAccess.Scope.OPERATE
+        )
+
+    def test_user_update_without_scope_rights_keeps_scopes_when_role_unchanged(self):
+        ensure_default_module_access(self.target, overwrite=True)
+        before = self._scope_map(self.target)
+        editor = User.objects.create_user(
+            username="editor_no_scope2",
+            password="secret12345",
+            role=User.Role.ADMIN_UMUM,
+        )
+        ensure_default_module_access(editor, overwrite=True)
+        editor.user_permissions.add(
+            Permission.objects.get(
+                content_type__app_label="users", codename="change_user"
+            )
+        )
+        self.client.force_login(editor)
+
+        response = self.client.post(
+            reverse("users:user_update", args=[self.target.pk]),
+            self._update_payload(User.Role.GUDANG),
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(self._scope_map(self.target), before)
+
     def test_user_reset_password_success(self):
         response = self.client.post(
             reverse("users:user_reset_password", args=[self.target.pk]),

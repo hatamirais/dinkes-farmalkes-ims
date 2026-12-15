@@ -2,6 +2,8 @@ from decimal import Decimal
 from unittest.mock import patch
 
 from django.contrib import admin
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 from django.test import RequestFactory, TestCase
 from django.urls import reverse
 from django.utils import timezone
@@ -259,6 +261,38 @@ class RecallWorkflowTest(SecureClientDefaultsMixin, TestCase):
         self.assertEqual(txn.quantity, Decimal("10"))
         self.assertEqual(txn.item, self.item)
 
+    def test_verify_locks_all_stock_rows_in_one_query_ordered_by_pk(self):
+        second_stock = Stock.objects.create(
+            item=self.item,
+            location=self.location,
+            batch_lot="BATCH-002",
+            expiry_date="2028-12-31",
+            quantity=Decimal("50"),
+            reserved=Decimal("0"),
+            unit_price=Decimal("1000"),
+            sumber_dana=self.funding_source,
+        )
+        recall = self._create_recall(status=Recall.Status.SUBMITTED)
+        RecallItem.objects.create(
+            recall=recall, item=self.item, stock=second_stock, quantity=Decimal("5")
+        )
+
+        with CaptureQueriesContext(connection) as queries:
+            response = self.client.post(reverse("recall:recall_verify", args=[recall.pk]))
+
+        self.assertEqual(response.status_code, 302)
+        stock_locks = [
+            q["sql"]
+            for q in queries.captured_queries
+            if 'FROM "stock"' in q["sql"] and "FOR UPDATE" in q["sql"]
+        ]
+        self.assertEqual(len(stock_locks), 1, stock_locks)
+        self.assertIn('ORDER BY "stock"."id"', stock_locks[0])
+        self.stock.refresh_from_db()
+        second_stock.refresh_from_db()
+        self.assertEqual(self.stock.quantity, Decimal("90"))
+        self.assertEqual(second_stock.quantity, Decimal("45"))
+
     def test_verify_insufficient_stock_fails(self):
         self.stock.quantity = Decimal("5")
         self.stock.save()
@@ -329,6 +363,56 @@ class RecallWorkflowTest(SecureClientDefaultsMixin, TestCase):
         self.assertEqual(recall.status, Recall.Status.VERIFIED)
         self.assertIsNone(recall.completed_by)
         self.assertIsNone(recall.completed_at)
+
+    def _login_as_role(self, role, username):
+        user = User.objects.create_user(
+            username=username, password="secret12345", role=role
+        )
+        ensure_default_module_access(user)
+        self.client.force_login(user)
+        return user
+
+    def test_step_back_completed_requires_approve_scope(self):
+        for role, username, allowed in (
+            (User.Role.KEPALA, "kepala_stepback", True),
+            (User.Role.GUDANG, "gudang_stepback", False),
+            (User.Role.ADMIN_UMUM, "admin_umum_stepback", False),
+            (User.Role.AUDITOR, "auditor_stepback", False),
+        ):
+            with self.subTest(role=role):
+                recall = self._create_recall(status=Recall.Status.COMPLETED)
+                self._login_as_role(role, username)
+                response = self.client.post(
+                    reverse("recall:recall_step_back", args=[recall.pk])
+                )
+                recall.refresh_from_db()
+                if allowed:
+                    self.assertEqual(response.status_code, 302)
+                    self.assertEqual(recall.status, Recall.Status.VERIFIED)
+                else:
+                    self.assertEqual(response.status_code, 403)
+                    self.assertEqual(recall.status, Recall.Status.COMPLETED)
+
+    def test_step_back_completed_accepts_active_approval_delegation(self):
+        # Same gate as completion: module_scope_required(APPROVE) also accepts
+        # an active approval delegation through can_approve_module.
+        recall = self._create_recall(status=Recall.Status.COMPLETED)
+        self._login_as_role(User.Role.GUDANG, "gudang_delegate_stepback")
+        with patch("apps.recall.views.can_approve_module", return_value=True):
+            response = self.client.post(
+                reverse("recall:recall_step_back", args=[recall.pk])
+            )
+        self.assertEqual(response.status_code, 302)
+        recall.refresh_from_db()
+        self.assertEqual(recall.status, Recall.Status.VERIFIED)
+
+    def test_step_back_submitted_keeps_operate_requirement(self):
+        recall = self._create_recall(status=Recall.Status.SUBMITTED)
+        self._login_as_role(User.Role.GUDANG, "gudang_submitted_stepback")
+        response = self.client.post(reverse("recall:recall_step_back", args=[recall.pk]))
+        self.assertEqual(response.status_code, 302)
+        recall.refresh_from_db()
+        self.assertEqual(recall.status, Recall.Status.DRAFT)
 
     def test_step_back_blocked_for_verified(self):
         recall = self._create_recall(status=Recall.Status.VERIFIED)

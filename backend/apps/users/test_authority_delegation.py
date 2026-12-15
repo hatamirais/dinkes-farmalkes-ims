@@ -366,6 +366,61 @@ class AuthorityDelegationViewTests(AuthorityDelegationTestMixin, TestCase):
         self.assertIsNotNone(delegation.revoked_at)
         self.assertEqual(delegation.revoked_by, self.kepala)
 
+    def _delegation_payload(self, starts_at):
+        return {
+            "delegate": self.delegate.pk,
+            "modules": [ModuleAccess.Module.DISTRIBUTION],
+            "starts_at": starts_at.strftime("%Y-%m-%dT%H:%M"),
+            "duration_mode": "FIXED",
+            "ends_at": (starts_at + timedelta(days=1)).strftime("%Y-%m-%dT%H:%M"),
+            "reason": "Penugasan resmi selama Kepala berada di luar kantor.",
+        }
+
+    def test_create_rejects_back_dated_start(self):
+        self.client.force_login(self.kepala)
+        starts_at = timezone.localtime(timezone.now() - timedelta(hours=2))
+
+        response = self.client.post(
+            reverse("users:authority_delegation_create"),
+            self._delegation_payload(starts_at),
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("starts_at", response.context["form"].errors)
+        self.assertIn(
+            "tidak boleh lebih awal",
+            response.context["form"].errors["starts_at"][0],
+        )
+        self.assertFalse(
+            AuthorityDelegation.objects.filter(delegate=self.delegate).exists()
+        )
+
+    def test_create_allows_start_within_backdate_tolerance(self):
+        self.client.force_login(self.kepala)
+        starts_at = timezone.localtime(timezone.now() - timedelta(minutes=2))
+
+        response = self.client.post(
+            reverse("users:authority_delegation_create"),
+            self._delegation_payload(starts_at),
+        )
+
+        self.assertRedirects(response, reverse("users:authority_delegation_list"))
+        self.assertTrue(
+            AuthorityDelegation.objects.filter(delegate=self.delegate).exists()
+        )
+
+    def test_create_rejects_start_just_outside_backdate_tolerance(self):
+        self.client.force_login(self.kepala)
+        starts_at = timezone.localtime(timezone.now() - timedelta(minutes=7))
+
+        response = self.client.post(
+            reverse("users:authority_delegation_create"),
+            self._delegation_payload(starts_at),
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("starts_at", response.context["form"].errors)
+
     def test_create_revalidates_eligibility_after_initial_form_validation(self):
         cases = (
             "grantor_scope_removed",
@@ -1027,3 +1082,61 @@ class AuthorityDelegationLockingTests(
         self.assertIn("decision", result)
         self.assertFalse(result["decision"].allowed)
 
+
+
+class AuthorityDelegationListPaginationTests(AuthorityDelegationTestMixin, TestCase):
+    def setUp(self):
+        self.kepala = self.make_user("kepala_pages", User.Role.KEPALA)
+        self.delegate = self.make_user("gudang_pages", User.Role.GUDANG)
+        now = timezone.now()
+        # Revoked rows never overlap, so any number can coexist for one module.
+        for index in range(27):
+            AuthorityDelegation.objects.create(
+                module=ModuleAccess.Module.DISTRIBUTION,
+                delegate=self.delegate,
+                starts_at=now - timedelta(days=100 - index),
+                ends_at=now - timedelta(days=99 - index),
+                reason=f"Delegasi arsip {index}",
+                granted_by=self.kepala,
+                revoked_at=now - timedelta(days=99 - index),
+                revoked_by=self.kepala,
+            )
+        self.active = self.make_delegation(self.delegate)
+        self.client.force_login(self.kepala)
+
+    def test_list_is_paginated_with_stable_default_ordering(self):
+        url = reverse("users:authority_delegation_list")
+        first = self.client.get(url)
+        second = self.client.get(url, {"page": 2})
+
+        self.assertEqual(first.status_code, 200)
+        page_one = first.context["delegations"]
+        page_two = second.context["delegations"]
+        self.assertEqual(page_one.paginator.count, 28)
+        self.assertEqual(len(page_one), 25)
+        self.assertEqual(len(page_two), 3)
+        ordered = list(
+            AuthorityDelegation.objects.values_list("pk", flat=True)
+        )
+        self.assertEqual(
+            [d.pk for d in page_one] + [d.pk for d in page_two], ordered
+        )
+        # The most recent start (the active delegation) is listed first.
+        self.assertEqual(page_one[0].pk, self.active.pk)
+        self.assertTrue(page_one[0].can_revoke)
+        self.assertEqual(page_one[0].display_status, "Aktif")
+        self.assertContains(first, "?page=2")
+        self.assertContains(first, "1-25 dari 28")
+
+    def test_out_of_range_page_falls_back_to_last_page(self):
+        response = self.client.get(
+            reverse("users:authority_delegation_list"), {"page": 999}
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["delegations"].number, 2)
+
+    def test_non_managers_are_still_denied(self):
+        admin_umum = self.make_user("admin_umum_pages", User.Role.ADMIN_UMUM)
+        self.client.force_login(admin_umum)
+        response = self.client.get(reverse("users:authority_delegation_list"))
+        self.assertEqual(response.status_code, 403)

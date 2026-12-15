@@ -12,6 +12,8 @@ App-specific guidance for stock balances and ledger behavior.
 - `stok tersedia` is `quantity - reserved`.
 - Availability checks across distribution, recall, expired, transfer, and several selectors use `Stock.available_quantity`.
 - Batch selectors should order dated stock by FEFO and place `expiry_date=NULL` rows last as non-expiring stock.
+- Database check constraints keep `quantity >= 0`, `reserved >= 0` and `reserved <= quantity` on `Stock`. Workflows that reduce `quantity` must check `available_quantity` first, and changes to `quantity` and `reserved` that belong together must be saved in one statement.
+- Every `select_for_update()` over `Stock` rows that can touch more than one row must add `.order_by("pk")` (or lock all rows in one `pk__in` query ordered by `pk`) so concurrent workflows acquire row locks in the same order and cannot deadlock. Stock transfer completion pre-locks its source rows this way before posting.
 - Stock rows are source-document layers. The unique stock tuple is `item + location + batch_lot + sumber_dana + source_document_number`.
 - Do not merge same-batch rows from different source documents by averaging prices; accounting values stay tied to the posted source layer.
 
@@ -24,7 +26,7 @@ App-specific guidance for stock balances and ledger behavior.
 
 - `stock.Transaction` is the authoritative append-only stock movement ledger.
 - `stock.Transaction.source_document_number` identifies the source stock layer moved by the transaction and must be set by every stock-changing workflow.
-- Never mutate historical `Transaction` rows.
+- Never mutate historical `Transaction` rows. The ledger is enforced append-only in code: `Transaction.save()` raises `ImmutableLedgerError` for any row that already exists (and always inserts, never updates), `Transaction.delete()` raises, and `Transaction.objects` is a `LedgerQuerySet` whose `update()`, `bulk_update()` and `delete()` raise. Django Admin disables add, change and delete for `Transaction`. Rows are only created by workflow code (`create()` / `bulk_create()`); corrections are new reversing rows. Production code has no legitimate update/delete path; historical data migrations use migration-state models, which bypass the guard. Tests that must rewrite history on purpose use `apps.core.tests.ledger.unguarded_ledger()`.
 - Do not replace stock movement reporting with auditlog entries.
 - Stock transfer completion writes paired `OUT` and `IN` transactions.
 - The ledger list (`/stock/transactions/`) filters item code/name through an `item_id IN (SELECT ...)` subquery on `Item` and keeps `batch_lot`/`notes` as `icontains`; it reads each page with `select_related("item", "user", "location")`. Search results, ordering and page numbers must stay identical to the original joined `icontains` filter. Do not add trigram indexes or extensions without `EXPLAIN` on production-sized data.
@@ -34,6 +36,8 @@ App-specific guidance for stock balances and ledger behavior.
 - Source-layer migrations must disambiguate historical receiving/opening-balance document-number collisions.
 
 ## Stock Transfer Creation Table
+
+- Transfer quantities must be finite, positive and fit `DecimalField(12, 2)`; values with more than two decimal places (for example `0.001`, which would round to `0.00`) are rejected on create and in `StockTransferItem.clean()` (Django Admin inline).
 
 - The location stock-search endpoint filters available source-layer rows and paginates the full filtered queryset with Django `Paginator`; allowed page sizes are 25, 50, 100, and 200, defaulting to 200. Stock-field sorts run before pagination, with expiry dates null-last. Unsaved transfer-quantity sorting is limited to the visible page.
 - The create page retains selected stock IDs and entered quantities across page, page-size, search, and sort changes. A selected source layer that becomes unavailable remains visible as a removable validation error even when the stock-search endpoint excludes it. Its POST still sends paired `stock_id` and `quantity` values through the existing draft validation and does not move stock or issue a document number.
@@ -57,6 +61,10 @@ App-specific guidance for stock balances and ledger behavior.
 - Confirmed imports create `OpeningBalanceImport` and `OpeningBalanceImportItem`, update stock with `source_document_number=document_number` and `receiving_ref=NULL`, and write `Transaction(IN, reference_type=INITIAL_IMPORT)`. Migrated historical receiving/opening-balance document-number collisions continue on their existing disambiguated `OBI-...` opening-balance source layer during reimport.
 - Rekap/yearly reports classify opening-balance rows as `saldo_awal` when effective on/before the report start, or as in-period received stock when effective after the start and within the selected period.
 - Later years carry forward from the ledger and do not require re-import.
+- The validated preview is staged by `import_previews.py` as a private file named after a random token (`secrets.token_urlsafe(24)`, 32 URL-safe characters) under `PRIVATE_MEDIA_ROOT/import_previews/opening_balance/`; it needs no migration. The session holds only `{token: {created_at, user_id, filename, sha256}}`, never CSV content. Tokens are validated against the fixed charset/length and the resolved path must be a direct child of that directory. A token is bound to the uploading user, verified by SHA-256 on read, limited to 5 per session, and expires after 30 minutes. Confirm (success), the explicit `action=cancel` POST, and expiry delete the file; a failed confirm keeps it so the admin can retry until it expires. Confirm replay protection is unchanged: a used token no longer exists.
+- Schedule `python manage.py cleanup_import_previews` every 15 minutes (`--max-age-minutes`, default 30) to remove files whose session was lost. See `docs/developer_guide.md`.
+- Confirm failures: expected validation errors (`ValueError`, `csv.Error`, `UnicodeDecodeError`) are shown to the admin; database and unexpected errors show the generic internal-error message and are logged with `logger.exception` (user id only, never row data).
+- `_parse_opening_balance_csv` loads items, funding sources, locations, existing opening headers, stock layers and posted import layers with a fixed number of queries per import (see `_prefetch_opening_balance_parse_lookups`); keep new per-row lookups out of its loop. The confirm posting loop still locks and writes per row on purpose.
 
 ## Puskesmas Stock Snapshot
 
