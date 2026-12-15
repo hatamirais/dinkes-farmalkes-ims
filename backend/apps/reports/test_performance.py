@@ -21,6 +21,7 @@ from apps.core.date_ranges import (
     local_next_day_start,
     range_exceeds_months,
 )
+from apps.core.tests.ledger import unguarded_ledger
 from apps.expired.models import Expired
 from apps.expired.services import _build_destroy_rows
 from apps.items.models import Category, FundingSource, Item, Location, Supplier, Unit
@@ -71,7 +72,7 @@ class DateRangeHelperTests(TestCase):
                 reference_type=Transaction.ReferenceType.RECEIVING, reference_id=index + 1,
                 user=user,
             )
-            Transaction.objects.filter(pk=created.pk).update(created_at=instant)
+            unguarded_ledger().filter(pk=created.pk).update(created_at=instant)
 
         for start, end in (
             (date(2026, 1, 1), date(2026, 1, 31)),
@@ -136,7 +137,7 @@ class RincianFixtureMixin:
         }
         values.update(overrides)
         created = Transaction.objects.create(**values)
-        Transaction.objects.filter(pk=created.pk).update(created_at=instant)
+        unguarded_ledger().filter(pk=created.pk).update(created_at=instant)
         return created
 
     def rincian(self, start, end, **extra):
