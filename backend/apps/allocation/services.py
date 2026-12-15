@@ -313,9 +313,11 @@ def execute_distribution_delivery(distribution, user, allocation):
     with transaction.atomic():
         locked_stocks = {
             stock.pk: stock
-            for stock in Stock.objects.select_for_update().filter(
+            for stock in Stock.objects.select_for_update()
+            .filter(
                 pk__in=sorted({item.stock_id for item in distribution_items if item.stock_id})
             )
+            .order_by("pk")
         }
 
         for dist_item in distribution_items:

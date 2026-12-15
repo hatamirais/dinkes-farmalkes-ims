@@ -22,6 +22,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods
 
+from apps.core.query_params import clean_search_term
 from apps.core.decimal_validation import multiply_decimals, sum_decimals
 from apps.core.decorators import module_scope_required, perm_required
 from apps.core.numbering import void_document_number
@@ -161,7 +162,7 @@ def _render_distribution_list(
     report_url_name=None,
     report_button_label=None,
 ):
-    search = request.GET.get("q", "").strip()
+    search = clean_search_term(request.GET.get("q", ""))
     if search:
         queryset = queryset.filter(
             Q(document_number__icontains=search)
@@ -170,11 +171,11 @@ def _render_distribution_list(
             | Q(paper_reference__icontains=search)
         )
 
-    status = request.GET.get("status")
+    status = clean_search_term(request.GET.get("status"), 50)
     if status:
         queryset = queryset.filter(status=status)
 
-    d_type = request.GET.get("type")
+    d_type = clean_search_term(request.GET.get("type"), 50)
     if show_type_filter and d_type:
         queryset = queryset.filter(distribution_type=d_type)
     else:

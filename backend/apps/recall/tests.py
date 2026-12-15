@@ -2,6 +2,8 @@ from decimal import Decimal
 from unittest.mock import patch
 
 from django.contrib import admin
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 from django.test import RequestFactory, TestCase
 from django.urls import reverse
 from django.utils import timezone
@@ -258,6 +260,38 @@ class RecallWorkflowTest(SecureClientDefaultsMixin, TestCase):
         self.assertEqual(txn.transaction_type, Transaction.TransactionType.OUT)
         self.assertEqual(txn.quantity, Decimal("10"))
         self.assertEqual(txn.item, self.item)
+
+    def test_verify_locks_all_stock_rows_in_one_query_ordered_by_pk(self):
+        second_stock = Stock.objects.create(
+            item=self.item,
+            location=self.location,
+            batch_lot="BATCH-002",
+            expiry_date="2028-12-31",
+            quantity=Decimal("50"),
+            reserved=Decimal("0"),
+            unit_price=Decimal("1000"),
+            sumber_dana=self.funding_source,
+        )
+        recall = self._create_recall(status=Recall.Status.SUBMITTED)
+        RecallItem.objects.create(
+            recall=recall, item=self.item, stock=second_stock, quantity=Decimal("5")
+        )
+
+        with CaptureQueriesContext(connection) as queries:
+            response = self.client.post(reverse("recall:recall_verify", args=[recall.pk]))
+
+        self.assertEqual(response.status_code, 302)
+        stock_locks = [
+            q["sql"]
+            for q in queries.captured_queries
+            if 'FROM "stock"' in q["sql"] and "FOR UPDATE" in q["sql"]
+        ]
+        self.assertEqual(len(stock_locks), 1, stock_locks)
+        self.assertIn('ORDER BY "stock"."id"', stock_locks[0])
+        self.stock.refresh_from_db()
+        second_stock.refresh_from_db()
+        self.assertEqual(self.stock.quantity, Decimal("90"))
+        self.assertEqual(second_stock.quantity, Decimal("45"))
 
     def test_verify_insufficient_stock_fails(self):
         self.stock.quantity = Decimal("5")

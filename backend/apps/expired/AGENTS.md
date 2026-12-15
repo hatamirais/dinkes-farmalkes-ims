@@ -9,6 +9,8 @@ App-specific guidance for expired-stock and disposal workflows.
 
 - Verification is restricted to superusers or role `ADMIN` / `KEPALA` with expired module scope `APPROVE`. Elevated scope alone does not authorize another role; an active Expired-specific Acting Kepala delegation is the only documented exception.
 - Delegated approval is re-resolved and locked in the workflow transaction and recorded atomically in `AuthorityExercise`.
+- Verification locks the affected stock rows with `.order_by("pk")` so lock order matches the other stock workflows.
+- `ExpiredItem.quantity` must be finite, positive and fit `DecimalField(12, 2)`: the form, `ExpiredItem.clean()` (so Django Admin inlines enforce the same rules) and the `chk_expired_item_quantity_gt_0` database constraint all agree. Migration `0005` audits existing rows before the constraint in `0006`: Draft rows are raised to `0.01` with the original value recorded in the row note, and non-Draft rows stop the migration for manual review.
 - Availability checks use `Stock.available_quantity`. Stock-changing checkpoints append ledger rows against the exact source-document layer.
 
 ## Step-back Gate

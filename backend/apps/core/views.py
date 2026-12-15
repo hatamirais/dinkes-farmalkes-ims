@@ -30,6 +30,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.contrib import messages
 from django_ratelimit.exceptions import Ratelimited
 from apps.core.client_ip import get_client_ip
+from apps.core.logging_utils import sanitize_for_log
 from apps.core.models import DocumentNumberRule, SystemSettings
 from apps.core.forms import DocumentNumberRuleFormSet, SystemSettingsForm
 
@@ -68,8 +69,11 @@ def _log_error_event(logger, level, event, request, status_code, exception=None)
         else "anonymous"
     )
     message = (
-        f"event={event} status_code={status_code} method={request.method} "
-        f"path={request.path} username={username} ip={get_client_ip(request)}"
+        f"event={event} status_code={status_code} "
+        f"method={sanitize_for_log(request.method, max_length=16)} "
+        f"path={sanitize_for_log(request.path, max_length=512)} "
+        f"username={sanitize_for_log(username, max_length=150)} "
+        f"ip={sanitize_for_log(get_client_ip(request), max_length=64)}"
     )
     if exception:
         message = f"{message} exception={exception.__class__.__name__}"

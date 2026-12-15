@@ -2,6 +2,7 @@ from io import BytesIO
 from datetime import date, datetime
 from decimal import Decimal
 
+from apps.core.tests.ledger import unguarded_ledger
 from django.contrib.auth.models import Permission
 from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
@@ -357,7 +358,7 @@ class RekapOpeningBalanceReportTests(TestCase):
 			)
 		]
 		created = Transaction.objects.bulk_create(matching + excluded)
-		Transaction.objects.filter(pk__in=[row.pk for row in created]).update(
+		unguarded_ledger().filter(pk__in=[row.pk for row in created]).update(
 			created_at=timezone.make_aware(datetime(2026, 1, 15, 8))
 		)
 		url = reverse("reports:index")
@@ -466,7 +467,7 @@ class RekapOpeningBalanceReportTests(TestCase):
 			**layer, transaction_type=Transaction.TransactionType.IN,
 			reference_type=Transaction.ReferenceType.RECEIVING, user=self.user,
 		)
-		Transaction.objects.filter(pk=movement.pk).update(
+		unguarded_ledger().filter(pk=movement.pk).update(
 			created_at=timezone.make_aware(datetime(2026, 1, 15, 8))
 		)
 		rekap = self.client.get(reverse("reports:rekap"), {
@@ -492,7 +493,7 @@ class RekapOpeningBalanceReportTests(TestCase):
 			sumber_dana=self.funding,
 			user=self.user,
 		)
-		Transaction.objects.filter(pk=delivery.pk).update(
+		unguarded_ledger().filter(pk=delivery.pk).update(
 			created_at=timezone.make_aware(datetime(2026, 1, 31, 23, 59))
 		)
 		period = {"start_date": "2026-01-01", "end_date": "2026-01-31"}
@@ -555,7 +556,7 @@ class RekapOpeningBalanceReportTests(TestCase):
 				sumber_dana=funding,
 				user=self.user,
 			)
-			Transaction.objects.filter(pk=receipt.pk).update(
+			unguarded_ledger().filter(pk=receipt.pk).update(
 				created_at=timezone.make_aware(datetime(2026, 1, 15, 8))
 			)
 		period = {"start_date": "2026-01-01", "end_date": "2026-01-31"}
@@ -595,7 +596,7 @@ class RekapOpeningBalanceReportTests(TestCase):
 			quantity=Decimal("9999999999.99"),
 			unit_price=Decimal("9999999999999.1234567891"),
 		)
-		Transaction.objects.filter(
+		unguarded_ledger().filter(
 			reference_type=Transaction.ReferenceType.INITIAL_IMPORT,
 			reference_id=self.opening_balance.pk,
 			item=self.item,
@@ -673,7 +674,7 @@ class RekapOpeningBalanceReportTests(TestCase):
 			reference_id=999999,
 			user=self.user,
 		)
-		Transaction.objects.filter(pk=legacy_tx.pk).update(
+		unguarded_ledger().filter(pk=legacy_tx.pk).update(
 			created_at=timezone.make_aware(datetime(2026, 1, 1, 8, 0))
 		)
 
@@ -706,7 +707,7 @@ class RekapOpeningBalanceReportTests(TestCase):
 			reference_id=future_header.pk,
 			user=self.user,
 		)
-		Transaction.objects.filter(pk=legacy_tx.pk).update(
+		unguarded_ledger().filter(pk=legacy_tx.pk).update(
 			created_at=timezone.make_aware(datetime(2026, 1, 1, 8, 0))
 		)
 
@@ -734,7 +735,7 @@ class RekapOpeningBalanceReportTests(TestCase):
 			reference_id=999998,
 			user=self.user,
 		)
-		Transaction.objects.filter(pk=legacy_tx.pk).update(
+		unguarded_ledger().filter(pk=legacy_tx.pk).update(
 			created_at=timezone.make_aware(datetime(2026, 1, 15, 8, 0))
 		)
 
@@ -762,7 +763,7 @@ class RekapOpeningBalanceReportTests(TestCase):
 			reference_id=999997,
 			user=self.user,
 		)
-		Transaction.objects.filter(pk=legacy_tx.pk).update(
+		unguarded_ledger().filter(pk=legacy_tx.pk).update(
 			created_at=timezone.make_aware(datetime(2026, 1, 15, 8, 0))
 		)
 

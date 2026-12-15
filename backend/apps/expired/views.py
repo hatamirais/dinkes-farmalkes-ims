@@ -12,6 +12,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from datetime import timedelta
 
+from apps.core.query_params import clean_search_term, parse_id_param
 from apps.core.decorators import module_scope_required, perm_required
 from apps.core.models import DocumentNumberRule
 from apps.core.expiry_monitoring import expiry_display, expiry_levels, expiry_level_filter
@@ -73,11 +74,11 @@ def expired_list(request):
     queryset = Expired.objects.select_related("created_by").order_by("-report_date")
     audit_form = _build_expired_audit_filter_form(request)
 
-    search = request.GET.get("q", "").strip()
+    search = clean_search_term(request.GET.get("q", ""))
     if search:
         queryset = queryset.filter(document_number__icontains=search)
 
-    status = request.GET.get("status")
+    status = clean_search_term(request.GET.get("status"), 50)
     if status:
         queryset = queryset.filter(status=status)
 
@@ -123,12 +124,13 @@ def expired_create(request):
         stock_ids_param = request.GET.get("stocks", "").strip()
         initial_rows = []
         if stock_ids_param:
-            try:
-                stock_ids = [
-                    int(v) for v in stock_ids_param.split(",") if v.strip().isdigit()
-                ]
-            except ValueError:
-                stock_ids = []
+            stock_ids = [
+                parsed
+                for parsed in (
+                    parse_id_param(v) for v in stock_ids_param.split(",")[:200]
+                )
+                if parsed is not None
+            ]
 
             selected_stocks = (
                 Stock.objects.filter(pk__in=stock_ids)
@@ -211,7 +213,7 @@ def expired_alerts(request):
         )
     )
 
-    search = request.GET.get("q", "").strip()
+    search = clean_search_term(request.GET.get("q", ""))
     if search:
         queryset = queryset.filter(
             Q(item__kode_barang__icontains=search)
@@ -220,9 +222,10 @@ def expired_alerts(request):
             | Q(batch_lot__icontains=search)
         )
 
-    location = request.GET.get("location", "").strip()
-    if location:
-        queryset = queryset.filter(location_id=location)
+    location_id = parse_id_param(request.GET.get("location"))
+    location = str(location_id) if location_id else ""
+    if location_id:
+        queryset = queryset.filter(location_id=location_id)
 
     level = request.GET.get("level", "all").strip()
     queryset = queryset.filter(expiry_level_filter("expiry_date", level, today))
@@ -435,7 +438,7 @@ def expired_audit_report(request):
         messages.error(request, "Filter laporan audit kedaluwarsa tidak valid.")
         return redirect("expired:expired_list")
 
-    export_format = request.GET.get("format", "").strip().lower()
+    export_format = clean_search_term(request.GET.get("format", "")).lower()
     if export_format not in {"csv", "print"}:
         return HttpResponseBadRequest("Format export tidak valid.")
 

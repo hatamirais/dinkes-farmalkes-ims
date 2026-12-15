@@ -98,13 +98,13 @@
     <nav class="px-3 pb-3">
         <ul class="ims-pagination ims-pagination--compact justify-center mb-0">
             {% if allocations.has_previous %}
-            <li class="ims-page-item"><a class="ims-page-link ims-page-link" href="?page={{ allocations.previous_page_number }}&q={{ search }}&status={{ selected_status }}">«</a></li>
+            <li class="ims-page-item"><a class="ims-page-link ims-page-link" href="?page={{ allocations.previous_page_number }}&q={{ search|urlencode }}&status={{ selected_status|urlencode }}">«</a></li>
             {% endif %}
             {% for num in allocations.paginator.page_range %}
-            <li class="ims-page-item {% if num == allocations.number %}active{% endif %}"><a class="ims-page-link ims-page-link" href="?page={{ num }}&q={{ search }}&status={{ selected_status }}">{{ num }}</a></li>
+            <li class="ims-page-item {% if num == allocations.number %}active{% endif %}"><a class="ims-page-link ims-page-link" href="?page={{ num }}&q={{ search|urlencode }}&status={{ selected_status|urlencode }}">{{ num }}</a></li>
             {% endfor %}
             {% if allocations.has_next %}
-            <li class="ims-page-item"><a class="ims-page-link ims-page-link" href="?page={{ allocations.next_page_number }}&q={{ search }}&status={{ selected_status }}">»</a></li>
+            <li class="ims-page-item"><a class="ims-page-link ims-page-link" href="?page={{ allocations.next_page_number }}&q={{ search|urlencode }}&status={{ selected_status|urlencode }}">»</a></li>
             {% endif %}
         </ul>
     </nav>
