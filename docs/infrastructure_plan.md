@@ -26,7 +26,7 @@ From `docker-compose.yml`:
 
 - Service `postgres`
   - env: `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`
-  - host port `5432`
+  - host binding `127.0.0.1:5432`
   - persistent volume `postgres_data`
 
 No backend container is defined in the root compose file.
