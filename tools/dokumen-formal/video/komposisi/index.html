@@ -77,10 +77,13 @@
   // ---- gambar layar: dimuat sebelum frame pertama (renderer menunggu document.images)
   var gambar = {};
   var pandangan = $("pandangan");
+  // Props may come from the URL, so only plain relative PNG paths are allowed.
+  var BERKAS_AMAN = /^(?!.*\.\.)[A-Za-z0-9_][A-Za-z0-9_.\/-]*\.png$/;
   if (R) {
     props.manifest.tangkapan.forEach(function (t) {
       var im = document.createElement("img");
       im.alt = ""; im.setAttribute("aria-hidden", "true");
+      if (typeof t.berkas !== "string" || !BERKAS_AMAN.test(t.berkas)) throw new Error("panduan: berkas tangkapan tidak sah: " + String(t.berkas));
       im.src = t.berkas;
       im.width = t.lebar; im.height = t.tinggi;
       pandangan.appendChild(im);

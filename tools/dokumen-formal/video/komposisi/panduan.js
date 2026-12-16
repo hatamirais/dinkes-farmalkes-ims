@@ -145,10 +145,11 @@
     if (!Array.isArray(props.bab) || !props.bab.length) throw new Error("panduan: bab[] wajib tidak kosong");
     if (!Array.isArray(props.adegan) || !props.adegan.length) throw new Error("panduan: adegan[] wajib tidak kosong");
 
-    var babPeta = {};
+    var babPeta = Object.create(null);
     var bab = props.bab.map(function (b, i) {
       var a = "bab[" + i + "]";
       var id = teksWajib(b && b.id, a + ".id");
+      if (!/^[A-Za-z0-9_-]+$/.test(id)) throw new Error("panduan: " + a + '.id hanya boleh huruf, angka, "-" dan "_": "' + id + '"');
       if (babPeta[id]) throw new Error("panduan: " + a + '.id duplikat: "' + id + '"');
       var o = { id: id, judul: teksWajib(b.judul, a + ".judul"), ringkas: b.ringkas ? teksWajib(b.ringkas, a + ".ringkas") : "", nomor: i + 1,
         mulai: -1, akhir: -1, kalimat: [] };
@@ -156,7 +157,7 @@
       return o;
     });
 
-    var nomorLangkah = {};
+    var nomorLangkah = Object.create(null);
     var t = 0;
     var adegan = props.adegan.map(function (a, i) {
       var j = "adegan[" + i + "]";

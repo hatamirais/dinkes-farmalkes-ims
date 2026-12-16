@@ -80,6 +80,10 @@
 (function () {
   "use strict";
   var D = JSON.parse(document.getElementById("data").textContent);
+  // Media names must be plain file names next to this page; anything else is dropped.
+  function mediaName(v, ext) {
+    return typeof v === "string" && new RegExp("^[A-Za-z0-9_-]+\\." + ext + "$").test(v) ? v : "";
+  }
   var $ = function (id) { return document.getElementById(id); };
   var video = $("video");
   var current = -1;
@@ -166,7 +170,8 @@
   }
   function renderDownloads(ep) {
     var d = $("downloads"); d.textContent = "";
-    [["Unduh video (MP4)", ep.mp4], ["Unduh caption (VTT)", ep.vtt]].forEach(function (x) {
+    [["Unduh video (MP4)", mediaName(ep.mp4, "mp4")], ["Unduh caption (VTT)", mediaName(ep.vtt, "vtt")]].forEach(function (x) {
+      if (!x[1]) return;
       var a = el("a", { href: x[1], download: x[1] }, x[0]); d.appendChild(a);
     });
   }
@@ -178,8 +183,8 @@
     episodeButtons.forEach(function (b, n) { if (n === i) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); });
     $("now-title").textContent = "Episode " + ep.episode + ": " + ep.judul;
     document.title = "Episode " + ep.episode + ": " + ep.judul + " (DRAF)";
-    video.poster = ep.poster || "";
-    video.src = ep.mp4;
+    video.poster = mediaName(ep.poster, "png");
+    video.src = mediaName(ep.mp4, "mp4");
     setCues(ep); renderChapters(ep); renderTranscript(ep); renderDownloads(ep);
     markChapter(0);
     try { history.replaceState(null, "", "#e" + ep.episode); } catch (e) { /* file: pages may refuse */ }

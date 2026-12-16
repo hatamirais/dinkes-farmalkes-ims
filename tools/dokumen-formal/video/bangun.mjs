@@ -490,7 +490,7 @@ function parseVtt(text) {
   for (const block of text.split(/\r?\n\r?\n/)) {
     const m = block.match(/(\d\d:)?(\d\d):(\d\d)\.(\d\d\d) --> (\d\d:)?(\d\d):(\d\d)\.(\d\d\d)[^\n]*\n([\s\S]+)/);
     if (!m) continue;
-    cues.push({ mulai: Math.round(seconds(m[1]?.slice(0, 2), m[2], m[3], m[4]) * 1000) / 1000, akhir: Math.round(seconds(m[5]?.slice(0, 2), m[6], m[7], m[8]) * 1000) / 1000, teks: m[9].replace(/<[^>]+>/g, "").replace(/\s*\n\s*/g, " ").trim() });
+    cues.push({ mulai: Math.round(seconds(m[1]?.slice(0, 2), m[2], m[3], m[4]) * 1000) / 1000, akhir: Math.round(seconds(m[5]?.slice(0, 2), m[6], m[7], m[8]) * 1000) / 1000, teks: m[9].replace(/<[^>]*>/g, "").replace(/[<>]/g, "").replace(/\s*\n\s*/g, " ").trim() });
   }
   return cues;
 }
