@@ -7,6 +7,10 @@ The format is based on Keep a Changelog and follows Semantic Versioning (`MAJOR.
 
 ## [Unreleased]
 
+### Changed
+
+- Local Graphify scans exclude vendored frontend assets and Django migrations. Repository guidance pins Graphify to `0.9.35` to preserve existing `.gitignore` exclusions. [#355](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/355)
+
 ## [2.5.0] - 2026-12-14
 
 ### Added
