@@ -1,0 +1,85 @@
+{
+  "versi_profil": "1.0.0",
+  "jenis": "pemerintah",
+  "organisasi": {
+    "nama_induk": "Pemerintah Kabupaten Kotawaringin Barat",
+    "nama": "UPTD Instalasi Farmasi",
+    "unit_kerja": "Dinas Kesehatan Kabupaten Kotawaringin Barat",
+    "kode_instansi": "[Kode instansi]",
+    "kode_unit": "[Kode unit UPTD Instalasi Farmasi]",
+    "alamat": "[Alamat resmi UPTD Instalasi Farmasi, satu baris]",
+    "kontak": "[Telepon / surel resmi]",
+    "situs": "[Situs resmi]",
+    "logo": "[Berkas logo resmi, dipakai atas izin instansi]"
+  },
+  "pejabat": [
+    {
+      "peran": "penetap",
+      "jabatan": "[Jabatan pejabat penetap]",
+      "nama": "[Nama Pejabat Penetap]",
+      "identitas": "NIP [..................]",
+      "pangkat": "[Pangkat/Golongan]",
+      "tampilkan_nama": true
+    },
+    {
+      "peran": "pemeriksa",
+      "jabatan": "[Jabatan pejabat pemeriksa]",
+      "nama": "[Nama Pejabat Pemeriksa]",
+      "identitas": "NIP [..................]",
+      "pangkat": "[Pangkat/Golongan]",
+      "tampilkan_nama": true
+    }
+  ],
+  "dokumen": {
+    "pola_nomor": "SOP/{kode_instansi}/{kode_unit}/{urut:3}/{bulan_romawi}/{tahun}",
+    "urut": "[...]",
+    "versi": "0.1.0",
+    "status": "draft",
+    "kerangka_sop": "permenpanrb-35-2012",
+    "tanggal_pembuatan": "2026-12-15",
+    "tanggal_revisi": "2027-12-15",
+    "tanggal_efektif": "[...]",
+    "siklus_tinjau_bulan": 12,
+    "tempat_penetapan": "Pangkalan Bun"
+  },
+  "dasar_hukum": [
+    {
+      "uraian": "Peraturan Menteri PAN-RB Nomor 35 Tahun 2012 tentang Pedoman Penyusunan Standar Operasional Prosedur Administrasi Pemerintahan",
+      "sumber_url": "https://peraturan.bpk.go.id/Details/132829",
+      "diverifikasi_pada": null
+    },
+    {
+      "uraian": "[Peraturan di bidang kefarmasian dan pengelolaan sediaan farmasi yang berlaku bagi UPTD Instalasi Farmasi]",
+      "sumber_url": "[URL sumber resmi]",
+      "diverifikasi_pada": null
+    },
+    {
+      "uraian": "[Peraturan kepala daerah tentang pembentukan dan tugas UPTD Instalasi Farmasi]",
+      "sumber_url": "[URL JDIH Kabupaten Kotawaringin Barat]",
+      "diverifikasi_pada": null
+    }
+  ],
+  "produk": {
+    "nama": "Sistem Manajemen Inventaris Farmasi dan Alat Kesehatan",
+    "versi": "2.5.0",
+    "url_produksi": "[Alamat resmi aplikasi]"
+  },
+  "pengembang": {
+    "atribusi": "[Nama pengembang atau vendor]",
+    "url": "[Situs pengembang]"
+  },
+  "video": {
+    "tts": "lokal",
+    "suara": "supertonic3",
+    "kecepatan": "1.0",
+    "resolusi": "1920x1080",
+    "fps": 30,
+    "subtitle": "terpisah"
+  },
+  "larangan_sisa": [
+    "Kabupaten Contoh",
+    "Dinas Contoh",
+    "lorem ipsum",
+    "Healthcare Inventory Management System"
+  ]
+}
