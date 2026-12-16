@@ -2,40 +2,35 @@
 
 ## Supported Versions
 
-This repository uses semantic versioning (`MAJOR.MINOR.PATCH`) with the root `VERSION`
-file as the source of truth.
+This repository uses semantic versioning (`MAJOR.MINOR.PATCH`). The root
+`VERSION` file identifies the current release.
 
-Security fixes are provided for the latest minor release of the active major line only.
-Upgrade to the newest release before reporting an issue that may already be fixed.
-
-| Version | Supported          |
-| ------- | ------------------ |
-| 2.x (latest minor) | :white_check_mark: |
-| < 2.0   | :x:                |
+| Release line | Receives security fixes |
+| ------------ | ---------------------- |
+| Latest minor in the active major series (currently 2.x) | Yes |
+| All other release lines | No |
 
 ## Reporting a Vulnerability
 
-**Do not open a public GitHub issue, discussion, or pull request for a vulnerability
-that could be exploited.** Report it privately instead:
+Report suspected vulnerabilities privately as soon as possible. Keep reports
+and their details in the private GitHub advisory.
 
-1. Open the repository's **Security** tab.
-2. Choose **Report a vulnerability** (GitHub private vulnerability reporting).
-3. Fill in the advisory form.
+1. Open the repository's **Security and quality** tab.
+2. Select **Report a vulnerability**.
+3. Fill in and submit the private reporting form.
 
-Include:
+Include the following details:
 
 - A clear description of the issue
 - Steps to reproduce
 - Potential impact
-- Affected version (from the `VERSION` file)
+- The affected version, from the `VERSION` file if available
+- Whether the latest release is affected, if you have already checked
 
-Hardening suggestions that are not exploitable (for example configuration defaults,
-documentation, or defense-in-depth ideas) may be filed as regular issues.
+Use regular GitHub issues for general hardening suggestions such as documentation
+improvements.
 
 ## Response Expectations
 
-- Acknowledgement of a private report within 5 business days.
-- An initial assessment (accepted, needs more information, or declined) within
-  10 business days.
-- Fixes for accepted reports ship in a patch or minor release; the advisory is
-  published after the release so that deployments can upgrade first.
+We triage private reports and share updates through the GitHub advisory. When a
+fix is available, we coordinate public disclosure through the advisory.
