@@ -484,13 +484,25 @@ function buildPlayer(items) {
 // ------------------------------------------------------------------ one episode
 function cueVtt(path) { return readFileSync(path, "utf8"); }
 
+// Remove cue markup such as <c.x> or <00:00:01.000> without regex, keeping only the text.
+function stripCueTags(s) {
+  let out = "";
+  let inTag = false;
+  for (const ch of s) {
+    if (ch === "<") inTag = true;
+    else if (ch === ">") inTag = false;
+    else if (!inTag) out += ch;
+  }
+  return out;
+}
+
 function parseVtt(text) {
   const cues = [];
   const seconds = (h, m, sec, ms) => (h ? parseInt(h, 10) : 0) * 3600 + parseInt(m, 10) * 60 + parseInt(sec, 10) + parseInt(ms, 10) / 1000;
   for (const block of text.split(/\r?\n\r?\n/)) {
     const m = block.match(/(\d\d:)?(\d\d):(\d\d)\.(\d\d\d) --> (\d\d:)?(\d\d):(\d\d)\.(\d\d\d)[^\n]*\n([\s\S]+)/);
     if (!m) continue;
-    cues.push({ mulai: Math.round(seconds(m[1]?.slice(0, 2), m[2], m[3], m[4]) * 1000) / 1000, akhir: Math.round(seconds(m[5]?.slice(0, 2), m[6], m[7], m[8]) * 1000) / 1000, teks: m[9].replace(/<[^>]*>/g, "").replace(/[<>]/g, "").replace(/\s*\n\s*/g, " ").trim() });
+    cues.push({ mulai: Math.round(seconds(m[1]?.slice(0, 2), m[2], m[3], m[4]) * 1000) / 1000, akhir: Math.round(seconds(m[5]?.slice(0, 2), m[6], m[7], m[8]) * 1000) / 1000, teks: stripCueTags(m[9]).replace(/\s*\n\s*/g, " ").trim() });
   }
   return cues;
 }
