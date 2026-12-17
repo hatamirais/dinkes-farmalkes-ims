@@ -16,5 +16,7 @@ __pycache__
 .env
 backend/staticfiles
 backend/media
+backend/private_media
+**/private_media
 docs/work-report
 security-audit
