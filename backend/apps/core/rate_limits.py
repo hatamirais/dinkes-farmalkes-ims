@@ -13,6 +13,7 @@ DEFAULT_PUSKESMAS_RECEIPT_CONFIRMATION_MUTATION_RATE_LIMIT = "20/m"
 DEFAULT_PUSKESMAS_CONSUMPTION_MUTATION_RATE_LIMIT = "20/m"
 DEFAULT_PROCUREMENT_MUTATION_RATE_LIMIT = "20/m"
 DEFAULT_LPLPO_IMPORT_RATE_LIMIT = "5/h"
+DEFAULT_PUSKESMAS_OPENING_TEMPLATE_RATE_LIMIT = "10/m"
 
 
 def _setting_rate(name, default):
@@ -165,4 +166,15 @@ lplpo_import_ratelimit = ratelimit(
     ),
     block=True,
     group="lplpo.import_mutation",
+)
+
+puskesmas_opening_template_ratelimit = ratelimit(
+    key="user_or_ip",
+    method="GET",
+    rate=_setting_rate(
+        "PUSKESMAS_OPENING_TEMPLATE_RATE_LIMIT",
+        DEFAULT_PUSKESMAS_OPENING_TEMPLATE_RATE_LIMIT,
+    ),
+    block=True,
+    group="puskesmas.opening_template",
 )
