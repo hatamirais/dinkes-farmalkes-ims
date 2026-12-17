@@ -15,6 +15,14 @@ App-specific guidance for accounts, roles, module scopes, Acting Kepala authorit
 - `AUDITOR` keeps read-only scopes for directly authorized pages. Its sidebar is report-only, and its dashboard must not link into operational menu pages.
 - User-management denials raise `PermissionDenied` and use centralized error rendering.
 
+## Module-Scope Cache And Group Sync
+
+- `get_user_module_scope` loads every explicit `ModuleAccess` row of a user with one query and keeps the `{module: scope}` map on that `User` instance (`_module_scope_cache`). Results, role-default fallbacks and denial rules are identical to the former per-call query; only the number of queries changed. `request.user` therefore pays one query per request however many scope checks the context processors, decorators and views perform.
+- Freshly fetched `User` instances carry no cache. Authority paths (`lock_authority_user_state`, `resolve_approval_authority(for_update=True)`, `AuthorityDelegationCreateForm.save`, Puskesmas `locked_actor`) must keep reloading the actor from the database after locking; never pass a request-scoped instance into a post-lock decision.
+- Code that writes `ModuleAccess` rows and then re-reads scopes on a user instance already used for scope checks must call `invalidate_module_scope_cache(user)`. `ensure_default_module_access`, `_save_role_default_module_scopes` and the create/update forms already do. `ModuleAccess` save/delete signals clear the cache of every live instance of that user in the current thread, and `User.refresh_from_db()` clears its own; `QuerySet.update()` cannot signal, so reload the user in that case.
+- `sync_user_group` (role group, `is_staff`, default `ModuleAccess` seeding) runs on create, on full saves and whenever `update_fields` names `role`, `is_superuser` or `is_staff`. Saves restricted to other fields, notably the `last_login` update on every login, skip it.
+- `/users/acting-authority/` is paginated at 25 delegations per page with the model's `-starts_at, module, pk` ordering; `can_revoke` and status badges are computed for the visible page only.
+
 ## Acting Kepala
 
 - Temporary authority uses `AuthorityDelegation`; never change `User.role` to model an acting appointment.
