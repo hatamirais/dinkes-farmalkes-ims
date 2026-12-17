@@ -84,14 +84,21 @@ Variabel opsional yang saat ini dibaca oleh aplikasi:
 - `DATA_UPLOAD_MAX_NUMBER_FIELDS`
 - `FEATURE_ALLOCATION_UI_ENABLED`
 - `REDIS_URL`
+- `RATELIMIT_FAIL_OPEN`
+- `DB_CONN_MAX_AGE`
 - `DJANGO_LOG_LEVEL`
 - `SECURE_SSL_REDIRECT`
 - `AUTH_AUDIT_TRUSTED_PROXIES`
+
+Variabel khusus container (dibaca `backend/entrypoint.sh`, hanya untuk perintah default `gunicorn`): `GUNICORN_WORKERS` (default 3), `GUNICORN_TIMEOUT` (120), `GUNICORN_MAX_REQUESTS` (1000), `GUNICORN_MAX_REQUESTS_JITTER` (100), `DJANGO_MIGRATE_ON_START` (true), `DB_WAIT_TIMEOUT` (60).
 
 Catatan:
 
 - `manage.py`, `config/wsgi.py`, dan `config/asgi.py` sudah default ke `config.settings`, sehingga `DJANGO_SETTINGS_MODULE` tidak perlu diubah untuk setup standar.
 - Gunakan `DJANGO_DEBUG=True` untuk development lokal. Nama ini diprioritaskan di atas fallback lama `DEBUG` agar environment variable generik dari tool lain (misalnya `DEBUG=release`) tidak mengaktifkan hardening produksi dan redirect HTTPS secara tidak sengaja.
+- Saat `DJANGO_DEBUG=False`, settings menolak (`ImproperlyConfigured`) `DJANGO_SECRET_KEY` yang sama dengan placeholder `.env.example`; kunci lemah lainnya dilaporkan sebagai peringatan `security.W009` oleh `python manage.py check --deploy`. `.env.example` sengaja memakai `DJANGO_DEBUG=True` agar nyaman untuk development lokal; production wajib `DJANGO_DEBUG=False` (default aplikasi bila variabel tidak diisi).
+- `DB_CONN_MAX_AGE` (default 60 detik) mengatur reuse koneksi database; `CONN_HEALTH_CHECKS` selalu aktif sehingga koneksi yang sudah putus diganti sebelum dipakai. Nilai `0` menutup koneksi setiap request; nilai negatif atau non-integer ditolak saat startup.
+- Tanpa `REDIS_URL`, cache default adalah LocMemCache per proses sehingga counter rate limit terpisah di setiap worker Gunicorn (batas efektif dikali jumlah worker). `python manage.py check --deploy` mengeluarkan warning `core.W001` untuk kondisi ini saat `DJANGO_DEBUG=False`; production sebaiknya mengisi `REDIS_URL`. `RATELIMIT_FAIL_OPEN` (default `True`) meloloskan request bila cache rate limit error (misalnya Redis mati); isi `False` untuk menolaknya.
 - `DATA_UPLOAD_MAX_NUMBER_FIELDS` default `10000` untuk mengakomodasi form LPLPO dan form bulk serupa yang mengirim banyak field dalam satu request.
 - `FEATURE_ALLOCATION_UI_ENABLED` masih dibaca ke Django settings untuk kompatibilitas dan test override, tetapi route/UI runtime Allocation saat ini tidak bercabang pada flag tersebut; akses tetap dikendalikan oleh permission Django + `ModuleAccess`.
 - Endpoint POST sensitif memakai `django-ratelimit`; saat limit terlampaui aplikasi mengembalikan halaman `429` melalui handler error terpusat.
@@ -130,6 +137,17 @@ Catatan:
 - Puskesmas dan dokumen induk LPLPO tetap memakai generator modul masing-masing dan tidak boleh dipindahkan ke ledger ini tanpa keputusan terpisah.
 - Data migration backfill ledger bersifat forward-only karena setelah nomor diterbitkan tidak ada reverse migration yang aman untuk mengembalikan counter, issue, nomor draft lama, dan klaim source document secara konsisten. Pada environment development tanpa data produksi, rollback dilakukan dengan reset database atau restore backup sebelum migration; jangan migrate mundur melewati backfill setelah workflow baru dipakai.
 - Validasi minimum setelah mengubah numbering: `python manage.py check`, `python manage.py makemigrations --check --dry-run`, `python manage.py test apps.core.tests.test_numbering`, lalu suite workflow modul yang checkpoint-nya berubah.
+
+### Image container dan deployment
+
+Build dari root repositori: `docker build -f backend/Dockerfile -t healthcare-ims .`
+
+- Image multi-stage: wheel dibangun di stage builder (`build-essential`, `libpq-dev`), image runtime hanya membawa `libpq5` dan berjalan sebagai user non-root `app` (UID/GID 10001). Base image dipin dengan digest `python:3.13-slim@sha256:...`; cara memperbarui digest ada di komentar `backend/Dockerfile`. Pohon aplikasi milik root dan hanya `staticfiles/`, `private_media/`, dan `media/` yang dapat ditulis user `app`; mount volume pada path tersebut harus dapat ditulis UID 10001.
+- `.dockerignore` memakai pola `**/` sehingga file dev bersarang (scratch, cache, `.env`, `private_media`) tidak masuk image.
+- Perintah default (`gunicorn config.wsgi:application --bind 0.0.0.0:8000`): entrypoint menunggu PostgreSQL (bila `DB_HOST` dan `DB_PORT` terisi), menjalankan `migrate` dan `collectstatic`, lalu memulai Gunicorn dengan `--workers`, `--timeout`, `--max-requests`, dan `--max-requests-jitter` dari variabel `GUNICORN_*`. Worker didaur ulang setelah sekitar 1000 request (ditambah jitter) untuk membatasi kebocoran memori.
+- Perintah selain `gunicorn` dijalankan apa adanya tanpa menunggu database, migrate, atau collectstatic, mis. `docker run --rm --env-file .env healthcare-ims python manage.py createsuperuser`.
+- Migrasi saat start dapat dimatikan dengan `DJANGO_MIGRATE_ON_START=false` (juga `0`, `no`, `off`); jalankan `python manage.py migrate --noinput` sebagai langkah release eksplisit sebelum rollout. Default tetap `true` demi kompatibilitas.
+- Dependensi hanya didefinisikan di `backend/requirements.txt`; `requirements.txt` di root hanya berisi `-r backend/requirements.txt`.
 
 ### 3. Jalankan infrastruktur
 
