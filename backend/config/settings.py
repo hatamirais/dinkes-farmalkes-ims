@@ -212,7 +212,7 @@ STORAGES = {
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 PRIVATE_MEDIA_ROOT = Path(
-    os.getenv("PRIVATE_MEDIA_ROOT", str(BASE_DIR / "private_media"))
+    os.getenv("PRIVATE_MEDIA_ROOT") or (BASE_DIR / "private_media")
 )
 
 # Default primary key field type
