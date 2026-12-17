@@ -7,6 +7,20 @@ The format is based on Keep a Changelog and follows Semantic Versioning (`MAJOR.
 
 ## [Unreleased]
 
+### Changed
+
+- Local Graphify scans exclude vendored frontend assets and Django migrations. Repository guidance pins Graphify to `0.9.35` to preserve existing `.gitignore` exclusions. [#355](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/355)
+
+### Security
+
+- Receiving attachments default to `backend/private_media/` when `PRIVATE_MEDIA_ROOT` is unset or empty. Git and Docker exclude that directory. [#358](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/358)
+- Development Compose binds PostgreSQL to `127.0.0.1:5432`. The setup guide documents the Docker Engine 28.0.0 minimum for loopback isolation. [#357](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/357)
+- Updated the security policy to route vulnerability reports through GitHub’s private reporting form and clarify that security fixes apply to the latest minor in the active major series. [#356](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/356)
+
+### Deployment
+
+- If an earlier installation stored receiving attachments with an empty `PRIVATE_MEDIA_ROOT`, copy them to the new storage root before upgrading. Preserve each file’s relative `receiving/...` path and verify downloads after upgrading. [Developer guide](docs/developer_guide.md#persiapan-lokal) [#358](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/358)
+
 ## [2.5.0] - 2026-12-14
 
 ### Added
