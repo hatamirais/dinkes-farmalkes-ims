@@ -432,6 +432,7 @@ LPLPO_IMPORT_RATE_LIMIT = os.getenv("LPLPO_IMPORT_RATE_LIMIT", "5/h")
 PUSKESMAS_OPENING_TEMPLATE_RATE_LIMIT = os.getenv(
     "PUSKESMAS_OPENING_TEMPLATE_RATE_LIMIT", "10/m"
 )
+REPORT_EXPORT_RATE_LIMIT = os.getenv("REPORT_EXPORT_RATE_LIMIT", "20/m")
 
 # ─── Production Security (enabled when DEBUG=False) ──────────────────
 if not DEBUG:
