@@ -134,7 +134,7 @@ Catatan:
 - `REDIS_URL` mengaktifkan Django Redis cache untuk `CACHES["default"]`; bila kosong, aplikasi memakai fallback `LocMemCache` untuk development dan test lokal.
 - Unduhan template saldo awal Puskesmas (`/puskesmas/saldo-awal/template/`) dibatasi per pengguna lewat `PUSKESMAS_OPENING_TEMPLATE_RATE_LIMIT` (default `10/m`).
 - Pratinjau import saldo awal Stock Admin disimpan sebagai berkas privat di `PRIVATE_MEDIA_ROOT/import_previews/opening_balance/` (bukan di session; tanpa migrasi) dan kedaluwarsa setelah 30 menit. Konfirmasi, pembatalan, dan kedaluwarsa menghapus berkas. Jadwalkan `python manage.py cleanup_import_previews` setiap 15 menit (opsi `--max-age-minutes`, default 30) untuk membersihkan berkas yatim, seperti `cleanup_user_imports`.
-- Lampiran dokumen penerimaan disimpan di `PRIVATE_MEDIA_ROOT` dan diunduh melalui route aplikasi yang membutuhkan login, jadi jangan arahkan web server publik langsung ke direktori ini. Bila `PRIVATE_MEDIA_ROOT` kosong, default-nya `backend/private_media/`; direktori ini di-ignore Git dan Docker agar lampiran tidak ter-commit atau ikut ke image. Di produksi, arahkan `PRIVATE_MEDIA_ROOT` ke volume persisten di luar direktori kode dan di luar direktori yang disajikan web server, lalu sertakan volume itu dalam backup.
+- Lampiran dokumen penerimaan disimpan di `PRIVATE_MEDIA_ROOT` dan diunduh melalui route aplikasi yang membutuhkan login, jadi jangan arahkan web server publik langsung ke direktori ini. Bila `PRIVATE_MEDIA_ROOT` tidak diatur atau kosong, default-nya `backend/private_media/`; direktori ini di-ignore Git dan Docker agar lampiran tidak ter-commit atau ikut ke image. Di produksi, arahkan `PRIVATE_MEDIA_ROOT` ke volume persisten di luar direktori kode dan di luar direktori yang disajikan web server, lalu sertakan volume itu dalam backup. Jika versi lama berjalan dengan nilai kosong dan menyimpan lampiran di direktori kerja proses Django, salin lampiran ke lokasi penyimpanan baru sebelum memperbarui aplikasi. Pertahankan path relatif `receiving/...` setiap file dan verifikasi unduhan setelah pembaruan.
 - Setelah sebuah migration pernah dibagikan, di-review, atau diaplikasikan di environment mana pun, nama file migration tersebut harus dianggap immutable. Jangan rename, hapus, atau tulis ulang history migration yang sudah terpublikasi; gunakan migration kompatibilitas dan merge migration bila ada dua lineage yang sempat beredar.
 
 ### Penomoran dokumen terpusat
@@ -165,7 +165,9 @@ Build dari root repositori: `docker build -f backend/Dockerfile -t healthcare-im
 docker compose up -d
 ```
 
-Compose development mengikat Redis ke `127.0.0.1:6379`, bukan ke semua interface host. Ini menjaga cache tetap dapat diakses oleh Django yang berjalan langsung di host development, sambil mencegah Redis unauthenticated terbuka ke jaringan lokal. Untuk deployment, jalankan Redis pada private network dan/atau aktifkan autentikasi lalu gunakan credential tersebut di `REDIS_URL`.
+Compose development mengikat PostgreSQL ke `127.0.0.1:5432` dan Redis ke `127.0.0.1:6379` agar Django yang berjalan langsung di host development dapat mengakses keduanya. Di Linux, trafik ke port yang dipublikasikan Docker dapat melewati aturan UFW. Pertahankan binding loopback dan gunakan Docker Engine 28.0.0 atau lebih baru. Pada versi sebelumnya, port yang diikat ke `127.0.0.1` masih dapat dijangkau oleh perangkat pada segmen jaringan lokal yang sama.
+
+Untuk deployment, jalankan Redis pada private network dan/atau aktifkan autentikasi lalu gunakan credential tersebut di `REDIS_URL`.
 
 ### 4. Buat virtual environment dan install dependency
 
