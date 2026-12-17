@@ -9,7 +9,6 @@ The format is based on Keep a Changelog and follows Semantic Versioning (`MAJOR.
 
 ### Added
 
-- Added `SECURITY.md` with the supported versions and private vulnerability reporting process. [#356](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/356)
 - Added a Django test workflow for pull requests, a weekly dependency audit with `bun audit`, Dependabot, and `CODEOWNERS`. [#360](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/360)
 - Added `cleanup_import_previews` for stale opening-balance import previews; schedule it like `cleanup_user_imports`. [#368](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/368)
 
@@ -21,6 +20,7 @@ The format is based on Keep a Changelog and follows Semantic Versioning (`MAJOR.
 - The legacy admin receiving CSV import validates inactive master data, future dates, and duplicate groups like the application import. [#368](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/368)
 - The container image is multi-stage and runs as a non-root user; one-off commands pass through the entrypoint unchanged. [#362](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/362)
 - App loggers emit INFO, log lines include audit context, and admin password resets and group/permission changes are logged. [#365](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/365)
+- Local Graphify scans exclude vendored frontend assets and Django migrations. Repository guidance pins Graphify to `0.9.35` to preserve existing `.gitignore` exclusions. [#355](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/355)
 
 ### Fixed
 
@@ -29,11 +29,17 @@ The format is based on Keep a Changelog and follows Semantic Versioning (`MAJOR.
 - The stock ledger is enforced append-only, and stock reservations, recall/expired quantities, and distribution quantities are guarded by database constraints. [#364](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/364)
 - Corrected the allocation approval message shown on a stock shortage, and documentation drift across allocation, distribution, and LPLPO guides. [#359](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/359)
 
+### Security
+
+- Receiving attachments default to `backend/private_media/` when `PRIVATE_MEDIA_ROOT` is unset or empty. Git and Docker exclude that directory. [#358](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/358)
+- Development Compose binds PostgreSQL to `127.0.0.1:5432`. The setup guide documents the Docker Engine 28.0.0 minimum for loopback isolation. [#357](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/357)
+- Updated the security policy to route vulnerability reports through GitHub’s private reporting form and clarify that security fixes apply to the latest minor in the active major series. [#356](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/356)
+
 ### Deployment
 
 - Apply the new stock, recall, expired, and distribution migrations; their audit steps print violation counts and stop if a posted document holds an invalid quantity. [#364](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/364)
 - Volumes mounted at `staticfiles`, `media`, or `private_media` must be writable by UID 10001. Optional settings: `DB_CONN_MAX_AGE`, `DJANGO_MIGRATE_ON_START`, `GUNICORN_MAX_REQUESTS`, `APP_LOG_LEVEL`, `LOG_FORMAT`, `PUSKESMAS_OPENING_TEMPLATE_RATE_LIMIT`, `REPORT_EXPORT_RATE_LIMIT`. [#362](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/362) [#365](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/365) [#368](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/368) [#369](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/369)
-- The development PostgreSQL port is bound to `127.0.0.1` only. [#357](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/357)
+- If an earlier installation stored receiving attachments with an empty `PRIVATE_MEDIA_ROOT`, copy them to the new storage root before upgrading. Preserve each file’s relative `receiving/...` path and verify downloads after upgrading. [Developer guide](docs/developer_guide.md#persiapan-lokal) [#358](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/358)
 
 ## [2.5.0] - 2026-12-14
 

@@ -6,6 +6,7 @@ Django healthcare inventory system for internal government-health staff. Enginee
 
 - This file applies repository-wide. Before changing an app, read `backend/apps/<app_name>/AGENTS.md`; it owns detailed workflow behavior. For cross-app work, read every affected app's guide.
 - Start with targeted file inspection. Use Graphify only when unfamiliar code relationships, dependencies, call chains, architecture, or refactoring require it, or direct searches are insufficient. Prefer targeted queries, reuse context, and stop once sufficient evidence is available; skip it for simple localized work.
+- Run Graphify commands for this repository through `uvx --from 'graphifyy==0.9.35' graphify`. Check the pin by appending `--version`. For integrations that invoke `graphify` directly, check that `graphify --version` reports `0.9.35` before building or updating the graph. Graphify 0.8.16 stops applying the root `.gitignore` when `.graphifyignore` is present.
 - Code is authoritative when documentation conflicts; correct affected documentation in the same change. Do not invent production details or claim unverified test results.
 
 ## Sources Of Truth
