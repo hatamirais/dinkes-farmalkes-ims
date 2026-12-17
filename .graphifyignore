@@ -1,0 +1,5 @@
+# Graphify scope (gitignore syntax). Everything in .gitignore is already excluded.
+# Third-party front-end libraries vendored as static assets.
+backend/static/vendor/
+# Django migrations: generated schema history, not useful for code-relationship queries.
+**/migrations/
