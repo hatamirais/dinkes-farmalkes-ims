@@ -366,6 +366,61 @@ class AuthorityDelegationViewTests(AuthorityDelegationTestMixin, TestCase):
         self.assertIsNotNone(delegation.revoked_at)
         self.assertEqual(delegation.revoked_by, self.kepala)
 
+    def _delegation_payload(self, starts_at):
+        return {
+            "delegate": self.delegate.pk,
+            "modules": [ModuleAccess.Module.DISTRIBUTION],
+            "starts_at": starts_at.strftime("%Y-%m-%dT%H:%M"),
+            "duration_mode": "FIXED",
+            "ends_at": (starts_at + timedelta(days=1)).strftime("%Y-%m-%dT%H:%M"),
+            "reason": "Penugasan resmi selama Kepala berada di luar kantor.",
+        }
+
+    def test_create_rejects_back_dated_start(self):
+        self.client.force_login(self.kepala)
+        starts_at = timezone.localtime(timezone.now() - timedelta(hours=2))
+
+        response = self.client.post(
+            reverse("users:authority_delegation_create"),
+            self._delegation_payload(starts_at),
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("starts_at", response.context["form"].errors)
+        self.assertIn(
+            "tidak boleh lebih awal",
+            response.context["form"].errors["starts_at"][0],
+        )
+        self.assertFalse(
+            AuthorityDelegation.objects.filter(delegate=self.delegate).exists()
+        )
+
+    def test_create_allows_start_within_backdate_tolerance(self):
+        self.client.force_login(self.kepala)
+        starts_at = timezone.localtime(timezone.now() - timedelta(minutes=2))
+
+        response = self.client.post(
+            reverse("users:authority_delegation_create"),
+            self._delegation_payload(starts_at),
+        )
+
+        self.assertRedirects(response, reverse("users:authority_delegation_list"))
+        self.assertTrue(
+            AuthorityDelegation.objects.filter(delegate=self.delegate).exists()
+        )
+
+    def test_create_rejects_start_just_outside_backdate_tolerance(self):
+        self.client.force_login(self.kepala)
+        starts_at = timezone.localtime(timezone.now() - timedelta(minutes=7))
+
+        response = self.client.post(
+            reverse("users:authority_delegation_create"),
+            self._delegation_payload(starts_at),
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("starts_at", response.context["form"].errors)
+
     def test_create_revalidates_eligibility_after_initial_form_validation(self):
         cases = (
             "grantor_scope_removed",

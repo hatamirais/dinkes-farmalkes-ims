@@ -13,6 +13,10 @@ App-specific guidance for expired-stock and disposal workflows.
 - `ExpiredItem.quantity` must be finite, positive and fit `DecimalField(12, 2)`: the form, `ExpiredItem.clean()` (so Django Admin inlines enforce the same rules) and the `chk_expired_item_quantity_gt_0` database constraint all agree. Migration `0005` audits existing rows before the constraint in `0006`: Draft rows are raised to `0.01` with the original value recorded in the row note, and non-Draft rows stop the migration for manual review.
 - Availability checks use `Stock.available_quantity`. Stock-changing checkpoints append ledger rows against the exact source-document layer.
 
+## Step-back Gate
+
+- Stepping a `DISPOSED` document back to `VERIFIED` requires module scope `APPROVE` or an active Expired approval delegation (superuser passes), the same gate as `module_scope_required(APPROVE)` on verification, even though disposal itself needs `OPERATE` with role `ADMIN` / `KEPALA` / `GUDANG`. Stepping `SUBMITTED` back to `DRAFT` keeps the `expired.change_expired` permission with `OPERATE`. `VERIFIED` documents cannot be stepped back because stock is already posted.
+
 ## Concurrency, Numbering, And Admin
 
 - Edit POSTs lock and reload the parent before binding forms, then re-check live status inside the same transaction so stale drafts cannot overwrite a number, status, or business date issued concurrently.

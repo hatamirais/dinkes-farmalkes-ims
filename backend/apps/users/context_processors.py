@@ -1,8 +1,8 @@
 from .access import (
     can_approve_workflow,
     can_manage_authority_delegations,
+    can_view_global_reports,
     can_view_mobile_stock,
-    has_module_permission,
     has_module_scope,
     is_super_admin,
     puskesmas_report_access,
@@ -95,8 +95,7 @@ def access_flags(request):
         "can_view_stock_opname": has_module_scope(
             user, ModuleAccess.Module.STOCK_OPNAME, ModuleAccess.Scope.VIEW
         ),
-        "can_view_reports": user.has_perm("reports.view_reports")
-        or has_module_permission(user, "reports.view_reports"),
+        "can_view_reports": can_view_global_reports(user),
         "can_view_puskesmas": has_module_scope(
             user, ModuleAccess.Module.PUSKESMAS, ModuleAccess.Scope.VIEW
         )

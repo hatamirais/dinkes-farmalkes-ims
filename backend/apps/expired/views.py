@@ -20,6 +20,7 @@ from apps.core.numbering import issue_document_number, void_document_number
 from apps.items.models import Location
 from apps.stock.models import Stock
 from apps.users.access import (
+    can_approve_module,
     can_approve_workflow,
     get_delegated_signature,
     has_authority_exercise,
@@ -617,6 +618,17 @@ def expired_step_back(request, pk):
         expired_doc.status = Expired.Status.DRAFT
         expired_doc.save(update_fields=["status", "updated_at"])
     elif expired_doc.status == Expired.Status.DISPOSED:
+        # Reopening a disposed document needs approval scope, like verification.
+        if not (
+            request.user.is_superuser
+            or has_module_scope(
+                request.user, ModuleAccess.Module.EXPIRED, ModuleAccess.Scope.APPROVE
+            )
+            or can_approve_module(request.user, ModuleAccess.Module.EXPIRED)
+        ):
+            raise PermissionDenied(
+                "Anda tidak memiliki level akses modul yang diperlukan."
+            )
         expired_doc.status = Expired.Status.VERIFIED
         expired_doc.disposed_by = None
         expired_doc.disposed_at = None

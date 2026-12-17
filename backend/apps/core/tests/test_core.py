@@ -850,6 +850,31 @@ class DashboardViewTests(TestCase):
         self.assertNotContains(response, "dashboard-reports-landing", status_code=403)
         self.assertNotContains(response, 'href="/reports/"', status_code=403, html=False)
 
+    def test_auditor_dashboard_hides_reports_landing_without_reports_scope(self):
+        auditor = User.objects.create_user(
+            username="auditor-dashboard-no-reports-scope",
+            password="TestPassword123!",
+            role=User.Role.AUDITOR,
+        )
+        self._set_scope(auditor, ModuleAccess.Module.STOCK, ModuleAccess.Scope.NONE)
+        self._set_scope(auditor, ModuleAccess.Module.REPORTS, ModuleAccess.Scope.NONE)
+        auditor.user_permissions.add(
+            Permission.objects.get(
+                codename="view_reports",
+                content_type__app_label="reports",
+                content_type__model="reportpermission",
+            )
+        )
+
+        self.client.force_login(auditor)
+        response = self.client.get(reverse("dashboard"))
+
+        # The report screens deny this user, so the dashboard must not link to them.
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, "dashboard-reports-landing")
+        self.assertNotContains(response, 'href="/reports/"', html=False)
+        self.assertEqual(self.client.get(reverse("reports:index")).status_code, 403)
+
     def test_auditor_dashboard_allows_django_reports_permission(self):
         auditor = User.objects.create_user(
             username="auditor-dashboard-django-reports",
@@ -857,7 +882,7 @@ class DashboardViewTests(TestCase):
             role=User.Role.AUDITOR,
         )
         self._set_scope(auditor, ModuleAccess.Module.STOCK, ModuleAccess.Scope.NONE)
-        self._set_scope(auditor, ModuleAccess.Module.REPORTS, ModuleAccess.Scope.NONE)
+        self._set_scope(auditor, ModuleAccess.Module.REPORTS, ModuleAccess.Scope.VIEW)
         reports_permission = Permission.objects.get(
             codename="view_reports",
             content_type__app_label="reports",
