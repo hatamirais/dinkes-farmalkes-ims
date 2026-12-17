@@ -1,9 +1,18 @@
+from decimal import Decimal, InvalidOperation
+
 from django.contrib import admin
 from import_export import fields, resources
 from import_export.admin import ImportExportModelAdmin
-from import_export.widgets import ForeignKeyWidget, ManyToManyWidget
+from import_export.widgets import DecimalWidget, ForeignKeyWidget, ManyToManyWidget
+
+from django.core.exceptions import ValidationError
 
 from apps.core.admin_mixins import ImportGuideMixin
+from apps.core.decimal_validation import (
+    STOCK_QUANTITY_DECIMAL_PLACES,
+    STOCK_QUANTITY_MAX_DIGITS,
+    validate_decimal_precision,
+)
 from .models import (
     Category,
     Facility,
@@ -22,6 +31,40 @@ def _normalize_code_token(value):
     if "\x00" in token:
         raise ValueError("Kode mengandung karakter yang tidak valid.")
     return token.strip().upper()
+
+
+class MinimumStockWidget(DecimalWidget):
+    """Decimal widget that rejects NaN/Infinity, negatives and over-precise values.
+
+    Values are parsed without locale thousand-separator handling so that
+    ``1.005`` is never silently read as ``1005``; a decimal comma is accepted.
+    """
+
+    def clean(self, value, row=None, **kwargs):
+        if self.is_empty(value):
+            return None
+        if isinstance(value, str):
+            if "\x00" in value:
+                raise ValueError("Stok minimum mengandung karakter yang tidak valid.")
+            text = value.strip().replace(" ", "").replace(",", ".")
+        else:
+            text = str(value)
+        try:
+            cleaned = Decimal(text)
+        except (InvalidOperation, ValueError) as exc:
+            raise ValueError(f"Stok minimum tidak valid: '{value}'") from exc
+        try:
+            validate_decimal_precision(
+                cleaned,
+                max_digits=STOCK_QUANTITY_MAX_DIGITS,
+                decimal_places=STOCK_QUANTITY_DECIMAL_PLACES,
+                field_label="Stok minimum",
+            )
+        except ValidationError as exc:
+            raise ValueError(" ".join(exc.messages)) from exc
+        if cleaned < 0:
+            raise ValueError("Stok minimum tidak boleh negatif.")
+        return cleaned
 
 
 class StrictCodeManyToManyWidget(ManyToManyWidget):
@@ -157,6 +200,12 @@ class ItemResource(resources.ModelResource):
         column_name="program",
         attribute="program",
         widget=ForeignKeyWidget(Program, field="code"),
+    )
+    minimum_stock = fields.Field(
+        column_name="minimum_stock",
+        attribute="minimum_stock",
+        widget=MinimumStockWidget(),
+        default=Item._meta.get_field("minimum_stock").default,
     )
     therapeutic_classes = fields.Field(
         column_name="therapeutic_classes",
