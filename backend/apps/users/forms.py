@@ -13,6 +13,7 @@ from .access import (
     can_delegate_module,
     default_scope_for_role,
     has_module_scope,
+    invalidate_module_scope_cache,
 )
 from .creation import serialized_user_creation
 from .models import (
@@ -82,6 +83,7 @@ def _save_role_default_module_scopes(user, role):
             module=module_code,
             defaults={"scope": default_scope_for_role(role, module_code)},
         )
+    invalidate_module_scope_cache(user)
 
 
 class UserCreateForm(forms.ModelForm):
@@ -198,6 +200,7 @@ class UserCreateForm(forms.ModelForm):
                 module=module_code,
                 defaults={"scope": scope},
             )
+        invalidate_module_scope_cache(user)
 
 
 class UserUpdateForm(forms.ModelForm):
@@ -294,6 +297,7 @@ class UserUpdateForm(forms.ModelForm):
             # Same bound as user creation without scope-management rights: the
             # new role's defaults, never anything the actor chose explicitly.
             _save_role_default_module_scopes(user, user.role)
+        invalidate_module_scope_cache(user)
         return user
 
     def _previous_scope(self, user, module_code, stored_scopes):

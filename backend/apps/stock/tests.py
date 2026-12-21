@@ -6923,4 +6923,4 @@ class PuskesmasStockViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         # The rendered application shell performs constant permission checks for
         # the distribution and expiry delegation-enabled mobile approval links.
-        self.assertLessEqual(len(captured_queries), 61)
+        self.assertLessEqual(len(captured_queries), 45)

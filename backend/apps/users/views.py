@@ -515,13 +515,13 @@ def authority_delegation_list(request):
     _require_authority_delegation_access(request.user)
     now = timezone.now()
     module_authority = {}
-    delegations = list(
-        AuthorityDelegation.objects.select_related(
-            "delegate",
-            "granted_by",
-            "revoked_by",
-        ).all()
-    )
+    queryset = AuthorityDelegation.objects.select_related(
+        "delegate",
+        "granted_by",
+        "revoked_by",
+    ).all()
+    paginator = Paginator(queryset, 25)
+    delegations = paginator.get_page(request.GET.get("page"))
     for delegation in delegations:
         if delegation.module not in module_authority:
             module_authority[delegation.module] = can_delegate_module(

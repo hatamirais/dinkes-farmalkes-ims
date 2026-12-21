@@ -966,6 +966,8 @@ From `backend/config/settings.py`:
 - `DJANGO_LOG_LEVEL` controls the Django logger level and defaults to `WARNING`
 - `DATA_UPLOAD_MAX_NUMBER_FIELDS` defaults to `10000` to support wide LPLPO and similar bulk forms
 - Session hardening: `SESSION_COOKIE_HTTPONLY`, `SESSION_COOKIE_SAMESITE="Lax"`, browser-close expiry
+- Session lifetime: `SESSION_COOKIE_AGE = 3600` with a sliding expiry. `SESSION_SAVE_EVERY_REQUEST` is `False`; `apps.core.middleware.SessionSlidingExpiryMiddleware` (right after `SessionMiddleware`) marks an accessed, non-empty session modified, and so rewrites its DB row with a fresh expiry, only when the last save is at least `SESSION_REFRESH_INTERVAL` seconds old (default 300, clamped to half of `SESSION_COOKIE_AGE`). Idle sessions still expire one hour after their last save, so the effective idle timeout is between `SESSION_COOKIE_AGE - SESSION_REFRESH_INTERVAL` and `SESSION_COOKIE_AGE`. The refresh time is kept in the session key `_refreshed_at`.
+- Module scopes are cached per `User` instance (one `ModuleAccess` query per request); see `backend/apps/users/AGENTS.md`.
 - CSRF hardening: `CSRF_COOKIE_HTTPONLY`, `CSRF_COOKIE_SAMESITE="Lax"`
 - Additional hardening when `DJANGO_DEBUG=False`: secure cookies, HSTS, frame deny, SSL redirect toggle, referrer policy. The legacy generic `DEBUG` environment variable remains a lower-priority compatibility fallback.
 

@@ -394,6 +394,12 @@ Gunakan siklus berikut agar dokumentasi tetap sinkron dengan kode:
 - Unduh Excel dan cocokkan baris barang dengan layar. Header tetap pada baris 4 dan barang mulai baris 5; sheet `Sumber dan Cakupan` menyimpan metadata dan fasilitas yang dilewati. Hasil valid tanpa barang tetap menghasilkan workbook berisi penjelasan; filter tidak valid tetap menampilkan error HTML. Teks harus tetap diamankan terhadap formula Excel.
 - Verifikasi desktop, viewport sempit, dan print preview; informasi sumber tidak boleh tersembunyi saat mencetak. Setelah mengubah template/CSS jalankan `bun run css:build` dan `bun run css:check`.
 
+## Perilaku Session dan Cache Hak Akses
+
+- Session berlaku 1 jam (`SESSION_COOKIE_AGE = 3600`) dan berakhir saat browser ditutup. Masa berlaku tetap bergeser selama pengguna aktif, tetapi baris session di database tidak lagi ditulis pada setiap request: `SESSION_SAVE_EVERY_REQUEST = False` dan `apps.core.middleware.SessionSlidingExpiryMiddleware` memperpanjang session hanya bila penyimpanan terakhir sudah lebih lama dari `SESSION_REFRESH_INTERVAL` detik (default 300, dibatasi setengah `SESSION_COOKIE_AGE`). Session yang menganggur tetap kedaluwarsa sekitar satu jam setelah request terakhir (selisih maksimal 5 menit).
+- Skop modul pengguna dimuat dengan satu query per request dan disimpan pada instance `request.user`. Bila kode menulis `ModuleAccess` lalu membaca skop pada instance yang sama, panggil `invalidate_module_scope_cache(user)` atau muat ulang pengguna dari database.
+- Verifikasi: `.\scripts\run-django-test.ps1 -Target apps.core.tests.test_session_expiry` dan `-Target apps.users.test_module_scope_cache`.
+
 ## Referensi Teknis
 
 - `AGENTS.md`: orientasi coding agent dan konvensi repositori
