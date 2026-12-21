@@ -15,8 +15,8 @@
     "playwright:bootstrap": "bun run playwright:install && bun run playwright:auth"
   },
   "devDependencies": {
-    "@tailwindcss/cli": "4.3.3",
-    "playwright": "^1.54.2",
-    "tailwindcss": "4.3.3"
+    "@tailwindcss/cli": "4.3.5",
+    "playwright": "^1.66.1",
+    "tailwindcss": "4.3.5"
   }
 }
