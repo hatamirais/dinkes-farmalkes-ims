@@ -21,7 +21,7 @@ def nav_notifications(request):
     if not user or not user.is_authenticated:
         return {"nav_notification_count": 0, "nav_notification_items": []}
 
-    from apps.users.access import get_user_module_scope, is_super_admin
+    from apps.users.access import get_user_module_scopes, is_super_admin
     from apps.users.models import ModuleAccess, User
 
     notification_items = []
@@ -71,14 +71,16 @@ def nav_notifications(request):
             "nav_notification_items": notification_items,
         }
 
-    receiving_scope = get_user_module_scope(user, ModuleAccess.Module.RECEIVING)
-    procurement_scope = get_user_module_scope(user, ModuleAccess.Module.PROCUREMENT)
-    distribution_scope = get_user_module_scope(user, ModuleAccess.Module.DISTRIBUTION)
-    allocation_scope = get_user_module_scope(user, ModuleAccess.Module.ALLOCATION)
-    recall_scope = get_user_module_scope(user, ModuleAccess.Module.RECALL)
-    expired_scope = get_user_module_scope(user, ModuleAccess.Module.EXPIRED)
-    stock_opname_scope = get_user_module_scope(user, ModuleAccess.Module.STOCK_OPNAME)
-    puskesmas_scope = get_user_module_scope(user, ModuleAccess.Module.PUSKESMAS)
+    scopes = get_user_module_scopes(user)
+    no_scope = ModuleAccess.Scope.NONE
+    receiving_scope = scopes.get(ModuleAccess.Module.RECEIVING, no_scope)
+    procurement_scope = scopes.get(ModuleAccess.Module.PROCUREMENT, no_scope)
+    distribution_scope = scopes.get(ModuleAccess.Module.DISTRIBUTION, no_scope)
+    allocation_scope = scopes.get(ModuleAccess.Module.ALLOCATION, no_scope)
+    recall_scope = scopes.get(ModuleAccess.Module.RECALL, no_scope)
+    expired_scope = scopes.get(ModuleAccess.Module.EXPIRED, no_scope)
+    stock_opname_scope = scopes.get(ModuleAccess.Module.STOCK_OPNAME, no_scope)
+    puskesmas_scope = scopes.get(ModuleAccess.Module.PUSKESMAS, no_scope)
 
     if receiving_scope >= ModuleAccess.Scope.OPERATE:
         from apps.receiving.models import Receiving

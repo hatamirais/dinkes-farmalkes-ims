@@ -1,0 +1,80 @@
+name: Django tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: django-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  django-tests:
+    name: Django checks and full test suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: healthcare_ims
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d healthcare_ims"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      # Dummy value for CI only; this job never handles real secrets.
+      DJANGO_SECRET_KEY: ci-django-tests-not-a-real-secret
+      # Matches the local development test environment; with DEBUG off,
+      # SECURE_SSL_REDIRECT turns every test-client request into a 301.
+      DJANGO_DEBUG: "True"
+      DB_NAME: healthcare_ims
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_HOST: 127.0.0.1
+      DB_PORT: "5432"
+      REDIS_URL: ""
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt tblib
+
+      - name: Django system check
+        run: python manage.py check
+
+      - name: Verify no missing migrations
+        run: python manage.py makemigrations --check --dry-run
+
+      - name: Run full test suite
+        shell: bash
+        # "apps" is a namespace package, so discovery needs every app
+        # directory plus "-t ." (top-level directory = backend/).
+        run: |
+          mapfile -t app_dirs < <(find apps -mindepth 1 -maxdepth 1 -type d ! -name '__pycache__' | sort)
+          python manage.py test -t . "${app_dirs[@]}" --noinput --parallel

@@ -1,6 +1,11 @@
 # LPLPO Feature Implementation Guide
 
-> Historical design reference. The current source of truth is the live code in `backend/apps/lplpo/`, `backend/apps/distribution/`, and `SYSTEM_MODEL.md`. This document summarizes the implemented workflow shape after issue `#75`, but some lower sections remain legacy design notes.
+> Historical design reference. The current source of truth is the live code in `backend/apps/lplpo/`, `backend/apps/puskesmas/`, `backend/apps/distribution/`, `backend/apps/lplpo/AGENTS.md`, and `SYSTEM_MODEL.md`. This document summarizes the workflow shape after issue `#75`, but some lower sections remain legacy design notes. Known differences from the live code:
+>
+> - **Penerimaan source.** `penerimaan` and the monthly weighted `harga_satuan` come from confirmed Puskesmas receipt confirmations (`PuskesmasReceiptConfirmation` rows with status `CONFIRMED`, by `received_date`), not directly from `Distribution` records. Documents bound to the Puskesmas inventory journal derive receipts from journal layers instead. See `get_penerimaan_for_facility_period` in `backend/apps/lplpo/models.py` and `docs/application_reference.md`.
+> - **Formula.** Closing stock also subtracts the journal-derived `kedaluwarsa` and `penyesuaian_opname` fields, and `stock_optimum` is `pemakaian * 1.20` (not based on closing stock). See section 2.
+> - **Statuses and routes.** The live status set is `DRAFT`, `SUBMITTED`, `PIC_VERIFIED`, `REJECTED_PUSKESMAS`, `REVIEWED`, `REJECTED_PIC`, `APPROVED`, `DISTRIBUTED`, `CLOSED`; `lplpo/urls.py` also has `verify/`, `delete/`, and XLSX export/import routes.
+> - **Numbering.** LPLPO parent documents keep their own `LPLPO-YYYYMM-NNNNN` generator (outside the central numbering rules); generated Distribution documents use the central rules.
 
 ## Overview
 
@@ -29,9 +34,10 @@ LPLPO is a monthly document submitted by each Puskesmas to Instalasi Farmasi. It
 [Puskesmas Operator]
 1. Opens new LPLPO for a given bulan/tahun
 2. System auto-generates one line per active Item (controlled by Instalasi Farmasi)
-3. System auto-fills Penerimaan from all LPLPO-type and SPECIAL_REQUEST Distributions
-   sent to that Puskesmas in that bulan/tahun, except for the active-year January
-   bootstrap which keeps `penerimaan` manual
+3. System auto-fills Penerimaan from the Puskesmas's confirmed receipt confirmations
+   (status `CONFIRMED`) for that bulan/tahun (originally designed from Distribution
+   records; see the banner). The active-year January bootstrap only suggests the value
+   and the operator may edit it
 4. System manages `harga_satuan` per line for asset valuation:
    - January bootstrap: manual baseline input by the Puskesmas operator
    - February onward: weighted average of distributed `issued_unit_price` for the same
@@ -72,8 +78,8 @@ Legacy compatibility:
 [Next Month Auto-fill]
 20. When Puskesmas opens next month's LPLPO:
     - Stock Awal = previous month's Stock Keseluruhan (auto-filled)
-    - Penerimaan = sum of all Distributions sent that month (auto-filled, confirmable)
-    - Harga Satuan = weighted average of distributed batch values that month, else previous month's stored price
+    - Penerimaan = sum of confirmed Puskesmas receipt confirmations for that month (auto-filled, confirmable)
+    - Harga Satuan = weighted average of confirmed receipt prices that month, else previous month's stored price
 ```
 
 ### 1.4 Item List
@@ -84,27 +90,24 @@ Legacy compatibility:
 
 ### 1.5 Penerimaan Sources
 
-Penerimaan on the LPLPO = sum of ALL distributions sent to that Puskesmas in that month, including:
-- Regular LPLPO-based distributions (`distribution_type=LPLPO`)
-- Special/program item requests (`distribution_type=SPECIAL_REQUEST`)
-- Any other distribution type sent to that Puskesmas in that period
+Penerimaan on the LPLPO = the quantity the Puskesmas itself confirmed as received in that month. The source of truth is the Puskesmas receipt confirmation (`PuskesmasReceiptConfirmation`, formerly SBBK), which covers both regular LPLPO distributions and Permintaan Khusus (including allocation-generated) distributions that the Puskesmas confirmed. A Distribution reaching `DISTRIBUTED` alone does not change `penerimaan`; only `CONFIRMED` receipt confirmations do.
 
-Query logic:
+Query logic (current code):
 ```python
-Distribution.objects.filter(
-    facility=puskesmas_facility,
-    status=Distribution.Status.DISTRIBUTED,
-    distributed_date__year=tahun,
-    distributed_date__month=bulan,
-)
+PuskesmasReceiptConfirmationItem.objects.filter(
+    sbbk__facility=facility,
+    sbbk__received_date__year=tahun,
+    sbbk__received_date__month=bulan,
+    sbbk__status="CONFIRMED",
+).values("item_id").annotate(total=Sum("quantity"))
 ```
 
-Then aggregate `quantity_approved` per `item` across all matching `DistributionItem` records.
+Harga Satuan on the LPLPO for non-January months uses the same source:
+- aggregate `quantity * unit_price` per `item` over the confirmed receipt rows
+- divide by total `quantity` to get a weighted-average monthly unit price
+- if no confirmed receipt exists for an item in that month, carry forward the previous month's `harga_satuan`
 
-Harga Satuan on the LPLPO for non-January months uses the same distribution source-of-truth:
-- aggregate `quantity_approved * issued_unit_price` per `item`
-- divide by total `quantity_approved` to get a weighted-average monthly unit price
-- if no matching distribution exists for an item in that month, carry forward the previous month's `harga_satuan`
+LPLPO documents bound to the Puskesmas inventory journal (feature 2) instead derive opening, receipts, consumption, and monetary values from original-price journal layers; see `backend/apps/lplpo/AGENTS.md`.
 
 ### 1.6 Stock Awal Logic
 
@@ -122,16 +125,14 @@ All computed fields must be calculated server-side and stored. They are also rec
 
 ```
 persediaan        = stock_awal + penerimaan
-stock_keseluruhan = persediaan - pemakaian
-stock_optimum     = pemakaian + (pemakaian * 20 / 100)
-                  = pemakaian * 1.2
-jumlah_kebutuhan  = (stock_optimum - stock_keseluruhan) + waktu_kosong
-                  = max(stock_optimum - stock_keseluruhan, 0) + waktu_kosong
+stock_keseluruhan = persediaan - pemakaian - kedaluwarsa - penyesuaian_opname
+stock_optimum     = pemakaian * 1.20
+jumlah_kebutuhan  = max(stock_optimum - stock_keseluruhan, 0) + waktu_kosong
 
 suggested_pemberian = jumlah_kebutuhan
 ```
 
-`stock_optimum` follows the consumption method, so it must always be based on period usage (`pemakaian`) rather than ending stock.
+`stock_optimum` follows the consumption method, so it must always be based on period usage (`pemakaian`) rather than ending stock. `kedaluwarsa` and `penyesuaian_opname` are journal-derived and are `0` for legacy unbound documents (see `LPLPOItem.compute_fields` in `backend/apps/lplpo/models.py`). Values are whole numbers (`normalize_whole_number`).
 
 **Important**: All computed fields must handle `None`/null inputs gracefully. If any input is None, treat as 0 for calculation purposes.
 
@@ -236,11 +237,11 @@ class LPLPOItem(models.Model):
     )
     penerimaan = models.PositiveIntegerField(
         default=0,
-        help_text='Auto-filled from Distribution records, confirmable by Puskesmas'
+        help_text='Auto-filled from confirmed Puskesmas receipt confirmations, confirmable by Puskesmas'
     )
     harga_satuan = models.DecimalField(
         max_digits=23, decimal_places=10, default=0,
-        help_text='Manual for January bootstrap; later periods auto-fill from same-month weighted-average receipt prices or carry forward the previous month'
+        help_text='Manual for January bootstrap; later periods auto-fill from same-month weighted-average confirmed receipt prices or carry forward the previous month'
     )
     pemakaian = models.PositiveIntegerField(
         default=0,
@@ -274,7 +275,7 @@ class LPLPOItem(models.Model):
     )
     stock_optimum = models.DecimalField(
         max_digits=12, decimal_places=2, default=0,
-        help_text='replenishment_basis * 1.2; use pemakaian when stock_keseluruhan <= 0'
+        help_text='pemakaian * 1.20'
     )
     jumlah_kebutuhan = models.DecimalField(
         max_digits=12, decimal_places=2, default=0,
@@ -294,7 +295,7 @@ class LPLPOItem(models.Model):
     # === Audit ===
     penerimaan_auto_filled = models.BooleanField(
         default=False,
-        help_text='True if penerimaan was auto-filled from Distribution records'
+        help_text='True if penerimaan was auto-filled from receipt-confirmation records'
     )
 
     class Meta:
@@ -304,16 +305,18 @@ class LPLPOItem(models.Model):
 
     def compute_fields(self):
         """Recalculate all derived fields. Call before save."""
+        # Simplified; the live implementation is in backend/apps/lplpo/models.py
+        # and also subtracts `kedaluwarsa` and `penyesuaian_opname`.
         from decimal import Decimal
 
         def safe(val):
-            return val if val is not None else Decimal('0')
+            return val if val is not None else 0
 
         self.persediaan = safe(self.stock_awal) + safe(self.penerimaan)
         self.stock_keseluruhan = self.persediaan - safe(self.pemakaian)
-        self.stock_optimum = self.stock_keseluruhan * Decimal('1.2')
-        self.jumlah_kebutuhan = (
-            self.stock_keseluruhan * Decimal('0.2')
+        self.stock_optimum = Decimal(safe(self.pemakaian)) * Decimal('1.20')
+        self.jumlah_kebutuhan = max(
+            self.stock_optimum - Decimal(self.stock_keseluruhan), Decimal('0')
         ) + safe(self.waktu_kosong)
 
     def save(self, *args, **kwargs):
@@ -411,7 +414,7 @@ App namespace: `lplpo`
   3. Create LPLPO header
   4. Auto-generate one `LPLPOItem` per active `Item` in the system
   5. Auto-fill `stock_awal` from previous month's `stock_keseluruhan` if available
-  6. Auto-fill `penerimaan` from Distribution records (set `penerimaan_auto_filled=True`), except for the active-year January bootstrap which keeps `penerimaan` manual
+  6. Auto-fill `penerimaan` from confirmed Puskesmas receipt confirmations (set `penerimaan_auto_filled=True`), except for the active-year January bootstrap which keeps `penerimaan` manual
   7. Keep `pemberian_jumlah` empty until Instalasi Farmasi review
   8. Redirect to detail view
 
@@ -482,27 +485,20 @@ App namespace: `lplpo`
 ```python
 def get_penerimaan_for_facility_period(facility, bulan, tahun):
     """
-    Returns dict: {item_id: total_quantity} for all distributions
-    sent to this facility in the given month/year.
+    Returns dict: {item_id: total_quantity} from confirmed Puskesmas
+    receipt-confirmation rows for this facility in the given month/year.
+    (Simplified from backend/apps/lplpo/models.py.)
     """
-    from apps.distribution.models import Distribution, DistributionItem
+    from apps.puskesmas.models import PuskesmasReceiptConfirmationItem
     from django.db.models import Sum
 
-    distributions = Distribution.objects.filter(
-        facility=facility,
-        status=Distribution.Status.DISTRIBUTED,
-        distributed_date__year=tahun,
-        distributed_date__month=bulan,
-    )
-    result = {}
-    items = DistributionItem.objects.filter(
-        distribution__in=distributions
-    ).values('item_id').annotate(
-        total=Sum('quantity_approved')
-    )
-    for row in items:
-        result[row['item_id']] = row['total']
-    return result
+    items = PuskesmasReceiptConfirmationItem.objects.filter(
+        sbbk__facility=facility,
+        sbbk__received_date__year=tahun,
+        sbbk__received_date__month=bulan,
+        sbbk__status='CONFIRMED',
+    ).values('item_id').annotate(total=Sum('quantity'))
+    return {row['item_id']: row['total'] for row in items}
 ```
 
 ---
@@ -575,6 +571,7 @@ backend/templates/lplpo/
 In `lplpo_edit.html`, add inline JS to recalculate computed fields on input:
 
 ```javascript
+// Simplified; the live template also subtracts kedaluwarsa for bound documents.
 // For each row, on input of stock_awal, penerimaan, pemakaian, waktu_kosong:
 function recalcRow(row) {
     const stockAwal = parseFloat(row.querySelector('[name*="stock_awal"]').value) || 0;
@@ -584,8 +581,8 @@ function recalcRow(row) {
 
     const persediaan = stockAwal + penerimaan;
     const stockKeseluruhan = persediaan - pemakaian;
-    const stockOptimum = stockKeseluruhan * 1.2;
-    const jumlahKebutuhan = (stockKeseluruhan * 0.2) + waktuKosong;
+    const stockOptimum = pemakaian * 1.2;
+    const jumlahKebutuhan = Math.max(stockOptimum - stockKeseluruhan, 0) + waktuKosong;
 
     row.querySelector('.js-persediaan').textContent = persediaan.toFixed(2);
     row.querySelector('.js-stock-keseluruhan').textContent = stockKeseluruhan.toFixed(2);
@@ -645,7 +642,7 @@ def close_lplpo_on_distribution_complete(sender, instance, **kwargs):
 
 ## 11. Document Number Generation
 
-In `LPLPO.save()`:
+The LPLPO parent document keeps its own generator and is outside the central numbering rules at `/settings/numbering/`. In `LPLPO.save()`:
 
 ```python
 def save(self, *args, **kwargs):

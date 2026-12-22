@@ -400,8 +400,8 @@ CACHES = {
 # is per-process LocMemCache, so every Gunicorn worker keeps its own counters
 # and the effective limit is multiplied by the worker count; production should
 # set REDIS_URL (the deploy system check warns when it is empty).
-# RATELIMIT_FAIL_OPEN=True lets requests through when the cache backend errors
-# (for example Redis down) instead of returning 403 on rate-limited views.
+# RATELIMIT_FAIL_OPEN controls failures handled by django-ratelimit. Redis
+# connection errors can propagate regardless of this setting.
 RATELIMIT_USE_CACHE = "default"
 RATELIMIT_FAIL_OPEN = os.getenv("RATELIMIT_FAIL_OPEN", "True") == "True"
 LOGIN_RATE_LIMIT = os.getenv("LOGIN_RATE_LIMIT", "10/m")

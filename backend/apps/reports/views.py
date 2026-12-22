@@ -264,13 +264,8 @@ def reports_rekap(request):
 
     all_sumber_dana = FundingSource.objects.filter(is_active=True).order_by('code')
 
-    # Get selected sumber_dana IDs from GET params
-    selected_sd_ids = request.GET.getlist('sumber_dana')
-    selected_sd_ids = [
-        parsed
-        for parsed in (parse_id_param(x) for x in selected_sd_ids[:100])
-        if parsed is not None
-    ]
+    funding_ids = map(parse_id_param, request.GET.getlist('sumber_dana'))
+    selected_sd_ids = [funding_id for funding_id in funding_ids if funding_id is not None]
 
     rekap_data = []
     grand_totals = {

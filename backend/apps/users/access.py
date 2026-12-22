@@ -140,6 +140,13 @@ def default_scope_for_role(role: str, module: str) -> int:
     return ROLE_DEFAULT_SCOPES.get(role, {}).get(module, ModuleAccess.Scope.NONE)
 
 
+def get_user_module_scopes(user: User) -> dict[str, int]:
+    """Load effective module scopes in one query for presentation code."""
+    scopes = ROLE_DEFAULT_SCOPES.get(getattr(user, "role", ""), {}).copy()
+    scopes.update(ModuleAccess.objects.filter(user=user).values_list("module", "scope"))
+    return scopes
+
+
 def get_user_module_scope(user: User, module: str) -> int:
     assignment = (
         ModuleAccess.objects.filter(user=user, module=module).only("scope").first()
