@@ -87,7 +87,13 @@ def _validate_submission(allocation, allocation_items):
 
 
 def _validate_stock_at_approval(allocation_items):
-    """Re-validate stock availability at approval time (may have changed)."""
+    """Re-validate stock availability at approval time (may have changed).
+
+    Raises ``AllocationWorkflowError`` when a batch is missing or no longer has
+    enough available stock. The caller aborts the approval before any write,
+    so the allocation stays ``SUBMITTED`` and can be edited after a step-back
+    or rejected.
+    """
     for alloc_item in allocation_items:
         if alloc_item.stock is None:
             raise AllocationWorkflowError(
@@ -103,7 +109,7 @@ def _validate_stock_at_approval(allocation_items):
             raise AllocationWorkflowError(
                 f"Stok tidak cukup untuk {alloc_item.item.nama_barang}. "
                 f"Tersedia {current_available}, dialokasikan {total_allocated}. "
-                f"Alokasi dikembalikan ke Draft."
+                "Alokasi tetap berstatus Diajukan; tolak alokasi untuk menyesuaikan jumlah."
             )
 
 
