@@ -72,7 +72,7 @@ All Django apps live under `backend/apps/`. Each app is a self-contained module 
 
 1. **Receiving** creates `ReceivingItem` line items → on VERIFIED, creates/updates `Stock` entries and writes `Transaction(type=IN)` records.
 2. **Distribution** decrements `Stock.quantity` and writes `Transaction(type=OUT)` only when the document reaches DISTRIBUTED; PREPARED is non-stock-impacting.
-3. **Allocation** approval auto-generates per-facility `Distribution(type=ALLOCATION, status=VERIFIED)` rows; each child distribution writes `Transaction(type=OUT, reference_type=ALLOCATION)` only when delivered.
+3. **Allocation** approval auto-generates per-facility `Distribution(type=SPECIAL_REQUEST, allocation=<parent>, status=VERIFIED)` rows; each child distribution writes `Transaction(type=OUT, reference_type=ALLOCATION)` only when delivered.
 4. **Recall** verifies return batches → decrements `Stock.quantity` and writes `Transaction(type=OUT, reference_type=RECALL)`.
 5. **Expired** verifies disposal batches → decrements `Stock.quantity` and writes `Transaction(type=OUT, reference_type=EXPIRED)`.
 6. **Stock Opname** compares physical counts against system stock, generates discrepancy reports for investigation.
@@ -102,6 +102,10 @@ def my_view(request):
 
 Roles: `ADMIN`, `KEPALA`, `ADMIN_UMUM`, `GUDANG`, `AUDITOR`, `PUSKESMAS`
 
+### Document Numbering
+
+Official non-Puskesmas document numbers are issued only through `apps.core.numbering.issue_document_number` using the rules configured at `/settings/numbering/`. Do not hardcode number formats for those workflows. Puskesmas documents and the LPLPO parent document are outside this system. See `backend/apps/core/AGENTS.md`.
+
 ### Soft Deletes
 
 `Item`, `Location`, `FundingSource`, `Program`, `Supplier`, and `Facility` use `is_active = False` instead of hard deletion. Filter active records with `.filter(is_active=True)`.
@@ -129,8 +133,8 @@ Several fields on `Item` and related models use Indonesian names (`kode_barang`,
 
 ### Forms & Templates
 
-- Forms use `django-crispy-forms` with Bootstrap 5 (`crispy_bootstrap5`).
-- Templates extend `templates/base.html`. App-specific templates live in `templates/<app_name>/`.
+- Render forms with bound Django fields via `tailwind_field` / `tailwind_widget` and the project-owned Tailwind components. Do not reintroduce Bootstrap CSS or Crispy packages (see `AGENTS.md` and `DESIGN.md`).
+- Desktop templates extend `templates/base_tailwind.html` (`base.html` is a compatibility alias); mobile templates extend `mobile/base.html`. App-specific templates live in `templates/<app_name>/`.
 - Paginate list views at 25 items per page using `django.core.paginator.Paginator`.
 - Build filter lists with `{'id': ..., 'name': ..., 'selected': 'selected' | ''}` dicts for template rendering.
 
@@ -168,5 +172,4 @@ All models are registered in their respective `admin.py`. CSV import/export is p
 - `django-axes` provides brute-force protection (5 failures → 30-min lockout). The `AxesStandaloneBackend` must remain first in `AUTHENTICATION_BACKENDS`.
 - Session: 1-hour sliding expiry, HTTP-only cookies, `SameSite=Lax`, expires on browser close.
 - Password policy: minimum 10 characters with Django validators.
-- OWASP audit report available in `security-audit/`.
 - Always use Context7 when generating code for this project to ensure consistency with existing code style and conventions.

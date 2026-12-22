@@ -4320,7 +4320,7 @@ class StockCardTest(TestCase):
         tx4.created_at = timezone.now() - timedelta(days=1)
         unguarded_ledger().filter(pk=tx4.pk).update(created_at=tx4.created_at)
 
-        filter_date = (timezone.now() - timedelta(days=1)).strftime('%Y-%m-%d')
+        filter_date = (timezone.localtime() - timedelta(days=1)).strftime('%Y-%m-%d')
 
         detail_response = self.client.get(
             reverse('stock:stock_card_detail', args=[self.item.id]),
@@ -5649,7 +5649,7 @@ class StockTransferCreateValidationTests(TestCase):
         self.assertNotContains(response, 'bootstrap.min.css')
         self.assertRegex(
             response.content.decode(),
-            r'js/app\.js\?v=[^" ]+-wave6-stock-transfer-retained-errors',
+            r'js/app\.js\?v=[^" ]+',
         )
         self.assertContains(response, 'app.tailwind.css?v=')
         self.assertEqual(response.content.decode().count('class="ims-transfer-sort"'), 9)

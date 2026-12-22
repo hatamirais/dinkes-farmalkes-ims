@@ -10,6 +10,7 @@ App-specific guidance for accounts, roles, module scopes, Acting Kepala authorit
 
 - `apps.users.User` is the configured auth model.
 - `ModuleAccess` supplements Django permissions. Scopes are `NONE`, `VIEW`, `OPERATE`, `APPROVE`, and `MANAGE`; default role scopes live in `apps.users.access`.
+- Navigation loads explicit module scopes in batches and applies role defaults for missing rows. An explicit NONE still overrides the role default. Authorization checks continue to use live scope lookups.
 - Elevated module scope alone does not turn a user into an approver where the owning workflow also requires role `ADMIN` / `KEPALA`.
 - `AUDITOR` keeps read-only scopes for directly authorized pages. Its sidebar is report-only, and its dashboard must not link into operational menu pages.
 - User-management denials raise `PermissionDenied` and use centralized error rendering.
