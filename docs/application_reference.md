@@ -23,7 +23,7 @@ Solusi ini membantu proses inventaris berjalan lebih konsisten melalui alur doku
 | Lapisan | Teknologi |
 | --- | --- |
 | Bahasa | Python 3.13+ |
-| Framework | Django 6.0.8 |
+| Framework | Django 6.1.4 |
 | Database | PostgreSQL 16 |
 | Cache/Broker | Redis when configured; LocMemCache fallback |
 | Antarmuka | Django Templates + Tailwind CSS; Bootstrap JavaScript untuk interaksi desktop, Bootstrap Icons, Flatpickr 4.6.13 untuk delegasi; Django Admin memakai CSS native |

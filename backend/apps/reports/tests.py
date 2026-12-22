@@ -587,6 +587,22 @@ class RekapOpeningBalanceReportTests(TestCase):
 		self.assertEqual(row["nilai_terima"], Decimal("0"))
 		self.assertEqual(row["saldo_akhir"], Decimal("1000"))
 
+	def test_rekap_includes_funding_beyond_first_hundred_selections(self):
+		sources = FundingSource.objects.bulk_create([
+			FundingSource(code=f"RO-FUND-{index:03}", name=f"Dana Rekap {index:03}")
+			for index in range(1, 101)
+		])
+		selected_ids = [source.pk for source in sources] + [self.funding.pk]
+		response = self.client.get(reverse("reports:rekap"), {
+			"start_date": "2026-01-01",
+			"end_date": "2026-01-31",
+			"sumber_dana": ["invalid", *selected_ids],
+		})
+
+		self.assertEqual(response.status_code, 200)
+		self.assertEqual(response.context["selected_sd_ids"], selected_ids)
+		self.assertEqual(response.context["grand_totals"]["saldo_akhir"], Decimal("1000"))
+
 	def test_rekap_preserves_precise_values_and_displays_two_decimals(self):
 		precise_total = Decimal("99999999999891234567891.008765432109")
 		OpeningBalanceImportItem.objects.filter(
