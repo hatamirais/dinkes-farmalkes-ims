@@ -105,17 +105,17 @@ def _get_filtered_items(request):
     if kategori_id:
         queryset = queryset.filter(kategori_id=kategori_id)
 
-    program = clean_search_term(request.GET.get("program", ""), 1)
-    if program == "1":
-        queryset = queryset.filter(is_program_item=True)
-    elif program == "0":
-        queryset = queryset.filter(is_program_item=False)
+    program = request.GET.get("program", "").strip()
+    if program in {"0", "1"}:
+        queryset = queryset.filter(is_program_item=program == "1")
+    else:
+        program = ""
 
-    essential = clean_search_term(request.GET.get("essential", ""), 1)
-    if essential == "1":
-        queryset = queryset.filter(is_essential=True)
-    elif essential == "0":
-        queryset = queryset.filter(is_essential=False)
+    essential = request.GET.get("essential", "").strip()
+    if essential in {"0", "1"}:
+        queryset = queryset.filter(is_essential=essential == "1")
+    else:
+        essential = ""
 
     therapeutic_class_id = parse_id_param(request.GET.get("therapeutic_class"))
     therapeutic_class = str(therapeutic_class_id) if therapeutic_class_id else ""

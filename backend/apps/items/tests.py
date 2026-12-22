@@ -546,6 +546,34 @@ class ItemEssentialTagTests(TestCase):
         self.assertContains(response, essential_item.nama_barang)
         self.assertContains(response, non_essential_item.nama_barang)
 
+    def test_invalid_boolean_filters_are_ignored_in_list_and_export(self):
+        item_names = ["Program essential item", "Regular non-essential item"]
+        for name, enabled in zip(item_names, (True, False)):
+            Item.objects.create(
+                nama_barang=name,
+                satuan=self.unit,
+                kategori=self.category,
+                is_program_item=enabled,
+                is_essential=enabled,
+            )
+
+        for field, value in (("program", "10"), ("essential", "01")):
+            with self.subTest(field=field):
+                filters = {field: value}
+                listed = self.client.get(reverse("items:item_list"), filters, secure=True)
+                for name in item_names:
+                    self.assertContains(listed, name)
+                self.assertEqual(listed.context[f"selected_{field}"], "")
+
+                exported = self.client.get(reverse("items:item_export"), filters, secure=True)
+                self.assertEqual(exported.status_code, 200)
+                workbook = load_workbook(BytesIO(exported.content))
+                self.addCleanup(workbook.close)
+                self.assertCountEqual(
+                    [workbook.active["C4"].value, workbook.active["C5"].value],
+                    item_names,
+                )
+
     def test_item_list_pagination_preserves_active_filters(self):
         for index in range(26):
             Item.objects.create(
