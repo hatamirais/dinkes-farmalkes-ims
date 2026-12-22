@@ -39,6 +39,7 @@ The format is based on Keep a Changelog and follows Semantic Versioning (`MAJOR.
 
 - Apply the new stock, recall, expired, and distribution migrations; their audit steps print violation counts and stop if a posted document holds an invalid quantity. [#364](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/364)
 - Volumes mounted at `staticfiles`, `media`, or `private_media` must be writable by UID 10001. Optional settings: `DB_CONN_MAX_AGE`, `DJANGO_MIGRATE_ON_START`, `GUNICORN_MAX_REQUESTS`, `APP_LOG_LEVEL`, `LOG_FORMAT`, `PUSKESMAS_OPENING_TEMPLATE_RATE_LIMIT`, `REPORT_EXPORT_RATE_LIMIT`. [#362](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/362) [#365](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/365) [#368](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/368) [#369](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/369)
+- When debug mode is off (the default), the application refuses to start while `DJANGO_SECRET_KEY` is still the placeholder from `.env.example`. Set a unique key before upgrading. [#362](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/362)
 - If an earlier installation stored receiving attachments with an empty `PRIVATE_MEDIA_ROOT`, copy them to the new storage root before upgrading. Preserve each file’s relative `receiving/...` path and verify downloads after upgrading. [Developer guide](docs/developer_guide.md#persiapan-lokal) [#358](https://github.com/hatamirais/dinkes-farmalkes-ims/pull/358)
 
 ## [2.5.0] - 2026-12-14
