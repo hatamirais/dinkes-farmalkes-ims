@@ -1,3 +1,4 @@
+# syntax=docker/dockerfile:1
 # Build from the repository root:
 #   docker build -f backend/Dockerfile -t healthcare-ims .
 #
@@ -29,21 +30,21 @@ FROM ${PYTHON_IMAGE} AS runtime
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
-    PIP_NO_CACHE_DIR=1
+    PIP_NO_CACHE_DIR=1 \
+    GUNICORN_CMD_ARGS="--control-socket=/run/gunicorn/gunicorn.ctl"
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends libpq5 \
     && rm -rf /var/lib/apt/lists/*
 
-COPY --from=builder /wheels /wheels
-COPY backend/requirements.txt /tmp/requirements.txt
-
-RUN pip install --no-index --find-links=/wheels -r /tmp/requirements.txt \
-    && rm -rf /wheels /tmp/requirements.txt
+RUN --mount=type=bind,from=builder,source=/wheels,target=/wheels \
+    --mount=type=bind,from=builder,source=/build/requirements.txt,target=/tmp/requirements.txt \
+    pip install --no-index --find-links=/wheels -r /tmp/requirements.txt
 
 # Fixed UID/GID so volume ownership is predictable across hosts.
 RUN groupadd --system --gid 10001 app \
-    && useradd --system --uid 10001 --gid app --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin app
+    && useradd --system --uid 10001 --gid app --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin app \
+    && install -d -m 0700 -o app -g app /run/gunicorn
 
 WORKDIR /app
 

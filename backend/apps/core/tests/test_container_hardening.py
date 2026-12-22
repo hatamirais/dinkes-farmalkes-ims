@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from unittest import skipUnless
 
 from django.test import SimpleTestCase, override_settings
 
@@ -31,6 +32,7 @@ def _import_settings(**env_overrides):
         }
     }
     env["PYTHONPATH"] = str(BACKEND_DIR)
+    env["PYTHON_DOTENV_DISABLED"] = "1"
     env.update(env_overrides)
     return subprocess.run(
         [
@@ -118,6 +120,7 @@ class RateLimitCacheCheckTests(SimpleTestCase):
         self.assertEqual(check_rate_limit_cache_is_shared(None), [])
 
 
+@skipUnless(os.name == "posix", "The container entrypoint requires a POSIX shell.")
 class EntrypointTests(SimpleTestCase):
     """Run entrypoint.sh with stub python/gunicorn executables that log their arguments."""
 

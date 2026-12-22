@@ -12,7 +12,7 @@
    - ~~Laporan pengeluaran~~
 4. ~~Create new tags for the Items if the items is part of Essensial~~
 5. ~~Create new part on the Dashboard telling Instalasi Farmasi that there is a new request~~
-6. Do another security audit using:
+6. Ongoing: formal security audit (not yet completed). A security and performance review of v2.5.0 was done on 2026-12-14; its findings are tracked as GitHub issues #341-#353. A formal audit against the following frameworks is still open:
    - OWASP top 10
    - ISO 27001
    - OWASP ASVS level 2
