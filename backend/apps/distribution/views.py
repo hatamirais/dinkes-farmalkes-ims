@@ -37,6 +37,7 @@ from apps.reports.views import (
 from apps.stock.models import Stock
 from apps.users.access import (
     can_approve_workflow,
+    can_view_global_reports,
     get_delegated_signature,
     has_authority_exercise,
     has_module_permission,
@@ -142,9 +143,7 @@ def _can_return_generated_lplpo_to_puskesmas(user, distribution):
 
 
 def _can_view_reports(user):
-    return user.is_superuser or user.has_perm("reports.view_reports") or has_module_permission(
-        user, "reports.view_reports"
-    )
+    return can_view_global_reports(user)
 
 
 def _render_distribution_list(
@@ -551,6 +550,7 @@ def import_csv_template(request):
 
 @login_required
 @perm_required("reports.view_reports")
+@module_scope_required(ModuleAccess.Module.REPORTS, ModuleAccess.Scope.VIEW)
 def distribution_report(request):
     return render_pengeluaran_report(
         request,
@@ -561,6 +561,7 @@ def distribution_report(request):
 
 @login_required
 @perm_required("reports.view_reports")
+@module_scope_required(ModuleAccess.Module.REPORTS, ModuleAccess.Scope.VIEW)
 def distribution_report_special_request(request):
     return render_pengeluaran_report(
         request,
@@ -572,6 +573,7 @@ def distribution_report_special_request(request):
 
 @login_required
 @perm_required("reports.view_reports")
+@module_scope_required(ModuleAccess.Module.REPORTS, ModuleAccess.Scope.VIEW)
 def distribution_report_allocation(request):
     return render_pengeluaran_report(
         request,
@@ -583,6 +585,7 @@ def distribution_report_allocation(request):
 
 @login_required
 @perm_required("reports.view_reports")
+@module_scope_required(ModuleAccess.Module.REPORTS, ModuleAccess.Scope.VIEW)
 def distribution_report_lplpo(request):
     return render_pengeluaran_report(
         request,

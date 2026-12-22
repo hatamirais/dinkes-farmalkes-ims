@@ -12,12 +12,15 @@ from contextvars import ContextVar
 from django.contrib.auth.models import Group, Permission
 from django.contrib.contenttypes.models import ContentType
 from django.db.models.deletion import ProtectedError
-from django.db.models.signals import m2m_changed, post_save
+from django.db.models.signals import m2m_changed, post_delete, post_save
 from django.dispatch import receiver
 
 from apps.core.audit_logging import log_user_access_change
 
-from .access import ensure_default_module_access
+from .access import (
+    ensure_default_module_access,
+    invalidate_module_scope_cache_for_user_id,
+)
 from .models import AuthorityExercise, User
 
 
@@ -33,6 +36,11 @@ ROLE_GROUP_MAP = {
 
 # Roles that should have Django Admin panel access (is_staff=True)
 STAFF_ROLES = {"ADMIN"}
+
+# Fields that determine the role group, is_staff and the seeded module scopes.
+# A save restricted to other fields (``update_fields={"last_login"}`` on every
+# login, ``{"password"}`` and so on) cannot change them, so the sync is skipped.
+GROUP_SYNC_FIELDS = frozenset({"role", "is_superuser", "is_staff"})
 
 
 # Set while the role-to-group sync runs so its remove/re-add churn is not
@@ -68,7 +76,19 @@ def sync_user_group(sender, instance, **kwargs):
     3. Seed ModuleAccess defaults for dashboard feature gating.
 
     Uses queryset.update() for is_staff to avoid re-triggering this signal.
+
+    Skipped for saves that name ``update_fields`` without any role-determining
+    field (for example the ``last_login`` update on every login). Creates,
+    full saves and role changes always sync.
     """
+    update_fields = kwargs.get("update_fields")
+    if (
+        not kwargs.get("created")
+        and update_fields is not None
+        and GROUP_SYNC_FIELDS.isdisjoint(update_fields)
+    ):
+        return
+
     group_name = ROLE_GROUP_MAP.get(instance.role)
     if not group_name:
         return
@@ -90,6 +110,13 @@ def sync_user_group(sender, instance, **kwargs):
 
     # ── 3. Seed ModuleAccess defaults ────────────────────────────────────
     ensure_default_module_access(instance)
+
+
+@receiver(post_save, sender="users.ModuleAccess")
+@receiver(post_delete, sender="users.ModuleAccess")
+def invalidate_cached_module_scopes(sender, instance, **kwargs):
+    """Drop every live per-instance scope cache of the row's user."""
+    invalidate_module_scope_cache_for_user_id(instance.user_id)
 
 
 def protect_authority_exercise_target(sender, instance, **kwargs):

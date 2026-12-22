@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import threading
+import weakref
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Dict
@@ -140,19 +142,86 @@ def default_scope_for_role(role: str, module: str) -> int:
     return ROLE_DEFAULT_SCOPES.get(role, {}).get(module, ModuleAccess.Scope.NONE)
 
 
+MODULE_SCOPE_CACHE_ATTR = "_module_scope_cache"
+
+# Instances that currently hold a cache, per user pk and per thread (requests
+# are served synchronously on one thread). It lets a ModuleAccess save/delete
+# drop the cache of every live instance of that user, not only the one that
+# happens to be attached to the saved row.
+_cached_instances = threading.local()
+
+
+def _instance_registry() -> Dict[int, list]:
+    registry = getattr(_cached_instances, "by_user_id", None)
+    if registry is None:
+        registry = _cached_instances.by_user_id = {}
+    return registry
+
+
+def _remember_cached_instance(user) -> None:
+    user_id = getattr(user, "pk", None)
+    if user_id is None:
+        return
+    registry = _instance_registry()
+
+    def _forget(ref, user_id=user_id):
+        refs = registry.get(user_id)
+        if refs is None:
+            return
+        if ref in refs:
+            refs.remove(ref)
+        if not refs:
+            registry.pop(user_id, None)
+
+    registry.setdefault(user_id, []).append(weakref.ref(user, _forget))
+
+
+def invalidate_module_scope_cache(user) -> None:
+    """Drop the per-instance ModuleAccess cache after writing the user's rows.
+
+    Call this after any in-request write to ``ModuleAccess`` rows of ``user``
+    when the same instance may be read again. Freshly fetched ``User``
+    instances never carry a cache, so locked/reloaded actors always read live
+    rows.
+    """
+    if user is None:
+        return
+    try:
+        delattr(user, MODULE_SCOPE_CACHE_ATTR)
+    except AttributeError:
+        pass
+
+
+def invalidate_module_scope_cache_for_user_id(user_id) -> None:
+    """Drop the cache of every live instance of ``user_id`` in this thread."""
+    for ref in list(_instance_registry().pop(user_id, ())):
+        invalidate_module_scope_cache(ref())
+
+
+def _module_scope_map(user: User) -> Dict[str, int]:
+    """Return {module: scope} for the user's explicit rows, loaded once per instance."""
+    cached = getattr(user, MODULE_SCOPE_CACHE_ATTR, None)
+    if cached is not None:
+        return cached
+    scopes = dict(
+        ModuleAccess.objects.filter(user=user).values_list("module", "scope")
+    )
+    setattr(user, MODULE_SCOPE_CACHE_ATTR, scopes)
+    _remember_cached_instance(user)
+    return scopes
+
+
 def get_user_module_scopes(user: User) -> dict[str, int]:
-    """Load effective module scopes in one query for presentation code."""
+    """Return effective module scopes, sharing the cache used by the gates."""
     scopes = ROLE_DEFAULT_SCOPES.get(getattr(user, "role", ""), {}).copy()
-    scopes.update(ModuleAccess.objects.filter(user=user).values_list("module", "scope"))
+    scopes.update(_module_scope_map(user))
     return scopes
 
 
 def get_user_module_scope(user: User, module: str) -> int:
-    assignment = (
-        ModuleAccess.objects.filter(user=user, module=module).only("scope").first()
-    )
-    if assignment:
-        return assignment.scope
+    scopes = _module_scope_map(user)
+    if module in scopes:
+        return scopes[module]
     return default_scope_for_role(getattr(user, "role", ""), module)
 
 
@@ -487,6 +556,25 @@ def has_module_permission(user: User, perm: str) -> bool:
     return has_module_scope(user, app_label, required_scope_for_perm(perm))
 
 
+def can_view_global_reports(user: User) -> bool:
+    """Return whether the global report screens would admit ``user``.
+
+    Mirrors the gate on those views: the ``reports.view_reports`` Django
+    permission (or its module-scope fallback) and ``reports`` module scope
+    VIEW. Superusers pass, like both decorators.
+    """
+    if not getattr(user, "is_authenticated", False):
+        return False
+    if getattr(user, "is_superuser", False):
+        return True
+    has_permission = user.has_perm("reports.view_reports") or has_module_permission(
+        user, "reports.view_reports"
+    )
+    return has_permission and has_module_scope(
+        user, ModuleAccess.Module.REPORTS, ModuleAccess.Scope.VIEW
+    )
+
+
 def ensure_default_module_access(user: User, overwrite: bool = False) -> int:
     defaults = ROLE_DEFAULT_SCOPES.get(user.role, {})
     created_or_updated = 0
@@ -506,6 +594,8 @@ def ensure_default_module_access(user: User, overwrite: bool = False) -> int:
             obj.save(update_fields=["scope", "updated_at"])
             created_or_updated += 1
 
+    invalidate_module_scope_cache_for_user_id(user.pk)
+    invalidate_module_scope_cache(user)
     return created_or_updated
 
 

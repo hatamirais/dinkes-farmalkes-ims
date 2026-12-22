@@ -13,7 +13,9 @@ from apps.core.models import DocumentNumberRule
 from apps.core.numbering import issue_document_number, void_document_number
 from apps.stock.models import Stock, Transaction
 from apps.users.access import (
+    can_approve_module,
     has_authority_exercise,
+    has_module_scope,
     record_authority_exercise,
     resolve_approval_authority,
 )
@@ -379,6 +381,17 @@ def recall_step_back(request, pk):
         recall.status = Recall.Status.DRAFT
         recall.save(update_fields=["status", "updated_at"])
     elif recall.status == Recall.Status.COMPLETED:
+        # Reopening a completed document needs the same scope as completing it.
+        if not (
+            request.user.is_superuser
+            or has_module_scope(
+                request.user, ModuleAccess.Module.RECALL, ModuleAccess.Scope.APPROVE
+            )
+            or can_approve_module(request.user, ModuleAccess.Module.RECALL)
+        ):
+            raise PermissionDenied(
+                "Anda tidak memiliki level akses modul yang diperlukan."
+            )
         recall.status = Recall.Status.VERIFIED
         recall.completed_by = None
         recall.completed_at = None

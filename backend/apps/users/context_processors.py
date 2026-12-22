@@ -1,9 +1,9 @@
 from .access import (
     can_approve_workflow,
     can_manage_authority_delegations,
+    can_view_global_reports,
     can_view_mobile_stock,
     get_user_module_scopes,
-    has_module_permission,
     is_super_admin,
     puskesmas_report_access,
 )
@@ -81,8 +81,7 @@ def access_flags(request):
         "can_view_recall": has_view_scope(ModuleAccess.Module.RECALL),
         "can_view_expired": has_view_scope(ModuleAccess.Module.EXPIRED),
         "can_view_stock_opname": has_view_scope(ModuleAccess.Module.STOCK_OPNAME),
-        "can_view_reports": user.has_perm("reports.view_reports")
-        or has_module_permission(user, "reports.view_reports"),
+        "can_view_reports": can_view_global_reports(user),
         "can_view_puskesmas": has_view_scope(ModuleAccess.Module.PUSKESMAS)
         and has_linked_puskesmas_facility,
         "can_view_lplpo": has_view_scope(ModuleAccess.Module.LPLPO)
