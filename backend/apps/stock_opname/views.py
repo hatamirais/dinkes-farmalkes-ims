@@ -9,6 +9,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import DatabaseError, transaction
 from django.utils import timezone
 
+from apps.core.query_params import clean_search_term, parse_id_param
 from apps.core.decorators import (
     delegated_approval_fallback,
     module_scope_required,
@@ -82,15 +83,15 @@ def opname_list(request):
     )
 
     # Filters
-    status = request.GET.get("status")
+    status = clean_search_term(request.GET.get("status"), 50)
     if status:
         queryset = queryset.filter(status=status)
 
-    period = request.GET.get("period")
+    period = clean_search_term(request.GET.get("period"), 50)
     if period:
         queryset = queryset.filter(period_type=period)
 
-    search = request.GET.get("q", "").strip()
+    search = clean_search_term(request.GET.get("q", ""))
     if search:
         queryset = queryset.filter(document_number__icontains=search)
 
@@ -359,7 +360,9 @@ def opname_input(request, pk):
         return redirect("stock_opname:opname_detail", pk=opname.pk)
 
     # Get location filter (accept from GET or POST so filter is preserved when submitting the form)
-    location_id = request.GET.get("location") or request.POST.get("location")
+    location_id = parse_id_param(
+        request.GET.get("location") or request.POST.get("location")
+    )
 
     items = opname.items.select_related(
         "stock__item",
@@ -453,7 +456,7 @@ def opname_input(request, pk):
                     "opname": opname,
                     "items": items,
                     "locations": locations,
-                    "selected_location": location_id or "",
+                    "selected_location": str(location_id) if location_id else "",
                 },
                 status=400,
             )
@@ -505,7 +508,7 @@ def opname_input(request, pk):
             "opname": opname,
             "items": items,
             "locations": locations,
-            "selected_location": location_id or "",
+            "selected_location": str(location_id) if location_id else "",
         },
     )
 

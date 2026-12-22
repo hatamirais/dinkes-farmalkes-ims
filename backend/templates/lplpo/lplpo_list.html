@@ -191,12 +191,12 @@
                 <ul class="ims-pagination ims-pagination--compact mb-0">
                     {% if lplpos.has_previous %}
                     <li class="ims-page-item">
-                        <a class="ims-page-link ims-page-link" href="?page={{ lplpos.previous_page_number }}{% if search %}&q={{ search }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}{% if selected_submitted_month %}&submitted_month={{ selected_submitted_month }}{% endif %}{% if selected_submitted_year %}&submitted_year={{ selected_submitted_year }}{% endif %}">&laquo;</a>
+                        <a class="ims-page-link ims-page-link" href="?page={{ lplpos.previous_page_number }}{% if search %}&q={{ search|urlencode }}{% endif %}{% if selected_status %}&status={{ selected_status|urlencode }}{% endif %}{% if selected_submitted_month %}&submitted_month={{ selected_submitted_month|urlencode }}{% endif %}{% if selected_submitted_year %}&submitted_year={{ selected_submitted_year|urlencode }}{% endif %}">&laquo;</a>
                     </li>
                     {% endif %}
                     {% if lplpos.has_next %}
                     <li class="ims-page-item">
-                        <a class="ims-page-link ims-page-link" href="?page={{ lplpos.next_page_number }}{% if search %}&q={{ search }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}{% if selected_submitted_month %}&submitted_month={{ selected_submitted_month }}{% endif %}{% if selected_submitted_year %}&submitted_year={{ selected_submitted_year }}{% endif %}">&raquo;</a>
+                        <a class="ims-page-link ims-page-link" href="?page={{ lplpos.next_page_number }}{% if search %}&q={{ search|urlencode }}{% endif %}{% if selected_status %}&status={{ selected_status|urlencode }}{% endif %}{% if selected_submitted_month %}&submitted_month={{ selected_submitted_month|urlencode }}{% endif %}{% if selected_submitted_year %}&submitted_year={{ selected_submitted_year|urlencode }}{% endif %}">&raquo;</a>
                     </li>
                     {% endif %}
                 </ul>

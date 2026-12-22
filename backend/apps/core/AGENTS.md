@@ -42,6 +42,12 @@ Workflow-specific issuance checkpoints, dates, migration metadata, and delete/vo
 - Authenticated POST throttling uses `django-ratelimit`, `CACHES["default"]`, and `RATELIMIT_USE_CACHE`. `RATELIMIT_FAIL_OPEN` defaults to `True` for cache failures handled by django-ratelimit. Redis connection errors can propagate regardless of this setting.
 - Settings-backed limits include `LOGIN_RATE_LIMIT`, `USER_BULK_ACTION_RATE_LIMIT`, `USER_MUTATION_RATE_LIMIT`, `ITEM_MUTATION_RATE_LIMIT`, `RECEIVING_MUTATION_RATE_LIMIT`, `USER_PASSWORD_RESET_RATE_LIMIT`, `PASSWORD_CHANGE_RATE_LIMIT`, `PUSKESMAS_RECEIPT_CONFIRMATION_MUTATION_RATE_LIMIT`, `PUSKESMAS_CONSUMPTION_MUTATION_RATE_LIMIT`, `PROCUREMENT_MUTATION_RATE_LIMIT`, and `LPLPO_IMPORT_RATE_LIMIT`. `PUSKESMAS_SBBK_MUTATION_RATE_LIMIT` remains a compatibility fallback.
 
+## Query Parameter Validation
+
+- `query_params.py` owns safe parsing of raw GET/POST values: `parse_int_param` (ASCII digits only, bounded), `parse_id_param`, `parse_month_param`, `parse_year_param` (1000..9999) and `clean_search_term` (NFC, stripped, NUL bytes dropped, length-capped). Raw request values must not reach `int()` or ORM filters directly.
+- List and report filters ignore invalid values (HTTP 200 with the filter unset); JSON helper endpoints answer HTTP 400. Report filter forms reject dates outside years 1000..9999.
+- Pagination links in templates must pass search/filter values through `|urlencode`; prebuilt `QueryDict.urlencode()` strings are already encoded and must not be encoded twice.
+
 ## Configuration Documentation
 
 - `expiry_monitoring.py` owns shared dated-batch display statuses and level predicates only. Callers supply authorized stock querysets and warning horizons; these helpers never authorize withdrawals or alter accounting cutoffs. ED day displays as critical; past ED displays as expired.
