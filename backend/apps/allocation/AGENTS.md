@@ -14,6 +14,8 @@ App-specific guidance for pre-distribution allocation planning.
 - Approval auto-generates one `Distribution` per facility.
 - Approval immediately reserves the approved batch quantities for each generated child distribution.
 - Approved allocations may be stepped back to `SUBMITTED` by approvers.
+- Rejecting a `SUBMITTED` allocation returns it to `DRAFT` and stores `rejection_reason`; the `REJECTED` status value is defined on the model but no code path currently sets it (views still accept it as resettable/deletable for legacy rows).
+- Approval re-validates stock first (`_validate_stock_at_approval`). On shortage it raises `AllocationWorkflowError` before any write, so the allocation stays `SUBMITTED`; the message tells the approver to reject the allocation to adjust quantities.
 - Stepping an allocation back releases generated child distribution reservations.
 - Stepping back also deletes the auto-generated child distributions so approval can be re-run cleanly.
 

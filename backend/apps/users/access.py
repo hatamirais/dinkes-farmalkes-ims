@@ -211,6 +211,13 @@ def _module_scope_map(user: User) -> Dict[str, int]:
     return scopes
 
 
+def get_user_module_scopes(user: User) -> dict[str, int]:
+    """Return effective module scopes, sharing the cache used by the gates."""
+    scopes = ROLE_DEFAULT_SCOPES.get(getattr(user, "role", ""), {}).copy()
+    scopes.update(_module_scope_map(user))
+    return scopes
+
+
 def get_user_module_scope(user: User, module: str) -> int:
     scopes = _module_scope_map(user)
     if module in scopes:
