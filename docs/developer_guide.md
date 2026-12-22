@@ -8,6 +8,7 @@ User CSV creation runs in the main application at `/users/import/` (not Admin).
 Apply migrations before serving the new routes. Schedule
 `python manage.py cleanup_user_imports` every 15 minutes; valid previews expire
 after 15 minutes and contain hashes only. Cleanup also runs on import-page access.
+Also schedule `python manage.py cleanup_import_previews` every 15 minutes for abandoned opening-balance CSV preview files under `PRIVATE_MEDIA_ROOT`.
 See [the CSV contract](../backend/seed/README.md#user-creation-csv-main-application).
 
 Run focused checks with `./scripts/run-django-test.ps1 -Target apps.users.test_csv_import -KeepDb`,
@@ -81,6 +82,7 @@ Variabel opsional yang saat ini dibaca oleh aplikasi:
 - `PUSKESMAS_CONSUMPTION_MUTATION_RATE_LIMIT`
 - `PROCUREMENT_MUTATION_RATE_LIMIT`
 - `LPLPO_IMPORT_RATE_LIMIT`
+- `PUSKESMAS_OPENING_TEMPLATE_RATE_LIMIT`
 - `DATA_UPLOAD_MAX_NUMBER_FIELDS`
 - `FEATURE_ALLOCATION_UI_ENABLED`
 - `REDIS_URL`
@@ -128,6 +130,8 @@ Catatan:
 - Surface mobile/PWA tersedia di `/mobile/` dan tetap memakai login/session, CSRF, permission Django, serta fallback `ModuleAccess` yang sama dengan aplikasi utama. Shell desktop menampilkan discovery link untuk pengguna yang dapat melihat stok atau menyetujui Distribusi/Kedaluwarsa. Pintasan PWA dan brand mobile menuju `/mobile/`, yang membuka stok bagi pengguna dengan akses stok atau antrean bagi approval-only; tanpa keduanya akses ditolak 403. Shell mobile menampilkan panduan install PWA yang dapat ditutup. Alur stok mobile memakai pencarian barang teragregasi lebih dulu, lalu detail batch/lokasi pada kartu stok barang.
 - Antrean `/mobile/approvals/` hanya tersedia bagi superuser atau role `ADMIN`/`KEPALA` yang memiliki module scope `APPROVE` pada modul terkait. Antrean menampilkan Distribusi berstatus `SUBMITTED` selain child Allocation dan dokumen Kedaluwarsa berstatus `SUBMITTED`. Detail persetujuan menampilkan sumber dana dan nomor dokumen asal dari layer stok yang dipilih agar approver dapat membedakan batch/lokasi yang tampak sama. Approval Distribusi hanya mereservasi stok; verifikasi Kedaluwarsa langsung mengurangi stok dan menambahkan `Transaction(OUT)`. Seluruh aksi approval mobile wajib memakai POST online dengan CSRF; penyelesaian distribusi dan pemusnahan fisik tetap dilakukan melalui workflow desktop oleh petugas yang berwenang.
 - `REDIS_URL` mengaktifkan Django Redis cache untuk `CACHES["default"]`; bila kosong, aplikasi memakai fallback `LocMemCache` untuk development dan test lokal.
+- Unduhan template saldo awal Puskesmas (`/puskesmas/saldo-awal/template/`) dibatasi per pengguna lewat `PUSKESMAS_OPENING_TEMPLATE_RATE_LIMIT` (default `10/m`).
+- Pratinjau import saldo awal Stock Admin disimpan sebagai berkas privat di `PRIVATE_MEDIA_ROOT/import_previews/opening_balance/` (bukan di session; tanpa migrasi) dan kedaluwarsa setelah 30 menit. Konfirmasi, pembatalan, dan kedaluwarsa menghapus berkas. Jadwalkan `python manage.py cleanup_import_previews` setiap 15 menit (opsi `--max-age-minutes`, default 30) untuk membersihkan berkas yatim, seperti `cleanup_user_imports`.
 - Lampiran dokumen penerimaan disimpan di `PRIVATE_MEDIA_ROOT` dan diunduh melalui route aplikasi yang membutuhkan login, jadi jangan arahkan web server publik langsung ke direktori ini. Bila `PRIVATE_MEDIA_ROOT` tidak diatur atau kosong, default-nya `backend/private_media/`; direktori ini di-ignore Git dan Docker agar lampiran tidak ter-commit atau ikut ke image. Di produksi, arahkan `PRIVATE_MEDIA_ROOT` ke volume persisten di luar direktori kode dan di luar direktori yang disajikan web server, lalu sertakan volume itu dalam backup. Jika versi lama berjalan dengan nilai kosong dan menyimpan lampiran di direktori kerja proses Django, salin lampiran ke lokasi penyimpanan baru sebelum memperbarui aplikasi. Pertahankan path relatif `receiving/...` setiap file dan verifikasi unduhan setelah pembaruan.
 - Setelah sebuah migration pernah dibagikan, di-review, atau diaplikasikan di environment mana pun, nama file migration tersebut harus dianggap immutable. Jangan rename, hapus, atau tulis ulang history migration yang sudah terpublikasi; gunakan migration kompatibilitas dan merge migration bila ada dua lineage yang sempat beredar.
 

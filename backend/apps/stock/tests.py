@@ -4,6 +4,7 @@ from datetime import timedelta
 from datetime import date
 from apps.core.tests.ledger import UnguardedTransaction, unguarded_ledger
 import csv
+import tempfile
 import threading
 from unittest.mock import patch
 import importlib
@@ -289,6 +290,12 @@ class StockAdminCsvExportSecurityTest(TestCase):
 @override_settings(SECURE_SSL_REDIRECT=False, ALLOWED_HOSTS=['testserver', 'localhost', '127.0.0.1'])
 class OpeningBalanceImportAdminTests(TestCase):
     def setUp(self):
+        # Preview files are written under PRIVATE_MEDIA_ROOT; keep them in a temp dir.
+        private_media = tempfile.TemporaryDirectory()
+        self.addCleanup(private_media.cleanup)
+        media_override = override_settings(PRIVATE_MEDIA_ROOT=private_media.name)
+        media_override.enable()
+        self.addCleanup(media_override.disable)
         self.unit = Unit.objects.create(code="OBI-TAB", name="Tablet")
         self.category = Category.objects.create(code="OBI-CAT", name="Obat")
         self.item = Item.objects.create(

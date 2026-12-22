@@ -940,7 +940,7 @@ From `backend/config/settings.py`:
 - `AUTHENTICATION_BACKENDS` order:
   1. `axes.backends.AxesStandaloneBackend`
   2. `django.contrib.auth.backends.ModelBackend`
-- `PRIVATE_MEDIA_ROOT` is environment-configurable and defaults to `backend/private_media`; receiving attachments are stored here instead of the public `MEDIA_ROOT` tree
+- `PRIVATE_MEDIA_ROOT` is environment-configurable and defaults to `backend/private_media`; receiving attachments are stored here instead of the public `MEDIA_ROOT` tree; `import_previews/opening_balance/` under it holds token-named, user-bound, 30-minute opening-balance CSV preview files (no database table), removed on confirm/cancel/expiry or by `python manage.py cleanup_import_previews`
 - `auditlog.middleware.AuditlogMiddleware` is loaded after Django `AuthenticationMiddleware` so auditlog can attach the logged-in actor to `LogEntry` rows
 - `axes.middleware.AxesMiddleware` included after standard auth/session middleware
 - `AUDITLOG_INCLUDE_TRACKING_MODELS` registers critical user/access, master-data, operational-header, and `Stock` models. No custom IMS audit-log page is implemented yet.
@@ -961,6 +961,7 @@ From `backend/config/settings.py`:
   - `PUSKESMAS_CONSUMPTION_MUTATION_RATE_LIMIT = 20/m`
   - `PROCUREMENT_MUTATION_RATE_LIMIT = 20/m`
   - `LPLPO_IMPORT_RATE_LIMIT = 5/h`
+  - `PUSKESMAS_OPENING_TEMPLATE_RATE_LIMIT = 10/m` (GET `/puskesmas/saldo-awal/template/`, per user)
 - Rate-limited requests are rendered through the centralized error pipeline as HTTP `429`
 - `EMAIL_BACKEND` is environment-configurable and defaults to Django's console backend
 - `DJANGO_LOG_LEVEL` controls the Django logger level and defaults to `WARNING`
