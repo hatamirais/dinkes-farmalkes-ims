@@ -3,6 +3,7 @@ from unicodedata import normalize
 from django import forms
 from django.utils import timezone
 
+from apps.core.date_ranges import REPORT_RANGE_TOO_LONG_MESSAGE, range_exceeds_months
 from apps.core.query_params import MAX_YEAR, MIN_YEAR
 from apps.distribution.models import Distribution
 from apps.items.models import Category, FundingSource, Location
@@ -32,7 +33,10 @@ class InventoryReportFilterForm(forms.Form):
 
         if start and end and start > end:
             raise forms.ValidationError("Tanggal mulai tidak boleh lebih dari tanggal akhir.")
-        
+        if start and end and range_exceeds_months(start, end):
+            # add_error keeps subclass checks (such as the year bounds) running.
+            self.add_error(None, REPORT_RANGE_TOO_LONG_MESSAGE)
+
         return cleaned_data
 
     @classmethod
