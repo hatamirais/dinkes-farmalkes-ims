@@ -159,16 +159,87 @@ def _numbering_workflow_url(target):
     return reverse(route_name, args=[target.pk]) if route_name else ''
 
 
+NUMBERING_HISTORY_PAGE_SIZE = 50
+
+
+def _numbering_history_rows(issues):
+    """Build display rows for already-fetched issues, resolving targets per content type."""
+    targets_by_key = {}
+    ids_by_content_type = {}
+    for issue in issues:
+        ids_by_content_type.setdefault(issue.content_type_id, []).append(issue.object_id)
+    processed_content_type_ids = set()
+    for issue in issues:
+        content_type_id = issue.content_type_id
+        if content_type_id in processed_content_type_ids:
+            continue
+        processed_content_type_ids.add(content_type_id)
+        model_class = issue.content_type.model_class()
+        if model_class is None:
+            continue
+        for object_id, target in model_class.objects.in_bulk(
+            ids_by_content_type[content_type_id]
+        ).items():
+            targets_by_key[(content_type_id, object_id)] = target
+
+    history_rows = []
+    for issue in issues:
+        target = targets_by_key.get((issue.content_type_id, issue.object_id))
+        is_void = issue.status == DocumentNumberIssue.Status.VOID
+        actor = issue.issued_by
+        actor_name = '-'
+        if actor is not None:
+            actor_name = actor.full_name or actor.username
+        void_actor = issue.voided_by
+        void_actor_name = 'Pelaku tidak diketahui' if is_void else '-'
+        if void_actor is not None:
+            void_actor_name = void_actor.full_name or void_actor.username
+        target_status = '-'
+        if target is not None and hasattr(target, 'get_status_display'):
+            target_status = target.get_status_display()
+
+        history_rows.append(
+            {
+                'document_number': issue.document_number,
+                'rule_label': issue.rule_label_snapshot,
+                'issue_status': issue.get_status_display(),
+                'is_void': is_void,
+                'status_badge_class': _numbering_status_badge(issue.status),
+                'target_status': target_status,
+                'business_date': issue.business_date,
+                'period_key': issue.period_key or '-',
+                'sequence_value': issue.sequence_value,
+                'issued_at': issue.issued_at,
+                'issued_by': actor_name,
+                'voided_at': issue.voided_at,
+                'voided_by': void_actor_name,
+                'void_reason': issue.void_reason or (
+                    'Alasan tidak diketahui' if is_void else '-'
+                ),
+                'target_label': issue.target_label,
+                'workflow_url': _numbering_workflow_url(target),
+            }
+        )
+    return history_rows
+
+
 @login_required
 @perm_required('reports.view_reports')
 @module_scope_required(ModuleAccess.Module.REPORTS, ModuleAccess.Scope.VIEW)
 @report_export_ratelimit
 def reports_numbering_history(request):
+    # The page number is not a filter: a bare ?page=N keeps the default filters.
+    filter_data = request.GET.copy()
+    filter_data.pop('page', None)
     form = NumberingHistoryFilterForm(
-        request.GET or NumberingHistoryFilterForm.get_default_initial()
+        filter_data or NumberingHistoryFilterForm.get_default_initial()
     )
     history_rows = []
+    history_total = 0
+    history_page = None
     selected_rule_label = ''
+    output = request.GET.get('format')
+    print_mode = output == 'print'
 
     if form.is_valid():
         rule_key = form.cleaned_data.get('rule_key')
@@ -193,73 +264,33 @@ def reports_numbering_history(request):
         if rule_key:
             qs = qs.filter(rule__key=rule_key)
 
-        issues = list(qs)
-        targets_by_key = {}
-        ids_by_content_type = {}
-        for issue in issues:
-            ids_by_content_type.setdefault(issue.content_type_id, []).append(issue.object_id)
-        processed_content_type_ids = set()
-        for issue in issues:
-            content_type_id = issue.content_type_id
-            if content_type_id in processed_content_type_ids:
-                continue
-            processed_content_type_ids.add(content_type_id)
-            model_class = issue.content_type.model_class()
-            if model_class is None:
-                continue
-            for object_id, target in model_class.objects.in_bulk(
-                ids_by_content_type[content_type_id]
-            ).items():
-                targets_by_key[(content_type_id, object_id)] = target
-
-        for issue in issues:
-            target = targets_by_key.get((issue.content_type_id, issue.object_id))
-            is_void = issue.status == DocumentNumberIssue.Status.VOID
-            actor = issue.issued_by
-            actor_name = '-'
-            if actor is not None:
-                actor_name = actor.full_name or actor.username
-            void_actor = issue.voided_by
-            void_actor_name = 'Pelaku tidak diketahui' if is_void else '-'
-            if void_actor is not None:
-                void_actor_name = void_actor.full_name or void_actor.username
-            target_status = '-'
-            if target is not None and hasattr(target, 'get_status_display'):
-                target_status = target.get_status_display()
-
-            history_rows.append(
-                {
-                    'document_number': issue.document_number,
-                    'rule_label': issue.rule_label_snapshot,
-                    'issue_status': issue.get_status_display(),
-                    'is_void': is_void,
-                    'status_badge_class': _numbering_status_badge(issue.status),
-                    'target_status': target_status,
-                    'business_date': issue.business_date,
-                    'period_key': issue.period_key or '-',
-                    'sequence_value': issue.sequence_value,
-                    'issued_at': issue.issued_at,
-                    'issued_by': actor_name,
-                    'voided_at': issue.voided_at,
-                    'voided_by': void_actor_name,
-                    'void_reason': issue.void_reason or (
-                        'Alasan tidak diketahui' if is_void else '-'
-                    ),
-                    'target_label': issue.target_label,
-                    'workflow_url': _numbering_workflow_url(target),
-                }
+        if output == 'excel' or print_mode:
+            # Exports and the print view always contain every filtered row.
+            history_rows = _numbering_history_rows(list(qs))
+            for number, row in enumerate(history_rows, 1):
+                row['row_number'] = number
+            history_total = len(history_rows)
+            if output == 'excel' and history_rows:
+                return export_numbering_history_excel(
+                    history_rows,
+                    year,
+                    selected_rule_label,
+                )
+        else:
+            history_page = Paginator(qs, NUMBERING_HISTORY_PAGE_SIZE).get_page(
+                request.GET.get('page')
             )
-
-        if request.GET.get('format') == 'excel' and history_rows:
-            return export_numbering_history_excel(
-                history_rows,
-                year,
-                selected_rule_label,
-            )
+            history_total = history_page.paginator.count
+            history_rows = _numbering_history_rows(list(history_page.object_list))
+            for number, row in enumerate(history_rows, history_page.start_index()):
+                row['row_number'] = number
 
     context = {
         'form': form,
         'history_rows': history_rows,
+        'history_total': history_total,
+        'history_page': history_page,
+        'print_mode': print_mode,
         'selected_rule_label': selected_rule_label,
     }
     return render(request, 'reports/numbering_history.html', context)

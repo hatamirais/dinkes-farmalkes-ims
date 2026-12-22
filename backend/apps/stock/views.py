@@ -734,15 +734,20 @@ def stock_export_csv(request):
 @login_required
 @perm_required("stock.view_transaction")
 def transaction_list(request):
+    # The id tiebreaker keeps page boundaries stable for rows sharing a timestamp.
     queryset = Transaction.objects.select_related("item", "user", "location").order_by(
-        "-created_at"
+        "-created_at", "-id"
     )
 
     search = clean_search_term(request.GET.get("q", ""))
     if search:
+        # Match the small Item table first and filter the ledger by item_id, so
+        # the ledger query does not join Item to evaluate the item icontains.
+        matching_items = Item.objects.filter(
+            Q(kode_barang__icontains=search) | Q(nama_barang__icontains=search)
+        ).values("pk")
         queryset = queryset.filter(
-            Q(item__kode_barang__icontains=search)
-            | Q(item__nama_barang__icontains=search)
+            Q(item_id__in=matching_items)
             | Q(batch_lot__icontains=search)
             | Q(notes__icontains=search)
         )
