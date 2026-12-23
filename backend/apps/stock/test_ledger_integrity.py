@@ -13,6 +13,7 @@ from django.test import RequestFactory, TestCase
 
 from apps.distribution.admin import DistributionItemInline
 from apps.distribution.models import Distribution, DistributionItem
+from apps.distribution.services import release_distribution_reservations
 from apps.expired.admin import ExpiredItemInline
 from apps.expired.models import Expired, ExpiredItem
 from apps.items.models import (
@@ -120,6 +121,19 @@ class TransactionAppendOnlyTests(LedgerFixture, TestCase):
         with self.assertRaises(ImmutableLedgerError):
             loaded.save(update_fields=["notes"])
         self.assertEqual(Transaction.objects.get(pk=tx.pk).quantity, Decimal("5.00"))
+
+    def test_bulk_create_rejects_conflict_updates(self):
+        tx = self.make_transaction()
+        tx.quantity = Decimal("99")
+        with self.assertRaises(ImmutableLedgerError):
+            Transaction.objects.bulk_create(
+                [tx],
+                update_conflicts=True,
+                update_fields=["quantity"],
+                unique_fields=["pk"],
+            )
+        tx.refresh_from_db()
+        self.assertEqual(tx.quantity, Decimal("5.00"))
 
     def test_saving_an_unsaved_instance_with_existing_pk_never_updates(self):
         tx = self.make_transaction()
@@ -376,7 +390,44 @@ class MigrationDataFixTests(LedgerFixture, TestCase):
         self.assertEqual(self.stock.quantity, Decimal("10.00"))
         self.assertEqual(ok.reserved, Decimal("3.00"))
 
-    def test_recall_and_expired_draft_rows_are_raised_with_note(self):
+    def test_stock_audit_preserves_shared_distribution_reservations(self):
+        Stock.objects.filter(pk=self.stock.pk).update(reserved=Decimal("16"))
+        lines = []
+        for _ in range(2):
+            distribution = Distribution.objects.create(
+                distribution_type=Distribution.DistributionType.SPECIAL_REQUEST,
+                request_date=date(2026, 7, 1),
+                facility=self.facility,
+                created_by=self.user,
+                status=Distribution.Status.VERIFIED,
+            )
+            lines.append(
+                DistributionItem.objects.create(
+                    distribution=distribution,
+                    item=self.item,
+                    stock=self.stock,
+                    quantity_requested=Decimal("8"),
+                    quantity_approved=Decimal("8"),
+                    reserved_quantity=Decimal("8"),
+                )
+            )
+
+        module = self.migration("stock", "0016_fix_reserved_exceeding_quantity")
+        with self.assertRaisesRegex(RuntimeError, "recorded distribution commitments") as caught:
+            module.clamp_reserved_to_quantity(self.apps, self.schema_editor)
+        for line in lines:
+            self.assertIn(f"({self.stock.pk}, {line.distribution_id}, {line.pk},", str(caught.exception))
+        self.stock.refresh_from_db()
+        self.assertEqual(self.stock.reserved, Decimal("16"))
+
+        release_distribution_reservations(lines[0].distribution)
+        module.clamp_reserved_to_quantity(self.apps, self.schema_editor)
+        self.stock.refresh_from_db()
+        lines[1].refresh_from_db()
+        self.assertEqual(self.stock.reserved, lines[1].reserved_quantity)
+        self.assertEqual(self.stock.available_quantity, Decimal("2"))
+
+    def test_recall_and_expired_draft_rows_keep_quantities_until_corrected(self):
         recall = Recall.objects.create(
             recall_date=date(2026, 7, 1), supplier=self.supplier, created_by=self.user
         )
@@ -388,21 +439,24 @@ class MigrationDataFixTests(LedgerFixture, TestCase):
             expired=expired, item=self.item, stock=self.stock, quantity=Decimal("0")
         )
 
-        self.migration("recall", "0004_fix_nonpositive_item_quantities").fix_nonpositive_quantities(
-            self.apps, self.schema_editor
-        )
-        self.migration("expired", "0005_fix_nonpositive_item_quantities").fix_nonpositive_quantities(
-            self.apps, self.schema_editor
-        )
+        for app, migration, row, document_id, original_quantity, original_notes in (
+            ("recall", "0004_fix_nonpositive_item_quantities", recall_row, recall.pk, Decimal("-2"), "x"),
+            ("expired", "0005_fix_nonpositive_item_quantities", expired_row, expired.pk, Decimal("0"), ""),
+        ):
+            with self.subTest(app=app):
+                audit = self.migration(app, migration).fix_nonpositive_quantities
+                with self.assertRaisesRegex(RuntimeError, "Correct Draft documents") as caught:
+                    audit(self.apps, self.schema_editor)
+                self.assertIn(f"({document_id}, {row.pk}, 'DRAFT',", str(caught.exception))
+                row.refresh_from_db()
+                self.assertEqual(row.quantity, original_quantity)
+                self.assertEqual(row.notes, original_notes)
 
-        recall_row.refresh_from_db()
-        expired_row.refresh_from_db()
-        self.assertEqual(recall_row.quantity, Decimal("0.01"))
-        self.assertIn("quantity was -2", recall_row.notes)
-        self.assertTrue(recall_row.notes.startswith("x "))
-        self.assertEqual(expired_row.quantity, Decimal("0.01"))
-        self.assertEqual(RecallItem.objects.count(), 1)
-        self.assertEqual(ExpiredItem.objects.count(), 1)
+                row.quantity = Decimal("2")
+                row.save(update_fields=["quantity"])
+                audit(self.apps, self.schema_editor)
+                row.refresh_from_db()
+                self.assertEqual(row.quantity, Decimal("2"))
 
     def test_recall_and_expired_rows_past_draft_stop_the_migration(self):
         recall = Recall.objects.create(
