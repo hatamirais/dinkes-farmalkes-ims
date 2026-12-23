@@ -31,7 +31,12 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
 
 from apps.core.csv_exports import sanitize_csv_row
-from apps.core.decimal_validation import parse_decimal_input
+from apps.core.decimal_validation import (
+    STOCK_QUANTITY_DECIMAL_PLACES,
+    STOCK_QUANTITY_MAX_DIGITS,
+    parse_decimal_input,
+    validate_decimal_precision,
+)
 from apps.core.decorators import perm_required
 from apps.core.query_params import clean_search_term, parse_id_param
 from apps.core.models import DocumentNumberRule
@@ -1685,6 +1690,24 @@ def _validate_transfer_create_lines(stock_ids, qty_values, source_location_id):
             row_errors.append(f"Baris {submitted_line['row_number']}: {error_message}")
             continue
 
+        # Reject values the quantity column cannot store exactly (more than two
+        # decimal places or too many digits); otherwise a tiny value such as
+        # 0.001 would be rounded to 0.00 when the draft line is saved.
+        try:
+            quantity = validate_decimal_precision(
+                quantity,
+                max_digits=STOCK_QUANTITY_MAX_DIGITS,
+                decimal_places=STOCK_QUANTITY_DECIMAL_PLACES,
+                field_label="Jumlah mutasi",
+            )
+        except ValidationError as exc:
+            submitted_line["errors"].extend(exc.messages)
+            row_errors.extend(
+                f"Baris {submitted_line['row_number']}: {message}"
+                for message in exc.messages
+            )
+            continue
+
         stock_id_text = submitted_line["stock_id"]
         try:
             stock_id = int(stock_id_text)
@@ -1844,6 +1867,14 @@ def transfer_complete(request, transfer_id):
                 business_date=transfer.transfer_date,
                 target=transfer,
                 actor=request.user,
+            )
+
+            # Lock all source stock rows up front in primary-key order so this
+            # workflow shares one lock order with the other stock workflows.
+            list(
+                Stock.objects.select_for_update()
+                .filter(pk__in={line.stock_id for line in transfer_items})
+                .order_by("pk")
             )
 
             for line in transfer_items:

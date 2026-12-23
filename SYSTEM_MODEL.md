@@ -546,6 +546,7 @@ This section reflects model code in `backend/apps/*/models.py`.
   - Unique: `uq_stock_batch` on `(item, location, batch_lot, sumber_dana, source_document_number)`
   - Checks: `quantity >= 0`, `reserved >= 0`
   - Indexes: `idx_stock_fefo`, `idx_stock_expiry`, `idx_stock_item_loc`, `idx_stock_source_doc`
+  - Check constraints: `chk_stock_quantity` (`quantity >= 0`), `chk_stock_reserved_gte_0`, `chk_stock_reserved_lte_quantity` (`reserved <= quantity`)
   - Properties: `available_quantity`, `total_value`, `is_expired`, `is_near_expiry`
 
 - `stock.Transaction` (`transactions`):
@@ -554,6 +555,7 @@ This section reflects model code in `backend/apps/*/models.py`.
   - FKs: `item`, `location`, `sumber_dana` (nullable), `user`
   - Fields: `batch_lot`, `source_document_number`, `quantity`, `unit_price` (`max_digits=28`, `decimal_places=15`, nullable), `reference_type`, `reference_id`, `notes`, `created_at`
   - Indexes: `idx_trans_item_date`, `idx_trans_reference`, `idx_trans_source_doc`, `idx_trans_created`
+  - Append-only ORM guards reject `save()` on an existing row, instance and queryset deletes, queryset updates, and bulk inserts with conflict updates. Django Admin disables add, change and delete.
   - Current workflows write `IN` and `OUT`; `RETURN` remains available in the enum but is not emitted by the main document flows verified on 2026-04-10
 
 - `stock.OpeningBalanceImport` (`opening_balance_imports`):
@@ -671,6 +673,7 @@ This section reflects model code in `backend/apps/*/models.py`.
   - Fields: `quantity_requested`, `quantity_approved` (nullable), `reserved_quantity`, `issued_batch_lot`, `issued_expiry_date`, `issued_unit_price` (`max_digits=28`, `decimal_places=15`, nullable), `notes`, `created_at`
   - `reserved_quantity` stores how much stock is currently booked for that row so reservation release/reapply remains deterministic across edits, standalone reset/step-back, allocation step-back, delete, and final fulfillment
   - FKs also include `issued_sumber_dana` (nullable) to preserve the book-value source used when stock is distributed
+  - Check constraints: `chk_dist_item_qty_requested_gte_0`, `chk_dist_item_qty_approved_gte_0` (NULL or `>= 0`), `chk_dist_item_reserved_gte_0`; zero is allowed for LPLPO-derived lines
 
 - `distribution.DistributionStaffAssignment` (`distribution_staff_assignments`):
   - FKs: `distribution`, `user`
@@ -729,6 +732,7 @@ The allocation wizard posts matrix cells as `alloc_<form_row_index>_<facility_id
 - `recall.RecallItem` (`recall_items`):
   - FKs: `recall`, `item`, `stock`
   - Fields: `quantity`, `notes`, `created_at`
+  - Check constraint: `chk_recall_item_quantity_gt_0` (`quantity > 0`)
 
 ### 4.9 Expired
 
@@ -741,6 +745,7 @@ The allocation wizard posts matrix cells as `alloc_<form_row_index>_<facility_id
 - `expired.ExpiredItem` (`expired_items`):
   - FKs: `expired`, `item`, `stock`
   - Fields: `quantity`, `notes`, `created_at`
+  - Check constraint: `chk_expired_item_quantity_gt_0` (`quantity > 0`)
 
 ### 4.10 Stock opname
 

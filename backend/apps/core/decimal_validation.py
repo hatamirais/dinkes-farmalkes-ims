@@ -13,6 +13,10 @@ SOURCE_PRICE_DECIMAL_PLACES = 15
 SOURCE_VALUE_DECIMAL_PLACES = SOURCE_PRICE_DECIMAL_PLACES + 2
 DECIMAL_CALCULATION_PRECISION = 60
 
+# Precision of every stock/document quantity column (DecimalField(12, 2)).
+STOCK_QUANTITY_MAX_DIGITS = 12
+STOCK_QUANTITY_DECIMAL_PLACES = 2
+
 
 def validate_finite_decimal(value, *, field_label="Nilai"):
     if value in (None, ""):
@@ -58,6 +62,25 @@ def validate_decimal_precision(value, *, max_digits, decimal_places, field_label
         raise ValidationError(
             f"{field_label} maksimal {max_digits} digit dan {decimal_places} angka desimal."
         )
+    return decimal_value
+
+
+def validate_document_quantity(value, *, field_label="Jumlah", allow_zero=False):
+    """Validate a document line quantity: finite, within column precision, positive.
+
+    Returns the validated Decimal. ``allow_zero`` permits exactly zero for the
+    few workflows that carry zero-quantity lines.
+    """
+    decimal_value = validate_decimal_precision(
+        value,
+        max_digits=STOCK_QUANTITY_MAX_DIGITS,
+        decimal_places=STOCK_QUANTITY_DECIMAL_PLACES,
+        field_label=field_label,
+    )
+    if decimal_value in (None, ""):
+        return decimal_value
+    if decimal_value < 0 or (decimal_value == 0 and not allow_zero):
+        raise ValidationError(f"{field_label} harus lebih dari 0.")
     return decimal_value
 
 

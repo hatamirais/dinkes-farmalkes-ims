@@ -216,6 +216,36 @@ class ProcurementWorkflowTests(TestCase):
             amendment_admin.get_form(request, amendment).base_fields,
         )
 
+    def test_admin_locks_supplier_and_funding_source_once_approved(self):
+        request = RequestFactory().get("/admin/procurement/")
+        request.user = self.admin
+        contract, _contract_line = self._create_contract()
+        contract_admin = ProcurementContractAdmin(ProcurementContract, admin.site)
+
+        for status in (
+            ProcurementContract.Status.DRAFT,
+            ProcurementContract.Status.SUBMITTED,
+        ):
+            with self.subTest(status=status):
+                contract.status = status
+                form = contract_admin.get_form(request, contract)
+                self.assertIn("supplier", form.base_fields)
+                self.assertIn("sumber_dana", form.base_fields)
+
+        for status in (
+            ProcurementContract.Status.APPROVED,
+            ProcurementContract.Status.CLOSED,
+            ProcurementContract.Status.CANCELLED,
+        ):
+            with self.subTest(status=status):
+                contract.status = status
+                readonly = contract_admin.get_readonly_fields(request, contract)
+                self.assertIn("supplier", readonly)
+                self.assertIn("sumber_dana", readonly)
+                form = contract_admin.get_form(request, contract)
+                self.assertNotIn("supplier", form.base_fields)
+                self.assertNotIn("sumber_dana", form.base_fields)
+
     def test_admin_disables_contract_and_amendment_deletion(self):
         request = RequestFactory().get("/admin/procurement/")
         request.user = self.admin

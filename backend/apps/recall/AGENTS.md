@@ -9,6 +9,8 @@ App-specific guidance for the supplier-return workflow.
 - Recall availability checks use `Stock.available_quantity`, not physical quantity alone.
 - Batch selection follows FEFO and puts `expiry_date=NULL` last.
 - Stock mutation occurs only at the documented recall workflow checkpoint and appends ledger rows on the exact source-document layer.
+- Verification locks every affected stock row in one `select_for_update().filter(pk__in=...).order_by("pk")` query before posting, so lock order matches the other stock workflows.
+- `RecallItem.quantity` must be finite, positive and fit `DecimalField(12, 2)`. Forms and Django Admin inlines validate these rules, and migration `0005` adds the `chk_recall_item_quantity_gt_0` database constraint. Migration `0004` stops and reports any nonpositive quantities by document, line and status. Correct Draft quantities through the edit workflow and route other statuses to the workflow owner before retrying the migration.
 
 ## Concurrency, Numbering, And Admin
 

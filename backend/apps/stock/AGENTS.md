@@ -12,6 +12,9 @@ App-specific guidance for stock balances and ledger behavior.
 - `stok tersedia` is `quantity - reserved`.
 - Availability checks across distribution, recall, expired, transfer, and several selectors use `Stock.available_quantity`.
 - Batch selectors should order dated stock by FEFO and place `expiry_date=NULL` rows last as non-expiring stock.
+- Database check constraints keep `quantity >= 0`, `reserved >= 0` and `reserved <= quantity` on `Stock`. Workflows that reduce `quantity` must check `available_quantity` first, and changes to `quantity` and `reserved` that belong together must be saved in one statement.
+- Before adding the upper bound, migration `0016` stops if an over-reserved stock layer has a positive distribution line reservation, including an allocation child. Reconcile the reported distribution lines through the owning workflow before retrying. The migration clamps over-reserved layers without recorded commitments to their physical quantity.
+- Every `select_for_update()` over `Stock` rows that can touch more than one row must add `.order_by("pk")` (or lock all rows in one `pk__in` query ordered by `pk`) so concurrent workflows acquire row locks in the same order and cannot deadlock. Stock transfer completion pre-locks its source rows this way before posting.
 - Stock rows are source-document layers. The unique stock tuple is `item + location + batch_lot + sumber_dana + source_document_number`.
 - Do not merge same-batch rows from different source documents by averaging prices; accounting values stay tied to the posted source layer.
 
@@ -24,7 +27,7 @@ App-specific guidance for stock balances and ledger behavior.
 
 - `stock.Transaction` is the authoritative append-only stock movement ledger.
 - `stock.Transaction.source_document_number` identifies the source stock layer moved by the transaction and must be set by every stock-changing workflow.
-- Never mutate historical `Transaction` rows.
+- Never mutate historical `Transaction` rows. `Transaction.save()` forces an insert and raises `ImmutableLedgerError` on loaded rows. Instance deletion and queryset updates, deletes and bulk conflict updates also raise. Django Admin disables add, change and delete for `Transaction`. Workflows append rows with `create()` or plain `bulk_create()` and correct posted movements with new reversing rows. Historical data migrations use migration-state models. Tests that must rewrite history on purpose use `apps.core.tests.ledger.unguarded_ledger()`.
 - Do not replace stock movement reporting with auditlog entries.
 - Stock transfer completion writes paired `OUT` and `IN` transactions.
 - Stock Transfer drafts have no official number; completion issues the central `STOCK_TRANSFER` rule atomically using `transfer_date` before writing the paired ledger rows.
@@ -33,6 +36,8 @@ App-specific guidance for stock balances and ledger behavior.
 - Source-layer migrations must disambiguate historical receiving/opening-balance document-number collisions.
 
 ## Stock Transfer Creation Table
+
+- Transfer quantities must be finite, positive and fit `DecimalField(12, 2)`; values with more than two decimal places (for example `0.001`, which would round to `0.00`) are rejected on create and in `StockTransferItem.clean()` (Django Admin inline).
 
 - The location stock-search endpoint filters available source-layer rows and paginates the full filtered queryset with Django `Paginator`; allowed page sizes are 25, 50, 100, and 200, defaulting to 200. Stock-field sorts run before pagination, with expiry dates null-last. Unsaved transfer-quantity sorting is limited to the visible page.
 - The create page retains selected stock IDs and entered quantities across page, page-size, search, and sort changes. A selected source layer that becomes unavailable remains visible as a removable validation error even when the stock-search endpoint excludes it. Its POST still sends paired `stock_id` and `quantity` values through the existing draft validation and does not move stock or issue a document number.
