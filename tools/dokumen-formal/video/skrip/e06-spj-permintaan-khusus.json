@@ -1,0 +1,323 @@
+{
+ "versi_skrip": 1,
+ "episode": 6,
+ "slug": "spj-permintaan-khusus",
+ "judul": "SPJ dan permintaan khusus",
+ "untuk": "Untuk Admin, Kepala Instalasi, Admin Umum, dan Petugas Gudang",
+ "bab": [
+  {
+   "id": "T-SPJ-01",
+   "judul": "Membuat dan mengajukan SPJ / pengadaan",
+   "tujuan": "Membuat dokumen SPJ atau pengadaan, lalu mengajukannya."
+  },
+  {
+   "id": "T-SPJ-02",
+   "judul": "Menyetujui SPJ atau amandemen",
+   "tujuan": "Menyetujui SPJ atau amandemen yang sudah diajukan."
+  },
+  {
+   "id": "T-SPJ-03",
+   "judul": "Membuat amandemen SPJ, menutup, atau membatalkan SPJ",
+   "tujuan": "Mengubah isi kontrak lewat amandemen, atau menutup dan membatalkan SPJ."
+  },
+  {
+   "id": "T-DST-01",
+   "judul": "Membuat distribusi Permintaan Khusus",
+   "tujuan": "Membuat dokumen distribusi barang ke fasilitas atas Permintaan Khusus."
+  },
+  {
+   "id": "T-DST-02",
+   "judul": "Menyiapkan dan mengajukan distribusi ke Kepala",
+   "tujuan": "Menyiapkan dokumen Draft lalu mengajukannya kepada Kepala."
+  },
+  {
+   "id": "T-DST-03",
+   "judul": "Menyetujui atau mengembalikan distribusi",
+   "tujuan": "Memeriksa dokumen yang diajukan, lalu menyetujui atau mengembalikannya."
+  }
+ ],
+ "adegan": [
+  {
+   "bab": "T-SPJ-01",
+   "layar": "UI-045-spj-daftar",
+   "kalimat": [
+    {
+     "teks": "Buka menu Penerimaan, lalu SPJ atau Pengadaan.",
+     "fokus": "Tombol Buat SPJ",
+     "langkah": "Tekan Buat SPJ"
+    },
+    {
+     "teks": "Tekan Buat SPJ.",
+     "fokus": "Tombol Buat SPJ"
+    }
+   ]
+  },
+  {
+   "bab": "T-SPJ-01",
+   "layar": "UI-046-spj-buat",
+   "kalimat": [
+    {
+     "teks": "Isi Contract date, lalu pilih Supplier.",
+     "fokus": "Pilihan supplier",
+     "langkah": "Isi Contract date dan Supplier"
+    },
+    {
+     "teks": "Pilih Sumber dana.",
+     "fokus": "Pilihan sumber dana"
+    },
+    {
+     "teks": "Isi Nomor Dokumen Eksternal bila ada.",
+     "fokus": "Pilihan sumber dana"
+    },
+    {
+     "teks": "Pada Baris Kontrak, isi Barang, Jumlah Awal, Harga Awal, dan Catatan.",
+     "fokus": "Baris barang",
+     "langkah": "Isi Baris Kontrak"
+    },
+    {
+     "teks": "Tekan Tambah Baris untuk baris berikutnya.",
+     "fokus": "Baris barang"
+    },
+    {
+     "teks": "Tekan Simpan.",
+     "fokus": "Tombol Simpan",
+     "langkah": "Tekan Simpan"
+    },
+    {
+     "teks": "Dokumen tersimpan sebagai Draft.",
+     "fokus": "Tombol Simpan"
+    }
+   ]
+  },
+  {
+   "bab": "T-SPJ-01",
+   "layar": "UI-047-spj-detail",
+   "kalimat": [
+    {
+     "teks": "Pada detail SPJ, tekan Ajukan.",
+     "fokus": "Tabel barang",
+     "langkah": "Tekan Ajukan pada detail SPJ"
+    },
+    {
+     "teks": "Tombol ini ada selama dokumen masih Draft.",
+     "fokus": "Tabel barang"
+    },
+    {
+     "teks": "Setelah diajukan, SPJ menunggu persetujuan Kepala."
+    }
+   ]
+  },
+  {
+   "bab": "T-SPJ-02",
+   "layar": "UI-047-spj-detail",
+   "kalimat": [
+    {
+     "teks": "Buka detail SPJ berstatus Diajukan.",
+     "fokus": "Tabel barang",
+     "langkah": "Periksa Ringkasan Kontrak vs Realisasi"
+    },
+    {
+     "teks": "Periksa Ringkasan Kontrak vs Realisasi.",
+     "fokus": "Tabel barang"
+    },
+    {
+     "teks": "Tekan Setujui.",
+     "fokus": "Tombol Setujui",
+     "langkah": "Tekan Setujui"
+    },
+    {
+     "teks": "Untuk amandemen, buka detail amandemen berstatus Diajukan, lalu tekan Setujui.",
+     "fokus": "Tombol Setujui",
+     "langkah": "Setujui amandemen dengan cara yang sama"
+    },
+    {
+     "teks": "Rencana penerimaan muncul setelah SPJ disetujui."
+    }
+   ]
+  },
+  {
+   "bab": "T-SPJ-03",
+   "layar": "UI-047-spj-detail",
+   "kalimat": [
+    {
+     "teks": "Pada detail SPJ berstatus Disetujui, tekan Buat Amandemen.",
+     "fokus": "Tabel barang",
+     "langkah": "Tekan Buat Amandemen"
+    }
+   ]
+  },
+  {
+   "bab": "T-SPJ-03",
+   "layar": "UI-048-spj-amandemen",
+   "kalimat": [
+    {
+     "teks": "Pada Baris Amandemen, pilih Baris Kontrak.",
+     "fokus": "Baris amandemen",
+     "langkah": "Isi Baris Amandemen"
+    },
+    {
+     "teks": "Isi Qty Kontrak Baru, Harga Baru, dan Catatan.",
+     "fokus": "Baris amandemen"
+    },
+    {
+     "teks": "Tekan Simpan.",
+     "fokus": "Tombol Simpan"
+    },
+    {
+     "teks": "Pada detail amandemen, tekan Ajukan.",
+     "fokus": "Tombol Simpan",
+     "langkah": "Ajukan amandemen"
+    },
+    {
+     "teks": "Setelah itu Kepala menekan Setujui.",
+     "fokus": "Tombol Simpan"
+    }
+   ]
+  },
+  {
+   "bab": "T-SPJ-03",
+   "layar": "UI-047-spj-detail",
+   "kalimat": [
+    {
+     "teks": "Untuk menutup kontrak yang seluruh rencananya selesai, tekan Tutup Kontrak.",
+     "fokus": "Tabel barang",
+     "langkah": "Tekan Tutup Kontrak"
+    },
+    {
+     "teks": "Untuk membatalkan, isi alasan pembatalan.",
+     "fokus": "Tabel barang",
+     "langkah": "Isi alasan, lalu tekan Batalkan SPJ"
+    },
+    {
+     "teks": "Lalu tekan Batalkan SPJ dan setujui konfirmasinya.",
+     "fokus": "Tabel barang"
+    }
+   ]
+  },
+  {
+   "bab": "T-DST-01",
+   "layar": "UI-050-dist-khusus-daftar",
+   "kalimat": [
+    {
+     "teks": "Buka menu Pengeluaran, lalu Permintaan Khusus.",
+     "fokus": "Tombol Buat Permintaan Khusus",
+     "langkah": "Tekan Buat Permintaan Khusus"
+    },
+    {
+     "teks": "Tekan Buat Permintaan Khusus.",
+     "fokus": "Tombol Buat Permintaan Khusus"
+    }
+   ]
+  },
+  {
+   "bab": "T-DST-01",
+   "layar": "UI-051-dist-khusus-buat",
+   "kalimat": [
+    {
+     "teks": "Isi Request date, lalu pilih Facility sebagai fasilitas tujuan.",
+     "fokus": "Pilihan Fasilitas tujuan",
+     "langkah": "Isi Request date dan Facility"
+    },
+    {
+     "teks": "Isi Program dan Notes bila perlu.",
+     "fokus": "Pilihan Fasilitas tujuan"
+    },
+    {
+     "teks": "Pada Petugas, centang staf yang menyiapkan dokumen.",
+     "fokus": "Pilihan Petugas",
+     "langkah": "Centang Petugas"
+    },
+    {
+     "teks": "Minimal satu orang.",
+     "fokus": "Pilihan Petugas"
+    },
+    {
+     "teks": "Pada Item Distribusi, isi Barang, Kuantitas Diminta, dan Kuantitas Disetujui.",
+     "fokus": "Tabel baris barang",
+     "langkah": "Isi Item Distribusi"
+    },
+    {
+     "teks": "Pilih Stok pada kolom Batch.",
+     "fokus": "Tabel baris barang"
+    },
+    {
+     "teks": "Kolom Stok Tersedia menunjukkan jumlah yang masih bisa dialokasikan.",
+     "fokus": "Tabel baris barang"
+    },
+    {
+     "teks": "Tekan Simpan.",
+     "fokus": "Tombol Simpan",
+     "langkah": "Tekan Simpan"
+    },
+    {
+     "teks": "Dokumen tersimpan sebagai Draft."
+    }
+   ]
+  },
+  {
+   "bab": "T-DST-02",
+   "layar": "UI-052-dist-detail-draft",
+   "kalimat": [
+    {
+     "teks": "Buka detail distribusi Draft, lalu periksa daftar itemnya.",
+     "fokus": "Tombol Siap untuk Diajukan"
+    },
+    {
+     "teks": "Tombol Ubah tersedia untuk memperbaiki isi.",
+     "fokus": "Tombol Ubah"
+    },
+    {
+     "teks": "Tekan Siap untuk Diajukan.",
+     "fokus": "Tombol Siap untuk Diajukan",
+     "langkah": "Tekan Siap untuk Diajukan"
+    }
+   ]
+  },
+  {
+   "bab": "T-DST-02",
+   "layar": "UI-053-dist-detail-prepared",
+   "kalimat": [
+    {
+     "teks": "Status berubah menjadi Disiapkan.",
+     "fokus": "Tombol Ajukan ke Kepala",
+     "langkah": "Tekan Ajukan ke Kepala"
+    },
+    {
+     "teks": "Tekan Ajukan ke Kepala.",
+     "fokus": "Tombol Ajukan ke Kepala"
+    },
+    {
+     "teks": "Dokumen menunggu keputusan Kepala."
+    }
+   ]
+  },
+  {
+   "bab": "T-DST-03",
+   "layar": "UI-054-dist-detail-diajukan",
+   "kalimat": [
+    {
+     "teks": "Buka dokumen Diajukan.",
+     "fokus": "Tabel barang",
+     "langkah": "Periksa barang dan jumlahnya"
+    },
+    {
+     "teks": "Periksa barang dan jumlahnya pada daftar item.",
+     "fokus": "Tabel barang"
+    },
+    {
+     "teks": "Tekan Setujui untuk mencadangkan stok.",
+     "fokus": "Tombol Setujui",
+     "langkah": "Tekan Setujui"
+    },
+    {
+     "teks": "Atau tekan Kembalikan ke Petugas, lalu setujui konfirmasinya.",
+     "fokus": "Tombol Kembalikan ke Petugas",
+     "langkah": "Atau tekan Kembalikan ke Petugas"
+    },
+    {
+     "teks": "Tidak ada kolom alasan saat mengembalikan dokumen."
+    }
+   ]
+  }
+ ]
+}

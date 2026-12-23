@@ -1,0 +1,3 @@
+# Build output of tools/dokumen-formal/video (regenerate with bangun.sh)
+.cache/
+keluaran/

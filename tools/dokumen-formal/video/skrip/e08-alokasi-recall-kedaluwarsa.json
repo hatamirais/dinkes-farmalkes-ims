@@ -1,0 +1,304 @@
+{
+ "versi_skrip": 1,
+ "episode": 8,
+ "slug": "alokasi-recall-kedaluwarsa",
+ "judul": "Persetujuan alokasi, recall, dan pemantauan kedaluwarsa",
+ "untuk": "Untuk Admin, Kepala Instalasi, Admin Umum, dan Petugas Gudang",
+ "bab": [
+  {
+   "id": "T-ALK-02",
+   "judul": "Mengajukan, menyetujui, atau menolak alokasi",
+   "tujuan": "Mengajukan alokasi, lalu memutuskan persetujuannya."
+  },
+  {
+   "id": "T-ALK-03",
+   "judul": "Menyiapkan dan menyerahkan distribusi anak alokasi",
+   "tujuan": "Menyelesaikan pengiriman tiap Puskesmas dari alokasi yang disetujui."
+  },
+  {
+   "id": "T-ALK-04",
+   "judul": "Mengembalikan, mereset, atau menghapus alokasi",
+   "tujuan": "Memperbaiki alokasi yang belum selesai."
+  },
+  {
+   "id": "T-RCL-01",
+   "judul": "Membuat dan mengajukan recall / retur",
+   "tujuan": "Mencatat penarikan barang dari stok untuk dikembalikan ke supplier."
+  },
+  {
+   "id": "T-RCL-02",
+   "judul": "Memverifikasi recall dan menandainya selesai",
+   "tujuan": "Memverifikasi recall yang diajukan, lalu menutupnya."
+  },
+  {
+   "id": "T-EXP-01",
+   "judul": "Memantau barang mendekati kedaluwarsa",
+   "tujuan": "Menemukan stok yang sudah atau akan kedaluwarsa, lalu membuat dokumen."
+  },
+  {
+   "id": "T-EXP-02",
+   "judul": "Membuat dan mengajukan dokumen barang kedaluwarsa",
+   "tujuan": "Mendokumentasikan barang kedaluwarsa sebelum dikeluarkan dari stok."
+  }
+ ],
+ "adegan": [
+  {
+   "bab": "T-ALK-02",
+   "layar": "UI-066-alokasi-detail-draft",
+   "kalimat": [
+    {
+     "teks": "Petugas menekan Ajukan pada detail alokasi Draft, lalu menyetujui konfirmasinya.",
+     "fokus": "Tombol Ajukan",
+     "langkah": "Petugas menekan Ajukan"
+    },
+    {
+     "teks": "Nomor alokasi terbit.",
+     "fokus": "Tombol Edit"
+    },
+    {
+     "teks": "Tombol Edit dan Hapus tersedia selama Draft.",
+     "fokus": "Tombol Edit"
+    }
+   ]
+  },
+  {
+   "bab": "T-ALK-02",
+   "layar": "UI-067-alokasi-detail-diajukan",
+   "kalimat": [
+    {
+     "teks": "Kepala memeriksa matriks, lalu menekan Setujui dan menyetujui konfirmasinya.",
+     "fokus": "Tombol Setujui",
+     "langkah": "Kepala menekan Setujui"
+    },
+    {
+     "teks": "Atau tekan Tolak.",
+     "fokus": "Tombol Tolak",
+     "langkah": "Atau tekan Tolak dan isi alasan"
+    },
+    {
+     "teks": "Isi Alasan Penolakan yang wajib, lalu tekan Tolak.",
+     "fokus": "Tombol Tolak"
+    },
+    {
+     "teks": "Bila disetujui, distribusi tiap fasilitas dibuat otomatis."
+    },
+    {
+     "teks": "Bila ditolak, alokasi kembali ke Draft."
+    }
+   ]
+  },
+  {
+   "bab": "T-ALK-03",
+   "layar": "UI-068-alokasi-detail-anak",
+   "kalimat": [
+    {
+     "teks": "Pada Tracking Distribusi, tiap Puskesmas memiliki satu kartu.",
+     "fokus": "Tombol Siapkan",
+     "langkah": "Tekan Siapkan pada kartu Puskesmas"
+    },
+    {
+     "teks": "Tekan Siapkan pada kartunya.",
+     "fokus": "Tombol Siapkan"
+    },
+    {
+     "teks": "Setelah barang dikirim, tekan Konfirmasi Kirim dan setujui konfirmasinya.",
+     "fokus": "Daftar distribusi anak",
+     "langkah": "Tekan Konfirmasi Kirim"
+    },
+    {
+     "teks": "Kartu berubah menjadi Terkirim, dan stok dikurangi.",
+     "fokus": "Daftar distribusi anak"
+    },
+    {
+     "teks": "Status alokasi menjadi Sebagian Terpenuhi, lalu Terpenuhi."
+    }
+   ]
+  },
+  {
+   "bab": "T-ALK-04",
+   "layar": "UI-066-alokasi-detail-draft",
+   "kalimat": [
+    {
+     "teks": "Pada detail alokasi Draft tersedia tombol Edit, Ajukan, dan Hapus.",
+     "fokus": "Tombol Edit",
+     "langkah": "Gunakan Edit, Ajukan, atau Hapus"
+    },
+    {
+     "teks": "Pada status Diajukan, tersedia Kembali ke Draft.",
+     "fokus": "Tombol Edit"
+    },
+    {
+     "teks": "Pada status Disetujui, pemegang wewenang melihat Kembali ke status sebelumnya.",
+     "fokus": "Tombol Edit"
+    },
+    {
+     "teks": "Distribusi turunan yang belum terkirim akan dihapus."
+    }
+   ]
+  },
+  {
+   "bab": "T-RCL-01",
+   "layar": "UI-069-recall-daftar",
+   "kalimat": [
+    {
+     "teks": "Buka menu Pengeluaran, lalu Recall atau Retur.",
+     "fokus": "Tombol Buat Dokumen Recall",
+     "langkah": "Tekan Buat Dokumen Recall"
+    },
+    {
+     "teks": "Tekan Buat Dokumen Recall.",
+     "fokus": "Tombol Buat Dokumen Recall"
+    }
+   ]
+  },
+  {
+   "bab": "T-RCL-01",
+   "layar": "UI-070-recall-buat",
+   "kalimat": [
+    {
+     "teks": "Isi Recall date, lalu pilih Supplier.",
+     "fokus": "Kolom tanggal recall",
+     "langkah": "Isi Recall date dan Supplier"
+    },
+    {
+     "teks": "Supplier wajib dipilih.",
+     "fokus": "Kolom tanggal recall"
+    },
+    {
+     "teks": "Pada Item Recall, isi Barang, Batch Stok, Kuantitas, dan Alasan.",
+     "fokus": "Baris barang",
+     "langkah": "Isi Item Recall"
+    },
+    {
+     "teks": "Tekan Simpan.",
+     "fokus": "Tombol Simpan",
+     "langkah": "Tekan Simpan"
+    }
+   ]
+  },
+  {
+   "bab": "T-RCL-01",
+   "layar": "UI-071-recall-detail-draft",
+   "kalimat": [
+    {
+     "teks": "Pada detail Draft, tekan Ajukan.",
+     "fokus": "Tombol Ajukan",
+     "langkah": "Tekan Ajukan"
+    },
+    {
+     "teks": "Nomor recall terbit, dan status menjadi Diajukan."
+    }
+   ]
+  },
+  {
+   "bab": "T-RCL-02",
+   "layar": "UI-072-recall-detail-diajukan",
+   "kalimat": [
+    {
+     "teks": "Periksa barangnya, lalu tekan Verifikasi dan setujui konfirmasinya.",
+     "fokus": "Tombol Verifikasi",
+     "langkah": "Tekan Verifikasi"
+    },
+    {
+     "teks": "Stok berkurang dan tindakan ini tidak dapat dibatalkan.",
+     "fokus": "Tabel barang"
+    }
+   ]
+  },
+  {
+   "bab": "T-RCL-02",
+   "layar": "UI-073-recall-detail-verifikasi",
+   "kalimat": [
+    {
+     "teks": "Setelah proses fisik selesai, tekan Tandai Selesai dan setujui konfirmasinya.",
+     "fokus": "Tombol Tandai Selesai",
+     "langkah": "Tekan Tandai Selesai"
+    },
+    {
+     "teks": "Status recall menjadi Selesai."
+    }
+   ]
+  },
+  {
+   "bab": "T-EXP-01",
+   "layar": "UI-074-exp-pantau",
+   "kalimat": [
+    {
+     "teks": "Buka menu Pengeluaran, lalu Pemantauan Kedaluwarsa.",
+     "fokus": "Filter tingkat",
+     "langkah": "Buka Pemantauan Kedaluwarsa"
+    },
+    {
+     "teks": "Halaman menampilkan stok yang kedaluwarsa dalam sembilan puluh hari.",
+     "fokus": "Filter tingkat"
+    },
+    {
+     "teks": "Gunakan pencarian, lokasi, dan pilihan level untuk menyaring.",
+     "fokus": "Filter tingkat"
+    },
+    {
+     "teks": "Baca tabel batch beserta Sisa Hari dan Status Proses.",
+     "fokus": "Tabel batch",
+     "langkah": "Baca tabel batch"
+    },
+    {
+     "teks": "Centang batch yang akan diproses, lalu tekan Buat Dokumen dari Pilihan.",
+     "fokus": "Tombol Buat Dokumen dari Pilihan",
+     "langkah": "Centang batch, lalu buat dokumen"
+    },
+    {
+     "teks": "Formulir dokumen terbuka dengan baris dari batch yang Anda pilih."
+    }
+   ]
+  },
+  {
+   "bab": "T-EXP-02",
+   "layar": "UI-075-exp-daftar",
+   "kalimat": [
+    {
+     "teks": "Buka menu Pengeluaran, lalu Kedaluwarsa.",
+     "fokus": "Tombol Buat Dokumen",
+     "langkah": "Tekan Buat Dokumen"
+    },
+    {
+     "teks": "Tekan Buat Dokumen.",
+     "fokus": "Tombol Buat Dokumen"
+    }
+   ]
+  },
+  {
+   "bab": "T-EXP-02",
+   "layar": "UI-076-exp-buat",
+   "kalimat": [
+    {
+     "teks": "Isi Report date dan Notes.",
+     "fokus": "Kolom tanggal laporan",
+     "langkah": "Isi Report date dan Notes"
+    },
+    {
+     "teks": "Pada Item Kedaluwarsa, isi Barang, Batch Stok, Kuantitas, dan Keterangan.",
+     "fokus": "Baris barang",
+     "langkah": "Isi Item Kedaluwarsa"
+    },
+    {
+     "teks": "Tekan Simpan.",
+     "fokus": "Tombol Simpan"
+    }
+   ]
+  },
+  {
+   "bab": "T-EXP-02",
+   "layar": "UI-077-exp-detail-draft",
+   "kalimat": [
+    {
+     "teks": "Pada detail Draft, tekan Ajukan dan setujui konfirmasinya.",
+     "fokus": "Tombol Ajukan",
+     "langkah": "Tekan Ajukan"
+    },
+    {
+     "teks": "Nomor terbit, dan status menjadi Diajukan."
+    }
+   ]
+  }
+ ]
+}

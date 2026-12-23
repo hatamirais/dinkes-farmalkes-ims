@@ -1,0 +1,72 @@
+@page { size: A4 landscape; margin: 19mm 12mm 15mm 12mm;
+  @top-left { content: var(--hdr-left); font-size: 8pt; color: #5b6676; border-bottom: 0.3mm solid #c9d1db; padding-bottom: 1.2mm; vertical-align: bottom; width: 62%; }
+  @top-right { content: var(--hdr-right); font-size: 8.5pt; color: #d32f2f; font-weight: 700; border-bottom: 0.3mm solid #c9d1db; padding-bottom: 1.2mm; vertical-align: bottom; }
+  @bottom-left { content: var(--ftr-left); font-size: 8pt; color: #5b6676; vertical-align: top; padding-top: 1.5mm; width: 75%; }
+  @bottom-right { content: "Halaman " counter(page) " dari " counter(pages); font-size: 8pt; color: #5b6676; vertical-align: top; padding-top: 1.5mm; }
+}
+body { font-size: 9pt; line-height: 1.35; }
+.watermark { position: fixed; left: 0; right: 0; top: 38%; text-align: center; font-size: 150pt; font-weight: 700; letter-spacing: 6mm;
+             color: rgba(211, 47, 47, 0.07); transform: rotate(-18deg); z-index: 0; pointer-events: none; }
+.pg { break-after: page; position: relative; z-index: 1; }
+.pg:last-child { break-after: auto; }
+h1.sec { font-size: 17pt; color: var(--brand-dark); border-bottom: 0.7mm solid var(--brand); padding-bottom: 1.5mm; margin: 0 0 4mm; }
+h2.sub { font-size: 12pt; color: var(--brand-dark); margin: 3mm 0 1.5mm; }
+.muted { color: var(--muted); }
+
+/* cover */
+.cover { height: 170mm; position: relative; }
+.cover .org { font-size: 12pt; font-weight: 700; color: var(--brand-dark); line-height: 1.5; margin-top: 3mm; }
+.cover .logo { width: 28mm; height: 28mm; border: 0.5mm dashed #9aa6b5; color: #5b6676; font-size: 8pt; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2mm; }
+.cover h1 { font-size: 30pt; margin-top: 13mm; color: var(--brand-dark); }
+.cover h2 { font-size: 15pt; font-weight: 400; margin-top: 3mm; }
+.cover .draf-big { display: inline-block; margin-top: 8mm; font-size: 20pt; padding: 0.5mm 7mm; border: 0.8mm solid var(--red); color: var(--red); font-weight: 700; letter-spacing: 1.2mm; border-radius: 2mm; }
+.cover table.ident { position: absolute; right: 0; bottom: 0; width: 105mm; }
+.cover table.ident th { width: 36mm; }
+
+/* toc */
+.toc .row { display: flex; align-items: baseline; padding: 0.7mm 0; }
+.toc .row .t { flex: 0 1 auto; }
+.toc .row .dots { flex: 1 1 auto; border-bottom: 0.25mm dotted #8a95a5; margin: 0 1.5mm; transform: translateY(-0.8mm); }
+.toc .row .p { flex: 0 0 auto; }
+.toc .row .k { display: inline-block; width: 20mm; font-weight: 700; color: var(--brand-dark); }
+
+/* official-frame header of one procedure */
+table.kop { width: 100%; border: 0.6mm solid #1b2430; }
+table.kop td, table.kop th { border: 0.3mm solid #1b2430; padding: 1.6mm 2.2mm; vertical-align: top; }
+table.kop .lbl { font-size: 7.5pt; color: var(--muted); display: block; }
+table.kop .instansi { text-align: center; vertical-align: middle; width: 36%; }
+table.kop .instansi .nm { font-weight: 700; font-size: 10.5pt; line-height: 1.35; }
+table.kop .logo { width: 20mm; height: 20mm; margin: 0 auto 1.5mm; border: 0.4mm dashed #9aa6b5; color: #5b6676; font-size: 6.5pt; display: flex; align-items: center; justify-content: center; text-align: center; padding: 1mm; }
+table.kop .title td { text-align: center; font-size: 13pt; font-weight: 700; background: var(--brand-soft); }
+.field { display: inline-block; min-width: 38mm; border-bottom: 0.25mm solid #1b2430; height: 4.6mm; vertical-align: bottom; }
+.field.wide { min-width: 52mm; }
+.signbox { height: 17mm; border-bottom: 0.25mm solid #1b2430; margin: 1mm 0 1mm; position: relative; }
+.signbox .stamp { position: absolute; right: 1mm; top: 1mm; width: 14mm; height: 14mm; border: 0.3mm dashed #9aa6b5; border-radius: 50%; color: #9aa6b5; font-size: 6pt; display: flex; align-items: center; justify-content: center; }
+table.elem { width: 100%; margin-top: 2.5mm; border: 0.4mm solid #1b2430; }
+table.elem th { width: 26mm; background: var(--soft); font-size: 8pt; }
+table.elem td { width: calc(50% - 26mm); }
+table.elem tr { break-inside: avoid; }
+table.elem ul { margin: 0; padding-left: 4mm; }
+table.elem li { margin: 0 0 0.2mm; }
+table.elem td { font-size: 8pt; }
+table.elem th, table.elem td { padding: 1mm 1.6mm; }
+.placeholder { background: #fff7e0; border: 0.2mm dashed #d9b85a; padding: 0 1mm; border-radius: 0.8mm; }
+
+/* flowchart page */
+.flow { text-align: center; }
+.flow svg { height: 136mm; width: auto; max-width: 100%; }
+.legend-sym { display: flex; gap: 6mm; align-items: center; font-size: 8pt; margin: 1.5mm 0 0; justify-content: center; }
+.legend-sym svg { vertical-align: middle; }
+
+/* activity table */
+table.act { font-size: 8pt; }
+table.act th { background: var(--brand-soft); text-align: center; vertical-align: middle; }
+table.act td.no { text-align: center; width: 8mm; }
+table.act tr { break-inside: avoid; }
+table.act .usulan { color: #8a5a00; font-weight: 700; }
+table.act td { padding: 1.2mm 1.6mm; }
+
+/* approval sheet */
+table.sign { width: 100%; }
+table.sign td { width: 50%; border: 0.3mm solid #1b2430; padding: 3mm; vertical-align: top; }
+table.sign .role { font-weight: 700; margin-bottom: 1mm; }

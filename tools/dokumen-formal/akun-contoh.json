@@ -1,0 +1,15 @@
+{
+  "note": "Usernames of the fictional capture accounts created by `manage.py seed_document_capture`. No passwords: they come from the DOCUMENT_CAPTURE_PASSWORD environment variable.",
+  "roles": {
+    "ADMIN": "admin.contoh",
+    "KEPALA": "kepala.contoh",
+    "ADMIN_UMUM": "admin-umum.contoh",
+    "GUDANG": "gudang.contoh",
+    "GUDANG2": "gudang2.contoh",
+    "AUDITOR": "auditor.contoh",
+    "PUSKESMAS": "pkm-anggrek.contoh",
+    "PUSKESMAS_MELATI": "pkm-melati.contoh",
+    "PUSKESMAS_KENANGA": "pkm-kenanga.contoh",
+    "PUSKESMAS_DAHLIA": "pkm-dahlia.contoh"
+  }
+}

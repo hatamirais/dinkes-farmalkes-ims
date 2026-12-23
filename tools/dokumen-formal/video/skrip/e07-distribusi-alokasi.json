@@ -1,0 +1,307 @@
+{
+ "versi_skrip": 1,
+ "episode": 7,
+ "slug": "distribusi-alokasi",
+ "judul": "Distribusi barang dan alokasi ke Puskesmas",
+ "untuk": "Untuk Admin, Kepala Instalasi, Admin Umum, Petugas Gudang, dan Auditor",
+ "bab": [
+  {
+   "id": "T-DST-04",
+   "judul": "Mendistribusikan barang dan mencetak SBBK",
+   "tujuan": "Menyatakan barang keluar dan mencetak Surat Bukti Barang Keluar."
+  },
+  {
+   "id": "T-DST-05",
+   "judul": "Membatalkan, mengembalikan ke Draft, atau menghapus distribusi",
+   "tujuan": "Memperbaiki dokumen distribusi yang salah selama belum selesai."
+  },
+  {
+   "id": "T-DST-06",
+   "judul": "Mengimpor distribusi dari CSV",
+   "tujuan": "Memasukkan distribusi lama lewat berkas CSV dengan pratinjau."
+  },
+  {
+   "id": "T-DST-07",
+   "judul": "Membuat distribusi LPLPO manual",
+   "tujuan": "Membuat distribusi bertipe LPLPO tanpa dokumen LPLPO dari Puskesmas."
+  },
+  {
+   "id": "T-DST-08",
+   "judul": "Melihat laporan distribusi",
+   "tujuan": "Membaca laporan distribusi per jenis."
+  },
+  {
+   "id": "T-ALK-01",
+   "judul": "Membuat alokasi barang ke banyak Puskesmas",
+   "tujuan": "Membagi barang ke beberapa fasilitas dalam satu dokumen alokasi."
+  }
+ ],
+ "adegan": [
+  {
+   "bab": "T-DST-04",
+   "layar": "UI-055-dist-detail-verified",
+   "kalimat": [
+    {
+     "teks": "Buka distribusi yang sudah Terverifikasi, lalu tekan Distribusikan.",
+     "fokus": "Tombol Distribusikan",
+     "langkah": "Tekan Distribusikan"
+    }
+   ]
+  },
+  {
+   "bab": "T-DST-04",
+   "layar": "UI-056-dist-konfirmasi",
+   "kalimat": [
+    {
+     "teks": "Baca peringatan bahwa stok akan dikurangi secara permanen.",
+     "fokus": "Tombol Ya, Distribusikan",
+     "langkah": "Tekan Ya, Distribusikan"
+    },
+    {
+     "teks": "Lalu tekan Ya, Distribusikan.",
+     "fokus": "Tombol Ya, Distribusikan"
+    }
+   ]
+  },
+  {
+   "bab": "T-DST-04",
+   "layar": "UI-057-dist-detail-selesai",
+   "kalimat": [
+    {
+     "teks": "Tekan Cetak SBBK untuk mencetak surat bukti barang keluar.",
+     "fokus": "Tombol Cetak SBBK",
+     "langkah": "Tekan Cetak SBBK"
+    },
+    {
+     "teks": "Status berubah menjadi Terdistribusi, dan stok fisik berkurang.",
+     "fokus": "Kolom status"
+    }
+   ]
+  },
+  {
+   "bab": "T-DST-05",
+   "layar": "UI-053-dist-detail-prepared",
+   "kalimat": [
+    {
+     "teks": "Pada panel Aksi, tekan Kembalikan ke Draft, atau Kembali ke status sebelumnya.",
+     "fokus": "Kolom status",
+     "langkah": "Kembalikan status dokumen"
+    },
+    {
+     "teks": "Aplikasi meminta konfirmasi sebelum status dikembalikan.",
+     "fokus": "Kolom status"
+    }
+   ]
+  },
+  {
+   "bab": "T-DST-05",
+   "layar": "UI-052-dist-detail-draft",
+   "kalimat": [
+    {
+     "teks": "Untuk dokumen Draft atau Ditolak, tersedia tombol Hapus Dokumen.",
+     "fokus": "Tombol Ubah",
+     "langkah": "Hapus dokumen Draft atau Ditolak"
+    },
+    {
+     "teks": "Nomor yang sudah terbit tidak dipakai ulang.",
+     "fokus": "Tombol Ubah"
+    }
+   ]
+  },
+  {
+   "bab": "T-DST-06",
+   "layar": "UI-058-dist-impor",
+   "kalimat": [
+    {
+     "teks": "Pada Riwayat Distribusi, tekan Import Distribusi.",
+     "fokus": "Bagian Unduh Template dan Panduan CSV",
+     "langkah": "Unduh templat CSV, lalu isi"
+    },
+    {
+     "teks": "Di bagian satu, unduh templat CSV dan isi berkasnya.",
+     "fokus": "Bagian Unduh Template dan Panduan CSV"
+    },
+    {
+     "teks": "Di bagian dua, pilih File CSV.",
+     "fokus": "Kolom unggah",
+     "langkah": "Pilih File CSV"
+    },
+    {
+     "teks": "Tulis Alasan Import.",
+     "fokus": "Kolom Alasan"
+    },
+    {
+     "teks": "Tekan Validasi dan Pratinjau, lalu periksa pratinjaunya.",
+     "fokus": "Tombol Validasi dan Pratinjau",
+     "langkah": "Validasi, periksa, lalu konfirmasi"
+    },
+    {
+     "teks": "Tekan Konfirmasi dan Posting Stok.",
+     "fokus": "Tombol Validasi dan Pratinjau"
+    },
+    {
+     "teks": "Distribusi diposting dan stok berkurang pada tanggal konfirmasi."
+    }
+   ]
+  },
+  {
+   "bab": "T-DST-07",
+   "layar": "UI-060-dist-lplpo-manual",
+   "kalimat": [
+    {
+     "teks": "Buka menu Pengeluaran, lalu Daftar LPLPO.",
+     "fokus": "Pilihan fasilitas",
+     "langkah": "Tekan Buat Distribusi LPLPO"
+    },
+    {
+     "teks": "Tekan Buat Distribusi LPLPO.",
+     "fokus": "Pilihan fasilitas"
+    },
+    {
+     "teks": "Pilih Facility, lalu isi Request date, Program, Notes, dan Petugas.",
+     "fokus": "Pilihan fasilitas",
+     "langkah": "Pilih Facility dan isi data dokumen"
+    },
+    {
+     "teks": "Isi Item Distribusi: barang, jumlah diminta, jumlah disetujui, dan batch.",
+     "fokus": "Tabel baris barang",
+     "langkah": "Isi Item Distribusi"
+    },
+    {
+     "teks": "Tekan Simpan.",
+     "fokus": "Tombol Simpan",
+     "langkah": "Tekan Simpan"
+    },
+    {
+     "teks": "Draft tersimpan."
+    },
+    {
+     "teks": "Nomor dokumen terbit saat dokumen diajukan."
+    }
+   ]
+  },
+  {
+   "bab": "T-DST-08",
+   "layar": "UI-049-dist-daftar",
+   "kalimat": [
+    {
+     "teks": "Pada Riwayat Distribusi, tekan Laporan Pengeluaran.",
+     "fokus": "Tombol Laporan Pengeluaran",
+     "langkah": "Tekan Laporan Pengeluaran"
+    }
+   ]
+  },
+  {
+   "bab": "T-DST-08",
+   "layar": "UI-059-dist-laporan",
+   "kalimat": [
+    {
+     "teks": "Pilih Tanggal Mulai, Tanggal Akhir, dan Fasilitas, lalu tekan Terapkan Filter.",
+     "fokus": "Tombol Terapkan Filter",
+     "langkah": "Atur filter, lalu Terapkan Filter"
+    },
+    {
+     "teks": "Baca tabel laporan dan baris total.",
+     "fokus": "Tabel laporan",
+     "langkah": "Baca tabel laporan"
+    },
+    {
+     "teks": "Tombol Cetak Laporan dan Export Excel juga tersedia."
+    }
+   ]
+  },
+  {
+   "bab": "T-ALK-01",
+   "layar": "UI-061-alokasi-daftar",
+   "kalimat": [
+    {
+     "teks": "Buka menu Pengeluaran, lalu Alokasi.",
+     "fokus": "Tombol Buat Alokasi",
+     "langkah": "Tekan Buat Alokasi"
+    },
+    {
+     "teks": "Tekan Buat Alokasi.",
+     "fokus": "Tombol Buat Alokasi"
+    }
+   ]
+  },
+  {
+   "bab": "T-ALK-01",
+   "layar": "UI-062-alokasi-langkah1",
+   "kalimat": [
+    {
+     "teks": "Langkah satu, Info Umum.",
+     "fokus": "Kolom judul alokasi",
+     "langkah": "Isi Info Umum"
+    },
+    {
+     "teks": "Isi Judul Alokasi, yang wajib diisi.",
+     "fokus": "Kolom judul alokasi"
+    },
+    {
+     "teks": "Pilih Fasilitas Tujuan dan Petugas, lalu tekan Selanjutnya.",
+     "fokus": "Pilihan fasilitas tujuan"
+    }
+   ]
+  },
+  {
+   "bab": "T-ALK-01",
+   "layar": "UI-063-alokasi-langkah2",
+   "kalimat": [
+    {
+     "teks": "Langkah dua, Pilih Item.",
+     "fokus": "Pilihan barang",
+     "langkah": "Pilih barang dan batch"
+    },
+    {
+     "teks": "Ketik nama barang pada Cari barang.",
+     "fokus": "Pilihan barang"
+    },
+    {
+     "teks": "Buka Stok Batch, lalu centang satu atau lebih batch.",
+     "fokus": "Pilihan batch stok"
+    }
+   ]
+  },
+  {
+   "bab": "T-ALK-01",
+   "layar": "UI-064-alokasi-langkah3",
+   "kalimat": [
+    {
+     "teks": "Langkah tiga, Alokasi per Fasilitas.",
+     "fokus": "Matriks alokasi",
+     "langkah": "Isi jumlah tiap fasilitas"
+    },
+    {
+     "teks": "Isi jumlah untuk tiap fasilitas pada matriks.",
+     "fokus": "Matriks alokasi"
+    },
+    {
+     "teks": "Kolom Total menjadi merah bila melebihi Stok Tersedia.",
+     "fokus": "Kolom Total"
+    }
+   ]
+  },
+  {
+   "bab": "T-ALK-01",
+   "layar": "UI-065-alokasi-langkah4",
+   "kalimat": [
+    {
+     "teks": "Langkah empat, Review dan Simpan.",
+     "fokus": "Tombol Simpan",
+     "langkah": "Periksa ringkasan, lalu tekan Simpan"
+    },
+    {
+     "teks": "Periksa ringkasannya, lalu tekan Simpan.",
+     "fokus": "Tombol Simpan"
+    },
+    {
+     "teks": "Alokasi tersimpan sebagai Draft tanpa nomor."
+    },
+    {
+     "teks": "Nomor terbit saat diajukan."
+    }
+   ]
+  }
+ ]
+}

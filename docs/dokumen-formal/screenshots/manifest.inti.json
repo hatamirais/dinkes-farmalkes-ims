@@ -1,0 +1,2011 @@
+[
+  {
+    "id": "UI-001-login",
+    "screen": "UI-001",
+    "route": "/login/",
+    "role": "ANONYMOUS",
+    "description": "Halaman Masuk dengan kolom Nama Pengguna dan Kata Sandi.",
+    "title": "Masuk",
+    "module": "core",
+    "chapters": [
+      "T-GEN-01"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Kolom Nama Pengguna",
+        "x": 756,
+        "y": 479,
+        "w": 408,
+        "h": 40
+      },
+      {
+        "label": "Kolom Kata Sandi",
+        "x": 756,
+        "y": 565,
+        "w": 360,
+        "h": 40
+      },
+      {
+        "label": "Tombol tampilkan kata sandi",
+        "x": 1116,
+        "y": 565,
+        "w": 48,
+        "h": 40
+      },
+      {
+        "label": "Tombol Masuk",
+        "x": 756,
+        "y": 687,
+        "w": 408,
+        "h": 40
+      }
+    ]
+  },
+  {
+    "id": "UI-002-login-gagal",
+    "screen": "UI-002",
+    "route": "/login/",
+    "role": "ANONYMOUS",
+    "description": "Halaman Masuk setelah satu percobaan dengan kata sandi salah; pesan galat tampil di atas formulir.",
+    "title": "Masuk (gagal)",
+    "module": "core",
+    "chapters": [
+      "T-GEN-01"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Pesan galat masuk",
+        "x": 756,
+        "y": 382,
+        "w": 408,
+        "h": 72
+      },
+      {
+        "label": "Tombol Masuk",
+        "x": 756,
+        "y": 758,
+        "w": 408,
+        "h": 40
+      }
+    ]
+  },
+  {
+    "id": "UI-003-akun-terkunci",
+    "screen": "UI-003",
+    "route": "/login/",
+    "role": "ANONYMOUS",
+    "description": "Halaman Akun Terkunci setelah 5 percobaan masuk yang gagal (opsional; hanya bila penangkap layar boleh memicu penguncian pada basis data tangkap).",
+    "title": "Akun Terkunci",
+    "module": "core",
+    "chapters": [
+      "T-GEN-01"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Keterangan status terkunci",
+        "x": 661,
+        "y": 531,
+        "w": 598,
+        "h": 93
+      },
+      {
+        "label": "Keterangan durasi",
+        "x": 864,
+        "y": 648,
+        "w": 191,
+        "h": 109
+      }
+    ]
+  },
+  {
+    "id": "UI-004-dasbor-gudang",
+    "screen": "UI-004",
+    "route": "/",
+    "role": "GUDANG",
+    "description": "Dashboard petugas gudang: transaksi terakhir, aksi cepat, dan stok mendekati kedaluwarsa.",
+    "title": "Dashboard",
+    "module": "core",
+    "chapters": [
+      "T-GEN-01",
+      "T-GEN-03"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Menu samping",
+        "x": 0,
+        "y": 0,
+        "w": 260,
+        "h": 1080
+      },
+      {
+        "label": "Tabel Transaksi Terakhir",
+        "x": 284,
+        "y": 89,
+        "w": 1030,
+        "h": 530
+      },
+      {
+        "label": "Kartu Aksi Cepat",
+        "x": 1330,
+        "y": 89,
+        "w": 566,
+        "h": 278
+      },
+      {
+        "label": "Lonceng notifikasi",
+        "x": 1645,
+        "y": 12,
+        "w": 22,
+        "h": 40
+      },
+      {
+        "label": "Menu pengguna",
+        "x": 1679,
+        "y": 12,
+        "w": 217,
+        "h": 40
+      }
+    ]
+  },
+  {
+    "id": "UI-005-dasbor-puskesmas",
+    "screen": "UI-005",
+    "route": "/",
+    "role": "PUSKESMAS",
+    "description": "Dashboard operator Puskesmas: ringkasan LPLPO dan permintaan barang fasilitas sendiri.",
+    "title": "Dashboard Puskesmas",
+    "module": "core",
+    "chapters": [
+      "T-GEN-03"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Tombol Buat LPLPO",
+        "x": 1371,
+        "y": 124,
+        "w": 148,
+        "h": 40
+      },
+      {
+        "label": "Tombol Buat Permintaan",
+        "x": 1686,
+        "y": 124,
+        "w": 189,
+        "h": 40
+      },
+      {
+        "label": "Ringkasan LPLPO Puskesmas",
+        "x": 284,
+        "y": 344,
+        "w": 798,
+        "h": 220
+      },
+      {
+        "label": "Ringkasan Permintaan Barang",
+        "x": 1098,
+        "y": 344,
+        "w": 798,
+        "h": 220
+      }
+    ]
+  },
+  {
+    "id": "UI-006-menu-pengguna",
+    "screen": "UI-006",
+    "route": "/",
+    "role": "GUDANG",
+    "description": "Menu pengguna terbuka (Jabatan, Ubah Kata Sandi, Keluar).",
+    "title": "Menu pengguna",
+    "module": "core",
+    "chapters": [
+      "T-GEN-01",
+      "T-GEN-02"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Menu pengguna",
+        "x": 1679,
+        "y": 12,
+        "w": 217,
+        "h": 40
+      },
+      {
+        "label": "Menu Ubah Kata Sandi",
+        "x": 1707,
+        "y": 106,
+        "w": 188,
+        "h": 37
+      },
+      {
+        "label": "Menu Keluar",
+        "x": 1707,
+        "y": 152,
+        "w": 188,
+        "h": 37
+      }
+    ]
+  },
+  {
+    "id": "UI-007-ubah-sandi",
+    "screen": "UI-007",
+    "route": "/password/change/",
+    "role": "GUDANG",
+    "description": "Formulir ubah kata sandi (tiga kolom).",
+    "title": "Ubah Kata Sandi",
+    "module": "core",
+    "chapters": [
+      "T-GEN-02"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Kolom Kata Sandi Lama",
+        "x": 833,
+        "y": 324,
+        "w": 514,
+        "h": 40
+      },
+      {
+        "label": "Kolom Kata Sandi Baru",
+        "x": 833,
+        "y": 406,
+        "w": 514,
+        "h": 40
+      },
+      {
+        "label": "Kolom Konfirmasi Kata Sandi Baru",
+        "x": 833,
+        "y": 512,
+        "w": 514,
+        "h": 40
+      },
+      {
+        "label": "Tombol Simpan Kata Sandi Baru",
+        "x": 833,
+        "y": 576,
+        "w": 514,
+        "h": 40
+      }
+    ]
+  },
+  {
+    "id": "UI-008-ubah-sandi-selesai",
+    "screen": "UI-008",
+    "route": "/password/change/done/",
+    "role": "GUDANG",
+    "description": "Halaman konfirmasi setelah kata sandi diubah.",
+    "title": "Kata Sandi Berhasil Diubah",
+    "module": "core",
+    "chapters": [
+      "T-GEN-02"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Pesan sukses",
+        "x": 833,
+        "y": 222,
+        "w": 514,
+        "h": 27
+      },
+      {
+        "label": "Tombol Kembali ke Dashboard",
+        "x": 973,
+        "y": 319,
+        "w": 233,
+        "h": 40
+      }
+    ]
+  },
+  {
+    "id": "UI-009-pengaturan-umum",
+    "screen": "UI-009",
+    "route": "/settings/",
+    "role": "KEPALA",
+    "description": "Formulir identitas sistem: label platform, nama fasilitas, alamat, telepon, judul header, logo.",
+    "title": "Pengaturan Umum",
+    "module": "core",
+    "chapters": [
+      "T-SET-01"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Kolom Platform label",
+        "x": 515,
+        "y": 216,
+        "w": 358,
+        "h": 40
+      },
+      {
+        "label": "Kolom Facility name",
+        "x": 893,
+        "y": 216,
+        "w": 358,
+        "h": 40
+      },
+      {
+        "label": "Kolom Header title",
+        "x": 893,
+        "y": 343,
+        "w": 358,
+        "h": 40
+      },
+      {
+        "label": "Kolom Logo",
+        "x": 515,
+        "y": 572,
+        "w": 737,
+        "h": 53
+      },
+      {
+        "label": "Tombol Simpan Pengaturan Umum",
+        "x": 1007,
+        "y": 693,
+        "w": 245,
+        "h": 40
+      }
+    ]
+  },
+  {
+    "id": "UI-010-pengaturan-penomoran",
+    "screen": "UI-010",
+    "route": "/settings/numbering/",
+    "role": "KEPALA",
+    "description": "Daftar aturan penomoran 10 jenis dokumen dengan template, reset urutan, dan minimum digit.",
+    "title": "Pengaturan Penomoran",
+    "module": "core",
+    "chapters": [
+      "T-SET-02"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": true,
+    "boxes": [
+      {
+        "label": "Baris aturan Penerimaan",
+        "x": 565,
+        "y": 1802,
+        "w": 1050,
+        "h": 302
+      },
+      {
+        "label": "Kolom Template",
+        "x": 586,
+        "y": 319,
+        "w": 1008,
+        "h": 40
+      },
+      {
+        "label": "Pilihan Reset urutan",
+        "x": 586,
+        "y": 401,
+        "w": 496,
+        "h": 40
+      },
+      {
+        "label": "Kolom Minimum digit urutan",
+        "x": 1098,
+        "y": 401,
+        "w": 496,
+        "h": 40
+      },
+      {
+        "label": "Tombol Simpan Pengaturan Penomoran",
+        "x": 1362,
+        "y": 3445,
+        "w": 278,
+        "h": 40
+      }
+    ]
+  },
+  {
+    "id": "UI-011-pengguna-daftar",
+    "screen": "UI-011",
+    "route": "/users/",
+    "role": "ADMIN",
+    "description": "Daftar pengguna dengan tombol Export, Import CSV, dan Tambah Pengguna.",
+    "title": "Manajemen Pengguna",
+    "module": "users",
+    "chapters": [
+      "T-USR-01",
+      "T-USR-02",
+      "T-USR-03"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Tombol Tambah Pengguna",
+        "x": 1689,
+        "y": 106,
+        "w": 186,
+        "h": 32
+      },
+      {
+        "label": "Tombol Import CSV",
+        "x": 1547,
+        "y": 106,
+        "w": 134,
+        "h": 32
+      },
+      {
+        "label": "Tombol Export",
+        "x": 1440,
+        "y": 106,
+        "w": 99,
+        "h": 32
+      },
+      {
+        "label": "Tabel pengguna",
+        "x": 285,
+        "y": 220,
+        "w": 1610,
+        "h": 581
+      }
+    ]
+  },
+  {
+    "id": "UI-012-pengguna-tambah",
+    "screen": "UI-012",
+    "route": "/users/create/",
+    "role": "ADMIN",
+    "description": "Formulir Tambah Pengguna: Info Akun, Profil, Akses Modul, Panduan Jabatan.",
+    "title": "Tambah Pengguna",
+    "module": "users",
+    "chapters": [
+      "T-USR-01"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Kolom Nama pengguna",
+        "x": 735,
+        "y": 268,
+        "w": 710,
+        "h": 40
+      },
+      {
+        "label": "Pilihan Jabatan",
+        "x": 735,
+        "y": 636,
+        "w": 710,
+        "h": 40
+      },
+      {
+        "label": "Pilihan Facility",
+        "x": 735,
+        "y": 763,
+        "w": 710,
+        "h": 40
+      },
+      {
+        "label": "Kolom Password",
+        "x": 735,
+        "y": 980,
+        "w": 630,
+        "h": 40
+      },
+      {
+        "label": "Tab Akses Modul",
+        "x": 818,
+        "y": 174,
+        "w": 136,
+        "h": 43
+      },
+      {
+        "label": "Tombol Simpan",
+        "x": 731,
+        "y": 1026,
+        "w": 109,
+        "h": 40
+      }
+    ]
+  },
+  {
+    "id": "UI-013-pengguna-detail",
+    "screen": "UI-013",
+    "route": "/users/4/",
+    "role": "ADMIN",
+    "description": "Detail pengguna: profil, akses modul (UAC), riwayat delegasi wewenang.",
+    "title": "Detail Pengguna",
+    "module": "users",
+    "chapters": [
+      "T-USR-02"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Tombol Edit",
+        "x": 303,
+        "y": 511,
+        "w": 80,
+        "h": 32
+      },
+      {
+        "label": "Bagian Akses Modul",
+        "x": 981,
+        "y": 105,
+        "w": 171,
+        "h": 21
+      },
+      {
+        "label": "Bagian Riwayat Delegasi Wewenang",
+        "x": 981,
+        "y": 876,
+        "w": 249,
+        "h": 21
+      }
+    ]
+  },
+  {
+    "id": "UI-014-pengguna-edit",
+    "screen": "UI-014",
+    "route": "/users/4/edit/",
+    "role": "ADMIN",
+    "description": "Formulir ubah pengguna dengan tombol Reset Password dan kolom Akses Modul.",
+    "title": "Ubah Pengguna",
+    "module": "users",
+    "chapters": [
+      "T-USR-02"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": true,
+    "boxes": [
+      {
+        "label": "Tombol Reset Password",
+        "x": 1657,
+        "y": 533,
+        "w": 218,
+        "h": 33
+      },
+      {
+        "label": "Bagian Akses Modul",
+        "x": 309,
+        "y": 242,
+        "w": 1282,
+        "h": 965
+      },
+      {
+        "label": "Tombol Reset ke Default",
+        "x": 1298,
+        "y": 242,
+        "w": 163,
+        "h": 33
+      },
+      {
+        "label": "Tombol Simpan",
+        "x": 305,
+        "y": 1026,
+        "w": 109,
+        "h": 40
+      }
+    ]
+  },
+  {
+    "id": "UI-015-pengguna-reset-sandi",
+    "screen": "UI-015",
+    "route": "/users/4/edit/",
+    "role": "ADMIN",
+    "description": "Dialog Reset Password dengan kolom Password Baru dan Konfirmasi Password.",
+    "title": "Reset Password (dialog)",
+    "module": "users",
+    "chapters": [
+      "T-USR-02"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Kolom Password Baru",
+        "x": 719,
+        "y": 130,
+        "w": 442,
+        "h": 40
+      },
+      {
+        "label": "Kolom Konfirmasi Password",
+        "x": 719,
+        "y": 212,
+        "w": 442,
+        "h": 40
+      },
+      {
+        "label": "Tombol Reset Password",
+        "x": 958,
+        "y": 285,
+        "w": 165,
+        "h": 40
+      }
+    ]
+  },
+  {
+    "id": "UI-016-pengguna-pilih-massal",
+    "screen": "UI-016",
+    "route": "/users/",
+    "role": "ADMIN",
+    "description": "Daftar pengguna dengan beberapa baris dicentang sehingga tombol Aktifkan, Nonaktifkan, Hapus muncul.",
+    "title": "Aksi massal pengguna",
+    "module": "users",
+    "chapters": [
+      "T-USR-02"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Tombol Aktifkan",
+        "x": 380,
+        "y": 165,
+        "w": 109,
+        "h": 33
+      },
+      {
+        "label": "Tombol Nonaktifkan",
+        "x": 498,
+        "y": 165,
+        "w": 136,
+        "h": 33
+      },
+      {
+        "label": "Tombol Hapus",
+        "x": 642,
+        "y": 165,
+        "w": 96,
+        "h": 33
+      }
+    ]
+  },
+  {
+    "id": "UI-017-pengguna-import",
+    "screen": "UI-017",
+    "route": "/users/import/",
+    "role": "ADMIN",
+    "description": "Halaman Import Pengguna CSV dengan panduan kolom dan kolom unggah.",
+    "title": "Import Pengguna CSV",
+    "module": "users",
+    "chapters": [
+      "T-USR-03"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Tautan unduh template",
+        "x": 306,
+        "y": 427,
+        "w": 199,
+        "h": 40
+      },
+      {
+        "label": "Kolom unggah file CSV",
+        "x": 306,
+        "y": 509,
+        "w": 1568,
+        "h": 49
+      },
+      {
+        "label": "Tombol Validasi dan Pratinjau",
+        "x": 306,
+        "y": 598,
+        "w": 185,
+        "h": 40
+      }
+    ]
+  },
+  {
+    "id": "UI-018-pengguna-import-pratinjau",
+    "screen": "UI-018",
+    "route": "/users/import/",
+    "role": "ADMIN",
+    "description": "Pratinjau 2 pengguna contoh dengan tombol Konfirmasi Import dan Batalkan Import.",
+    "title": "Pratinjau import pengguna",
+    "module": "users",
+    "chapters": [
+      "T-USR-03"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Judul pratinjau",
+        "x": 306,
+        "y": 483,
+        "w": 1568,
+        "h": 27
+      },
+      {
+        "label": "Tombol Konfirmasi Import",
+        "x": 306,
+        "y": 696,
+        "w": 159,
+        "h": 40
+      },
+      {
+        "label": "Tombol Batalkan Import",
+        "x": 473,
+        "y": 696,
+        "w": 146,
+        "h": 40
+      }
+    ]
+  },
+  {
+    "id": "UI-019-delegasi-daftar",
+    "screen": "UI-019",
+    "route": "/users/acting-authority/",
+    "role": "KEPALA",
+    "description": "Daftar delegasi wewenang (aktif, terjadwal, berakhir, dicabut).",
+    "title": "Delegasi Wewenang",
+    "module": "users",
+    "chapters": [
+      "T-USR-04",
+      "T-USR-05"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Tombol Buat Delegasi",
+        "x": 1724,
+        "y": 112,
+        "w": 153,
+        "h": 32
+      },
+      {
+        "label": "Tombol Cabut",
+        "x": 1789,
+        "y": 220,
+        "w": 94,
+        "h": 32
+      },
+      {
+        "label": "Tabel delegasi",
+        "x": 285,
+        "y": 166,
+        "w": 1610,
+        "h": 136
+      }
+    ]
+  },
+  {
+    "id": "UI-020-delegasi-buat",
+    "screen": "UI-020",
+    "route": "/users/acting-authority/new/",
+    "role": "KEPALA",
+    "description": "Formulir Penugasan Plh. Kepala Instalasi: Pelaksana Harian, Modul, Durasi, Mulai Berlaku, Berakhir, Alasan.",
+    "title": "Buat Delegasi Wewenang",
+    "module": "users",
+    "chapters": [
+      "T-USR-04"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": true,
+    "boxes": [
+      {
+        "label": "Pilihan Pelaksana Harian",
+        "x": 701,
+        "y": 300,
+        "w": 778,
+        "h": 40
+      },
+      {
+        "label": "Pilihan Modul yang Didelegasikan",
+        "x": 701,
+        "y": 360,
+        "w": 778,
+        "h": 296
+      },
+      {
+        "label": "Pilihan Durasi",
+        "x": 701,
+        "y": 676,
+        "w": 778,
+        "h": 86
+      },
+      {
+        "label": "Kolom Mulai Berlaku",
+        "x": 701,
+        "y": 809,
+        "w": 778,
+        "h": 40
+      },
+      {
+        "label": "Kolom Alasan",
+        "x": 701,
+        "y": 1003,
+        "w": 778,
+        "h": 88
+      },
+      {
+        "label": "Tombol Simpan Delegasi",
+        "x": 701,
+        "y": 1111,
+        "w": 178,
+        "h": 40
+      }
+    ]
+  },
+  {
+    "id": "UI-021-delegasi-cabut",
+    "screen": "UI-021",
+    "route": "/users/acting-authority/1/revoke/",
+    "role": "KEPALA",
+    "description": "Konfirmasi pencabutan delegasi dengan kolom Alasan Pencabutan.",
+    "title": "Cabut Delegasi Wewenang",
+    "module": "users",
+    "chapters": [
+      "T-USR-05"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Kolom Alasan Pencabutan",
+        "x": 761,
+        "y": 249,
+        "w": 658,
+        "h": 88
+      },
+      {
+        "label": "Tombol Cabut Delegasi",
+        "x": 761,
+        "y": 357,
+        "w": 167,
+        "h": 40
+      }
+    ]
+  },
+  {
+    "id": "UI-022-barang-daftar",
+    "screen": "UI-022",
+    "route": "/items/",
+    "role": "ADMIN",
+    "description": "Daftar master barang dengan pencarian, filter, Export, dan tombol tambah.",
+    "title": "Daftar Barang",
+    "module": "items",
+    "chapters": [
+      "T-ITM-01",
+      "T-ITM-02",
+      "T-ITM-03"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": true,
+    "boxes": [
+      {
+        "label": "Tombol Tambah Barang",
+        "x": 1082,
+        "y": 160,
+        "w": 161,
+        "h": 34
+      },
+      {
+        "label": "Tombol Export XLSX",
+        "x": 937,
+        "y": 160,
+        "w": 137,
+        "h": 34
+      },
+      {
+        "label": "Kolom pencarian",
+        "x": 301,
+        "y": 249,
+        "w": 406,
+        "h": 40
+      },
+      {
+        "label": "Tabel barang",
+        "x": 285,
+        "y": 323,
+        "w": 1610,
+        "h": 702
+      }
+    ]
+  },
+  {
+    "id": "UI-023-barang-tambah",
+    "screen": "UI-023",
+    "route": "/items/create/",
+    "role": "ADMIN",
+    "description": "Formulir barang baru: Nama barang, Satuan, Kategori, Program, Terapi Obat, Minimum stock, dst.",
+    "title": "Tambah Barang",
+    "module": "items",
+    "chapters": [
+      "T-ITM-02"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": true,
+    "boxes": [
+      {
+        "label": "Kolom Nama barang",
+        "x": 735,
+        "y": 326,
+        "w": 710,
+        "h": 40
+      },
+      {
+        "label": "Pilihan Satuan",
+        "x": 735,
+        "y": 426,
+        "w": 710,
+        "h": 40
+      },
+      {
+        "label": "Pilihan Kategori",
+        "x": 735,
+        "y": 527,
+        "w": 710,
+        "h": 40
+      },
+      {
+        "label": "Kolom Minimum stock",
+        "x": 735,
+        "y": 1002,
+        "w": 710,
+        "h": 40
+      },
+      {
+        "label": "Tombol Simpan",
+        "x": 735,
+        "y": 1252,
+        "w": 109,
+        "h": 40
+      }
+    ]
+  },
+  {
+    "id": "UI-024-barang-edit",
+    "screen": "UI-024",
+    "route": "/items/1/edit/",
+    "role": "ADMIN",
+    "description": "Formulir ubah barang yang sama dengan tambah, terisi data.",
+    "title": "Ubah Barang",
+    "module": "items",
+    "chapters": [
+      "T-ITM-03"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": true,
+    "boxes": [
+      {
+        "label": "Kolom Nama barang",
+        "x": 735,
+        "y": 326,
+        "w": 710,
+        "h": 40
+      },
+      {
+        "label": "Tombol Simpan",
+        "x": 735,
+        "y": 1252,
+        "w": 109,
+        "h": 40
+      }
+    ]
+  },
+  {
+    "id": "UI-025-barang-hapus",
+    "screen": "UI-025",
+    "route": "/items/1/delete/",
+    "role": "ADMIN",
+    "description": "Halaman konfirmasi hapus (nonaktifkan) barang.",
+    "title": "Nonaktifkan Barang",
+    "module": "items",
+    "chapters": [
+      "T-ITM-03"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Pertanyaan konfirmasi",
+        "x": 805,
+        "y": 245,
+        "w": 570,
+        "h": 21
+      },
+      {
+        "label": "Tombol Hapus",
+        "x": 998,
+        "y": 340,
+        "w": 100,
+        "h": 40
+      }
+    ]
+  },
+  {
+    "id": "UI-026-barang-auditor",
+    "screen": "UI-026",
+    "route": "/items/",
+    "role": "AUDITOR",
+    "description": "Daftar barang tanpa tombol tambah, ubah, hapus.",
+    "title": "Daftar Barang (Auditor)",
+    "module": "items",
+    "chapters": [
+      "T-ITM-01"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": true,
+    "boxes": [
+      {
+        "label": "Tabel barang",
+        "x": 285,
+        "y": 323,
+        "w": 1610,
+        "h": 702
+      },
+      {
+        "label": "Kolom pencarian",
+        "x": 301,
+        "y": 249,
+        "w": 406,
+        "h": 40
+      }
+    ]
+  },
+  {
+    "id": "UI-027-stok-daftar",
+    "screen": "UI-027",
+    "route": "/stock/",
+    "role": "GUDANG",
+    "description": "Daftar stok per barang, lokasi, batch dengan filter dan Export CSV.",
+    "title": "Daftar Stok",
+    "module": "stock",
+    "chapters": [
+      "T-STK-01"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": true,
+    "boxes": [
+      {
+        "label": "Kolom pencarian",
+        "x": 305,
+        "y": 330,
+        "w": 420,
+        "h": 40
+      },
+      {
+        "label": "Filter lokasi",
+        "x": 735,
+        "y": 330,
+        "w": 280,
+        "h": 40
+      },
+      {
+        "label": "Tabel stok",
+        "x": 285,
+        "y": 438,
+        "w": 1610,
+        "h": 702
+      },
+      {
+        "label": "Tombol Unduh CSV",
+        "x": 1747,
+        "y": 242,
+        "w": 128,
+        "h": 32
+      }
+    ]
+  },
+  {
+    "id": "UI-028-kartu-stok-pilih",
+    "screen": "UI-028",
+    "route": "/stock/stock-card/",
+    "role": "GUDANG",
+    "description": "Halaman pilih barang untuk melihat kartu stok.",
+    "title": "Kartu Stok (pilih barang)",
+    "module": "stock",
+    "chapters": [
+      "T-STK-02"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Kolom cari barang",
+        "x": 825,
+        "y": 192,
+        "w": 564,
+        "h": 40
+      },
+      {
+        "label": "Daftar barang",
+        "x": 790,
+        "y": 233,
+        "w": 600,
+        "h": 133
+      }
+    ]
+  },
+  {
+    "id": "UI-029-kartu-stok-detail",
+    "screen": "UI-029",
+    "route": "/stock/stock-card/1/",
+    "role": "GUDANG",
+    "description": "Kartu stok satu barang: saldo awal, mutasi masuk/keluar, saldo.",
+    "title": "Kartu Stok (rincian)",
+    "module": "stock",
+    "chapters": [
+      "T-STK-02"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Judul Kartu Stok",
+        "x": 303,
+        "y": 152,
+        "w": 1574,
+        "h": 21
+      },
+      {
+        "label": "Tabel mutasi",
+        "x": 298,
+        "y": 470,
+        "w": 1584,
+        "h": 355
+      },
+      {
+        "label": "Tombol Cetak",
+        "x": 1791,
+        "y": 89,
+        "w": 105,
+        "h": 40
+      }
+    ]
+  },
+  {
+    "id": "UI-030-log-transaksi",
+    "screen": "UI-030",
+    "route": "/stock/transactions/",
+    "role": "GUDANG",
+    "description": "Daftar transaksi stok (Kartu Stok) dengan filter jenis, tanggal, dan barang.",
+    "title": "Log Transaksi",
+    "module": "stock",
+    "chapters": [
+      "T-STK-03"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": true,
+    "boxes": [
+      {
+        "label": "Kolom pencarian",
+        "x": 305,
+        "y": 171,
+        "w": 420,
+        "h": 40
+      },
+      {
+        "label": "Filter jenis transaksi",
+        "x": 733,
+        "y": 171,
+        "w": 190,
+        "h": 40
+      },
+      {
+        "label": "Tabel transaksi",
+        "x": 285,
+        "y": 224,
+        "w": 1610,
+        "h": 1085
+      }
+    ]
+  },
+  {
+    "id": "UI-031-mutasi-daftar",
+    "screen": "UI-031",
+    "route": "/stock/transfers/",
+    "role": "GUDANG",
+    "description": "Daftar mutasi lokasi dengan status Draft/Selesai.",
+    "title": "Daftar Mutasi Lokasi",
+    "module": "stock",
+    "chapters": [
+      "T-STK-04"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Tombol Buat Mutasi",
+        "x": 1738,
+        "y": 103,
+        "w": 139,
+        "h": 32
+      },
+      {
+        "label": "Tabel mutasi",
+        "x": 285,
+        "y": 204,
+        "w": 1610,
+        "h": 147
+      }
+    ]
+  },
+  {
+    "id": "UI-032-mutasi-buat",
+    "screen": "UI-032",
+    "route": "/stock/transfers/create/",
+    "role": "GUDANG",
+    "description": "Formulir mutasi: lokasi asal, lokasi tujuan, tanggal, catatan, baris barang/batch/jumlah.",
+    "title": "Buat Mutasi Lokasi",
+    "module": "stock",
+    "chapters": [
+      "T-STK-04"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": true,
+    "boxes": [
+      {
+        "label": "Pilihan lokasi asal",
+        "x": 835,
+        "y": 216,
+        "w": 510,
+        "h": 40
+      },
+      {
+        "label": "Pilihan lokasi tujuan",
+        "x": 1361,
+        "y": 216,
+        "w": 510,
+        "h": 40
+      },
+      {
+        "label": "Daftar stok lokasi asal",
+        "x": 309,
+        "y": 518,
+        "w": 1562,
+        "h": 840
+      },
+      {
+        "label": "Kolom Kuantitas Mutasi",
+        "x": 1699,
+        "y": 572,
+        "w": 125,
+        "h": 32
+      },
+      {
+        "label": "Tombol Simpan Draft",
+        "x": 309,
+        "y": 1471,
+        "w": 149,
+        "h": 40
+      }
+    ]
+  },
+  {
+    "id": "UI-033-mutasi-detail",
+    "screen": "UI-033",
+    "route": "/stock/transfers/1/",
+    "role": "GUDANG",
+    "description": "Detail mutasi draft dengan tombol Selesaikan Mutasi.",
+    "title": "Detail Mutasi Lokasi (Draft)",
+    "module": "stock",
+    "chapters": [
+      "T-STK-04"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Tombol Selesaikan Mutasi",
+        "x": 1682,
+        "y": 403,
+        "w": 195,
+        "h": 33
+      },
+      {
+        "label": "Tabel barang mutasi",
+        "x": 285,
+        "y": 450,
+        "w": 1610,
+        "h": 82
+      }
+    ]
+  },
+  {
+    "id": "UI-034-stok-puskesmas-ifk",
+    "screen": "UI-034",
+    "route": "/stock/puskesmas-stock/",
+    "role": "GUDANG",
+    "description": "Tampilan stok Puskesmas bagi petugas Instalasi (hanya baca).",
+    "title": "Stok Puskesmas (tampilan Instalasi)",
+    "module": "stock",
+    "chapters": [
+      "T-STK-05"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": true,
+    "boxes": [
+      {
+        "label": "Filter Puskesmas",
+        "x": 598,
+        "y": 254,
+        "w": 426,
+        "h": 40
+      },
+      {
+        "label": "Tabel stok",
+        "x": 309,
+        "y": 525,
+        "w": 1562,
+        "h": 756
+      }
+    ]
+  },
+  {
+    "id": "UI-035-admin-saldo-awal",
+    "screen": "UI-035",
+    "route": "/admin/stock/stock/opening-balance/import-csv/",
+    "role": "ADMIN",
+    "description": "Halaman admin untuk import CSV saldo awal gudang IFK, dengan tabel format kolom.",
+    "title": "Import Saldo Awal Stok (Admin Django)",
+    "module": "stock",
+    "chapters": [
+      "T-STK-06"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Panduan format CSV",
+        "x": 40,
+        "y": 191,
+        "w": 1400,
+        "h": 450
+      },
+      {
+        "label": "Kolom unggah",
+        "x": 52,
+        "y": 760,
+        "w": 288,
+        "h": 25
+      }
+    ]
+  },
+  {
+    "id": "UI-087-lap-indeks",
+    "screen": "UI-087",
+    "route": "/reports/",
+    "role": "AUDITOR",
+    "description": "Halaman laporan persediaan rincian dengan filter dan hasil HTMX.",
+    "title": "Laporan: Persediaan (Rincian)",
+    "module": "reports",
+    "chapters": [
+      "T-RPT-01"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Filter periode",
+        "x": 284,
+        "y": 89,
+        "w": 1612,
+        "h": 117
+      },
+      {
+        "label": "Tabel laporan",
+        "x": 285,
+        "y": 315,
+        "w": 1610,
+        "h": 682
+      }
+    ]
+  },
+  {
+    "id": "UI-088-lap-rekap",
+    "screen": "UI-088",
+    "route": "/reports/rekap/",
+    "role": "AUDITOR",
+    "description": "Rekap persediaan.",
+    "title": "Laporan: Persediaan (Rekap)",
+    "module": "reports",
+    "chapters": [
+      "T-RPT-01"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Filter periode",
+        "x": 302,
+        "y": 107,
+        "w": 1576,
+        "h": 65
+      },
+      {
+        "label": "Tabel rekap",
+        "x": 302,
+        "y": 224,
+        "w": 1576,
+        "h": 631
+      }
+    ]
+  },
+  {
+    "id": "UI-089-lap-penomoran",
+    "screen": "UI-089",
+    "route": "/reports/riwayat-penomoran/",
+    "role": "ADMIN",
+    "description": "Riwayat nomor dokumen yang terbit.",
+    "title": "Riwayat Penomoran",
+    "module": "reports",
+    "chapters": [
+      "T-RPT-03"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": true,
+    "boxes": [
+      {
+        "label": "Tabel riwayat",
+        "x": 302,
+        "y": 300,
+        "w": 1576,
+        "h": 2476
+      },
+      {
+        "label": "Filter jenis",
+        "x": 302,
+        "y": 134,
+        "w": 588,
+        "h": 38
+      }
+    ]
+  },
+  {
+    "id": "UI-090-lap-hibah",
+    "screen": "UI-090",
+    "route": "/reports/penerimaan-hibah/",
+    "role": "AUDITOR",
+    "description": "Laporan penerimaan hibah.",
+    "title": "Laporan Penerimaan Hibah",
+    "module": "reports",
+    "chapters": [
+      "T-RPT-02"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Filter periode",
+        "x": 302,
+        "y": 107,
+        "w": 1576,
+        "h": 65
+      },
+      {
+        "label": "Tabel laporan",
+        "x": 302,
+        "y": 224,
+        "w": 1576,
+        "h": 150
+      }
+    ]
+  },
+  {
+    "id": "UI-091-lap-pengadaan",
+    "screen": "UI-091",
+    "route": "/reports/pengadaan/",
+    "role": "AUDITOR",
+    "description": "Laporan pengadaan.",
+    "title": "Laporan Pengadaan",
+    "module": "reports",
+    "chapters": [
+      "T-RPT-02"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": true,
+    "boxes": [
+      {
+        "label": "Filter periode",
+        "x": 302,
+        "y": 107,
+        "w": 1576,
+        "h": 65
+      },
+      {
+        "label": "Tabel laporan",
+        "x": 302,
+        "y": 224,
+        "w": 1576,
+        "h": 1222
+      }
+    ]
+  },
+  {
+    "id": "UI-092-lap-kadaluarsa",
+    "screen": "UI-092",
+    "route": "/reports/kadaluarsa/",
+    "role": "AUDITOR",
+    "description": "Laporan kadaluarsa.",
+    "title": "Laporan Kadaluarsa",
+    "module": "reports",
+    "chapters": [
+      "T-RPT-02"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Filter periode",
+        "x": 302,
+        "y": 107,
+        "w": 1576,
+        "h": 65
+      },
+      {
+        "label": "Tabel laporan",
+        "x": 302,
+        "y": 224,
+        "w": 1576,
+        "h": 142
+      }
+    ]
+  },
+  {
+    "id": "UI-093-lap-pengeluaran",
+    "screen": "UI-093",
+    "route": "/reports/pengeluaran/",
+    "role": "AUDITOR",
+    "description": "Laporan pengeluaran.",
+    "title": "Laporan Pengeluaran",
+    "module": "reports",
+    "chapters": [
+      "T-RPT-02"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Filter periode",
+        "x": 302,
+        "y": 162,
+        "w": 1576,
+        "h": 65
+      },
+      {
+        "label": "Tabel laporan",
+        "x": 302,
+        "y": 279,
+        "w": 1576,
+        "h": 622
+      }
+    ]
+  },
+  {
+    "id": "UI-094-mob-stok-mobile",
+    "screen": "UI-094",
+    "route": "/mobile/stocks/",
+    "role": "GUDANG",
+    "description": "Daftar stok pada ponsel dengan chip Expired, Aman, dan filter.",
+    "title": "IMS Mobile: Stok Barang",
+    "module": "mobile",
+    "chapters": [
+      "T-MOB-01"
+    ],
+    "viewport": {
+      "name": "mobile",
+      "width": 390,
+      "height": 844,
+      "scale": 2
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Kolom Cari stok",
+        "x": 60,
+        "y": 283,
+        "w": 264,
+        "h": 44
+      },
+      {
+        "label": "Tombol Filter detail",
+        "x": 27,
+        "y": 350,
+        "w": 114,
+        "h": 21
+      },
+      {
+        "label": "Hitungan Expired",
+        "x": 27,
+        "y": 388,
+        "w": 108,
+        "h": 44
+      },
+      {
+        "label": "Menu bawah Stok",
+        "x": 127,
+        "y": 816,
+        "w": 31,
+        "h": 18
+      }
+    ]
+  },
+  {
+    "id": "UI-095-mob-kartu-mobile",
+    "screen": "UI-095",
+    "route": "/mobile/stocks/1/card/",
+    "role": "GUDANG",
+    "description": "Kartu stok satu barang pada ponsel.",
+    "title": "IMS Mobile: Kartu Stok",
+    "module": "mobile",
+    "chapters": [
+      "T-MOB-01"
+    ],
+    "viewport": {
+      "name": "mobile",
+      "width": 390,
+      "height": 844,
+      "scale": 2
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Ringkasan Fisik",
+        "x": 25,
+        "y": 297,
+        "w": 99,
+        "h": 17
+      },
+      {
+        "label": "Ringkasan Tersedia",
+        "x": 266,
+        "y": 297,
+        "w": 99,
+        "h": 17
+      },
+      {
+        "label": "Daftar batch",
+        "x": 14,
+        "y": 414,
+        "w": 362,
+        "h": 186
+      }
+    ]
+  },
+  {
+    "id": "UI-096-mob-setuju-inbox-mobile",
+    "screen": "UI-096",
+    "route": "/mobile/approvals/",
+    "role": "KEPALA",
+    "description": "Kotak persetujuan dengan distribusi dan kedaluwarsa menunggu.",
+    "title": "IMS Mobile: Persetujuan",
+    "module": "mobile",
+    "chapters": [
+      "T-MOB-02"
+    ],
+    "viewport": {
+      "name": "mobile",
+      "width": 390,
+      "height": 844,
+      "scale": 2
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Jumlah menunggu",
+        "x": 14,
+        "y": 229,
+        "w": 224,
+        "h": 21
+      },
+      {
+        "label": "Kartu Distribusi",
+        "x": 14,
+        "y": 319,
+        "w": 362,
+        "h": 180
+      },
+      {
+        "label": "Tombol Tinjau distribusi",
+        "x": 27,
+        "y": 466,
+        "w": 136,
+        "h": 20
+      }
+    ]
+  },
+  {
+    "id": "UI-097-mob-setuju-detail-mobile",
+    "screen": "UI-097",
+    "route": "/mobile/approvals/distributions/3/",
+    "role": "KEPALA",
+    "description": "Detail distribusi dengan tombol Kembalikan dan Setujui.",
+    "title": "IMS Mobile: Persetujuan Distribusi",
+    "module": "mobile",
+    "chapters": [
+      "T-MOB-02"
+    ],
+    "viewport": {
+      "name": "mobile",
+      "width": 390,
+      "height": 844,
+      "scale": 2
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Rincian barang",
+        "x": 14,
+        "y": 647,
+        "w": 197,
+        "h": 24
+      },
+      {
+        "label": "Tombol Kembalikan",
+        "x": 14,
+        "y": 716,
+        "w": 176,
+        "h": 44
+      },
+      {
+        "label": "Tombol Setujui",
+        "x": 200,
+        "y": 716,
+        "w": 176,
+        "h": 44
+      }
+    ]
+  },
+  {
+    "id": "UI-098-mob-exp-detail-mobile",
+    "screen": "UI-098",
+    "route": "/mobile/approvals/expired/2/",
+    "role": "KEPALA",
+    "description": "Detail kedaluwarsa dengan tombol Verifikasi & Keluarkan dari Stok.",
+    "title": "IMS Mobile: Verifikasi Kedaluwarsa",
+    "module": "mobile",
+    "chapters": [
+      "T-MOB-02"
+    ],
+    "viewport": {
+      "name": "mobile",
+      "width": 390,
+      "height": 844,
+      "scale": 2
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Rincian barang",
+        "x": 14,
+        "y": 579,
+        "w": 184,
+        "h": 24
+      },
+      {
+        "label": "Tombol Verifikasi & Keluarkan dari Stok",
+        "x": 14,
+        "y": 716,
+        "w": 362,
+        "h": 44
+      }
+    ]
+  }
+]

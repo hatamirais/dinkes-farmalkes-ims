@@ -1,0 +1,89 @@
+{
+  "versi": 1,
+  "catatan": "Voice catalog for the IMS video series (a reduced copy of awvd data/suara.json: only the Supertonic 3 engine and the character Nusa). The lexicon (kamus) spells out project acronyms for the Indonesian synthetic voice. Changing any value here changes the narration cache keys.",
+  "kenyaringanTargetLUFS": -16,
+  "puncakMaksDBTP": -1.5,
+  "kamus": {
+    "IMS": "i em es",
+    "LPLPO": "el pe el pe o",
+    "SPJ": "es pe je",
+    "SBBK": "es be be ka",
+    "CSV": "ce es ve",
+    "XLSX": "eks el es eks",
+    "IFK": "i ef ka",
+    "IF": "i ef",
+    "NIP": "en i pe",
+    "PIC": "pik",
+    "SUBMIT": "sabmit",
+    "CONFIRM": "konfirm",
+    "IMPORT": "impor",
+    "PDF": "pe de ef",
+    "Plh": "pelaksana harian",
+    "EXP": "eks pe",
+    "SOP": "es o pe"
+  },
+  "mesin": {
+    "supertonic3": {
+      "perintah": [
+        "sherpa-onnx-offline-tts",
+        "--supertonic-duration-predictor={model}/duration_predictor.int8.onnx",
+        "--supertonic-text-encoder={model}/text_encoder.int8.onnx",
+        "--supertonic-vector-estimator={model}/vector_estimator.int8.onnx",
+        "--supertonic-vocoder={model}/vocoder.int8.onnx",
+        "--supertonic-tts-json={model}/tts.json",
+        "--supertonic-unicode-indexer={model}/unicode_indexer.bin",
+        "--supertonic-voice-style={model}/voice.bin",
+        "--lang={bahasa}",
+        "--sid={speaker}",
+        "--speed={kecepatan}",
+        "--num-steps={langkah}",
+        "--num-threads={thread}",
+        "--output-filename={keluaran}",
+        "{teks}"
+      ],
+      "model": null,
+      "versi": "sherpa-onnx 2.0.1; supertonic-3 int8 2026-05-11",
+      "modelSha256": null,
+      "bahasa": [
+        "id",
+        "en"
+      ],
+      "langkah": 5,
+      "thread": 4,
+      "lisensiKode": "Apache-2.0 (sherpa-onnx), MIT (contoh kode Supertonic)",
+      "lisensiBobot": "OpenRAIL-M (BigScience Open RAIL-M 2022-08-18)",
+      "syaratPakai": [
+        "wajib menyatakan konten sebagai suara sintetis (butir e)",
+        "dilarang untuk nasihat atau interpretasi medis (butir l)",
+        "dilarang menirukan orang tanpa izin (butir g)",
+        "pembatasan ini ikut bila bobot didistribusikan ulang"
+      ],
+      "larangMedis": true,
+      "daring": false,
+      "deterministik": false,
+      "kredit": "Supertonic 3 (Supertone) lewat sherpa-onnx (k2-fsa)",
+      "sumber": "https://huggingface.co/Supertone/supertonic-3"
+    }
+  },
+  "karakter": {
+    "nusa": {
+      "nama": "Nusa",
+      "bahasa": "id",
+      "gender": "P",
+      "mesin": "supertonic3",
+      "speaker": 0,
+      "kecepatan": 0.85,
+      "gaya": "tenang, agak rendah, stabil",
+      "cocokUntuk": [
+        "panduan langkah",
+        "layanan pelanggan"
+      ],
+      "jeda": {
+        "antarKalimatMs": 700,
+        "antarSegmenMs": 800
+      },
+      "sumberSuara": "preset Supertonic 3 F1",
+      "orangNyata": false
+    }
+  }
+}
