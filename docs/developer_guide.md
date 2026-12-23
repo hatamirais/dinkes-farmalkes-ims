@@ -87,6 +87,8 @@ Variabel opsional yang saat ini dibaca oleh aplikasi:
 - `RATELIMIT_FAIL_OPEN`
 - `DB_CONN_MAX_AGE`
 - `DJANGO_LOG_LEVEL`
+- `APP_LOG_LEVEL`
+- `LOG_FORMAT`
 - `SECURE_SSL_REDIRECT`
 - `AUTH_AUDIT_TRUSTED_PROXIES`
 
@@ -110,6 +112,8 @@ Catatan:
 - Log autentikasi, error terpusat, dan lockout IP `django-axes` memakai `REMOTE_ADDR` sebagai IP klien default. Isi `AUTH_AUDIT_TRUSTED_PROXIES` hanya dengan IP/CIDR reverse proxy langsung yang Anda kontrol dan yang menghapus header `X-Forwarded-For` dari client sebelum menulis nilainya sendiri. Jika deployment berada di belakang reverse proxy tetapi setting ini kosong atau salah, counter IP Axes dapat memakai IP proxy bersama dan mengunci banyak pengguna yang tidak terkait selama cooldown.
 - Perubahan create/update/delete pada model penting dicatat melalui `django-auditlog`. Webview awalnya tersedia di Django Admin `/admin/` sebagai `LogEntry` untuk staff/admin yang berwenang.
 - Auditlog bersifat signal-driven; `bulk_create`, `bulk_update`, dan `QuerySet.update()` tidak otomatis menghasilkan audit entry per objek. Untuk jalur bulk yang kritis, tambahkan log eksplisit atau test yang mendokumentasikan gap tersebut. Bulk activate/deactivate user memakai per-row `save(update_fields=["is_active"])` dengan row lock agar perubahan status akun tetap tercatat.
+- Logging berjalan ke stdout. Logger `apps` (mencakup semua modul yang memakai `logging.getLogger(__name__)`, yaitu `apps.<app>.<modul>`), `core`, `security`, dan `axes` memakai handler yang sama; level logger proyek diatur `APP_LOG_LEVEL` (default `INFO`), sedangkan logger `django` tetap memakai `DJANGO_LOG_LEVEL` (default `WARNING`). `LOG_FORMAT=plain` (default) mencetak baris teks diikuti pasangan `key=value` untuk semua field `extra` (misalnya `username`, `ip`, `actor`, `target_user`); `LOG_FORMAT=json` mencetak satu objek JSON per baris. Field `extra` yang namanya mengandung `password`, `token`, `session`, `cookie`, `secret`, `authorization`, atau `credential` tidak pernah dicetak. Semua pesan dan nilai `extra` di-escape (CR/LF/NUL/karakter kontrol) oleh `apps.core.logging_utils`; gunakan `sanitize_for_log()` untuk string turunan request yang ditulis ke pesan log.
+- Selain `django-auditlog`, event audit akses dicatat ke logger `security`: `admin_password_reset` (reset password oleh admin; tanpa nilai password), dan `user_access_change` (perubahan `User.groups` dan `User.user_permissions`, termasuk sinkronisasi grup dari role dengan `source=role_sync`). Perubahan `ModuleAccess` sudah tercatat oleh `django-auditlog` (model terdaftar).
 - `stock.Transaction` tetap menjadi ledger mutasi stok yang authoritative dan append-only; jangan menggantinya dengan auditlog.
 - Mutasi simpan/edit/hapus konfirmasi penerimaan Puskesmas (`/puskesmas/penerimaan/*`) juga memakai `django-ratelimit`; gunakan `PUSKESMAS_RECEIPT_CONFIRMATION_MUTATION_RATE_LIMIT` bila perlu menyesuaikan throughput operator fasilitas. Pratinjau pemuatan baris distribusi pada form buat berjalan lewat `GET` non-mutasi dan tidak memakai kuota ini. Nama lama `PUSKESMAS_SBBK_MUTATION_RATE_LIMIT` tetap dibaca sebagai fallback kompatibilitas.
 - Mutasi pemakaian rinci Puskesmas (`/puskesmas/pemakaian/*`) juga memakai `django-ratelimit`; gunakan `PUSKESMAS_CONSUMPTION_MUTATION_RATE_LIMIT` bila perlu menyesuaikan throughput operator fasilitas.
