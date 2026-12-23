@@ -18,7 +18,7 @@ redis==8.2.1
 six==1.17.0
 sqlparse==0.6.1
 tablib==3.10.0
-tzdata==2025.3
+tzdata==2026.6
 tzlocal==5.4.5
 wcwidth==0.9.6
 whitenoise==6.12.0
