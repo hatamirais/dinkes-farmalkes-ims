@@ -4,8 +4,12 @@ Logs authentication events (login, logout, lockout) as structured JSON to stdout
 """
 
 import logging
+from contextlib import contextmanager
+from contextvars import ContextVar
+from functools import partial
 
 from django.contrib.auth.signals import user_logged_in, user_logged_out, user_login_failed
+from django.db import transaction
 from django.dispatch import receiver
 
 from axes.models import AccessAttempt
@@ -17,19 +21,21 @@ logger = logging.getLogger("security")
 
 _MAX_USER_AGENT_LENGTH = 256
 _MAX_USERNAME_LENGTH = 150
+_audit_request = ContextVar("security_audit_request", default=None)
 
 
-def _current_actor():
-    """Return (username, ip) of the request user known to django-auditlog."""
+@contextmanager
+def security_audit_request(request):
+    token = _audit_request.set(request)
     try:
-        from auditlog.context import auditlog_value
+        yield
+    finally:
+        _audit_request.reset(token)
 
-        context = auditlog_value.get()
-    except LookupError:
-        return "system", ""
-    actor = context.get("actor")
-    username = getattr(actor, "username", None) or "system"
-    return username, context.get("remote_addr") or ""
+
+def _log_on_commit(event, using, **fields):
+    extra = {"event": event, **fields}
+    transaction.on_commit(partial(logger.info, event, extra=extra), using=using)
 
 
 def log_admin_password_reset(request, target_user):
@@ -37,41 +43,59 @@ def log_admin_password_reset(request, target_user):
 
     Never receives or logs the password value.
     """
-    logger.info(
+    _log_on_commit(
         "admin_password_reset",
-        extra={
-            "event": "admin_password_reset",
-            "actor": request.user.username,
-            "target_user": target_user.username,
-            "target_user_id": target_user.pk,
-            "ip": get_client_ip(request),
-        },
+        target_user._state.db,
+        actor=request.user.username,
+        actor_id=request.user.pk,
+        target_user=target_user.username,
+        target_user_id=target_user.pk,
+        ip=get_client_ip(request),
     )
 
 
-def log_user_access_change(target_user, field, action, names, source="request"):
-    """Record a change to a user's groups or permissions.
+def _log_access_change(event, *, using, field, action, names, source=None, **target):
+    request = _audit_request.get()
+    actor = request.user if request and request.user.is_authenticated else None
+    _log_on_commit(
+        event,
+        using,
+        actor=actor.get_username() if actor else "system",
+        actor_id=actor.pk if actor else None,
+        ip=get_client_ip(request) if request else "",
+        field=field,
+        action=action,
+        items=",".join(sorted(names)),
+        source=source or ("request" if request else "system"),
+        **target,
+    )
 
-    ``field`` is ``groups`` or ``user_permissions``; ``action`` is one of
-    ``added``, ``removed`` or ``cleared``; ``names`` is a list of group names
-    or permission labels.
-    """
-    actor, ip = _current_actor()
-    logger.info(
+
+def log_user_access_change(user, field, action, names, *, using, source=None):
+    """Record a committed change to a user's groups or direct permissions."""
+    _log_access_change(
         "user_access_change",
-        extra={
-            "event": "user_access_change",
-            "actor": actor,
-            "target_user": target_user.username,
-            "target_user_id": target_user.pk,
-            "field": field,
-            "action": action,
-            "items": ",".join(sorted(names)),
-            "source": source,
-            "ip": ip,
-        },
+        using=using,
+        field=field,
+        action=action,
+        names=names,
+        source=source,
+        target_user=user.username,
+        target_user_id=user.pk,
     )
 
+
+def log_group_permission_change(group, field, action, names, *, using):
+    """Record a committed change to a Django group's permissions."""
+    _log_access_change(
+        "group_permission_change",
+        using=using,
+        field=field,
+        action=action,
+        names=names,
+        target_group=group.name,
+        target_group_id=group.pk,
+    )
 
 
 @receiver(user_logged_in)

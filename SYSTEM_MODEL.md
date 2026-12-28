@@ -555,7 +555,7 @@ This section reflects model code in `backend/apps/*/models.py`.
   - FKs: `item`, `location`, `sumber_dana` (nullable), `user`
   - Fields: `batch_lot`, `source_document_number`, `quantity`, `unit_price` (`max_digits=28`, `decimal_places=15`, nullable), `reference_type`, `reference_id`, `notes`, `created_at`
   - Indexes: `idx_trans_item_date`, `idx_trans_reference`, `idx_trans_source_doc`, `idx_trans_created`
-  - Append-only is enforced in code: `save()` on an existing row, `delete()`, and queryset `update()` / `bulk_update()` / `delete()` raise `ImmutableLedgerError`; Django Admin disables add, change and delete
+  - Append-only ORM guards reject `save()` on an existing row, instance and queryset deletes, queryset updates, and bulk inserts with conflict updates. Django Admin disables add, change and delete.
   - Current workflows write `IN` and `OUT`; `RETURN` remains available in the enum but is not emitted by the main document flows verified on 2026-04-10
 
 - `stock.OpeningBalanceImport` (`opening_balance_imports`):

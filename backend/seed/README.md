@@ -200,7 +200,7 @@ Columns:
 - `is_essential` (optional, default `0`)
 - `program` (optional, maps to `Program.code`)
 - `therapeutic_classes` (optional, maps to one or more `TherapeuticClass.code`, separated by `|`)
-- `minimum_stock` (optional, default `0`)
+- `minimum_stock` (optional, default `0`): nonnegative with up to two decimal places. Accepts a decimal dot or comma and grouped Indonesian export values such as `1.000,50`.
 - `requires_expiry_date` (optional, default `1`; set `0` for non-expiring items)
 - `description` (optional)
 - `is_active` (optional, default `1`)
