@@ -11,11 +11,12 @@ from contextvars import ContextVar
 
 from django.contrib.auth.models import Group, Permission
 from django.contrib.contenttypes.models import ContentType
+from django.db import transaction
 from django.db.models.deletion import ProtectedError
 from django.db.models.signals import m2m_changed, post_save
 from django.dispatch import receiver
 
-from apps.core.audit_logging import log_user_access_change
+from apps.core.audit_logging import log_group_permission_change, log_user_access_change
 
 from .access import ensure_default_module_access
 from .models import AuthorityExercise, User
@@ -41,26 +42,27 @@ _role_sync_active = ContextVar("users_role_sync_active", default=False)
 
 
 @contextmanager
-def _role_group_sync_audit(user):
-    before = set(user.groups.values_list("name", flat=True))
+def _role_group_sync_audit(user, using):
+    group_names = user.groups.using(using).values_list("name", flat=True)
+    before = set(group_names)
     token = _role_sync_active.set(True)
     try:
         yield
     finally:
         _role_sync_active.reset(token)
-    after = set(user.groups.values_list("name", flat=True))
+    after = set(group_names.all())
     if after - before:
         log_user_access_change(
-            user, "groups", "added", after - before, source="role_sync"
+            user, "groups", "added", after - before, using=using, source="role_sync"
         )
     if before - after:
         log_user_access_change(
-            user, "groups", "removed", before - after, source="role_sync"
+            user, "groups", "removed", before - after, using=using, source="role_sync"
         )
 
 
 @receiver(post_save, sender="users.User")
-def sync_user_group(sender, instance, **kwargs):
+def sync_user_group(sender, instance, using, **kwargs):
     """
     When a User is saved:
     1. Assign them to the Django Group matching their role (remove others).
@@ -74,10 +76,11 @@ def sync_user_group(sender, instance, **kwargs):
         return
 
     # ── 1. Sync Django Group ──────────────────────────────────────────────
-    all_role_groups = Group.objects.filter(name__in=ROLE_GROUP_MAP.values())
-    with _role_group_sync_audit(instance):
+    groups = Group.objects.using(using)
+    all_role_groups = groups.filter(name__in=ROLE_GROUP_MAP.values())
+    with transaction.atomic(using=using), _role_group_sync_audit(instance, using):
         instance.groups.remove(*all_role_groups)
-        group, _ = Group.objects.get_or_create(name=group_name)
+        group, _ = groups.get_or_create(name=group_name)
         instance.groups.add(group)
 
     # ── 2. Sync is_staff (Django Admin access) ────────────────────────────
@@ -111,74 +114,69 @@ def protect_authority_exercise_target(sender, instance, **kwargs):
 
 
 # ── Audit of group and permission assignment ────────────────────────────
-# Changes to User.groups / User.user_permissions are excluded from the
-# auditlog LogEntry diff, so they are recorded through the security logger.
-# pre_* handlers compute the effective change (ignoring no-op adds/removes)
-# and post_* handlers log it once the database operation has succeeded.
+# Django supplies the actual set of missing IDs for an add. Remove supplies
+# requested IDs and clear supplies none, so snapshot those associations first.
 
 
-def _item_labels(model, pks):
+def _item_labels(items, model):
     if model is Permission:
         return [
             f"{perm.content_type.app_label}.{perm.codename}"
-            for perm in Permission.objects.filter(pk__in=pks).select_related(
-                "content_type"
-            )
+            for perm in items.select_related("content_type")
         ]
-    return list(Group.objects.filter(pk__in=pks).values_list("name", flat=True))
+    return list(items.values_list("name", flat=True))
 
 
-def _make_m2m_audit_receivers(field_name):
+def _make_m2m_audit_receiver(field_name, reverse_accessor, log_change):
     stash_attr = f"_m2m_audit_pending_{field_name}"
 
-    def current_ids(instance):
-        return set(getattr(instance, field_name).values_list("pk", flat=True))
+    def handler(sender, instance, action, reverse, model, pk_set, using, **kwargs):
+        if field_name == "groups" and _role_sync_active.get():
+            return
 
-    def handler(sender, instance, action, reverse, model, pk_set, **kwargs):
-        if _role_sync_active.get():
+        if action in {"pre_remove", "pre_clear"}:
+            accessor = reverse_accessor if reverse else field_name
+            related = getattr(instance, accessor).using(using)
+            if action == "pre_remove":
+                related = related.filter(pk__in=pk_set)
+            setattr(instance, stash_attr, set(related.values_list("pk", flat=True)))
             return
+
+        if action == "post_add":
+            changed_ids = pk_set
+            verb = "added"
+        elif action in {"post_remove", "post_clear"}:
+            changed_ids = instance.__dict__.pop(stash_attr, None)
+            verb = "removed" if action == "post_remove" else "cleared"
+        else:
+            return
+        if not changed_ids:
+            return
+
+        changed = model.objects.using(using).filter(pk__in=changed_ids)
         if reverse:
-            # e.g. group.user_set.add(user): ``instance`` is the Group or
-            # Permission and ``pk_set`` holds user ids.
-            if action in {"post_add", "post_remove"} and pk_set:
-                verb = "added" if action == "post_add" else "removed"
-                for target in User.objects.filter(pk__in=pk_set):
-                    log_user_access_change(
-                        target,
-                        field_name,
-                        verb,
-                        _item_labels(type(instance), [instance.pk]),
-                    )
-            return
-        if not isinstance(instance, User):
-            return
-        if action in {"pre_add", "pre_remove", "pre_clear"}:
-            existing = current_ids(instance)
-            if action == "pre_add":
-                effective = set(pk_set or ()) - existing
-            elif action == "pre_remove":
-                effective = set(pk_set or ()) & existing
+            if isinstance(instance, Permission):
+                label = f"{instance.content_type.app_label}.{instance.codename}"
             else:
-                effective = existing
-            setattr(instance, stash_attr, {action[4:]: effective})
-        elif action in {"post_add", "post_remove", "post_clear"}:
-            pending = getattr(instance, stash_attr, {}).pop(action[5:], None)
-            if not pending:
-                return
-            verb = {"add": "added", "remove": "removed", "clear": "cleared"}[
-                action[5:]
-            ]
-            log_user_access_change(
-                instance, field_name, verb, _item_labels(model, pending)
+                label = instance.name
+            for target in changed:
+                log_change(target, field_name, verb, [label], using=using)
+        else:
+            log_change(
+                instance, field_name, verb, _item_labels(changed, model), using=using
             )
 
     return handler
 
 
-for _field_name in ("groups", "user_permissions"):
+for _owner, _field_name, _reverse_accessor, _log_change in (
+    (User, "groups", "user_set", log_user_access_change),
+    (User, "user_permissions", "user_set", log_user_access_change),
+    (Group, "permissions", "group_set", log_group_permission_change),
+):
     m2m_changed.connect(
-        _make_m2m_audit_receivers(_field_name),
-        sender=getattr(User, _field_name).through,
+        _make_m2m_audit_receiver(_field_name, _reverse_accessor, _log_change),
+        sender=getattr(_owner, _field_name).through,
         weak=False,
         dispatch_uid=f"users.audit_m2m.{_field_name}",
     )

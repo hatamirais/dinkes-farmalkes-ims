@@ -46,7 +46,8 @@ App-specific guidance for accounts, roles, module scopes, Acting Kepala authorit
 - Password-reset and password-change flows use their dedicated settings-backed limits.
 - `django-auditlog` records database-backed create/update/delete history for selected critical models; its current UI is the `LogEntry` Django Admin at `/admin/`, not a custom IMS sidebar page.
 - Auditlog is signal-driven and does not automatically cover `bulk_create`, `bulk_update`, or `QuerySet.update()`. Critical bulk paths need explicit workflow logs or tests where row-level history is required.
-- Password and access audit events go to the `security` logger through `apps.core.audit_logging` (never new tables): `admin_password_reset` is emitted after a successful admin reset in `user_reset_password` (actor, target; never the password), and `user_access_change` comes from `m2m_changed` receivers in `apps/users/signals.py` for `User.groups` and `User.user_permissions` (only effective changes, actor from the django-auditlog request context). The role-to-group sync logs its net change once with `source=role_sync`. `ModuleAccess` scope changes are already recorded by django-auditlog.
+- The `security` logger emits `admin_password_reset` for committed resets in `user_reset_password`. It records the actor and target without the password value.
+- The `m2m_changed` receivers in `apps/users/signals.py` emit `user_access_change` for changes to `User.groups` and `User.user_permissions` and `group_permission_change` for changes to `Group.permissions`. Both sides of each relation record committed changes. Role-to-group sync records the net membership changes with `source=role_sync`. Django-auditlog records `ModuleAccess` scope changes.
 - User bulk activate/deactivate intentionally locks rows and calls per-row `save(update_fields=["is_active"])` so each status change emits an audit entry.
 
 

@@ -105,6 +105,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "apps.core.middleware.SecurityAuditContextMiddleware",
     "auditlog.middleware.AuditlogMiddleware",
     "apps.core.middleware.AdminPanelAccessMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
