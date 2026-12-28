@@ -15,7 +15,7 @@ App-specific guidance for expired-stock and disposal workflows.
 
 ## Step-back Gate
 
-- Stepping a `DISPOSED` document back to `VERIFIED` requires module scope `APPROVE` or an active Expired approval delegation (superuser passes), the same gate as `module_scope_required(APPROVE)` on verification, even though disposal itself needs `OPERATE` with role `ADMIN` / `KEPALA` / `GUDANG`. Stepping `SUBMITTED` back to `DRAFT` keeps the `expired.change_expired` permission with `OPERATE`. `VERIFIED` documents cannot be stepped back because stock is already posted.
+- Stepping a `DISPOSED` document back to `VERIFIED` uses the same rule in the detail page and POST. The actor needs the `expired.change_expired` Django permission or its module-scope fallback, plus Expired `APPROVE` scope or active Expired approval delegation. Superusers pass both gates. Disposal needs `OPERATE` with role `ADMIN` / `KEPALA` / `GUDANG`. Stepping `SUBMITTED` back to `DRAFT` uses the ordinary `expired.change_expired` gate. `VERIFIED` documents cannot be stepped back because stock is already posted.
 
 ## Concurrency, Numbering, And Admin
 

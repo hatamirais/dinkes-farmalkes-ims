@@ -418,7 +418,7 @@ Gunakan siklus berikut agar dokumentasi tetap sinkron dengan kode:
 ## Perilaku Session dan Cache Hak Akses
 
 - Session berlaku 1 jam (`SESSION_COOKIE_AGE = 3600`) dan berakhir saat browser ditutup. Masa berlaku tetap bergeser selama pengguna aktif, tetapi baris session di database tidak lagi ditulis pada setiap request: `SESSION_SAVE_EVERY_REQUEST = False` dan `apps.core.middleware.SessionSlidingExpiryMiddleware` memperpanjang session hanya bila penyimpanan terakhir sudah lebih lama dari `SESSION_REFRESH_INTERVAL` detik (default 300, dibatasi setengah `SESSION_COOKIE_AGE`). Session yang menganggur tetap kedaluwarsa sekitar satu jam setelah request terakhir (selisih maksimal 5 menit).
-- Skop modul pengguna dimuat dengan satu query per request dan disimpan pada instance `request.user`. Bila kode menulis `ModuleAccess` lalu membaca skop pada instance yang sama, panggil `invalidate_module_scope_cache(user)` atau muat ulang pengguna dari database.
+- Dalam mode autocommit, pemeriksaan skop pertama memuat baris `ModuleAccess` dengan satu query per instance `User`. Di dalam transaksi, pemeriksaan membaca langsung dari database agar nilai yang dibatalkan tidak tersimpan di cache. Setelah perubahan melalui `QuerySet.update()`, panggil `invalidate_module_scope_cache(user)` atau muat ulang pengguna sebelum memeriksa skop lagi pada instance yang sama.
 - Verifikasi: `.\scripts\run-django-test.ps1 -Target apps.core.tests.test_session_expiry` dan `-Target apps.users.test_module_scope_cache`.
 
 ## Referensi Teknis
