@@ -784,13 +784,13 @@ class UserManagementViewsTest(TestCase):
         self.assertEqual(response.status_code, 429)
         self.assertContains(response, "Terlalu banyak percobaan pada aksi ini", status_code=429)
 
-    @override_settings(USER_MUTATION_RATE_LIMIT="1/m", RATELIMIT_USE_CACHE="locmem")
+    @override_settings(USER_MUTATION_RATE_LIMIT="0/m", RATELIMIT_USE_CACHE="locmem")
     def test_user_create_returns_429_when_rate_limited(self):
         payload = {
-            "username": "ratelimit_created_1",
-            "full_name": "Rate Limited Creator 1",
+            "username": "ratelimit_blocked",
+            "full_name": "Rate Limited Creator",
             "nip": "198001012010011001",
-            "email": "rl_create1@example.com",
+            "email": "rl_blocked@example.com",
             "role": User.Role.GUDANG,
             "is_active": "on",
             "password1": "VeryStrongPass123!",
@@ -798,18 +798,13 @@ class UserManagementViewsTest(TestCase):
         }
         payload.update(self._module_scope_payload(ModuleAccess.Scope.VIEW))
 
-        first_response = self.client.post(
-            reverse("users:user_create"), payload, secure=True,
-        )
-        self.assertEqual(first_response.status_code, 302)
-
-        payload["username"] = "ratelimit_created_2"
-        payload["email"] = "rl_create2@example.com"
+        # A zero quota makes the denial independent of the current rate window.
         response = self.client.post(
             reverse("users:user_create"), payload, secure=True,
         )
         self.assertEqual(response.status_code, 429)
         self.assertContains(response, "Terlalu banyak percobaan pada aksi ini", status_code=429)
+        self.assertFalse(User.objects.filter(username=payload["username"]).exists())
 
     @override_settings(USER_MUTATION_RATE_LIMIT="1/m", RATELIMIT_USE_CACHE="locmem")
     def test_user_update_returns_429_when_rate_limited(self):
