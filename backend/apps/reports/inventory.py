@@ -1,6 +1,11 @@
-from django.db.models import Case, DecimalField, F, OuterRef, Q, Subquery, Sum, Value, When
+from django.core.paginator import Paginator
+from django.db.models import (
+    Case, Count, DecimalField, F, OuterRef, Q, Subquery, Sum, Value, Window, When,
+)
 from django.db.models.functions import Concat
 
+from apps.core.date_ranges import local_day_start, through_local_day
+from apps.core.query_params import MAX_DB_INTEGER, parse_int_param
 from apps.stock.models import OpeningBalanceImportItem, Stock, Transaction
 
 
@@ -93,13 +98,80 @@ def rincian_inventory_rows(filters, *, grouped=False):
     )
 
 
+class _PrefetchedRincianPage:
+    """Sequence facade for ``Paginator`` over an aggregated queryset.
+
+    The total row count and the requested page come from a single query (a
+    ``COUNT(*) OVER ()`` window), so the whole-ledger aggregate runs once instead
+    of once for ``Paginator.count`` and once for the page slice. If another page
+    is requested from this paginator, it can still read that slice normally.
+    """
+
+    def __init__(self, queryset, total, offset, rows):
+        self._queryset = queryset
+        self._total = total
+        self._offset = offset
+        self._rows = rows
+
+    def count(self):
+        return self._total
+
+    def __len__(self):
+        return self._total
+
+    def __getitem__(self, key):
+        if key == slice(self._offset, self._offset + len(self._rows)):
+            return self._rows
+        return self._queryset[key]
+
+
+def _rincian_page_number(page_param):
+    """Map invalid text to the first page and oversized integers to the last."""
+    text = (page_param or "").strip()
+    negative = text.startswith("-")
+    digits = text[1:] if negative else text.removeprefix("+")
+    if not digits.isascii() or not digits.isdecimal():
+        return 1
+    number = parse_int_param(digits.lstrip("0") or "0")
+    if number is None:
+        return 0
+    return -number if negative else number
+
+
+def paginate_rincian(rows, page_size, page_param):
+    """Read a requested page and its total, or resolve the last page in one retry."""
+    number = _rincian_page_number(page_param)
+    offset = (number - 1) * page_size
+    counted_rows = rows.annotate(page_total=Window(Count("*")))
+    page_rows = []
+    total = 0
+    if 0 <= offset <= MAX_DB_INTEGER:
+        page_rows = list(counted_rows[offset:offset + page_size])
+    if page_rows:
+        total = page_rows[0]["page_total"]
+    elif offset != 0:
+        tail = list(counted_rows.reverse()[:page_size])
+        if tail:
+            total = tail[0]["page_total"]
+            last_page_size = (total - 1) % page_size + 1
+            page_rows = list(reversed(tail[:last_page_size]))
+        offset = total - len(page_rows)
+    for row in page_rows:
+        del row["page_total"]
+    paginator = Paginator(_PrefetchedRincianPage(rows, total, offset, page_rows), page_size)
+    return paginator.page(offset // page_size + 1)
+
+
 def annotate_inventory_totals(queryset, start_date, end_date, *, by_value=False):
     """Summarize ledger movements within each inventory report group."""
     reference = Transaction.ReferenceType
     incoming = Q(transaction_type=Transaction.TransactionType.IN)
     outgoing = Q(transaction_type=Transaction.TransactionType.OUT)
-    before_period = Q(created_at__date__lt=start_date)
-    during_period = Q(created_at__date__range=(start_date, end_date))
+    period_start = local_day_start(start_date)
+    through_start = through_local_day("created_at", start_date)
+    through_end = through_local_day("created_at", end_date)
+    before_period = Q(created_at__lt=period_start)
+    during_period = Q(created_at__gte=period_start) & through_end
     initial_import = Q(reference_type=reference.INITIAL_IMPORT)
 
     # Legacy import IDs can collide with dedicated opening balances. Require a
@@ -117,14 +189,19 @@ def annotate_inventory_totals(queryset, start_date, end_date, *, by_value=False)
     queryset = queryset.alias(
         import_effective_date=Subquery(matching_import.values("opening_balance__effective_date")[:1])
     )
+    # All earlier movements may contribute to opening stock. After the cutoff
+    # only a matching opening-balance import with an earlier effective date can count.
+    queryset = queryset.filter(
+        through_end | (initial_import & incoming & Q(import_effective_date__lte=end_date))
+    )
     unlinked_import = Q(import_effective_date__isnull=True)
     opening_import = initial_import & incoming & (
         Q(import_effective_date__lte=start_date)
-        | (unlinked_import & Q(created_at__date__lte=start_date))
+        | (unlinked_import & through_start)
     )
     received_import = initial_import & incoming & (
         Q(import_effective_date__gt=start_date, import_effective_date__lte=end_date)
-        | (unlinked_import & Q(created_at__date__gt=start_date, created_at__date__lte=end_date))
+        | (unlinked_import & ~through_start & through_end)
     )
 
     receiving = during_period & Q(reference_type=reference.RECEIVING)

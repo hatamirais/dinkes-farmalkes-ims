@@ -20,6 +20,7 @@ from apps.core.decimal_validation import sum_decimals
 from apps.core.decorators import module_scope_required, perm_required
 from apps.core.rate_limits import (
     puskesmas_consumption_mutation_ratelimit,
+    report_export_ratelimit,
     puskesmas_receipt_confirmation_mutation_ratelimit,
 )
 from apps.distribution.models import Distribution, DistributionItem
@@ -2139,6 +2140,7 @@ def _resolve_report_facility(request, fallback_facility_id=None):
 
 
 @login_required
+@report_export_ratelimit
 def puskesmas_report_penerimaan(request):
     """Riwayat Penerimaan — confirmed Puskesmas receipt rows."""
     from apps.items.models import Facility as FacilityModel
@@ -2231,6 +2233,7 @@ def puskesmas_report_penerimaan(request):
 
 
 @login_required
+@report_export_ratelimit
 def puskesmas_report_pemakaian(request):
     """Riwayat Pemakaian — consumption data derived from finalized (DISTRIBUTED/CLOSED) LPLPOs.
 
@@ -2376,10 +2379,12 @@ def _stock_report(request, *, recap):
 
 
 @login_required
+@report_export_ratelimit
 def puskesmas_report_persediaan(request):
     return _stock_report(request, recap=False)
 
 
 @login_required
+@report_export_ratelimit
 def puskesmas_report_rekap_persediaan(request):
     return _stock_report(request, recap=True)
