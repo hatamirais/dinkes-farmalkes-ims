@@ -278,10 +278,10 @@ class StockAdmin(ImportGuideMixin, ImportExportModelAdmin):
             raise PermissionDenied
 
         if request.method == "POST" and request.POST.get("action") == "cancel":
-            import_previews.discard_preview(
-                request.session, request.POST.get("preview_token", "")
-            )
-            messages.info(request, "Import saldo awal dibatalkan.")
+            if import_previews.discard_preview(
+                request.session, request.user, request.POST.get("preview_token", "")
+            ):
+                messages.info(request, "Import saldo awal dibatalkan.")
             return redirect("admin:stock_openingbalanceimport_changelist")
 
         if request.method == "POST" and request.POST.get("action") == "confirm":
@@ -297,7 +297,7 @@ class StockAdmin(ImportGuideMixin, ImportExportModelAdmin):
                 return redirect("admin:stock_opening_balance_import_csv")
             try:
                 result = self._process_opening_balance_csv(decoded, request.user)
-                import_previews.discard_preview(request.session, preview_token)
+                import_previews.discard_preview(request.session, request.user, preview_token)
                 messages.success(
                     request,
                     f"Import saldo awal berhasil: {result['imports']} dokumen baru, "
@@ -308,19 +308,23 @@ class StockAdmin(ImportGuideMixin, ImportExportModelAdmin):
                 return redirect("admin:stock_openingbalanceimport_changelist")
             except (UnicodeDecodeError, csv.Error, ValueError) as exc:
                 messages.error(request, f"Import saldo awal gagal: {exc}")
-            except DatabaseError:
-                logger.exception(
-                    "Opening balance import confirm failed with a database error (user_id=%s).",
+            except DatabaseError as exc:
+                # PostgreSQL exception details can contain values from the CSV.
+                logger.error(
+                    "Opening balance import confirm failed (user_id=%s, error_type=%s, sqlstate=%s).",
                     request.user.pk,
+                    type(exc).__name__,
+                    getattr(exc.__cause__, "pgcode", None),
                 )
                 messages.error(
                     request,
                     "Import saldo awal gagal karena kesalahan internal.",
                 )
-            except Exception:
-                logger.exception(
-                    "Opening balance import confirm failed unexpectedly (user_id=%s).",
+            except Exception as exc:
+                logger.error(
+                    "Opening balance import confirm failed unexpectedly (user_id=%s, error_type=%s).",
                     request.user.pk,
+                    type(exc).__name__,
                 )
                 messages.error(
                     request,
@@ -365,10 +369,11 @@ class StockAdmin(ImportGuideMixin, ImportExportModelAdmin):
                     )
                 except (UnicodeDecodeError, csv.Error, ValueError) as exc:
                     messages.error(request, f"Validasi saldo awal gagal: {exc}")
-                except OSError:
-                    logger.exception(
-                        "Opening balance import preview could not be stored (user_id=%s).",
+                except OSError as exc:
+                    logger.error(
+                        "Opening balance import preview could not be stored (user_id=%s, errno=%s).",
                         request.user.pk,
+                        exc.errno,
                     )
                     messages.error(
                         request,

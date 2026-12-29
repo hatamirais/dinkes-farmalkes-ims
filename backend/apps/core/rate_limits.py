@@ -170,7 +170,7 @@ lplpo_import_ratelimit = ratelimit(
 
 puskesmas_opening_template_ratelimit = ratelimit(
     key="user_or_ip",
-    method="GET",
+    method=("GET", "HEAD"),
     rate=_setting_rate(
         "PUSKESMAS_OPENING_TEMPLATE_RATE_LIMIT",
         DEFAULT_PUSKESMAS_OPENING_TEMPLATE_RATE_LIMIT,

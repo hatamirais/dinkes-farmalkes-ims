@@ -940,7 +940,7 @@ From `backend/config/settings.py`:
 - `AUTHENTICATION_BACKENDS` order:
   1. `axes.backends.AxesStandaloneBackend`
   2. `django.contrib.auth.backends.ModelBackend`
-- `PRIVATE_MEDIA_ROOT` is environment-configurable and defaults to `backend/private_media`; receiving attachments are stored here instead of the public `MEDIA_ROOT` tree; `import_previews/opening_balance/` under it holds token-named, user-bound, 30-minute opening-balance CSV preview files (no database table), removed on confirm/cancel/expiry or by `python manage.py cleanup_import_previews`
+- `PRIVATE_MEDIA_ROOT` is environment-configurable and defaults to `backend/private_media`. Receiving attachments and opening-balance CSV preview files use this private tree. The `import_previews/opening_balance/` subdirectory holds 30-minute previews. Confirm and cancel require the uploading user and the preview token in the current session. Expired files can be removed by `python manage.py cleanup_import_previews`.
 - `auditlog.middleware.AuditlogMiddleware` is loaded after Django `AuthenticationMiddleware` so auditlog can attach the logged-in actor to `LogEntry` rows
 - `axes.middleware.AxesMiddleware` included after standard auth/session middleware
 - `AUDITLOG_INCLUDE_TRACKING_MODELS` registers critical user/access, master-data, operational-header, and `Stock` models. No custom IMS audit-log page is implemented yet.
@@ -948,7 +948,7 @@ From `backend/config/settings.py`:
 - `AXES_FAILURE_LIMIT = 5`, `AXES_COOLOFF_TIME = 0.5`, `AXES_RESET_ON_SUCCESS = False`
 - `AXES_LOCKOUT_PARAMETERS = ["username", "ip_address"]` and `AXES_CLIENT_IP_CALLABLE = "apps.core.client_ip.get_axes_client_ip"`, so django-axes locks repeated failures by submitted username and by the trusted-proxy-resolved source IP. Username lockout blocks distributed attempts against one account; source-IP lockout blocks password spraying across many usernames from one resolved source.
 - Successful login cleanup is handled by `apps.core.audit_logging.reset_successful_username_attempts`, which deletes only failed attempts for the successful username and preserves unrelated failures for the same resolved source IP.
-- Sensitive POST throttling uses `django-ratelimit` with settings-backed defaults:
+- Request throttling uses `django-ratelimit` with settings-backed defaults:
   - `LOGIN_RATE_LIMIT = 10/m`
   - `USER_BULK_ACTION_RATE_LIMIT = 10/m`
   - `USER_MUTATION_RATE_LIMIT = 20/m`
@@ -961,7 +961,7 @@ From `backend/config/settings.py`:
   - `PUSKESMAS_CONSUMPTION_MUTATION_RATE_LIMIT = 20/m`
   - `PROCUREMENT_MUTATION_RATE_LIMIT = 20/m`
   - `LPLPO_IMPORT_RATE_LIMIT = 5/h`
-  - `PUSKESMAS_OPENING_TEMPLATE_RATE_LIMIT = 10/m` (GET `/puskesmas/saldo-awal/template/`, per user)
+  - `PUSKESMAS_OPENING_TEMPLATE_RATE_LIMIT = 10/m` (shared per-user quota for GET and HEAD on `/puskesmas/saldo-awal/template/`)
 - Rate-limited requests are rendered through the centralized error pipeline as HTTP `429`
 - `EMAIL_BACKEND` is environment-configurable and defaults to Django's console backend
 - `DJANGO_LOG_LEVEL` controls the Django logger level and defaults to `WARNING`
@@ -1026,6 +1026,7 @@ Defined in `backend/apps/receiving/admin.py` (`ReceivingAdmin.import_csv_view`):
 - Required columns: `import_group`, `receiving_date`, `item_code`, `sumber_dana_code`, `location_code`, `quantity` (`quantity` must be a finite decimal greater than `0`)
 - Optional columns: `receiving_type` (defaults to `GRANT`), `supplier_code`, `batch_lot`, `expiry_date`, `unit_price`
 - Rows are grouped by `import_group`; first-row supplier and header values seed the parent `Receiving`. `import_group` is never copied into the official number field.
+- An already-posted `import_group`, a future `receiving_date`, or an inactive item, funding source, location, supplier, or receiving type rejects the upload. Later rows may leave `receiving_date`, `receiving_type`, and `supplier_code` blank to inherit the first row. Any supplied value for those fields must match the first row's CSV value. The legacy import reports the first validation error and posts nothing if validation fails.
 - Row-level `sumber_dana_code` and `location_code` may override the first-row values for each line item; the effective row funding/source layer is retained on `ReceivingItem` for later correction reversal.
 - Blank `expiry_date` values in the dedicated receiving import are accepted only for items with `requires_expiry_date=False`; older sentinel `2099-12-31` values are normalized by follow-up data migrations rather than being generated for new imports
 - The follow-up item backfill migration marks legacy catalog items with null-expiry stock/receiving history as `requires_expiry_date=False`, and the opening-balance importer follows the same conditional blank-expiry rule
