@@ -1,8 +1,7 @@
 """File-backed staging for opening-balance CSV previews.
 
-The decoded CSV used to live in the database-backed session, which is rewritten
-on every request (``SESSION_SAVE_EVERY_REQUEST``). Previews are now stored as
-private files named after a random token. The session only keeps small
+The decoded CSV used to live in the database-backed session. Previews are now
+stored as private files named after a random token. The session only keeps small
 metadata so the confirm step can find, authorize and expire the file:
 
     {token: {"created_at": <epoch seconds>, "user_id": <pk>,
@@ -145,22 +144,26 @@ def store_preview(session, user, decoded, filename=""):
     return token
 
 
+def _owned_preview_entry(session, user, token):
+    if not is_valid_token(token):
+        return None
+    entry = _entries(session).get(token)
+    if isinstance(entry, dict) and entry.get("user_id") == user.pk:
+        return entry
+    return None
+
+
 def load_preview(session, user, token):
     """Return the decoded CSV for a token owned by ``user``, or None.
 
     Unknown, malformed, foreign, expired, missing, or tampered previews all
     return None. Expired or corrupt entries are discarded as a side effect.
     """
-    if not is_valid_token(token):
-        return None
-    entries = _entries(session)
-    entry = entries.get(token)
-    if not isinstance(entry, dict):
-        return None
-    if entry.get("user_id") != getattr(user, "pk", None):
+    entry = _owned_preview_entry(session, user, token)
+    if entry is None:
         return None
     if _is_expired(entry, _now()):
-        discard_preview(session, token)
+        discard_preview(session, user, token)
         return None
     path = preview_path(token)
     if path is None:
@@ -168,27 +171,28 @@ def load_preview(session, user, token):
     try:
         payload = path.read_bytes()
     except OSError:
-        discard_preview(session, token)
+        discard_preview(session, user, token)
         return None
     if hashlib.sha256(payload).hexdigest() != entry.get("sha256"):
         logger.warning("Opening balance import preview failed its integrity check.")
-        discard_preview(session, token)
+        discard_preview(session, user, token)
         return None
     try:
         return payload.decode("utf-8")
     except UnicodeDecodeError:
-        discard_preview(session, token)
+        discard_preview(session, user, token)
         return None
 
 
-def discard_preview(session, token):
-    """Remove the preview file and its session entry (confirm, cancel, expiry)."""
-    entries = _entries(session)
-    if token in entries:
-        entries = dict(entries)
-        entries.pop(token, None)
-        _save_entries(session, entries)
+def discard_preview(session, user, token):
+    """Discard the preview only for its uploader in the current session."""
+    if _owned_preview_entry(session, user, token) is None:
+        return False
+    entries = dict(_entries(session))
+    del entries[token]
+    _save_entries(session, entries)
     _delete_file(token)
+    return True
 
 
 def cleanup_stale_files(max_age_seconds=PREVIEW_TTL_SECONDS, now=None):

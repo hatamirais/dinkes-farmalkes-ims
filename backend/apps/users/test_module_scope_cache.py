@@ -1,5 +1,5 @@
 from django.db import connection, transaction
-from django.test import TestCase
+from django.test import TestCase, TransactionTestCase
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.contrib.auth.models import Group
@@ -27,7 +27,7 @@ def _scope_queries(captured):
     return [q for q in captured.captured_queries if "user_module_accesses" in q["sql"]]
 
 
-class ModuleScopeRequestCacheTests(TestCase):
+class ModuleScopeRequestCacheTests(TransactionTestCase):
     def setUp(self):
         self.user = User.objects.create_user(
             username="cache_gudang",
@@ -98,6 +98,23 @@ class ModuleScopeRequestCacheTests(TestCase):
         access.scope = ModuleAccess.Scope.NONE
         access.save()
         self.assertEqual(get_user_module_scope(user, "stock"), ModuleAccess.Scope.NONE)
+
+    def test_scope_read_in_rolled_back_savepoint_is_not_cached(self):
+        user = self.user
+        module = ModuleAccess.Module.STOCK
+        self.assertEqual(get_user_module_scope(user, module), ModuleAccess.Scope.OPERATE)
+
+        with transaction.atomic():
+            with transaction.atomic():
+                access = user.module_accesses.get(module=module)
+                access.scope = ModuleAccess.Scope.MANAGE
+                access.save(update_fields=["scope"])
+                self.assertEqual(get_user_module_scope(user, module), ModuleAccess.Scope.MANAGE)
+                transaction.set_rollback(True)
+
+            self.assertEqual(get_user_module_scope(user, module), ModuleAccess.Scope.OPERATE)
+
+        self.assertEqual(get_user_module_scope(user, module), ModuleAccess.Scope.OPERATE)
 
     def test_update_or_create_invalidates_every_live_instance_of_the_user(self):
         first = User.objects.get(pk=self.user.pk)
@@ -280,7 +297,7 @@ class UserGroupSyncTests(TestCase):
         self.assertTrue(Group.objects.filter(name=ROLE_GROUP_MAP["GUDANG"]).exists())
 
 
-class DashboardQueryBudgetTests(TestCase):
+class DashboardQueryBudgetTests(TransactionTestCase):
     def test_dashboard_loads_module_scopes_once_for_non_superuser(self):
         user = User.objects.create_user(
             username="dash_gudang", password="VeryStrongPass123!", role=User.Role.GUDANG

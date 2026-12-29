@@ -12,6 +12,7 @@ from .access import (
     DELEGATE_ROLES,
     can_delegate_module,
     default_scope_for_role,
+    get_user_module_scopes,
     has_module_scope,
     invalidate_module_scope_cache,
 )
@@ -234,23 +235,16 @@ class UserUpdateForm(forms.ModelForm):
             self.fields["role"].choices = UI_ROLE_CHOICES
         _configure_user_form_fields(self)
         if self.can_manage_module_scopes:
+            self._original_scopes = get_user_module_scopes(self.instance)
             self._add_module_scope_fields()
 
     def _add_module_scope_fields(self):
-        role = self.data.get("role") or self.initial.get("role") or self.instance.role
-        existing_map = {
-            ma.module: ma.scope for ma in self.instance.module_accesses.all()
-        }
         for module_code, module_label in ModuleAccess.Module.choices:
             field_name = f"module_scope__{module_code}"
-            initial_scope = existing_map.get(
-                module_code,
-                default_scope_for_role(role, module_code),
-            )
             self.fields[field_name] = forms.ChoiceField(
                 label=f"Akses {module_label}",
                 choices=ModuleAccess.Scope.choices,
-                initial=initial_scope,
+                initial=self._original_scopes.get(module_code, ModuleAccess.Scope.NONE),
                 required=True,
                 widget=forms.Select(attrs={"class": "ims-control"}),
             )
@@ -300,15 +294,7 @@ class UserUpdateForm(forms.ModelForm):
         invalidate_module_scope_cache(user)
         return user
 
-    def _previous_scope(self, user, module_code, stored_scopes):
-        if module_code in stored_scopes:
-            return stored_scopes[module_code]
-        return default_scope_for_role(self._original_role, module_code)
-
     def _save_module_scopes(self, user, *, role_changed=False):
-        stored_scopes = {
-            access.module: access.scope for access in user.module_accesses.all()
-        }
         posted_scopes = {
             module_code: int(
                 self.cleaned_data.get(
@@ -322,9 +308,8 @@ class UserUpdateForm(forms.ModelForm):
         # state, the client did not re-baseline, so apply the new role defaults.
         # Any deviation means the admin chose the scopes explicitly.
         rebaseline = role_changed and all(
-            posted_scopes[module_code]
-            == self._previous_scope(user, module_code, stored_scopes)
-            for module_code in posted_scopes
+            scope == self._original_scopes.get(module_code, ModuleAccess.Scope.NONE)
+            for module_code, scope in posted_scopes.items()
         )
         for module_code, posted_scope in posted_scopes.items():
             scope = (

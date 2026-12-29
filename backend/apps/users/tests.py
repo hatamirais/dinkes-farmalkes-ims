@@ -468,6 +468,27 @@ class UserManagementViewsTest(TestCase):
             default_scope_for_role(User.Role.AUDITOR, ModuleAccess.Module.RECALL),
         )
 
+    def test_user_update_role_change_rebaselines_missing_scope_row(self):
+        stock_module = ModuleAccess.Module.STOCK
+        self.target.module_accesses.filter(module=stock_module).delete()
+        self.assertEqual(
+            get_user_module_scope(self.target, stock_module), ModuleAccess.Scope.OPERATE
+        )
+        previous_scopes = {
+            f"module_scope__{module}": str(get_user_module_scope(self.target, module))
+            for module, _ in ModuleAccess.Module.choices
+        }
+
+        response = self.client.post(
+            reverse("users:user_update", args=[self.target.pk]),
+            self._update_payload(User.Role.AUDITOR, previous_scopes),
+        )
+
+        self.assertRedirects(response, reverse("users:user_list"))
+        self.target.refresh_from_db()
+        self.assertEqual(self.target.role, User.Role.AUDITOR)
+        self.assertEqual(self._scope_map(self.target)[stock_module], ModuleAccess.Scope.VIEW)
+
     def test_user_update_without_role_change_keeps_stored_scopes(self):
         ensure_default_module_access(self.target, overwrite=True)
         stored = {

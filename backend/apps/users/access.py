@@ -7,6 +7,7 @@ from datetime import datetime
 from typing import Dict
 
 from django.contrib.contenttypes.models import ContentType
+from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 
@@ -199,13 +200,16 @@ def invalidate_module_scope_cache_for_user_id(user_id) -> None:
 
 
 def _module_scope_map(user: User) -> Dict[str, int]:
-    """Return {module: scope} for the user's explicit rows, loaded once per instance."""
+    """Cache explicit module scopes on the user in autocommit mode."""
+    scope_rows = ModuleAccess.objects.filter(user=user).values_list("module", "scope")
+    # A transaction can see its own writes, even if those writes later roll back.
+    if not transaction.get_autocommit(using=scope_rows.db):
+        return dict(scope_rows)
+
     cached = getattr(user, MODULE_SCOPE_CACHE_ATTR, None)
     if cached is not None:
         return cached
-    scopes = dict(
-        ModuleAccess.objects.filter(user=user).values_list("module", "scope")
-    )
+    scopes = dict(scope_rows)
     setattr(user, MODULE_SCOPE_CACHE_ATTR, scopes)
     _remember_cached_instance(user)
     return scopes
@@ -554,6 +558,16 @@ def has_module_permission(user: User, perm: str) -> bool:
         return has_module_scope(user, app_label, ModuleAccess.Scope.MANAGE)
 
     return has_module_scope(user, app_label, required_scope_for_perm(perm))
+
+
+def can_approve_module_change(user: User, module: str, change_permission: str) -> bool:
+    """Require both the ordinary change gate and module approval authority."""
+    can_change = (
+        user.is_superuser
+        or user.has_perm(change_permission)
+        or has_module_permission(user, change_permission)
+    )
+    return can_change and can_approve_module(user, module)
 
 
 def can_view_global_reports(user: User) -> bool:
