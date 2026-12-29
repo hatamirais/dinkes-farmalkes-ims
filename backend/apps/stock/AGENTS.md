@@ -20,6 +20,7 @@ App-specific guidance for stock balances and ledger behavior.
 
 ## Stock List CSV Export
 
+- GET and HEAD share the per-user `REPORT_EXPORT_RATE_LIMIT` quota with the other covered exports.
 - `Unduh CSV` calls `/stock/export/csv/` with the applied stock list filters. The download includes all matching positive-quantity source layers in table order across all pages. It uses the same `stock.view_stock` Django permission or stock module scope of at least `VIEW` as the list.
 - The comma-delimited UTF-8 CSV has a BOM and includes the source document number, expiry status, and exact physical, reserved, and available quantities. Expiry dates use `YYYY-MM-DD`, with an empty date for stock without expiry. Text cells use the shared spreadsheet formula sanitizer. An empty result downloads the header row.
 

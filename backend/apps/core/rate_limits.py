@@ -189,19 +189,18 @@ def _report_export_format_rate(group, request):
 
 
 # Report screens that switch to an Excel, print, or CSV rendering with ?format=...
-# Plain HTML views are not counted. Both decorators share one per-user bucket.
+# All methods accepted by the views share one per-user bucket with the dedicated
+# endpoints. Requests without a format leave the bucket untouched.
 report_export_ratelimit = ratelimit(
     key="user_or_ip",
-    method="GET",
     rate=_report_export_format_rate,
     block=True,
     group="reports.export",
 )
 
-# Dedicated export endpoints (every request is an export).
+# Dedicated export endpoints check the allowed method before this decorator.
 export_endpoint_ratelimit = ratelimit(
     key="user_or_ip",
-    method="GET",
     rate=_setting_rate(
         "REPORT_EXPORT_RATE_LIMIT",
         DEFAULT_REPORT_EXPORT_RATE_LIMIT,

@@ -83,7 +83,7 @@ Variabel opsional yang saat ini dibaca oleh aplikasi:
 - `PROCUREMENT_MUTATION_RATE_LIMIT`
 - `LPLPO_IMPORT_RATE_LIMIT`
 - `PUSKESMAS_OPENING_TEMPLATE_RATE_LIMIT`
-- `REPORT_EXPORT_RATE_LIMIT` (default `20/m` per user; berlaku untuk GET export/cetak laporan dengan `?format=` serta endpoint export daftar barang dan CSV stok; tampilan HTML biasa tidak dihitung)
+- `REPORT_EXPORT_RATE_LIMIT` (satu kuota per pengguna, default `20/m`, untuk permintaan laporan dengan `format` terisi termasuk varian Distribusi, GET XLSX daftar barang, serta GET dan HEAD CSV stok)
 - `DATA_UPLOAD_MAX_NUMBER_FIELDS`
 - `FEATURE_ALLOCATION_UI_ENABLED`
 - `REDIS_URL`

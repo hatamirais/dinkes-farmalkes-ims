@@ -784,6 +784,10 @@ The allocation wizard posts matrix cells as `alloc_<form_row_index>_<facility_id
   follows the screen sort. Both workbooks record the period and applied criteria.
   Rekap funding and category rows link to Rincian with the same period and
   corresponding IDs, including the explicit filter for unknown funding.
+- Rincian, Rekap, Penerimaan Hibah, Pengadaan, Kadaluarsa, Pengeluaran
+  (including the Distribution variants), and Puskesmas Riwayat Penerimaan use
+  inclusive calendar dates. The end date must precede the start date plus
+  24 calendar months, with the anniversary day clamped to the target month.
 - `reports`: Contains views, templates, and services for inventory, expiry, receiving, outbound, and document-numbering-history reporting with Excel export capabilities. Report HTML displays monetary amounts to two Indonesian decimal digits while Decimal calculations and Excel exports retain their existing precision. Numbering history reads the immutable `DocumentNumberIssue` ledger, including complete VOID reason/actor/time metadata with explicit unknown fallbacks, rather than inferring issuance from current workflow tables. The procurement receiving report includes `Receiving.contract.document_number` so realized receipts can be traced back to SPJ contracts. The combined outbound recap remains available on `/reports/pengeluaran/`; the distribution module exposes route-based variants for all distributions, `SPECIAL_REQUEST`, allocation origin (`allocation_id IS NOT NULL`), and `LPLPO` under `/distribution/report/*`. Reporting aggregates data from other apps. `reports.ReportPermission` is an unmanaged permission marker used to provision the `reports.view_reports` Django permission. Global report views (including the `distribution:distribution_report*` variants) additionally require `reports` module scope `VIEW` or higher.
 - `stock` also exposes an Instalasi Farmasi-facing read-only `/stock/puskesmas-stock/` page that computes current Puskesmas stock from the latest usable yearly LPLPO baseline plus later same-year `CONFIRMED` receipt confirmations minus later same-year detailed consumption. The page is intentionally non-CRUD and hidden from `PUSKESMAS` role users.
   Outside verified inventory coverage, Puskesmas-side `Rincian Persediaan` retains this historical source model. Within coverage, Persediaan/Rincian/Rekap share original-layer journal accounting as described in the Feature 2 section; an LPLPO is not required.
@@ -964,6 +968,10 @@ From `backend/config/settings.py`:
   - `PROCUREMENT_MUTATION_RATE_LIMIT = 20/m`
   - `LPLPO_IMPORT_RATE_LIMIT = 5/h`
   - `PUSKESMAS_OPENING_TEMPLATE_RATE_LIMIT = 10/m` (shared per-user quota for GET and HEAD on `/puskesmas/saldo-awal/template/`)
+  - `REPORT_EXPORT_RATE_LIMIT = 20/m` (one per-user quota for requests with a
+    nonempty `format` across the seven `reports:*` views, four Distribution
+    variants of Pengeluaran, and five Puskesmas report views. GET on
+    `items:item_export` and GET/HEAD on `stock:stock_export_csv` share that quota.)
 - Rate-limited requests are rendered through the centralized error pipeline as HTTP `429`
 - `EMAIL_BACKEND` is environment-configurable and defaults to Django's console backend
 - `DJANGO_LOG_LEVEL` controls the Django logger level and defaults to `WARNING`

@@ -1,9 +1,11 @@
+from django.core.paginator import Paginator
 from django.db.models import (
     Case, Count, DecimalField, F, OuterRef, Q, Subquery, Sum, Value, Window, When,
 )
 from django.db.models.functions import Concat
 
-from apps.core.date_ranges import local_day_start, local_next_day_start
+from apps.core.date_ranges import local_day_start, through_local_day
+from apps.core.query_params import MAX_DB_INTEGER, parse_int_param
 from apps.stock.models import OpeningBalanceImportItem, Stock, Transaction
 
 
@@ -101,9 +103,8 @@ class _PrefetchedRincianPage:
 
     The total row count and the requested page come from a single query (a
     ``COUNT(*) OVER ()`` window), so the whole-ledger aggregate runs once instead
-    of once for ``Paginator.count`` and once for the page slice. Any other slice
-    (for example an out-of-range page clamped by ``get_page``) falls back to the
-    database.
+    of once for ``Paginator.count`` and once for the page slice. If another page
+    is requested from this paginator, it can still read that slice normally.
     """
 
     def __init__(self, queryset, total, offset, rows):
@@ -119,36 +120,46 @@ class _PrefetchedRincianPage:
         return self._total
 
     def __getitem__(self, key):
-        if isinstance(key, slice) and key.start == self._offset:
+        if key == slice(self._offset, self._offset + len(self._rows)):
             return self._rows
-        return list(self._queryset[key])
+        return self._queryset[key]
 
 
-# PostgreSQL OFFSET is a bigint; larger values raise "bigint out of range".
-_MAX_SQL_OFFSET = 2**63 - 1
+def _rincian_page_number(page_param):
+    """Map invalid text to the first page and oversized integers to the last."""
+    text = (page_param or "").strip()
+    negative = text.startswith("-")
+    digits = text[1:] if negative else text.removeprefix("+")
+    if not digits.isascii() or not digits.isdecimal():
+        return 1
+    number = parse_int_param(digits.lstrip("0") or "0")
+    if number is None:
+        return 0
+    return -number if negative else number
 
 
-def rincian_page_source(rows, page_size, page_param):
-    """Return a ``Paginator`` object list that evaluates the aggregate once per page view."""
-    try:
-        number = max(int(page_param), 1)
-    except (TypeError, ValueError):
-        number = 1
-    # Huge page numbers would overflow OFFSET. Any page past the end takes the
-    # count fallback below and Paginator.get_page clamps it to the last page.
-    number = min(number, _MAX_SQL_OFFSET // page_size)
+def paginate_rincian(rows, page_size, page_param):
+    """Read a requested page and its total, or resolve the last page in one retry."""
+    number = _rincian_page_number(page_param)
     offset = (number - 1) * page_size
-    page_rows = list(
-        rows.annotate(page_total=Window(Count("*")))[offset:offset + page_size]
-    )
+    counted_rows = rows.annotate(page_total=Window(Count("*")))
+    page_rows = []
+    total = 0
+    if 0 <= offset <= MAX_DB_INTEGER:
+        page_rows = list(counted_rows[offset:offset + page_size])
     if page_rows:
         total = page_rows[0]["page_total"]
-        for row in page_rows:
-            del row["page_total"]
-    else:
-        # Empty result or a page past the end: no window value to read.
-        total = rows.count()
-    return _PrefetchedRincianPage(rows, total, offset, page_rows)
+    elif offset != 0:
+        tail = list(counted_rows.reverse()[:page_size])
+        if tail:
+            total = tail[0]["page_total"]
+            last_page_size = (total - 1) % page_size + 1
+            page_rows = list(reversed(tail[:last_page_size]))
+        offset = total - len(page_rows)
+    for row in page_rows:
+        del row["page_total"]
+    paginator = Paginator(_PrefetchedRincianPage(rows, total, offset, page_rows), page_size)
+    return paginator.page(offset // page_size + 1)
 
 
 def annotate_inventory_totals(queryset, start_date, end_date, *, by_value=False):
@@ -156,13 +167,11 @@ def annotate_inventory_totals(queryset, start_date, end_date, *, by_value=False)
     reference = Transaction.ReferenceType
     incoming = Q(transaction_type=Transaction.TransactionType.IN)
     outgoing = Q(transaction_type=Transaction.TransactionType.OUT)
-    # Half-open local-day ranges instead of created_at__date so idx_trans_created
-    # stays usable; day boundaries are still evaluated in settings.TIME_ZONE.
     period_start = local_day_start(start_date)
-    after_start_day = local_next_day_start(start_date)
-    after_end_day = local_next_day_start(end_date)
+    through_start = through_local_day("created_at", start_date)
+    through_end = through_local_day("created_at", end_date)
     before_period = Q(created_at__lt=period_start)
-    during_period = Q(created_at__gte=period_start, created_at__lt=after_end_day)
+    during_period = Q(created_at__gte=period_start) & through_end
     initial_import = Q(reference_type=reference.INITIAL_IMPORT)
 
     # Legacy import IDs can collide with dedicated opening balances. Require a
@@ -180,14 +189,19 @@ def annotate_inventory_totals(queryset, start_date, end_date, *, by_value=False)
     queryset = queryset.alias(
         import_effective_date=Subquery(matching_import.values("opening_balance__effective_date")[:1])
     )
+    # All earlier movements may contribute to opening stock. After the cutoff
+    # only a matching opening-balance import with an earlier effective date can count.
+    queryset = queryset.filter(
+        through_end | (initial_import & incoming & Q(import_effective_date__lte=end_date))
+    )
     unlinked_import = Q(import_effective_date__isnull=True)
     opening_import = initial_import & incoming & (
         Q(import_effective_date__lte=start_date)
-        | (unlinked_import & Q(created_at__lt=after_start_day))
+        | (unlinked_import & through_start)
     )
     received_import = initial_import & incoming & (
         Q(import_effective_date__gt=start_date, import_effective_date__lte=end_date)
-        | (unlinked_import & Q(created_at__gte=after_start_day, created_at__lt=after_end_day))
+        | (unlinked_import & ~through_start & through_end)
     )
 
     receiving = during_period & Q(reference_type=reference.RECEIVING)

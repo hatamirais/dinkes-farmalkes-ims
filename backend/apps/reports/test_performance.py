@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 from django.core.cache import caches
 from django.db import connection
+from django.db.models import Q
 from django.test import TestCase, override_settings
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
@@ -16,10 +17,9 @@ from openpyxl import load_workbook
 
 from apps.core.date_ranges import (
     add_months,
-    local_date_bounds,
     local_day_start,
-    local_next_day_start,
     range_exceeds_months,
+    through_local_day,
 )
 from apps.core.tests.ledger import unguarded_ledger
 from apps.expired.models import Expired
@@ -37,15 +37,23 @@ def local(year, month, day, hour=0, minute=0, second=0, microsecond=0):
 
 class DateRangeHelperTests(TestCase):
     def test_bounds_are_local_midnights_in_settings_time_zone(self):
-        start, end = local_date_bounds(date(2026, 1, 1), date(2026, 1, 31))
-        self.assertEqual(start, datetime(2025, 12, 31, 17, 0, tzinfo=dt_timezone.utc))
-        self.assertEqual(end, datetime(2026, 1, 31, 17, 0, tzinfo=dt_timezone.utc))
+        self.assertEqual(
+            local_day_start(date(2026, 1, 1)), datetime(2025, 12, 31, 17, 0, tzinfo=dt_timezone.utc),
+        )
+        self.assertEqual(
+            through_local_day("created_at", date(2026, 1, 31)),
+            Q(created_at__lt=datetime(2026, 1, 31, 17, 0, tzinfo=dt_timezone.utc)),
+        )
 
     def test_year_end_and_date_max_do_not_overflow(self):
         self.assertEqual(
-            local_next_day_start(date(2026, 12, 31)), local_day_start(date(2027, 1, 1))
+            through_local_day("created_at", date(2026, 12, 31)),
+            Q(created_at__lt=local_day_start(date(2027, 1, 1))),
         )
-        self.assertTrue(local_next_day_start(date.max) > local_day_start(date.max))
+        self.assertEqual(
+            through_local_day("created_at", date.max),
+            Q(created_at__lte=local(9999, 12, 31, 23, 59, 59, 999999)),
+        )
 
     def test_range_lookup_selects_same_rows_as_date_lookup(self):
         user = User.objects.create_user(username="range-user", password="secret12345")
@@ -64,6 +72,7 @@ class DateRangeHelperTests(TestCase):
             datetime(2026, 1, 31, 17, 0, 0, tzinfo=dt_timezone.utc),
             datetime(2026, 2, 28, 16, 59, 59, 999999, tzinfo=dt_timezone.utc),
             datetime(2026, 2, 28, 17, 0, 0, tzinfo=dt_timezone.utc),
+            local(9999, 12, 31, 23, 59, 59, 999999),
         ]
         for index, instant in enumerate(instants):
             created = Transaction.objects.create(
@@ -79,15 +88,15 @@ class DateRangeHelperTests(TestCase):
             (date(2026, 1, 31), date(2026, 1, 31)),
             (date(2026, 2, 1), date(2026, 2, 28)),
             (date(2025, 12, 31), date(2026, 2, 1)),
+            (date.max, date.max),
         ):
-            range_start, range_end = local_date_bounds(start, end)
             legacy = set(
                 Transaction.objects.filter(created_at__date__range=(start, end))
                 .values_list("pk", flat=True)
             )
             ranged = set(
                 Transaction.objects.filter(
-                    created_at__gte=range_start, created_at__lt=range_end
+                    through_local_day("created_at", end), created_at__gte=local_day_start(start),
                 ).values_list("pk", flat=True)
             )
             self.assertEqual(ranged, legacy, (start, end))
@@ -211,6 +220,19 @@ class RincianDayBoundaryTests(RincianFixtureMixin, TestCase):
         self.assertNotIn("Akhir Periode", rows)
         self.assertNotIn("Sesudah Periode", rows)
 
+    def test_last_instant_of_maximum_date_is_included_in_rincian_and_rekap(self):
+        item = self.make_item("Akhir Kalender")
+        self.make_transaction(item, local(9999, 12, 31, 23, 59, 59, 999999))
+        day = "9999-12-31"
+
+        rows = self.rows_by_name(self.rincian(day, day))
+        self.assertIn("Akhir Kalender", rows)
+        self.assertEqual(rows["Akhir Kalender"]["received"], Decimal("5"))
+        response = self.client.get(
+            reverse("reports:rekap"), {"start_date": day, "end_date": day}, secure=True,
+        )
+        self.assertEqual(response.context["grand_totals"]["nilai_terima"], Decimal("50"))
+
     def test_backdated_opening_import_posted_after_period_still_counts(self):
         item = self.make_item("Saldo Awal Mundur")
         header = OpeningBalanceImport.objects.create(
@@ -283,27 +305,46 @@ class RincianPaginationQueryTests(RincianFixtureMixin, TestCase):
         self.assertEqual(response.context["report_data"][0]["row_number"], 51)
 
     def test_out_of_range_page_clamps_to_last_page(self):
-        response, _ = self._group_by_queries({"page_size": 25, "page": 99})
+        response, aggregates = self._group_by_queries({"page_size": 25, "page": 99})
 
+        self.assertEqual(len(aggregates), 2)
         page = response.context["page_obj"]
         self.assertEqual((page.number, page.paginator.count, len(page)), (3, 60, 10))
         self.assertEqual(response.context["report_data"][0]["item__nama_barang"], "Barang 50")
 
     def test_huge_page_number_clamps_to_last_page(self):
-        response, _ = self._group_by_queries({"page_size": 25, "page": "9" * 30})
+        response, aggregates = self._group_by_queries({"page_size": 25, "page": "9" * 30})
 
+        self.assertEqual(len(aggregates), 1)
         page = response.context["page_obj"]
         self.assertEqual((page.number, page.paginator.count, len(page)), (3, 60, 10))
 
-    def test_invalid_page_falls_back_to_first_page(self):
-        for bad_page in ("abc", "0", "-3"):
-            response, _ = self._group_by_queries({"page_size": 25, "page": bad_page})
+    def test_invalid_page_text_uses_first_page_and_nonpositive_numbers_use_last(self):
+        for bad_page, expected_page in (("abc", 1), ("0", 3), ("-3", 3)):
+            response, aggregates = self._group_by_queries({"page_size": 25, "page": bad_page})
             page = response.context["page_obj"]
+            self.assertEqual(len(aggregates), 1)
+            self.assertEqual(page.number, expected_page, bad_page)
             self.assertEqual(page.paginator.count, 60, bad_page)
             self.assertNotIn("page_total", response.context["report_data"][0])
 
+    def test_tail_matches_normal_last_page_for_full_descending_page(self):
+        params = {"q": "Barang 0", "page_size": 25, "sort": "nama_desc"}
+        # A second batch on each of the first ten items plus five distinct layers
+        # makes the only page contain exactly 25 sorted rows.
+        items = Item.objects.filter(nama_barang__startswith="Barang 0").order_by("nama_barang")
+        for index, item in enumerate(items):
+            for batch in ("PF-X", "PF-Y") if index < 5 else ("PF-X",):
+                self.make_transaction(item, local(2026, 1, 15), batch_lot=batch)
+        first, _ = self._group_by_queries(params)
+        last, aggregates = self._group_by_queries({**params, "page": 99})
+        self.assertEqual(len(aggregates), 2)
+        self.assertEqual(last.context["page_obj"].paginator.count, 25)
+        self.assertEqual(last.context["report_data"], first.context["report_data"])
+
     def test_empty_result_reports_zero_rows(self):
-        response = self.rincian("2026-01-01", "2026-01-31", q="no-such-item")
+        response, aggregates = self._group_by_queries({"q": "no-such-item"})
+        self.assertEqual(len(aggregates), 1)
 
         self.assertEqual(response.context["page_obj"].paginator.count, 0)
         self.assertEqual(response.context["report_data"], [])
@@ -361,6 +402,13 @@ class PengadaanDayBoundaryTests(TestCase):
         self.assertEqual(by_number["PG-IN-END"]["receiving_date"], date(2026, 7, 31))
         self.assertEqual(by_number["PG-FALLBACK-IN"]["receiving_date"], date(2026, 7, 15))
 
+    def test_includes_last_possible_received_timestamp(self):
+        self._receipt("PG-MAX", date(9999, 12, 30), local(9999, 12, 31, 23, 59, 59, 999999))
+        response = self.client.get(
+            reverse("reports:pengadaan"), {"start_date": date.max, "end_date": date.max}, secure=True,
+        )
+        self.assertEqual([row["document_number"] for row in response.context["report_data"]], ["PG-MAX"])
+
 
 class ExpiredDestroyRowsBoundaryTests(TestCase):
     @classmethod
@@ -405,6 +453,11 @@ class ExpiredDestroyRowsBoundaryTests(TestCase):
         for field in ("created_at", "verified_at", "disposed_at"):
             numbers = [n for n in self._numbers(field) if n.startswith(f"{field}-")]
             self.assertEqual(numbers, [f"{field}-IN-END", f"{field}-IN-START"], field)
+
+    def test_includes_last_possible_disposal_timestamp(self):
+        self._document("EX-MAX", disposed_at=local(9999, 12, 31, 23, 59, 59, 999999))
+        rows = _build_destroy_rows({"start_date": date.max, "end_date": date.max})
+        self.assertEqual([row["document_reference"] for row in rows], ["EX-MAX"])
 
 
 class ReportRangeCapTests(TestCase):
@@ -545,6 +598,30 @@ class ReportExportThrottleTests(RincianFixtureMixin, TestCase):
         self.assertEqual(self.client.get(reverse("stock:stock_export_csv"), secure=True).status_code, 200)
 
         self.assertEqual(self.client.get(reverse("items:item_export"), secure=True).status_code, 429)
+        self.assertEqual(self._export(format="excel").status_code, 429)
+
+    def test_distribution_variants_share_the_report_bucket(self):
+        for variant in (
+            "distribution_report",
+            "distribution_report_special_request",
+            "distribution_report_allocation",
+            "distribution_report_lplpo",
+        ):
+            with self.subTest(variant=variant):
+                caches["locmem"].clear()
+                name = f"distribution:{variant}"
+                self.assertEqual(self._export(name, format="excel").status_code, 200)
+                self.assertEqual(self._export(format="excel").status_code, 200)
+                self.assertEqual(self._export("reports:pengeluaran", format="excel").status_code, 429)
+                self.assertEqual(self._export(name).status_code, 200)
+
+    def test_supported_head_exports_share_quota_across_routes(self):
+        self.assertEqual(self.client.head(reverse("items:item_export"), secure=True).status_code, 405)
+        self.assertEqual(self.client.head(reverse("stock:stock_export_csv"), secure=True).status_code, 200)
+        report = self.client.head(
+            reverse("reports:index"), {"format": "excel"}, secure=True,
+        )
+        self.assertEqual(report.status_code, 200)
         self.assertEqual(self._export(format="excel").status_code, 429)
 
     @override_settings(REPORT_EXPORT_RATE_LIMIT="100/m")

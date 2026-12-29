@@ -699,8 +699,8 @@ class _CsvEcho:
 
 @login_required
 @perm_required("stock.view_stock")
-@export_endpoint_ratelimit
 @require_safe
+@export_endpoint_ratelimit
 @never_cache
 def stock_export_csv(request):
     def generate_csv():
