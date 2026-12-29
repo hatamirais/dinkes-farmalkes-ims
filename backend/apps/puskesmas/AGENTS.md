@@ -72,7 +72,7 @@ App-specific guidance for Puskesmas facility workflows.
 
 - The receipt-confirmation list, detail, and shared create/edit form use the Tailwind desktop base. The form keeps its distribution preview GET, fixed linked checklist, legacy unlinked row formset, and draft/final POST action values. Bootstrap JavaScript still owns the delete modal; `puskesmas-form.js` owns the preview and checklist state.
 
-- Puskesmas `Riwayat Penerimaan` is sourced from `PuskesmasReceiptConfirmation` and `PuskesmasReceiptConfirmationItem`.
+- Puskesmas `Riwayat Penerimaan` is sourced from `PuskesmasReceiptConfirmation` and `PuskesmasReceiptConfirmationItem` and lists only `CONFIRMED` confirmations (HTML and Excel); incomplete `DRAFT` saves are excluded, consistent with LPLPO and inventory reporting.
 - Linked receipt-confirmation create/edit uses a fixed checklist sourced from `DistributionItem` rows.
 - Operators can save an incomplete document as `DRAFT` when goods are still missing.
 - Operators may only finalize with `CONFIRMED` once every source row is checked as physically received.
@@ -102,6 +102,7 @@ App-specific guidance for Puskesmas facility workflows.
 - The matrix Total cell displays the sum of that item's visible subunit quantities, including saved values on edit, and updates while the operator types. Blank cells count as zero; invalid values show `—` until corrected. The display does not submit a separate field or replace server validation and LPLPO synchronization.
 
 - Detailed consumption is sourced from `PuskesmasConsumption` and `PuskesmasConsumptionEntry`.
+- Each matrix cell must be a finite whole number from 0 to `MAX_CONSUMPTION_QUANTITY` (2,147,483,647, the integer range behind `PuskesmasConsumptionEntry.quantity`); NaN/Infinity, negative, fractional and oversized values are field errors, and the number input carries the same `max`.
 - Consumption is stored separately per facility/month and per facility-defined subunit.
 - For legacy LPLPO, the sum of `PuskesmasConsumptionEntry.quantity` per item remains the editable-period source of truth for `LPLPOItem.pemakaian`. Inventory-bound LPLPO instead uses posted journal quantities; saving a draft does not deduct inventory.
 - Saving, editing, or deleting detailed consumption atomically re-syncs only same-month editable LPLPO rows in `DRAFT` or `REJECTED_PUSKESMAS`.

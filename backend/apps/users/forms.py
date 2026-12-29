@@ -1,8 +1,10 @@
 import unicodedata
+from datetime import timedelta
 
 from django import forms
 from django.contrib.auth.password_validation import validate_password
 from django.db.models import Q
+from django.utils import timezone
 
 from apps.items.models import Facility
 
@@ -10,7 +12,9 @@ from .access import (
     DELEGATE_ROLES,
     can_delegate_module,
     default_scope_for_role,
+    get_user_module_scopes,
     has_module_scope,
+    invalidate_module_scope_cache,
 )
 from .creation import serialized_user_creation
 from .models import (
@@ -80,6 +84,7 @@ def _save_role_default_module_scopes(user, role):
             module=module_code,
             defaults={"scope": default_scope_for_role(role, module_code)},
         )
+    invalidate_module_scope_cache(user)
 
 
 class UserCreateForm(forms.ModelForm):
@@ -196,6 +201,7 @@ class UserCreateForm(forms.ModelForm):
                 module=module_code,
                 defaults={"scope": scope},
             )
+        invalidate_module_scope_cache(user)
 
 
 class UserUpdateForm(forms.ModelForm):
@@ -218,6 +224,8 @@ class UserUpdateForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         self.can_manage_module_scopes = kwargs.pop("can_manage_module_scopes", True)
         super().__init__(*args, **kwargs)
+        # ModelForm validation overwrites instance.role; keep the stored value.
+        self._original_role = self.instance.role if self.instance.pk else None
         # Only restrict role choices if the user is NOT already an ADMIN.
         # Existing ADMIN users can still be edited, but role cannot be
         # changed TO or FROM ADMIN via the Dashboard.
@@ -227,23 +235,16 @@ class UserUpdateForm(forms.ModelForm):
             self.fields["role"].choices = UI_ROLE_CHOICES
         _configure_user_form_fields(self)
         if self.can_manage_module_scopes:
+            self._original_scopes = get_user_module_scopes(self.instance)
             self._add_module_scope_fields()
 
     def _add_module_scope_fields(self):
-        role = self.data.get("role") or self.initial.get("role") or self.instance.role
-        existing_map = {
-            ma.module: ma.scope for ma in self.instance.module_accesses.all()
-        }
         for module_code, module_label in ModuleAccess.Module.choices:
             field_name = f"module_scope__{module_code}"
-            initial_scope = existing_map.get(
-                module_code,
-                default_scope_for_role(role, module_code),
-            )
             self.fields[field_name] = forms.ChoiceField(
                 label=f"Akses {module_label}",
                 choices=ModuleAccess.Scope.choices,
-                initial=initial_scope,
+                initial=self._original_scopes.get(module_code, ModuleAccess.Scope.NONE),
                 required=True,
                 widget=forms.Select(attrs={"class": "ims-control"}),
             )
@@ -279,19 +280,55 @@ class UserUpdateForm(forms.ModelForm):
 
     def save(self, commit=True):
         user = super().save(commit=commit)
-        if commit and self.can_manage_module_scopes:
-            for module_code, _ in ModuleAccess.Module.choices:
-                field_name = f"module_scope__{module_code}"
-                scope = int(self.cleaned_data.get(field_name, ModuleAccess.Scope.NONE))
-                ModuleAccess.objects.update_or_create(
-                    user=user,
-                    module=module_code,
-                    defaults={"scope": scope},
-                )
+        if not commit:
+            return user
+        role_changed = (
+            self._original_role is not None and user.role != self._original_role
+        )
+        if self.can_manage_module_scopes:
+            self._save_module_scopes(user, role_changed=role_changed)
+        elif role_changed:
+            # Same bound as user creation without scope-management rights: the
+            # new role's defaults, never anything the actor chose explicitly.
+            _save_role_default_module_scopes(user, user.role)
+        invalidate_module_scope_cache(user)
         return user
+
+    def _save_module_scopes(self, user, *, role_changed=False):
+        posted_scopes = {
+            module_code: int(
+                self.cleaned_data.get(
+                    f"module_scope__{module_code}", ModuleAccess.Scope.NONE
+                )
+            )
+            for module_code, _ in ModuleAccess.Module.choices
+        }
+        # The browser re-baselines the scope radios when the role changes. If a
+        # role change arrives with every scope still equal to the previous
+        # state, the client did not re-baseline, so apply the new role defaults.
+        # Any deviation means the admin chose the scopes explicitly.
+        rebaseline = role_changed and all(
+            scope == self._original_scopes.get(module_code, ModuleAccess.Scope.NONE)
+            for module_code, scope in posted_scopes.items()
+        )
+        for module_code, posted_scope in posted_scopes.items():
+            scope = (
+                default_scope_for_role(user.role, module_code)
+                if rebaseline
+                else posted_scope
+            )
+            ModuleAccess.objects.update_or_create(
+                user=user,
+                module=module_code,
+                defaults={"scope": scope},
+            )
 
 
 class AuthorityDelegationCreateForm(forms.Form):
+    # The datetime-local input has minute precision and no seconds; allow a
+    # small skew so "now" entered by hand is not rejected.
+    START_BACKDATE_TOLERANCE = timedelta(minutes=5)
+
     class DurationMode:
         FIXED = "FIXED"
         UNTIL_REVOKED = "UNTIL_REVOKED"
@@ -386,6 +423,12 @@ class AuthorityDelegationCreateForm(forms.Form):
 
         if starts_at and not 1000 <= starts_at.year <= 9999:
             self.add_error("starts_at", "Tahun harus berada pada rentang 1000–9999.")
+        elif starts_at and starts_at < timezone.now() - self.START_BACKDATE_TOLERANCE:
+            self.add_error(
+                "starts_at",
+                "Waktu mulai tidak boleh lebih awal dari waktu sekarang. "
+                "Delegasi tidak dapat berlaku surut.",
+            )
 
         if duration_mode == self.DurationMode.FIXED:
             if ends_at is None:

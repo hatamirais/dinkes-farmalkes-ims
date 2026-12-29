@@ -5,6 +5,7 @@ App-specific guidance for report authorization and stock/accounting semantics.
 ## Authorization
 
 - Puskesmas report routes require dedicated `puskesmas_reports` module scope VIEW or higher; generic Reports permissions do not grant access. See `puskesmas/AGENTS.md` for facility isolation and explicit eligible-staff selection/aggregation permissions. Superusers retain full scope.
+- Global report views (`reports:*` and the `distribution:distribution_report*` variants) require both layers: Django permission `reports.view_reports` (or its module-scope fallback) and `reports` module scope `VIEW` or higher. Default scopes: `ADMIN` MANAGE; `KEPALA`, `ADMIN_UMUM`, `GUDANG`, `AUDITOR` VIEW; `PUSKESMAS` NONE, so operators use only the dedicated Puskesmas reports. An explicit NONE scope denies even with the Django permission. Superusers pass.
 - Report permission never grants access to another facility's underlying operational objects.
 
 ## Stock Reporting
