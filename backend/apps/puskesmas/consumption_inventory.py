@@ -118,6 +118,22 @@ def _validate_snapshot(consumption, data):
     return {"notes": notes, "entries": sorted(clean, key=lambda row: (row["item_id"], row["subunit_id"]))}
 
 
+def _insert_many(model, objs):
+    """Insert new journal rows in one statement from inside the posting engine.
+
+    The immutable-journal and draft-lock managers reject ``bulk_create`` for
+    outside callers. Like ``_change_balance`` below, the posting engine reaches
+    the base queryset method directly. ``save()`` on these models only guards
+    against edits to existing rows and none of them registers signals or
+    auditlog, so a bulk insert writes the same rows as one ``save()`` per row.
+    """
+    if not transaction.get_connection().in_atomic_block:
+        raise RuntimeError("Inventory posting requires a locked transaction.")
+    if not objs:
+        return []
+    return models.QuerySet.bulk_create(model._default_manager.all(), objs)
+
+
 def _change_balance(balance, delta):
     """The sole consumption projection writer; origins/journal stay immutable."""
     if not transaction.get_connection().in_atomic_block:
@@ -231,11 +247,14 @@ def _post_revision_locked(*, consumption, user, data, reason="", expected_digest
         balance.layer.expiry_date is None, balance.layer.expiry_date or date.max,
         balance.layer.posting.effective_date, balance.layer.posting_id, balance.layer_id))
     planned = []
+    ordered_by_item = defaultdict(list)
+    for balance in ordered:
+        ordered_by_item[balance.layer.item_id].append(balance)
     for entry in data["entries"]:
         needed = entry["quantity"]
-        for balance in ordered:
+        for balance in ordered_by_item.get(entry["item_id"], ()):
             layer = balance.layer
-            if layer.item_id != entry["item_id"] or quantities[layer.pk] <= 0:
+            if quantities[layer.pk] <= 0:
                 continue
             # Monthly totals cannot prove pre-expiry use dates. Expired-by-cutoff
             # stock requires explicit operator withdrawal before allocation.
@@ -263,27 +282,33 @@ def _post_revision_locked(*, consumption, user, data, reason="", expected_digest
     if previous and not restored_previous:
         reversal = PuskesmasInventoryPosting.objects.create(facility_id=consumption.facility_id,
             reversal_of=previous.posting, effective_date=effective, actor=user, digest=previous.digest)
-        for movement in original_movements:
-            PuskesmasInventoryMovement.objects.create(posting=reversal, layer_id=movement.layer_id,
+        _insert_many(PuskesmasInventoryMovement, [
+            PuskesmasInventoryMovement(posting=reversal, layer_id=movement.layer_id,
                 quantity_delta=-movement.quantity_delta, unit_price=movement.unit_price)
+            for movement in original_movements])
+        for movement in original_movements:
             _change_balance(by_layer[movement.layer_id], -movement.quantity_delta)
     posting = PuskesmasInventoryPosting.objects.create(facility_id=consumption.facility_id,
         consumption_revision=revision, effective_date=effective, actor=user, digest=digest)
     per_layer = defaultdict(int)
     for entry, balance, quantity in planned:
-        PuskesmasConsumptionAllocation.objects.create(revision=revision, layer=balance.layer,
-            subunit_id=entry["subunit_id"], quantity=quantity, unit_price=balance.layer.unit_price)
         per_layer[balance.layer_id] += quantity
+    _insert_many(PuskesmasConsumptionAllocation, [
+        PuskesmasConsumptionAllocation(revision=revision, layer=balance.layer,
+            subunit_id=entry["subunit_id"], quantity=quantity, unit_price=balance.layer.unit_price)
+        for entry, balance, quantity in planned])
+    _insert_many(PuskesmasInventoryMovement, [
+        PuskesmasInventoryMovement(posting=posting, layer_id=layer_id,
+            quantity_delta=-quantity, unit_price=by_layer[layer_id].layer.unit_price)
+        for layer_id, quantity in per_layer.items()])
     for layer_id, quantity in per_layer.items():
-        balance = by_layer[layer_id]
-        PuskesmasInventoryMovement.objects.create(posting=posting, layer_id=layer_id,
-            quantity_delta=-quantity, unit_price=balance.layer.unit_price)
-        _change_balance(balance, -quantity)
+        _change_balance(by_layer[layer_id], -quantity)
     if previous:
         from .models import PuskesmasConsumptionEntry
         models.QuerySet.delete(consumption.entries.all())
-        for entry in data["entries"]:
-            models.Model.save(PuskesmasConsumptionEntry(consumption=consumption, **entry), force_insert=True)
+        _insert_many(PuskesmasConsumptionEntry, [
+            PuskesmasConsumptionEntry(consumption=consumption, **entry)
+            for entry in data["entries"]])
         models.QuerySet.update(PuskesmasConsumption.objects.filter(pk=consumption.pk),
             notes=data["notes"], updated_by=user, updated_at=timezone.now())
         consumption.refresh_from_db()

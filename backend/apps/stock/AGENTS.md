@@ -61,6 +61,11 @@ App-specific guidance for stock balances and ledger behavior.
 - Confirmed imports create `OpeningBalanceImport` and `OpeningBalanceImportItem`, update stock with `source_document_number=document_number` and `receiving_ref=NULL`, and write `Transaction(IN, reference_type=INITIAL_IMPORT)`. Migrated historical receiving/opening-balance document-number collisions continue on their existing disambiguated `OBI-...` opening-balance source layer during reimport.
 - Rekap/yearly reports classify opening-balance rows as `saldo_awal` when effective on/before the report start, or as in-period received stock when effective after the start and within the selected period.
 - Later years carry forward from the ledger and do not require re-import.
+- `import_previews.py` stages validated previews in private, randomly named files under `PRIVATE_MEDIA_ROOT/import_previews/opening_balance/`. The session holds `{token: {created_at, user_id, filename, sha256}}`. Confirm and the `action=cancel` POST both require the uploading user and a token in the current session. Tokens use 32 URL-safe characters and resolve to a direct child of the preview directory. Confirm verifies the SHA-256 digest before parsing. Each session can hold 5 previews for up to 30 minutes. Successful confirm, cancel and expiry discard the preview. A failed confirm keeps the preview for retry.
+- For internal confirmation failures, log the user ID and exception type, plus the SQLSTATE when available. Exception messages and tracebacks can contain CSV values.
+- Schedule `python manage.py cleanup_import_previews` every 15 minutes (`--max-age-minutes`, default 30) to remove files whose session was lost. See `docs/developer_guide.md`.
+- Confirm failures: expected validation errors (`ValueError`, `csv.Error`, `UnicodeDecodeError`) are shown to the admin; database and unexpected errors show the generic internal-error message and are logged with `logger.exception` (user id only, never row data).
+- `_parse_opening_balance_csv` loads items, funding sources, locations, existing opening headers, stock layers and posted import layers with a fixed number of queries per import (see `_prefetch_opening_balance_parse_lookups`); keep new per-row lookups out of its loop. The confirm posting loop still locks and writes per row on purpose.
 
 ## Puskesmas Stock Snapshot
 
