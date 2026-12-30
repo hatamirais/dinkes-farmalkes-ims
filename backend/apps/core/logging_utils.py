@@ -34,6 +34,7 @@ _SENSITIVE_KEY_PARTS = (
     "authorization",
     "credential",
 )
+_ACCESS_CHANGE_EVENTS = ("user_access_change", "group_permission_change")
 
 
 def _escape_match(match):
@@ -83,6 +84,13 @@ def _sanitized_copy(record):
     return clone
 
 
+def _format_extra(record, key, value):
+    # Audit events may contain a whole group's permissions in a single change.
+    if key == "items" and getattr(record, "event", None) in _ACCESS_CHANGE_EVENTS:
+        return sanitize_for_log(value)
+    return sanitize_for_log(value, max_length=512)
+
+
 class ExtraFieldsFormatter(ServerFormatter):
     """Plain-text formatter that appends ``extra`` fields as ``key=value``."""
 
@@ -95,7 +103,7 @@ class ExtraFieldsFormatter(ServerFormatter):
         # Insert before any traceback so the first line stays self-contained.
         head, sep, tail = output.partition("\n")
         parts = " ".join(
-            f"{sanitize_for_log(key)}={sanitize_for_log(value, max_length=512)}"
+            f"{sanitize_for_log(key)}={_format_extra(record, key, value)}"
             for key, value in sorted(extras.items())
         )
         return f"{head} {parts}{sep}{tail}"
@@ -117,7 +125,7 @@ class JsonFormatter(logging.Formatter):
             if not isinstance(value, (str, int, float, bool, type(None))):
                 value = str(value)
             payload[key] = (
-                sanitize_for_log(value, max_length=512)
+                _format_extra(record, key, value)
                 if isinstance(value, str)
                 else value
             )

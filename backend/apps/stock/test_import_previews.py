@@ -17,6 +17,7 @@ from django.test.utils import CaptureQueriesContext
 from django.db import connection
 from django.urls import reverse
 
+from apps.core.logging_utils import ExtraFieldsFormatter, JsonFormatter
 from apps.items.models import Category, FundingSource, Item, Location, Unit
 from apps.stock import import_previews
 from apps.stock.admin import StockAdmin
@@ -85,7 +86,8 @@ class OpeningBalancePreviewLifecycleTests(PrivateMediaMixin, TestCase):
 
         files = self.preview_files()
         self.assertEqual([path.name for path in files], [f"{token}.csv"])
-        self.assertEqual(files[0].stat().st_mode & 0o777, 0o600)
+        if os.name == "posix":
+            self.assertEqual(files[0].stat().st_mode & 0o777, 0o600)
         self.assertIn("SALDO-PV-1", files[0].read_text(encoding="utf-8"))
         entry = self.client.session[import_previews.PREVIEW_SESSION_KEY][token]
         self.assertEqual(
@@ -120,6 +122,7 @@ class OpeningBalancePreviewLifecycleTests(PrivateMediaMixin, TestCase):
 
         self.assertEqual(cancel.status_code, 302)
         self.assertEqual(self.preview_files(), [])
+        self.assertNotIn(import_previews.PREVIEW_SESSION_KEY, self.client.session)
         self.assertEqual(confirm.status_code, 302)
         self.assertFalse(OpeningBalanceImport.objects.exists())
         self.assertFalse(Stock.objects.exists())
@@ -223,6 +226,7 @@ class OpeningBalancePreviewLifecycleTests(PrivateMediaMixin, TestCase):
 
         self.assertEqual(stolen.status_code, 302)
         self.assertFalse(OpeningBalanceImport.objects.exists())
+        other_client.post(self.url, {"action": "cancel", "preview_token": token})
         self.assertEqual(len(self.preview_files()), 1)
 
         # Even when the entry sits in the other user's session, the file is bound to its uploader.
@@ -234,6 +238,7 @@ class OpeningBalancePreviewLifecycleTests(PrivateMediaMixin, TestCase):
         forged = other_client.post(self.url, {"action": "confirm", "preview_token": token})
         self.assertEqual(forged.status_code, 302)
         self.assertFalse(OpeningBalanceImport.objects.exists())
+        other_client.post(self.url, {"action": "cancel", "preview_token": token})
         self.assertEqual(len(self.preview_files()), 1)
 
         # The owner can still confirm.
@@ -270,12 +275,14 @@ class OpeningBalancePreviewLifecycleTests(PrivateMediaMixin, TestCase):
 
                 self.assertEqual(len(logs.records), 1)
                 record = logs.records[0]
-                self.assertIsNotNone(record.exc_info)
-                self.assertIs(record.exc_info[0], exc_class)
-                message = record.getMessage()
-                self.assertIn(f"user_id={self.admin_user.pk}", message)
-                self.assertNotIn("SALDO-PV-1", message)
-                self.assertNotIn("BATCH-PV", message)
+                self.assertIsNone(record.exc_info)
+                for formatter in (ExtraFieldsFormatter(), JsonFormatter()):
+                    message = formatter.format(record)
+                    self.assertIn(f"user_id={self.admin_user.pk}", message)
+                    self.assertIn(f"error_type={exc_class.__name__}", message)
+                    self.assertNotIn("boom", message)
+                    self.assertNotIn("SALDO-PV-1", message)
+                    self.assertNotIn("BATCH-PV", message)
                 page = response.content.decode()
                 self.assertIn("Import saldo awal gagal karena kesalahan internal.", page)
                 self.assertNotIn("boom", page)

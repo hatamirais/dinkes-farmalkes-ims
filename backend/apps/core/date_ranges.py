@@ -1,14 +1,13 @@
 """Helpers that turn local calendar dates into index-friendly datetime ranges.
 
-``created_at__date`` filters wrap the column in a timezone conversion and cannot
-use a plain index on the timestamp. A half-open ``[start, end)`` range of aware
-datetimes selects exactly the same rows (day boundaries are evaluated in the
-active ``settings.TIME_ZONE``) while staying sargable.
+``created_at__date`` filters wrap the column in a timezone conversion.
+Compare the timestamp directly with aware bounds in Django's current time zone.
 """
 
 import calendar
 from datetime import date, datetime, time, timedelta
 
+from django.db.models import Q
 from django.utils import timezone
 
 
@@ -17,18 +16,11 @@ def local_day_start(day):
     return timezone.make_aware(datetime.combine(day, time.min))
 
 
-def local_next_day_start(day):
-    """Return the aware datetime at local midnight that starts the day after ``day``."""
-    try:
-        following_day = day + timedelta(days=1)
-    except OverflowError:
-        return timezone.make_aware(datetime.max)
-    return timezone.make_aware(datetime.combine(following_day, time.min))
-
-
-def local_date_bounds(start_date, end_date):
-    """Return ``(start, end_exclusive)`` aware datetimes covering both local dates."""
-    return local_day_start(start_date), local_next_day_start(end_date)
+def through_local_day(field, day):
+    """Include every datetime through the given local calendar date."""
+    if day == date.max:
+        return Q(**{f"{field}__lte": timezone.make_aware(datetime.combine(day, time.max))})
+    return Q(**{f"{field}__lt": local_day_start(day + timedelta(days=1))})
 
 
 MAX_REPORT_RANGE_MONTHS = 24

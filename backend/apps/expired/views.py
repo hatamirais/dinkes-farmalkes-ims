@@ -20,7 +20,7 @@ from apps.core.numbering import issue_document_number, void_document_number
 from apps.items.models import Location
 from apps.stock.models import Stock
 from apps.users.access import (
-    can_approve_module,
+    can_approve_module_change,
     can_approve_workflow,
     get_delegated_signature,
     has_authority_exercise,
@@ -391,6 +391,12 @@ def expired_detail(request, pk):
             "items": items,
             "can_approve_expired_actions": _can_approve_expired_actions(request.user),
             "can_dispose_expired_actions": _can_dispose_expired_actions(request.user),
+            "can_step_back_to_verified": (
+                expired_doc.status == Expired.Status.DISPOSED
+                and can_approve_module_change(
+                    request.user, ModuleAccess.Module.EXPIRED, "expired.change_expired"
+                )
+            ),
         },
     )
 
@@ -618,13 +624,8 @@ def expired_step_back(request, pk):
         expired_doc.status = Expired.Status.DRAFT
         expired_doc.save(update_fields=["status", "updated_at"])
     elif expired_doc.status == Expired.Status.DISPOSED:
-        # Reopening a disposed document needs approval scope, like verification.
-        if not (
-            request.user.is_superuser
-            or has_module_scope(
-                request.user, ModuleAccess.Module.EXPIRED, ModuleAccess.Scope.APPROVE
-            )
-            or can_approve_module(request.user, ModuleAccess.Module.EXPIRED)
+        if not can_approve_module_change(
+            request.user, ModuleAccess.Module.EXPIRED, "expired.change_expired"
         ):
             raise PermissionDenied(
                 "Anda tidak memiliki level akses modul yang diperlukan."

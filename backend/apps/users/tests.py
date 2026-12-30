@@ -468,6 +468,27 @@ class UserManagementViewsTest(TestCase):
             default_scope_for_role(User.Role.AUDITOR, ModuleAccess.Module.RECALL),
         )
 
+    def test_user_update_role_change_rebaselines_missing_scope_row(self):
+        stock_module = ModuleAccess.Module.STOCK
+        self.target.module_accesses.filter(module=stock_module).delete()
+        self.assertEqual(
+            get_user_module_scope(self.target, stock_module), ModuleAccess.Scope.OPERATE
+        )
+        previous_scopes = {
+            f"module_scope__{module}": str(get_user_module_scope(self.target, module))
+            for module, _ in ModuleAccess.Module.choices
+        }
+
+        response = self.client.post(
+            reverse("users:user_update", args=[self.target.pk]),
+            self._update_payload(User.Role.AUDITOR, previous_scopes),
+        )
+
+        self.assertRedirects(response, reverse("users:user_list"))
+        self.target.refresh_from_db()
+        self.assertEqual(self.target.role, User.Role.AUDITOR)
+        self.assertEqual(self._scope_map(self.target)[stock_module], ModuleAccess.Scope.VIEW)
+
     def test_user_update_without_role_change_keeps_stored_scopes(self):
         ensure_default_module_access(self.target, overwrite=True)
         stored = {
@@ -763,13 +784,13 @@ class UserManagementViewsTest(TestCase):
         self.assertEqual(response.status_code, 429)
         self.assertContains(response, "Terlalu banyak percobaan pada aksi ini", status_code=429)
 
-    @override_settings(USER_MUTATION_RATE_LIMIT="1/m", RATELIMIT_USE_CACHE="locmem")
+    @override_settings(USER_MUTATION_RATE_LIMIT="0/m", RATELIMIT_USE_CACHE="locmem")
     def test_user_create_returns_429_when_rate_limited(self):
         payload = {
-            "username": "ratelimit_created_1",
-            "full_name": "Rate Limited Creator 1",
+            "username": "ratelimit_blocked",
+            "full_name": "Rate Limited Creator",
             "nip": "198001012010011001",
-            "email": "rl_create1@example.com",
+            "email": "rl_blocked@example.com",
             "role": User.Role.GUDANG,
             "is_active": "on",
             "password1": "VeryStrongPass123!",
@@ -777,18 +798,13 @@ class UserManagementViewsTest(TestCase):
         }
         payload.update(self._module_scope_payload(ModuleAccess.Scope.VIEW))
 
-        first_response = self.client.post(
-            reverse("users:user_create"), payload, secure=True,
-        )
-        self.assertEqual(first_response.status_code, 302)
-
-        payload["username"] = "ratelimit_created_2"
-        payload["email"] = "rl_create2@example.com"
+        # A zero quota makes the denial independent of the current rate window.
         response = self.client.post(
             reverse("users:user_create"), payload, secure=True,
         )
         self.assertEqual(response.status_code, 429)
         self.assertContains(response, "Terlalu banyak percobaan pada aksi ini", status_code=429)
+        self.assertFalse(User.objects.filter(username=payload["username"]).exists())
 
     @override_settings(USER_MUTATION_RATE_LIMIT="1/m", RATELIMIT_USE_CACHE="locmem")
     def test_user_update_returns_429_when_rate_limited(self):

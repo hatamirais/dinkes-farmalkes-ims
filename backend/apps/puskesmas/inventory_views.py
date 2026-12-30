@@ -9,6 +9,7 @@ from django.db.models import Q
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.views.decorators.http import require_http_methods
 from django_ratelimit.decorators import ratelimit
 
 from apps.core.rate_limits import puskesmas_opening_template_ratelimit
@@ -103,6 +104,7 @@ def opening_list(request):
 
 
 @login_required
+@require_http_methods(("GET", "HEAD"))
 @puskesmas_opening_template_ratelimit
 def opening_template(request):
     if not can_prepare(request.user):
