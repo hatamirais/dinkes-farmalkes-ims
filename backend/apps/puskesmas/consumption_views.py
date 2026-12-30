@@ -10,7 +10,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from apps.core.decorators import perm_required, module_scope_required
-from apps.core.rate_limits import puskesmas_consumption_mutation_ratelimit
+from apps.core.rate_limits import puskesmas_consumption_mutation_ratelimit, report_export_ratelimit
 from apps.lplpo.models import LPLPO
 from apps.users.models import ModuleAccess
 from .consumption_inventory import finalize_consumption, month_end
@@ -81,6 +81,7 @@ class InventoryPeriodForm(forms.Form):
 
 
 @login_required
+@report_export_ratelimit
 def inventory_report(request):
     from .views import _resolve_report_facility
     from apps.items.models import Facility

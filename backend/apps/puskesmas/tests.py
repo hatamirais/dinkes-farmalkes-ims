@@ -808,6 +808,66 @@ class PuskesmasConsumptionFormTests(TestCase):
 		self.assertFalse(form.is_valid())
 		self.assertIn(f"qty_{self.item.pk}_{self.subunit.pk}", form.errors)
 
+	def test_consumption_form_rejects_quantity_above_integer_limit(self):
+		field_name = f"qty_{self.item.pk}_{self.subunit.pk}"
+		for value in ("2147483648", "99999999999999999999", "1E+30"):
+			with self.subTest(value=value):
+				form = PuskesmasConsumptionMatrixForm(
+					data={
+						"facility": self.facility.pk,
+						"bulan": "2",
+						"tahun": "2026",
+						"notes": "",
+						field_name: value,
+					},
+					user=self.user,
+					subunits=[self.subunit],
+					items=[self.item],
+				)
+
+				self.assertFalse(form.is_valid())
+				self.assertIn(field_name, form.errors)
+
+	def test_consumption_form_accepts_quantity_at_integer_limit(self):
+		field_name = f"qty_{self.item.pk}_{self.subunit.pk}"
+		form = PuskesmasConsumptionMatrixForm(
+			data={
+				"facility": self.facility.pk,
+				"bulan": "2",
+				"tahun": "2026",
+				"notes": "",
+				field_name: "2147483647",
+			},
+			user=self.user,
+			subunits=[self.subunit],
+			items=[self.item],
+		)
+
+		self.assertTrue(form.is_valid(), form.errors)
+		self.assertEqual(
+			form.cleaned_data["matrix_values"][(self.item.pk, self.subunit.pk)],
+			2147483647,
+		)
+
+	def test_consumption_form_rejects_non_finite_quantity(self):
+		field_name = f"qty_{self.item.pk}_{self.subunit.pk}"
+		for value in ("NaN", "Infinity", "-Infinity"):
+			with self.subTest(value=value):
+				form = PuskesmasConsumptionMatrixForm(
+					data={
+						"facility": self.facility.pk,
+						"bulan": "2",
+						"tahun": "2026",
+						"notes": "",
+						field_name: value,
+					},
+					user=self.user,
+					subunits=[self.subunit],
+					items=[self.item],
+				)
+
+				self.assertFalse(form.is_valid())
+
 	def test_consumption_form_adds_hover_information_to_matrix_inputs(self):
 		form = PuskesmasConsumptionMatrixForm(
 			user=self.user,
@@ -3546,13 +3606,36 @@ class PuskesmasReportViewTests(SecureClientDefaultsMixin, TestCase):
 		)
 		return dist
 
-	def _make_sbbk(self, facility, received_date=None):
+	def _make_sbbk(self, facility, received_date=None, status=None):
 		from datetime import date as dt
 		return PuskesmasSBBK.objects.create(
 			facility=facility,
 			received_date=received_date or dt(2026, 3, 15),
+			status=status or PuskesmasSBBK.ReceiptStatus.CONFIRMED,
 			created_by=self.admin,
 		)
+
+	def test_penerimaan_excludes_draft_receipt_confirmations(self):
+		from datetime import date as dt
+
+		confirmed = self._make_sbbk(self.facility, received_date=dt(2026, 3, 15))
+		PuskesmasSBBKItem.objects.create(sbbk=confirmed, item=self.item, quantity=10, unit_price=1000)
+		draft = self._make_sbbk(
+			self.facility,
+			received_date=dt(2026, 3, 16),
+			status=PuskesmasSBBK.ReceiptStatus.DRAFT,
+		)
+		PuskesmasSBBKItem.objects.create(sbbk=draft, item=self.item, quantity=4, unit_price=1000)
+
+		self.client.force_login(self.report_operator)
+		response = self.client.get(
+			reverse("puskesmas:report_penerimaan"),
+			{"start_date": "2026-03-01", "end_date": "2026-03-31"},
+		)
+
+		self.assertEqual(response.status_code, 200)
+		document_numbers = [row["document_number"] for row in response.context["report_data"]]
+		self.assertEqual(document_numbers, [confirmed.document_number])
 
 	def test_penerimaan_only_shows_distributed_status(self):
 		from datetime import date as dt

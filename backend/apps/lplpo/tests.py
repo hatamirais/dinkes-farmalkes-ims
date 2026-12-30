@@ -2751,3 +2751,63 @@ class LPLPOWorkflowTests(LPLPOTestCase):
 
 
 from .test_offline_xlsx import LPLPOOfflineXlsxTests  # noqa: E402,F401
+
+
+class LPLPODocumentNumberCollisionTests(LPLPOTestCase):
+	def test_number_collision_across_facilities_is_retried(self):
+		first = self.create_lplpo()
+		self.assertEqual(first.document_number, "LPLPO-202602-00001")
+
+		real_generate = LPLPO._generate_document_number
+		calls = []
+
+		def stale_then_fresh(instance):
+			calls.append(1)
+			if len(calls) == 1:
+				# Simulates a concurrent creation that read the same last number.
+				return first.document_number
+			return real_generate(instance)
+
+		with patch.object(LPLPO, "_generate_document_number", stale_then_fresh):
+			second = self.create_lplpo(facility=self.other_facility)
+
+		self.assertEqual(len(calls), 2)
+		self.assertEqual(second.document_number, "LPLPO-202602-00002")
+		self.assertEqual(LPLPO.objects.count(), 2)
+
+	def test_number_collision_retry_is_bounded(self):
+		first = self.create_lplpo()
+
+		with patch.object(
+			LPLPO, "_generate_document_number", lambda instance: first.document_number
+		) as generator:
+			with self.assertRaises(IntegrityError):
+				self.create_lplpo(facility=self.other_facility)
+
+		self.assertEqual(LPLPO.DOCUMENT_NUMBER_MAX_ATTEMPTS, 5)
+		self.assertEqual(LPLPO.objects.count(), 1)
+
+	def test_period_conflict_is_not_retried_as_number_collision(self):
+		self.create_lplpo()
+		real_generate = LPLPO._generate_document_number
+		calls = []
+
+		def counting(instance):
+			calls.append(1)
+			return real_generate(instance)
+
+		with patch.object(LPLPO, "_generate_document_number", counting):
+			with self.assertRaises(IntegrityError):
+				self.create_lplpo()
+
+		self.assertEqual(len(calls), 1)
+
+	def test_explicit_document_number_is_kept(self):
+		lplpo = self.create_lplpo(document_number="LPLPO-202602-00099")
+
+		self.assertEqual(lplpo.document_number, "LPLPO-202602-00099")
+
+	def test_generated_number_format_is_unchanged(self):
+		lplpo = self.create_lplpo(bulan=3, tahun=2026)
+
+		self.assertEqual(lplpo.document_number, "LPLPO-202603-00001")

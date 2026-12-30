@@ -13,7 +13,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from apps.core.query_params import clean_search_term, parse_id_param
 from apps.core.decorators import perm_required
-from apps.core.rate_limits import item_mutation_ratelimit
+from apps.core.rate_limits import export_endpoint_ratelimit, item_mutation_ratelimit
 from .exports import export_items_excel
 from .forms import (
     CategoryForm,
@@ -194,6 +194,7 @@ def item_list(request):
 @login_required
 @perm_required("items.view_item")
 @require_GET
+@export_endpoint_ratelimit
 def item_export(request):
     queryset, _filters = _get_filtered_items(request)
     return export_items_excel(queryset, default_program=_get_default_program())

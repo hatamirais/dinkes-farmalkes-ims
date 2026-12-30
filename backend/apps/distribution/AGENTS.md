@@ -75,5 +75,6 @@ Allocation approval snapshots all parent assigned staff into each generated chil
 
 - The combined outbound report remains on `/reports/pengeluaran/`.
 - Distribution owns dedicated route-based report variants at `/distribution/report/`, `/distribution/report/special-requests/`, `/distribution/report/allocation/`, and `/distribution/report/lplpo/`.
+- All Pengeluaran variants share the 24-month filter and the per-user export quota through the common report renderer. Keep route permissions and module scope checks ahead of the renderer.
 - The Special Request report includes standalone and Allocation-generated children; the allocation route additionally filters `allocation_id IS NOT NULL`.
 - Riwayat Pengeluaran sorts by creation time, newest first. It shows the original SBBK reference and filters on actual delivery dates. The Permintaan Khusus queue prioritizes records that have yet to reach `DISTRIBUTED`. Pengeluaran HTML and Excel use the actual delivery date for imported rows and the request date for other rows. The ledger keeps the confirmation timestamp for stock cards and Rekap.

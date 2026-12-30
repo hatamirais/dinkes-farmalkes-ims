@@ -3,6 +3,7 @@ from decimal import Decimal
 from django.http import HttpResponse
 from django.utils import timezone
 from openpyxl import Workbook
+from openpyxl.cell import WriteOnlyCell
 from openpyxl.styles import Font, Alignment, Border, Side, PatternFill, numbers
 from openpyxl.utils import get_column_letter
 
@@ -28,6 +29,9 @@ THIN_BORDER = Border(
     top=Side(style="thin"),
     bottom=Side(style="thin"),
 )
+HEADER_ALIGNMENT = Alignment(horizontal="center", vertical="center", wrap_text=True)
+CENTER_ALIGNMENT = Alignment(horizontal="center")
+RIGHT_ALIGNMENT = Alignment(horizontal="right")
 IDR_FORMAT = '#,##0.00'
 WHOLE_QUANTITY_FORMAT = '#,##0'
 TEXT_FORMAT = '@'
@@ -91,9 +95,57 @@ def _make_response(wb, filename):
     return response
 
 
+def _wo_cell(sheet, value, *, font=None, fill=None, alignment=None, border=None, number_format=None):
+    """Build a styled cell for a write-only worksheet."""
+    cell = WriteOnlyCell(sheet, value=value)
+    if font is not None:
+        cell.font = font
+    if fill is not None:
+        cell.fill = fill
+    if alignment is not None:
+        cell.alignment = alignment
+    if border is not None:
+        cell.border = border
+    if number_format is not None:
+        cell.number_format = number_format
+    return cell
+
+
+def _wo_decimal_text_cell(sheet, value, *, decimal_places, border=None):
+    """Write-only twin of ``_set_decimal_text``: exact decimal text, right aligned."""
+    return _wo_cell(
+        sheet,
+        _decimal_text(value, decimal_places=decimal_places),
+        border=border,
+        number_format=TEXT_FORMAT,
+        alignment=RIGHT_ALIGNMENT,
+    )
+
+
+def _wo_header_row(sheet, values):
+    """Append a styled header row to a write-only sheet (widths are set by the caller)."""
+    sheet.append([
+        _wo_cell(
+            sheet,
+            _cell_value(val),
+            font=HEADER_FONT,
+            fill=HEADER_FILL,
+            alignment=HEADER_ALIGNMENT,
+            border=THIN_BORDER,
+        )
+        for val in values
+    ])
+
+
+def _set_column_widths(sheet, col_widths):
+    for col_idx, width in enumerate(col_widths, 1):
+        sheet.column_dimensions[get_column_letter(col_idx)].width = width
+
+
 def _add_inventory_criteria(workbook, start_date, end_date, criteria, row_count):
     sheet = workbook.create_sheet("Kriteria Laporan")
-    _apply_header_row(sheet, 1, ["Kriteria", "Nilai"], [22, 60])
+    _set_column_widths(sheet, [22, 60])
+    _wo_header_row(sheet, ["Kriteria", "Nilai"])
     for label, value in (
         ("Tanggal Mulai", start_date.isoformat()),
         ("Tanggal Akhir", end_date.isoformat()),
@@ -104,39 +156,41 @@ def _add_inventory_criteria(workbook, start_date, end_date, criteria, row_count)
 
 
 def export_rincian_excel(report_data, start_date, end_date, *, criteria):
-    """Export the Rincian (detail) report to Excel."""
-    wb = Workbook()
-    ws = wb.active
-    ws.title = "Laporan Rincian"
+    """Export the Rincian (detail) report to Excel.
 
-    # Title rows
-    ws.merge_cells("A1:P1")
-    title_cell = ws.cell(
-        row=1,
-        column=1,
-        value=_cell_value("LAPORAN PERSEDIAAN OBAT DAN PERBEKALAN KESEHATAN (RINCIAN)"),
-    )
-    title_cell.font = Font(bold=True, size=14)
-    title_cell.alignment = Alignment(horizontal="center")
+    Uses a write-only workbook so rows are streamed to the file as they are
+    produced instead of being held as cell objects for the whole ledger.
+    """
+    wb = Workbook(write_only=True)
+    ws = wb.create_sheet("Laporan Rincian")
 
-    ws.merge_cells("A2:P2")
-    period_cell = ws.cell(
-        row=2,
-        column=1,
-        value=_cell_value(f"Periode: {start_date} s/d {end_date}"),
-    )
-    period_cell.font = Font(bold=True, size=11)
-    period_cell.alignment = Alignment(horizontal="center")
-
-    # Headers
     headers = ["No", *(label for _, label, _ in RINCIAN_COLUMNS)]
     col_widths = [6, 30, 10, 22, 15, 20, 14, 18, 18, 14, 14, 14, 14, 14, 14, 14]
-    _apply_header_row(ws, 4, headers, col_widths)
+    _set_column_widths(ws, col_widths)
+    ws.merged_cells.add("A1:P1")
+    ws.merged_cells.add("A2:P2")
+
+    # Title rows
+    ws.append([_wo_cell(
+        ws,
+        _cell_value("LAPORAN PERSEDIAAN OBAT DAN PERBEKALAN KESEHATAN (RINCIAN)"),
+        font=Font(bold=True, size=14),
+        alignment=CENTER_ALIGNMENT,
+    )])
+    ws.append([_wo_cell(
+        ws,
+        _cell_value(f"Periode: {start_date} s/d {end_date}"),
+        font=Font(bold=True, size=11),
+        alignment=CENTER_ALIGNMENT,
+    )])
+    ws.append([])
+    _wo_header_row(ws, headers)
 
     row_num = 5
     current_category = None
     item_counter = 0
     row_count = 0
+    category_font = Font(bold=True, size=11)
 
     for row in report_data:
         cat = row.get('item__kategori__name', 'Lainnya')
@@ -144,15 +198,17 @@ def export_rincian_excel(report_data, start_date, end_date, *, criteria):
             current_category = cat
             item_counter = 0
             # Category row
-            ws.merge_cells(start_row=row_num, start_column=1, end_row=row_num, end_column=16)
-            cat_cell = ws.cell(
-                row=row_num,
-                column=1,
-                value=_cell_value(cat or "KATEGORI TIDAK DIKETAHUI"),
-            )
-            cat_cell.font = Font(bold=True, size=11)
-            cat_cell.fill = CATEGORY_FILL
-            _apply_border(ws, row_num, 16)
+            ws.merged_cells.add(f"A{row_num}:P{row_num}")
+            ws.append([
+                _wo_cell(
+                    ws,
+                    _cell_value(cat or "KATEGORI TIDAK DIKETAHUI"),
+                    font=category_font,
+                    fill=CATEGORY_FILL,
+                    border=THIN_BORDER,
+                ),
+                *(_wo_cell(ws, None, border=THIN_BORDER) for _ in range(2, 17)),
+            ])
             row_num += 1
 
         item_counter += 1
@@ -181,16 +237,24 @@ def export_rincian_excel(report_data, start_date, end_date, *, criteria):
             row.get('expired', 0),
             row.get('ending_stock', 0),
         ]
+        cells = []
         for col_idx, val in enumerate(values, 1):
-            cell = ws.cell(row=row_num, column=col_idx, value=_cell_value(val))
-            cell.border = THIN_BORDER
             if col_idx == 9:
-                _set_decimal_text(cell, val, decimal_places=SOURCE_PRICE_DECIMAL_PLACES)
+                cells.append(_wo_decimal_text_cell(
+                    ws, val, decimal_places=SOURCE_PRICE_DECIMAL_PLACES, border=THIN_BORDER,
+                ))
             elif col_idx >= 10:
-                cell.number_format = WHOLE_QUANTITY_FORMAT
-                cell.alignment = Alignment(horizontal="right")
+                cells.append(_wo_cell(
+                    ws, _cell_value(val), border=THIN_BORDER,
+                    number_format=WHOLE_QUANTITY_FORMAT, alignment=RIGHT_ALIGNMENT,
+                ))
             elif col_idx == 1:
-                cell.alignment = Alignment(horizontal="center")
+                cells.append(_wo_cell(
+                    ws, _cell_value(val), border=THIN_BORDER, alignment=CENTER_ALIGNMENT,
+                ))
+            else:
+                cells.append(_wo_cell(ws, _cell_value(val), border=THIN_BORDER))
+        ws.append(cells)
         row_num += 1
 
     _add_inventory_criteria(wb, start_date, end_date, criteria, row_count)
@@ -200,9 +264,8 @@ def export_rincian_excel(report_data, start_date, end_date, *, criteria):
 
 def export_rincian_analysis_excel(report_data, start_date, end_date, criteria):
     """Export a flat sheet with the filtered stock layers in screen sort order."""
-    workbook = Workbook()
-    sheet = workbook.active
-    sheet.title = "Data Persediaan"
+    workbook = Workbook(write_only=True)
+    sheet = workbook.create_sheet("Data Persediaan")
     columns = (
         ("item__kode_barang", "Kode Barang", "text"),
         ("item__kategori__name", "Kategori", "text"),
@@ -211,19 +274,27 @@ def export_rincian_analysis_excel(report_data, start_date, end_date, criteria):
         *RINCIAN_COLUMNS,
     )
     headers = [label for _, label, _ in columns]
-    _apply_header_row(sheet, 1, headers, [max(20, len(label) + 3) for label in headers])
+    _set_column_widths(sheet, [max(20, len(label) + 3) for label in headers])
     sheet.freeze_panes = "A2"
+    _wo_header_row(sheet, headers)
     row_count = 0
     for row_count, row in enumerate(report_data, 1):
-        for column, (key, _, kind) in enumerate(columns, 1):
+        cells = []
+        for key, _, kind in columns:
             value = row[key]
-            cell = sheet.cell(row=row_count + 1, column=column, value=_cell_value(value))
             if kind == "price" and value is not None:
-                _set_decimal_text(cell, value, decimal_places=SOURCE_PRICE_DECIMAL_PLACES)
+                cells.append(_wo_decimal_text_cell(
+                    sheet, value, decimal_places=SOURCE_PRICE_DECIMAL_PLACES,
+                ))
             elif kind == "quantity":
-                cell.number_format = WHOLE_QUANTITY_FORMAT
+                cells.append(_wo_cell(
+                    sheet, _cell_value(value), number_format=WHOLE_QUANTITY_FORMAT,
+                ))
             elif kind == "date":
-                cell.number_format = "yyyy-mm-dd"
+                cells.append(_wo_cell(sheet, _cell_value(value), number_format="yyyy-mm-dd"))
+            else:
+                cells.append(_wo_cell(sheet, _cell_value(value)))
+        sheet.append(cells)
     sheet.auto_filter.ref = f"A1:{get_column_letter(len(columns))}{row_count + 1}"
     _add_inventory_criteria(workbook, start_date, end_date, criteria, row_count)
     return _make_response(workbook, f"Data_Persediaan_{start_date}_{end_date}.xlsx")

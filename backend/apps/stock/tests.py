@@ -4,6 +4,7 @@ from datetime import timedelta
 from datetime import date
 from apps.core.tests.ledger import UnguardedTransaction, unguarded_ledger
 import csv
+import tempfile
 import threading
 from unittest.mock import patch
 import importlib
@@ -289,6 +290,12 @@ class StockAdminCsvExportSecurityTest(TestCase):
 @override_settings(SECURE_SSL_REDIRECT=False, ALLOWED_HOSTS=['testserver', 'localhost', '127.0.0.1'])
 class OpeningBalanceImportAdminTests(TestCase):
     def setUp(self):
+        # Preview files are written under PRIVATE_MEDIA_ROOT; keep them in a temp dir.
+        private_media = tempfile.TemporaryDirectory()
+        self.addCleanup(private_media.cleanup)
+        media_override = override_settings(PRIVATE_MEDIA_ROOT=private_media.name)
+        media_override.enable()
+        self.addCleanup(media_override.disable)
         self.unit = Unit.objects.create(code="OBI-TAB", name="Tablet")
         self.category = Category.objects.create(code="OBI-CAT", name="Obat")
         self.item = Item.objects.create(
@@ -6365,8 +6372,7 @@ class StockListViewTests(TestCase):
         self.assertEqual(self.client.head(url).status_code, 200)
 
 
-@override_settings(SECURE_SSL_REDIRECT=False, ALLOWED_HOSTS=['testserver', 'localhost', '127.0.0.1'])
-class PuskesmasStockViewTests(TestCase):
+class PuskesmasStockFixtures:
     def setUp(self):
         from apps.lplpo.models import LPLPO, LPLPOItem
         from apps.puskesmas.models import (
@@ -6567,6 +6573,9 @@ class PuskesmasStockViewTests(TestCase):
             subunit_type=PuskesmasSubunit.SubunitType.TREATMENT_ROOM,
         )
 
+
+@override_settings(SECURE_SSL_REDIRECT=False, ALLOWED_HOSTS=['testserver', 'localhost', '127.0.0.1'])
+class PuskesmasStockViewTests(PuskesmasStockFixtures, TestCase):
     def test_puskesmas_stock_accessible_for_stock_users(self):
         response = self.client.get(reverse('stock:puskesmas_stock'))
 
@@ -6916,11 +6925,16 @@ class PuskesmasStockViewTests(TestCase):
         self.assertGreater(response.context['ledger_page'].paginator.num_pages, 1)
         self.assertLessEqual(len(response.context['ledger_page'].object_list), 25)
 
+
+@override_settings(SECURE_SSL_REDIRECT=False, ALLOWED_HOSTS=['testserver', 'localhost', '127.0.0.1'])
+class PuskesmasStockQueryBudgetTests(PuskesmasStockFixtures, TransactionTestCase):
     def test_puskesmas_stock_render_does_not_regress_into_obvious_n_plus_one_queries(self):
+        # Measure the normal request path, where module scope caching is enabled.
+        self.assertTrue(connection.get_autocommit())
         with CaptureQueriesContext(connection) as captured_queries:
             response = self.client.get(reverse('stock:puskesmas_stock'), {'year': str(self.year), 'tab': 'stock'})
 
         self.assertEqual(response.status_code, 200)
         # The rendered application shell performs constant permission checks for
         # the distribution and expiry delegation-enabled mobile approval links.
-        self.assertLessEqual(len(captured_queries), 61)
+        self.assertLessEqual(len(captured_queries), 45)
