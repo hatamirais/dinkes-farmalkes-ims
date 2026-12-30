@@ -4,7 +4,7 @@ from decimal import Decimal
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import F, Min, Sum, Q
+from django.db.models import Case, F, Min, Q, Sum, Value, When
 
 from apps.core.decimal_validation import multiply_decimals, sum_decimals
 from apps.lplpo.models import LPLPO, LPLPOItem
@@ -17,12 +17,6 @@ from .inventory_models import (
 KINDS = ("opening", "receipts", "consumption", "expiry", "adjustment", "closing")
 
 
-def _new_row(facility_id, item):
-    return dict(facility_id=facility_id, item=item,
-                **{f"{kind}_{unit}": Decimal(0) for kind in KINDS
-                   for unit in ("quantity", "value")}, layers=[])
-
-
 def period_rows(facility_ids, year, month, start_month=None):
     from .consumption_inventory import month_end
     start, end = date(year, start_month or month, 1), month_end(year, month)
@@ -33,61 +27,65 @@ def period_rows(facility_ids, year, month, start_month=None):
     accounts = list(PuskesmasInventoryAccount.objects.filter(facility_id__in=facility_ids,
         effective_date__lte=start).select_related("facility"))
     covered_ids = [account.facility_id for account in accounts]
-    covered = PuskesmasInventoryMovement.objects.filter(
-        posting__facility_id__in=covered_ids, posting__effective_date__lte=end)
-    # Initial Jan-1 verification is the boundary, never January receipt income.
-    # Everything before the period (plus opening postings exactly on its start)
-    # only ever feeds the opening/closing columns and per-layer details, so the
-    # database folds it per (facility, layer) instead of streaming every row.
-    before_period = (Q(posting__effective_date__lt=start)
-                     | Q(posting__opening__isnull=False, posting__effective_date=start))
-    # Sums are exact: numeric(12,2) * numeric(28,15) is computed without rounding
-    # and has the same scale (17) as the Python multiply_decimals fold.
-    before = covered.filter(before_period)
-    aggregates = list(before.order_by().values(
-        "posting__facility_id", "layer_id").annotate(
-        first_pk=Min("pk"), quantity=Sum("quantity_delta"),
-        value=Sum(F("quantity_delta") * F("unit_price"))))
-    layer_by_pk = PuskesmasInventoryLayer.objects.filter(
-        pk__in=before.values("layer_id")).select_related(
-        "item__satuan", "item__kategori", "posting", "sumber_dana").in_bulk()
-    movements = covered.exclude(before_period).select_related(
-        "posting__reversal_of__opname_action", "posting__opname_action",
-        "layer__item__satuan", "layer__item__kategori", "layer__posting",
-        "layer__sumber_dana").order_by("pk")
-    # Replay both sources in movement-pk order so row and layer first-appearance
-    # order (and the stable sort tie-break below) match a full per-movement scan.
-    events = [(aggregate["first_pk"], aggregate, None) for aggregate in aggregates]
-    events.extend((movement.pk, None, movement) for movement in movements)
-    events.sort(key=lambda event: event[0])
-    for _, aggregate, movement in events:
-        if aggregate:
-            layer, facility_id = layer_by_pk[aggregate["layer_id"]], aggregate["posting__facility_id"]
-        else:
-            layer, facility_id = movement.layer, movement.posting.facility_id
+    movements = PuskesmasInventoryMovement.objects.filter(
+        posting__facility_id__in=covered_ids, posting__effective_date__lte=end,
+    ).order_by()
+    # A verified opening on the first day is part of the opening balance.
+    opening_filter = (
+        Q(posting__effective_date__lt=start)
+        | Q(posting__opening__isnull=False, posting__effective_date=start)
+    )
+    group_fields = ("posting__facility_id", "layer_id")
+    event_fields = ("first_pk", *group_fields, "quantity", "value", "kind")
+    # PostgreSQL computes the exact product at the stored quantity and price scales.
+    movement_value = F("quantity_delta") * F("unit_price")
+    opening = movements.filter(opening_filter).values(*group_fields).annotate(
+        first_pk=Min("pk"),
+        quantity=Sum("quantity_delta"),
+        value=Sum(movement_value),
+        kind=Value("opening"),
+    ).values_list(*event_fields)
+    in_period = movements.exclude(opening_filter).annotate(
+        first_pk=F("pk"),
+        quantity=F("quantity_delta"),
+        value=movement_value,
+        kind=Case(
+            When(
+                Q(posting__receipt__isnull=False) | Q(posting__opname_action__kind="RECEIPT"),
+                then=Value("receipts"),
+            ),
+            When(
+                Q(posting__expiry_revision__isnull=False)
+                | Q(posting__reversal_of__expiry_revision__isnull=False),
+                then=Value("expiry"),
+            ),
+            When(
+                Q(posting__opname_action__isnull=False)
+                | Q(posting__reversal_of__opname_action__isnull=False),
+                then=Value("adjustment"),
+            ),
+            default=Value("consumption"),
+        ),
+    ).values_list(*event_fields)
+    # A single statement gives both parts of the ledger the same snapshot.
+    # The first movement ID preserves the old item and layer insertion order.
+    events = list(opening.union(in_period, all=True).order_by("first_pk"))
+    layer_by_pk = PuskesmasInventoryLayer.objects.select_related(
+        "item__satuan", "item__kategori", "posting", "sumber_dana",
+    ).in_bulk({layer_id for _, _, layer_id, _, _, _ in events})
+    for _, facility_id, layer_id, quantity, value, kind in events:
+        layer = layer_by_pk[layer_id]
         key = (facility_id, layer.item_id)
         if key not in rows:
-            rows[key] = _new_row(key[0], layer.item)
+            rows[key] = dict(facility_id=key[0], item=layer.item,
+                **{f"{kind}_{unit}": Decimal(0) for kind in KINDS
+                   for unit in ("quantity", "value")}, layers=[])
         row = rows[key]
-        if aggregate:
-            quantity, value = aggregate["quantity"], aggregate["value"]
-            row["opening_quantity"] += quantity
-            row["opening_value"] = sum_decimals([row["opening_value"], value])
-        else:
-            posting = movement.posting
-            quantity = movement.quantity_delta
-            value = multiply_decimals(quantity, movement.unit_price)
-            if posting.receipt_id or (posting.opname_action_id and posting.opname_action.kind == "RECEIPT"):
-                kind, sign = "receipts", 1
-            elif posting.expiry_revision_id or (posting.reversal_of_id and posting.reversal_of.expiry_revision_id):
-                kind, sign = "expiry", -1
-            elif posting.opname_action_id or (posting.reversal_of_id and posting.reversal_of.opname_action_id):
-                kind, sign = "adjustment", -1
-                row["adjustment_occurred"] = True
-            else:
-                kind, sign = "consumption", -1
-            row[f"{kind}_quantity"] += sign * quantity
-            row[f"{kind}_value"] = sum_decimals([row[f"{kind}_value"], multiply_decimals(sign, value)])
+        sign = 1 if kind in ("opening", "receipts") else -1
+        if kind == "adjustment":
+            row["adjustment_occurred"] = True
+        row[f"{kind}_quantity"] += sign * quantity
+        row[f"{kind}_value"] = sum_decimals([row[f"{kind}_value"], multiply_decimals(sign, value)])
         row["closing_quantity"] += quantity
         row["closing_value"] = sum_decimals([row["closing_value"], value])
         if layer.pk not in layers:

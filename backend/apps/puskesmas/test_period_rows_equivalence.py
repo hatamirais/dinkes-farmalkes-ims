@@ -1,11 +1,12 @@
 """Equivalence of the database-aggregated period_rows against the former per-movement fold."""
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from decimal import Decimal
 from uuid import uuid4
 
 from django.core.exceptions import ValidationError
-from django.db import connection
-from django.test import TestCase, override_settings
+from django.db import connection, connections
+from django.test import TestCase, TransactionTestCase, override_settings
 from django.test.utils import CaptureQueriesContext
 
 from apps.core.decimal_validation import multiply_decimals, sum_decimals
@@ -27,6 +28,7 @@ from .models import (
 from .consumption_inventory import finalize_consumption, snapshot, snapshot_digest
 from .opname import group_key
 from .opname_models import OpnameRevision
+from .test_consumption_inventory import ConsumptionFixture
 from .test_opname import OpnameFixture
 
 
@@ -337,16 +339,64 @@ class PeriodRowsEquivalenceTests(OpnameFixture, TestCase):
 
         def queries():
             with CaptureQueriesContext(connection) as context:
-                period_rows([facility.pk], 2026, 12, 1)
+                period_rows([facility.pk], 2026, 12)
             return len(context)
 
         baseline = queries()
-        # accounts + pre-period aggregate + pre-period layers + in-period movements.
-        self.assertLessEqual(baseline, 4)
+        # Covered accounts, combined journal statement, and layer details.
+        self.assertEqual(baseline, 3)
         for index in range(40):
             _, layer = self.synthetic_receipt(facility, self.item2, date(2026, 1 + index % 6, 1 + index % 27),
                                               f"{index + 1}.25", f"{index + 1}.5")
             self.synthetic_reversal(PuskesmasInventoryPosting.objects.get(pk=layer.posting_id), layer,
                                     date(2026, 7, 1 + index % 20), "-0.25", f"{index}.75")
         self.assertEqual(queries(), baseline)
-        self.assert_equivalent([facility.pk], 2026, 12, 1)
+        self.assert_equivalent([facility.pk], 2026, 12)
+
+
+class PeriodRowsConcurrencyTests(ConsumptionFixture, TransactionTestCase):
+    def test_report_uses_one_ledger_snapshot(self):
+        receipt, _, _ = self.receipt(received_date=date(2026, 1, 15))
+        self.consumption.entries.all().delete()
+        january_digest = snapshot_digest(self.consumption, snapshot(self.consumption))
+        february = PuskesmasConsumption.objects.create(
+            facility=self.facility, tahun=2026, bulan=2, created_by=self.operator,
+        )
+        PuskesmasConsumptionEntry.objects.create(
+            consumption=february, item=self.item, subunit=self.subunit, quantity=22,
+        )
+        february_digest = snapshot_digest(february, snapshot(february))
+
+        def post_movements():
+            try:
+                post_receipt(receipt=receipt, user=self.operator)
+                finalize_consumption(
+                    user=self.operator, consumption_id=self.consumption.pk, digest=january_digest,
+                )
+                finalize_consumption(
+                    user=self.operator, consumption_id=february.pk, digest=february_digest,
+                )
+            finally:
+                connections.close_all()
+
+        posted = False
+        movement_table = connection.ops.quote_name(PuskesmasInventoryMovement._meta.db_table)
+
+        def commit_after_first_movement_query(execute, sql, params, many, context):
+            nonlocal posted
+            result = execute(sql, params, many, context)
+            if not posted and movement_table in sql:
+                posted = True
+                with ThreadPoolExecutor(max_workers=1) as worker:
+                    worker.submit(post_movements).result(timeout=20)
+            return result
+
+        ids = [self.facility.pk]
+        with connection.execute_wrapper(commit_after_first_movement_query):
+            before, _ = period_rows(ids, 2026, 2)
+        after, _ = period_rows(ids, 2026, 2)
+
+        self.assertTrue(posted)
+        balance_columns = ("opening_quantity", "consumption_quantity", "closing_quantity")
+        self.assertEqual(tuple(before[0][field] for field in balance_columns), (20, 0, 20))
+        self.assertEqual(tuple(after[0][field] for field in balance_columns), (23, 22, 1))

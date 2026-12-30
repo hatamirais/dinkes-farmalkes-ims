@@ -166,6 +166,8 @@ Selection does not require adoption; each URL retains its format without redirec
 Custom-month filters and cross-links preserve intervals. HTML/print/XLSX share
 source/opening reference/cutoff and missing-finalization coverage; zero posted
 outflow is not proof of zero use. Mixed scopes never double-count sources.
+The shared period calculation reads opening balances and in-period movements
+from one journal snapshot, preserving original-price valuation by layer.
 Historical values retain per-document LPLPO prices and their disclosed
 reconciliation limitations. The separate IF-facing stock snapshot remains a legacy
 LPLPO-based planning view, not complete journal availability.
@@ -434,6 +436,7 @@ Permission denials are expected to raise `PermissionDenied` so the centralized 4
 Special rule:
 
 - For `users.*` permissions, non-view actions require `MANAGE` scope.
+- User edits lock the target before form validation and commit the account and scope changes together. When the role changes, an authorized scope editor's posted values are compared with the previous effective scopes, including defaults for missing rows, before role-save signals can seed those rows.
 - `puskesmas` operational facility isolation applies to every non-superuser account, with Super Admin users (`is_superuser`) as the only fully cross-facility operational users. Reports have the explicit staff capability exception below. `lplpo` is split: Puskesmas-owned stages remain same-facility for non-superusers, while Instalasi Farmasi roles receive limited cross-facility access based on route/action and `LPLPO.status`.
 - Puskesmas reports require dedicated `puskesmas_reports` module scope VIEW or higher. PUSKESMAS defaults to VIEW, other roles to NONE; explicit NONE wins over generic Reports grants. Facility-bound readers require an active Puskesmas link. Internal roles ADMIN, KEPALA, ADMIN_UMUM, GUDANG, and AUDITOR can select active facilities only with `users.select_puskesmas_report_facility`; all-facility aggregation also requires `users.aggregate_puskesmas_reports`. Superusers retain full report scope. These Django permissions cannot widen PUSKESMAS operator scope and do not grant workflow authority. HTML/Excel and sidebar use the same access helper.
 - Puskesmas receipt-confirmation create/edit/delete routes add a role gate on top of module access: only `User.Role.PUSKESMAS` and superusers can manage receipt-confirmation mutations.
@@ -441,6 +444,7 @@ Special rule:
 - `/settings/` and `/settings/numbering/` are explicit role-gated exceptions outside the hybrid `@perm_required` path: only superusers plus `User.Role.ADMIN` and `User.Role.KEPALA` may open or update their respective settings.
 - Procurement SPJ and amendment approval actions combine module scope with an explicit role gate: superusers/Admin and `KEPALA` may approve when they have the required procurement approval scope, while `GUDANG` remains limited to operate/create/submit behavior and cannot approve even if its procurement module scope is elevated.
 - Distribution and expired verification use the same explicit approver rule: superusers or role `ADMIN` / `KEPALA` with the relevant module scope at `APPROVE` or higher. Elevated scope alone does not authorize another role.
+- The `COMPLETED` Recall and `DISPOSED` Expired step-back buttons and POSTs share the same gate. Non-superusers need the workflow's Django change permission or its scope fallback, plus `APPROVE` scope or an active approval delegation for that module.
 - Warehouse CSV import allows active Django superusers and active `KEPALA` with the corresponding receiving/distribution scope at `APPROVE` or higher. Distribution CSV import also accepts eligible users with an active Distribution-specific Acting Kepala delegation. The receiving gate applies to the legacy receiving Admin importer in addition to its Admin and add-permission checks. Confirmation reloads and locks the actor and relevant module access, revalidates any delegated Distribution authority, and records an `AuthorityExercise` for each document posted using the delegation.
 - Active `ADMIN_UMUM` or `GUDANG` users may additionally exercise selected approval checkpoints through a current `AuthorityDelegation`. The transactional resolver locks and reloads the actor and relevant module access, locks candidate delegations, then evaluates current eligibility and time before the workflow row is locked. Facility-bound delegated mutations recheck the locked actor against the locked workflow object before changing state. This delegated path is recognized only on views already marked as approval checkpoints (plus documented mixed-purpose legacy rejection branches) and does not change the user's role, Django permissions, or module scope. For Puskesmas requests, delegation covers approve/reject only and never reset-to-draft.
 - Stock Opname completion is marked as an approval-fallback endpoint so a current delegate with baseline `VIEW` scope can reach the dynamic discrepancy checkpoint. The locked transaction then requires normal `OPERATE` authority for matching counts or revalidated delegated/permanent approval authority for discrepancies; delegation does not grant routine no-discrepancy completion.
@@ -555,7 +559,7 @@ This section reflects model code in `backend/apps/*/models.py`.
   - FKs: `item`, `location`, `sumber_dana` (nullable), `user`
   - Fields: `batch_lot`, `source_document_number`, `quantity`, `unit_price` (`max_digits=28`, `decimal_places=15`, nullable), `reference_type`, `reference_id`, `notes`, `created_at`
   - Indexes: `idx_trans_item_date`, `idx_trans_reference`, `idx_trans_source_doc`, `idx_trans_created`
-  - Append-only is enforced in code: `save()` on an existing row, `delete()`, and queryset `update()` / `bulk_update()` / `delete()` raise `ImmutableLedgerError`; Django Admin disables add, change and delete
+  - Append-only ORM guards reject `save()` on an existing row, instance and queryset deletes, queryset updates, and bulk inserts with conflict updates. Django Admin disables add, change and delete.
   - Current workflows write `IN` and `OUT`; `RETURN` remains available in the enum but is not emitted by the main document flows verified on 2026-04-10
 
 - `stock.OpeningBalanceImport` (`opening_balance_imports`):
@@ -782,6 +786,15 @@ The allocation wizard posts matrix cells as `alloc_<form_row_index>_<facility_id
   follows the screen sort. Both workbooks record the period and applied criteria.
   Rekap funding and category rows link to Rincian with the same period and
   corresponding IDs, including the explicit filter for unknown funding.
+- Rincian, Rekap, Penerimaan Hibah, Pengadaan, Kadaluarsa, Pengeluaran
+  (including the Distribution variants), and Puskesmas Riwayat Penerimaan use
+  inclusive calendar dates. The end date must precede the start date plus
+  24 calendar months, with the anniversary day clamped to the target month.
+- Riwayat Penomoran (`/reports/riwayat-penomoran/`) shows 50 ledger issues per
+  HTML page and preserves the document type and year across page links.
+  `Cetak` opens `format=print` with the applied filters and shows all matching
+  issues. `format=excel` exports all matches when the result contains rows.
+  Both formats share the report export quota.
 - `reports`: Contains views, templates, and services for inventory, expiry, receiving, outbound, and document-numbering-history reporting with Excel export capabilities. Report HTML displays monetary amounts to two Indonesian decimal digits while Decimal calculations and Excel exports retain their existing precision. Numbering history reads the immutable `DocumentNumberIssue` ledger, including complete VOID reason/actor/time metadata with explicit unknown fallbacks, rather than inferring issuance from current workflow tables. The procurement receiving report includes `Receiving.contract.document_number` so realized receipts can be traced back to SPJ contracts. The combined outbound recap remains available on `/reports/pengeluaran/`; the distribution module exposes route-based variants for all distributions, `SPECIAL_REQUEST`, allocation origin (`allocation_id IS NOT NULL`), and `LPLPO` under `/distribution/report/*`. Reporting aggregates data from other apps. `reports.ReportPermission` is an unmanaged permission marker used to provision the `reports.view_reports` Django permission. Global report views (including the `distribution:distribution_report*` variants) additionally require `reports` module scope `VIEW` or higher.
 - `stock` also exposes an Instalasi Farmasi-facing read-only `/stock/puskesmas-stock/` page that computes current Puskesmas stock from the latest usable yearly LPLPO baseline plus later same-year `CONFIRMED` receipt confirmations minus later same-year detailed consumption. The page is intentionally non-CRUD and hidden from `PUSKESMAS` role users.
   Outside verified inventory coverage, Puskesmas-side `Rincian Persediaan` retains this historical source model. Within coverage, Persediaan/Rincian/Rekap share original-layer journal accounting as described in the Feature 2 section; an LPLPO is not required.
@@ -940,7 +953,7 @@ From `backend/config/settings.py`:
 - `AUTHENTICATION_BACKENDS` order:
   1. `axes.backends.AxesStandaloneBackend`
   2. `django.contrib.auth.backends.ModelBackend`
-- `PRIVATE_MEDIA_ROOT` is environment-configurable and defaults to `backend/private_media`; receiving attachments are stored here instead of the public `MEDIA_ROOT` tree; `import_previews/opening_balance/` under it holds token-named, user-bound, 30-minute opening-balance CSV preview files (no database table), removed on confirm/cancel/expiry or by `python manage.py cleanup_import_previews`
+- `PRIVATE_MEDIA_ROOT` is environment-configurable and defaults to `backend/private_media`. Receiving attachments and opening-balance CSV preview files use this private tree. The `import_previews/opening_balance/` subdirectory holds 30-minute previews. Confirm and cancel require the uploading user and the preview token in the current session. Expired files can be removed by `python manage.py cleanup_import_previews`.
 - `auditlog.middleware.AuditlogMiddleware` is loaded after Django `AuthenticationMiddleware` so auditlog can attach the logged-in actor to `LogEntry` rows
 - `axes.middleware.AxesMiddleware` included after standard auth/session middleware
 - `AUDITLOG_INCLUDE_TRACKING_MODELS` registers critical user/access, master-data, operational-header, and `Stock` models. No custom IMS audit-log page is implemented yet.
@@ -948,7 +961,7 @@ From `backend/config/settings.py`:
 - `AXES_FAILURE_LIMIT = 5`, `AXES_COOLOFF_TIME = 0.5`, `AXES_RESET_ON_SUCCESS = False`
 - `AXES_LOCKOUT_PARAMETERS = ["username", "ip_address"]` and `AXES_CLIENT_IP_CALLABLE = "apps.core.client_ip.get_axes_client_ip"`, so django-axes locks repeated failures by submitted username and by the trusted-proxy-resolved source IP. Username lockout blocks distributed attempts against one account; source-IP lockout blocks password spraying across many usernames from one resolved source.
 - Successful login cleanup is handled by `apps.core.audit_logging.reset_successful_username_attempts`, which deletes only failed attempts for the successful username and preserves unrelated failures for the same resolved source IP.
-- Sensitive POST throttling uses `django-ratelimit` with settings-backed defaults:
+- Request throttling uses `django-ratelimit` with settings-backed defaults:
   - `LOGIN_RATE_LIMIT = 10/m`
   - `USER_BULK_ACTION_RATE_LIMIT = 10/m`
   - `USER_MUTATION_RATE_LIMIT = 20/m`
@@ -961,14 +974,18 @@ From `backend/config/settings.py`:
   - `PUSKESMAS_CONSUMPTION_MUTATION_RATE_LIMIT = 20/m`
   - `PROCUREMENT_MUTATION_RATE_LIMIT = 20/m`
   - `LPLPO_IMPORT_RATE_LIMIT = 5/h`
-  - `PUSKESMAS_OPENING_TEMPLATE_RATE_LIMIT = 10/m` (GET `/puskesmas/saldo-awal/template/`, per user)
+  - `PUSKESMAS_OPENING_TEMPLATE_RATE_LIMIT = 10/m` (shared per-user quota for GET and HEAD on `/puskesmas/saldo-awal/template/`)
+  - `REPORT_EXPORT_RATE_LIMIT = 20/m` (one per-user quota for requests with a
+    nonempty `format` across the seven `reports:*` views, four Distribution
+    variants of Pengeluaran, and five Puskesmas report views. GET on
+    `items:item_export` and GET/HEAD on `stock:stock_export_csv` share that quota.)
 - Rate-limited requests are rendered through the centralized error pipeline as HTTP `429`
 - `EMAIL_BACKEND` is environment-configurable and defaults to Django's console backend
 - `DJANGO_LOG_LEVEL` controls the Django logger level and defaults to `WARNING`
 - `DATA_UPLOAD_MAX_NUMBER_FIELDS` defaults to `10000` to support wide LPLPO and similar bulk forms
 - Session hardening: `SESSION_COOKIE_HTTPONLY`, `SESSION_COOKIE_SAMESITE="Lax"`, browser-close expiry
 - Session lifetime: `SESSION_COOKIE_AGE = 3600` with a sliding expiry. `SESSION_SAVE_EVERY_REQUEST` is `False`; `apps.core.middleware.SessionSlidingExpiryMiddleware` (right after `SessionMiddleware`) marks an accessed, non-empty session modified, and so rewrites its DB row with a fresh expiry, only when the last save is at least `SESSION_REFRESH_INTERVAL` seconds old (default 300, clamped to half of `SESSION_COOKIE_AGE`). Idle sessions still expire one hour after their last save, so the effective idle timeout is between `SESSION_COOKIE_AGE - SESSION_REFRESH_INTERVAL` and `SESSION_COOKIE_AGE`. The refresh time is kept in the session key `_refreshed_at`.
-- Module scopes are cached per `User` instance (one `ModuleAccess` query per request); see `backend/apps/users/AGENTS.md`.
+- Module scopes are cached per `User` instance in autocommit mode. Scope checks in transactions read live rows so uncommitted values cannot persist in the cache after rollback. See `backend/apps/users/AGENTS.md`.
 - CSRF hardening: `CSRF_COOKIE_HTTPONLY`, `CSRF_COOKIE_SAMESITE="Lax"`
 - Additional hardening when `DJANGO_DEBUG=False`: secure cookies, HSTS, frame deny, SSL redirect toggle, referrer policy. The legacy generic `DEBUG` environment variable remains a lower-priority compatibility fallback.
 
@@ -1026,6 +1043,7 @@ Defined in `backend/apps/receiving/admin.py` (`ReceivingAdmin.import_csv_view`):
 - Required columns: `import_group`, `receiving_date`, `item_code`, `sumber_dana_code`, `location_code`, `quantity` (`quantity` must be a finite decimal greater than `0`)
 - Optional columns: `receiving_type` (defaults to `GRANT`), `supplier_code`, `batch_lot`, `expiry_date`, `unit_price`
 - Rows are grouped by `import_group`; first-row supplier and header values seed the parent `Receiving`. `import_group` is never copied into the official number field.
+- An already-posted `import_group`, a future `receiving_date`, or an inactive item, funding source, location, supplier, or receiving type rejects the upload. Later rows may leave `receiving_date`, `receiving_type`, and `supplier_code` blank to inherit the first row. Any supplied value for those fields must match the first row's CSV value. The legacy import reports the first validation error and posts nothing if validation fails.
 - Row-level `sumber_dana_code` and `location_code` may override the first-row values for each line item; the effective row funding/source layer is retained on `ReceivingItem` for later correction reversal.
 - Blank `expiry_date` values in the dedicated receiving import are accepted only for items with `requires_expiry_date=False`; older sentinel `2099-12-31` values are normalized by follow-up data migrations rather than being generated for new imports
 - The follow-up item backfill migration marks legacy catalog items with null-expiry stock/receiving history as `requires_expiry_date=False`, and the opening-balance importer follows the same conditional blank-expiry rule

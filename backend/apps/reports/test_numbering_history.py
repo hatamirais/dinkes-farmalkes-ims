@@ -239,11 +239,38 @@ class NumberingHistoryPaginationTests(TestCase):
 
     def test_bare_page_parameter_keeps_default_filters(self):
         response = self.client.get(self.url, {"page": 1}, secure=True)
-        self.assertTrue(response.context["form"].is_valid())
+        form = response.context["form"]
+        self.assertTrue(form.is_valid())
+        self.assertContains(response, f'href="?year={form.cleaned_data["year"]}&amp;format=print"')
 
     def test_single_page_has_no_pagination_nav(self):
         response = self._get(rule_key=DocumentNumberRule.Key.DISTRIBUTION_LPLPO, year=2025)
         self.assertNotContains(response, "Paginasi riwayat penomoran")
+
+    def test_large_history_shows_elided_page_range(self):
+        DocumentNumberIssue.objects.bulk_create([
+            DocumentNumberIssue(
+                rule=self.rule_a,
+                document_number=f"NH-PAGE-{number}",
+                sequence_value=1_000 + number,
+                period_key="2026",
+                business_date=date(2026, 6, 1),
+                content_type=self.dist_ct,
+                object_id=1_000_000 + number,
+                rule_label_snapshot=self.rule_a.label,
+                template_snapshot=self.rule_a.template,
+                reset_period_snapshot=self.rule_a.reset_period,
+                padding_snapshot=self.rule_a.padding,
+            )
+            for number in range(540)
+        ])
+        response = self._get(rule_key=self.rule_a.key, page=6)
+        paginator = response.context["history_page"].paginator
+        self.assertEqual(paginator.num_pages, 12)
+        gap = paginator.ELLIPSIS
+        self.assertEqual(response.context["history_page_range"], (1, gap, 4, 5, 6, 7, 8, gap, 12))
+        self.assertContains(response, f'<span class="ims-page-link">{gap}</span>', count=2, html=True)
+        self.assertContains(response, '<span class="ims-page-link" aria-current="page">6</span>', html=True)
 
     def test_excel_export_contains_every_filtered_row(self):
         response = self.client.get(self.url, {"year": 2026, "format": "excel"}, secure=True)
@@ -264,6 +291,20 @@ class NumberingHistoryPaginationTests(TestCase):
             legacy_numbering_history_rows(2026),
         )
         self.assertNotContains(response, "Paginasi riwayat penomoran")
+
+    def test_print_link_uses_applied_filters_for_all_pages(self):
+        key = self.rule_a.key
+        screen = self._get(rule_key=key, page=2)
+        self.assertContains(screen, f'href="?year=2026&amp;rule_key={key}&amp;format=print" target="_blank"')
+        self.assertNotContains(screen, 'value="print"')
+
+        print_url = f"{self.url}?year=2026&rule_key={key}&format=print"
+        printed = self.client.get(print_url, secure=True)
+        self.assertEqual(printed.status_code, 200)
+        self.assertEqual(
+            without_row_number(printed.context["history_rows"]),
+            legacy_numbering_history_rows(2026, key),
+        )
 
     def test_empty_excel_export_falls_back_to_html(self):
         response = self.client.get(self.url, {"year": 2031, "format": "excel"}, secure=True)

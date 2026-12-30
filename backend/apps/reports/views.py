@@ -9,7 +9,7 @@ from django.shortcuts import render
 from django.urls import reverse
 from django.views.decorators.vary import vary_on_headers
 
-from apps.core.date_ranges import local_date_bounds
+from apps.core.date_ranges import local_day_start, through_local_day
 from apps.core.decimal_validation import multiply_decimals, sum_decimals
 from apps.core.decorators import module_scope_required, perm_required
 from apps.core.models import DocumentNumberIssue
@@ -28,7 +28,7 @@ from .exports import (
 from .forms import InventoryReportFilterForm, NumberingHistoryFilterForm, RincianReportFilterForm
 from .inventory import (
     RINCIAN_COLUMNS, RINCIAN_LAYOUTS, RINCIAN_SORTS, UNKNOWN_FUNDING,
-    annotate_inventory_totals, rincian_inventory_rows, rincian_page_source,
+    annotate_inventory_totals, paginate_rincian, rincian_inventory_rows,
 )
 
 
@@ -92,12 +92,10 @@ def reports_index(request):
             columns = RINCIAN_COLUMNS
             first_row = 1
         else:
-            paginator = Paginator(
-                rincian_page_source(rows, filters["page_size"], request.GET.get("page")),
-                filters["page_size"],
+            page = paginate_rincian(rows, filters["page_size"], request.GET.get("page"))
+            context.update(
+                page_obj=page, page_range=page.paginator.get_elided_page_range(page.number),
             )
-            page = paginator.get_page(request.GET.get("page"))
-            context.update(page_obj=page, page_range=paginator.get_elided_page_range(page.number))
             report_data = list(page.object_list)
             layout_types = RINCIAN_LAYOUTS[filters["layout"]][1]
             columns = [
@@ -237,6 +235,8 @@ def reports_numbering_history(request):
     history_rows = []
     history_total = 0
     history_page = None
+    history_page_range = ()
+    applied_query = {}
     selected_rule_label = ''
     output = request.GET.get('format')
     print_mode = output == 'print'
@@ -244,6 +244,7 @@ def reports_numbering_history(request):
     if form.is_valid():
         rule_key = form.cleaned_data.get('rule_key')
         year = form.cleaned_data.get('year')
+        applied_query['year'] = year
         selected_rule_label = dict(form.fields['rule_key'].choices).get(
             rule_key,
             '',
@@ -262,6 +263,7 @@ def reports_numbering_history(request):
         )
 
         if rule_key:
+            applied_query['rule_key'] = rule_key
             qs = qs.filter(rule__key=rule_key)
 
         if output == 'excel' or print_mode:
@@ -277,10 +279,12 @@ def reports_numbering_history(request):
                     selected_rule_label,
                 )
         else:
-            history_page = Paginator(qs, NUMBERING_HISTORY_PAGE_SIZE).get_page(
-                request.GET.get('page')
+            paginator = Paginator(qs, NUMBERING_HISTORY_PAGE_SIZE)
+            history_page = paginator.get_page(request.GET.get('page'))
+            history_page_range = tuple(
+                paginator.get_elided_page_range(history_page.number, on_each_side=2, on_ends=1)
             )
-            history_total = history_page.paginator.count
+            history_total = paginator.count
             history_rows = _numbering_history_rows(list(history_page.object_list))
             for number, row in enumerate(history_rows, history_page.start_index()):
                 row['row_number'] = number
@@ -290,6 +294,8 @@ def reports_numbering_history(request):
         'history_rows': history_rows,
         'history_total': history_total,
         'history_page': history_page,
+        'history_page_range': history_page_range,
+        'applied_query': applied_query,
         'print_mode': print_mode,
         'selected_rule_label': selected_rule_label,
     }
@@ -516,7 +522,6 @@ def reports_pengadaan(request):
 
         completed_statuses = ['PARTIAL', 'RECEIVED', 'CLOSED', 'VERIFIED']
 
-        range_start, range_end = local_date_bounds(start_date, end_date)
         qs = ReceivingItem.objects.annotate(
             actual_receiving_date=Coalesce(
                 TruncDate('received_at'),
@@ -525,7 +530,8 @@ def reports_pengadaan(request):
         ).filter(
             # Same rows as filtering the Coalesce(TruncDate(received_at), receiving_date)
             # annotation by date, expressed as a sargable range on received_at.
-            Q(received_at__gte=range_start, received_at__lt=range_end)
+            (Q(received_at__gte=local_day_start(start_date))
+             & through_local_day("received_at", end_date))
             | Q(
                 received_at__isnull=True,
                 receiving__receiving_date__range=[start_date, end_date],
@@ -626,11 +632,11 @@ def reports_kadaluarsa(request):
 @login_required
 @perm_required('reports.view_reports')
 @module_scope_required(ModuleAccess.Module.REPORTS, ModuleAccess.Scope.VIEW)
-@report_export_ratelimit
 def reports_pengeluaran(request):
     return render_pengeluaran_report(request)
 
 
+@report_export_ratelimit
 def render_pengeluaran_report(
     request,
     *,

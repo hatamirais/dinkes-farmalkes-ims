@@ -147,6 +147,22 @@ class OpeningTemplateThrottleTests(InventoryFixture, SecureClientDefaultsMixin, 
 
         self.assertContains(response, "Terlalu banyak percobaan pada aksi ini", status_code=429)
 
+    @override_settings(PUSKESMAS_OPENING_TEMPLATE_RATE_LIMIT="2/h")
+    def test_template_accepts_only_get_and_head_with_one_quota(self):
+        url = reverse("puskesmas:opening_template")
+        self.client.force_login(self.operator)
+        params = {"year": 2026}
+
+        rejected = self.client.post(url, query_params=params)
+        self.assertEqual(rejected.status_code, 405)
+        self.assertEqual(rejected["Allow"], "GET, HEAD")
+        self.assertEqual(self.client.get(url, params).status_code, 200)
+        head = self.client.head(url, query_params=params)
+        self.assertEqual(head.status_code, 200)
+        self.assertEqual(head.content, b"")
+        self.assertEqual(self.client.head(url, query_params=params).status_code, 429)
+        self.assertEqual(self.client.get(url, params).status_code, 429)
+
     def test_unauthenticated_request_redirects_before_throttling(self):
         response = self.client.get(reverse("puskesmas:opening_template"))
 

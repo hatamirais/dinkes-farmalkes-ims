@@ -193,8 +193,8 @@ def item_list(request):
 
 @login_required
 @perm_required("items.view_item")
-@export_endpoint_ratelimit
 @require_GET
+@export_endpoint_ratelimit
 def item_export(request):
     queryset, _filters = _get_filtered_items(request)
     return export_items_excel(queryset, default_program=_get_default_program())

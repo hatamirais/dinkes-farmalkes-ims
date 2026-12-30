@@ -16,7 +16,7 @@ from apps.recall.forms import RecallForm, RecallItemForm
 from apps.recall.models import Recall, RecallItem
 from apps.stock.models import Stock, Transaction
 from apps.users.access import ensure_default_module_access
-from apps.users.models import User
+from apps.users.models import AuthorityDelegation, ModuleAccess, User
 
 from .admin import RecallAdmin, RecallItemInline
 
@@ -382,9 +382,13 @@ class RecallWorkflowTest(SecureClientDefaultsMixin, TestCase):
             with self.subTest(role=role):
                 recall = self._create_recall(status=Recall.Status.COMPLETED)
                 self._login_as_role(role, username)
-                response = self.client.post(
-                    reverse("recall:recall_step_back", args=[recall.pk])
-                )
+                action = reverse("recall:recall_step_back", args=[recall.pk])
+                detail = self.client.get(reverse("recall:recall_detail", args=[recall.pk]))
+                if allowed:
+                    self.assertContains(detail, f'action="{action}"')
+                else:
+                    self.assertNotContains(detail, f'action="{action}"')
+                response = self.client.post(action)
                 recall.refresh_from_db()
                 if allowed:
                     self.assertEqual(response.status_code, 302)
@@ -394,14 +398,19 @@ class RecallWorkflowTest(SecureClientDefaultsMixin, TestCase):
                     self.assertEqual(recall.status, Recall.Status.COMPLETED)
 
     def test_step_back_completed_accepts_active_approval_delegation(self):
-        # Same gate as completion: module_scope_required(APPROVE) also accepts
-        # an active approval delegation through can_approve_module.
         recall = self._create_recall(status=Recall.Status.COMPLETED)
-        self._login_as_role(User.Role.GUDANG, "gudang_delegate_stepback")
-        with patch("apps.recall.views.can_approve_module", return_value=True):
-            response = self.client.post(
-                reverse("recall:recall_step_back", args=[recall.pk])
-            )
+        delegate = self._login_as_role(User.Role.GUDANG, "gudang_delegate_stepback")
+        AuthorityDelegation.objects.create(
+            module=ModuleAccess.Module.RECALL,
+            delegate=delegate,
+            granted_by=self.user,
+            starts_at=timezone.now(),
+            reason="Kepala Instalasi sedang bertugas di luar kantor.",
+        )
+        action = reverse("recall:recall_step_back", args=[recall.pk])
+        detail = self.client.get(reverse("recall:recall_detail", args=[recall.pk]))
+        self.assertContains(detail, f'action="{action}"')
+        response = self.client.post(action)
         self.assertEqual(response.status_code, 302)
         recall.refresh_from_db()
         self.assertEqual(recall.status, Recall.Status.VERIFIED)

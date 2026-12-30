@@ -1,3 +1,4 @@
+import re
 from decimal import Decimal, InvalidOperation
 
 from django.contrib import admin
@@ -36,8 +37,8 @@ def _normalize_code_token(value):
 class MinimumStockWidget(DecimalWidget):
     """Decimal widget that rejects NaN/Infinity, negatives and over-precise values.
 
-    Values are parsed without locale thousand-separator handling so that
-    ``1.005`` is never silently read as ``1005``; a decimal comma is accepted.
+    A decimal comma also permits Indonesian thousands grouping, as used in
+    Admin exports. With no decimal comma, a single dot is a decimal separator.
     """
 
     def clean(self, value, row=None, **kwargs):
@@ -46,7 +47,10 @@ class MinimumStockWidget(DecimalWidget):
         if isinstance(value, str):
             if "\x00" in value:
                 raise ValueError("Stok minimum mengandung karakter yang tidak valid.")
-            text = value.strip().replace(" ", "").replace(",", ".")
+            text = value.strip().replace(" ", "")
+            if re.fullmatch(r"[+-]?[0-9]{1,3}(?:\.[0-9]{3})+,[0-9]+", text):
+                text = text.replace(".", "")
+            text = text.replace(",", ".")
         else:
             text = str(value)
         try:
