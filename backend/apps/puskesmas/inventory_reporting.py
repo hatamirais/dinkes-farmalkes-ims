@@ -4,12 +4,13 @@ from decimal import Decimal
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.db.models import Case, F, Min, Q, Sum, Value, When
 
 from apps.core.decimal_validation import multiply_decimals, sum_decimals
 from apps.lplpo.models import LPLPO, LPLPOItem
 from .inventory_models import (
     PuskesmasConsumptionRevision, PuskesmasInventoryAccount,
-    PuskesmasInventoryMovement, PuskesmasOpeningVerification,
+    PuskesmasInventoryLayer, PuskesmasInventoryMovement, PuskesmasOpeningVerification,
     PuskesmasLPLPOInventoryBinding,
 )
 
@@ -27,31 +28,62 @@ def period_rows(facility_ids, year, month, start_month=None):
         effective_date__lte=start).select_related("facility"))
     covered_ids = [account.facility_id for account in accounts]
     movements = PuskesmasInventoryMovement.objects.filter(
-        posting__facility_id__in=covered_ids, posting__effective_date__lte=end
-    ).select_related("posting__reversal_of__opname_action", "posting__opname_action",
-        "layer__item__satuan", "layer__item__kategori", "layer__posting", "layer__sumber_dana").order_by("pk")
-    for movement in movements:
-        layer, posting = movement.layer, movement.posting
-        key = (posting.facility_id, layer.item_id)
+        posting__facility_id__in=covered_ids, posting__effective_date__lte=end,
+    ).order_by()
+    # A verified opening on the first day is part of the opening balance.
+    opening_filter = (
+        Q(posting__effective_date__lt=start)
+        | Q(posting__opening__isnull=False, posting__effective_date=start)
+    )
+    group_fields = ("posting__facility_id", "layer_id")
+    event_fields = ("first_pk", *group_fields, "quantity", "value", "kind")
+    # PostgreSQL computes the exact product at the stored quantity and price scales.
+    movement_value = F("quantity_delta") * F("unit_price")
+    opening = movements.filter(opening_filter).values(*group_fields).annotate(
+        first_pk=Min("pk"),
+        quantity=Sum("quantity_delta"),
+        value=Sum(movement_value),
+        kind=Value("opening"),
+    ).values_list(*event_fields)
+    in_period = movements.exclude(opening_filter).annotate(
+        first_pk=F("pk"),
+        quantity=F("quantity_delta"),
+        value=movement_value,
+        kind=Case(
+            When(
+                Q(posting__receipt__isnull=False) | Q(posting__opname_action__kind="RECEIPT"),
+                then=Value("receipts"),
+            ),
+            When(
+                Q(posting__expiry_revision__isnull=False)
+                | Q(posting__reversal_of__expiry_revision__isnull=False),
+                then=Value("expiry"),
+            ),
+            When(
+                Q(posting__opname_action__isnull=False)
+                | Q(posting__reversal_of__opname_action__isnull=False),
+                then=Value("adjustment"),
+            ),
+            default=Value("consumption"),
+        ),
+    ).values_list(*event_fields)
+    # A single statement gives both parts of the ledger the same snapshot.
+    # The first movement ID preserves the old item and layer insertion order.
+    events = list(opening.union(in_period, all=True).order_by("first_pk"))
+    layer_by_pk = PuskesmasInventoryLayer.objects.select_related(
+        "item__satuan", "item__kategori", "posting", "sumber_dana",
+    ).in_bulk({layer_id for _, _, layer_id, _, _, _ in events})
+    for _, facility_id, layer_id, quantity, value, kind in events:
+        layer = layer_by_pk[layer_id]
+        key = (facility_id, layer.item_id)
         if key not in rows:
             rows[key] = dict(facility_id=key[0], item=layer.item,
                 **{f"{kind}_{unit}": Decimal(0) for kind in KINDS
                    for unit in ("quantity", "value")}, layers=[])
         row = rows[key]
-        quantity = movement.quantity_delta
-        value = multiply_decimals(quantity, movement.unit_price)
-        # Initial Jan-1 verification is the boundary, never January receipt income.
-        if posting.effective_date < start or (posting.opening_id and posting.effective_date == start):
-            kind, sign = "opening", 1
-        elif posting.receipt_id or (posting.opname_action_id and posting.opname_action.kind == "RECEIPT"):
-            kind, sign = "receipts", 1
-        elif posting.expiry_revision_id or (posting.reversal_of_id and posting.reversal_of.expiry_revision_id):
-            kind, sign = "expiry", -1
-        elif posting.opname_action_id or (posting.reversal_of_id and posting.reversal_of.opname_action_id):
-            kind, sign = "adjustment", -1
+        sign = 1 if kind in ("opening", "receipts") else -1
+        if kind == "adjustment":
             row["adjustment_occurred"] = True
-        else:
-            kind, sign = "consumption", -1
         row[f"{kind}_quantity"] += sign * quantity
         row[f"{kind}_value"] = sum_decimals([row[f"{kind}_value"], multiply_decimals(sign, value)])
         row["closing_quantity"] += quantity

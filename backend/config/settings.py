@@ -102,9 +102,11 @@ MIDDLEWARE = [
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "apps.core.middleware.CSPMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
+    "apps.core.middleware.SessionSlidingExpiryMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "apps.core.middleware.SecurityAuditContextMiddleware",
     "auditlog.middleware.AuditlogMiddleware",
     "apps.core.middleware.AdminPanelAccessMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
@@ -351,7 +353,11 @@ DATA_UPLOAD_MAX_NUMBER_FIELDS = int(
 
 # ─── Session Security ────────────────────────────────────────────────
 SESSION_COOKIE_AGE = 3600  # 1 hour
-SESSION_SAVE_EVERY_REQUEST = True  # Sliding expiry (resets on activity)
+# Sliding expiry is handled by apps.core.middleware.SessionSlidingExpiryMiddleware:
+# the session row is rewritten at most once per SESSION_REFRESH_INTERVAL seconds
+# of activity instead of on every request.
+SESSION_SAVE_EVERY_REQUEST = False
+SESSION_REFRESH_INTERVAL = 300  # seconds; clamped to half of SESSION_COOKIE_AGE
 SESSION_EXPIRE_AT_BROWSER_CLOSE = True
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
@@ -424,6 +430,10 @@ PUSKESMAS_CONSUMPTION_MUTATION_RATE_LIMIT = os.getenv(
 )
 PROCUREMENT_MUTATION_RATE_LIMIT = os.getenv("PROCUREMENT_MUTATION_RATE_LIMIT", "20/m")
 LPLPO_IMPORT_RATE_LIMIT = os.getenv("LPLPO_IMPORT_RATE_LIMIT", "5/h")
+PUSKESMAS_OPENING_TEMPLATE_RATE_LIMIT = os.getenv(
+    "PUSKESMAS_OPENING_TEMPLATE_RATE_LIMIT", "10/m"
+)
+REPORT_EXPORT_RATE_LIMIT = os.getenv("REPORT_EXPORT_RATE_LIMIT", "20/m")
 
 # ─── Production Security (enabled when DEBUG=False) ──────────────────
 if not DEBUG:
@@ -459,20 +469,31 @@ SECURE_CSP = {
     "form-action": ["'self'"],
 }
 
-# ─── Structured Logging (stdout plain-text) ─────────────────────────
+# ─── Logging (stdout) ───────────────────────────────────────────────
+# LOG_FORMAT=plain (default) prints text lines followed by key=value pairs for
+# any ``extra`` fields; LOG_FORMAT=json prints one JSON object per line.
+# APP_LOG_LEVEL controls the project loggers (default INFO).
+LOG_FORMAT = os.getenv("LOG_FORMAT", "plain").strip().lower()
+if LOG_FORMAT not in {"plain", "json"}:
+    LOG_FORMAT = "plain"
+APP_LOG_LEVEL = os.getenv("APP_LOG_LEVEL", "INFO").strip().upper() or "INFO"
+
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
     "formatters": {
         "plain": {
-            "()": "django.utils.log.ServerFormatter",
+            "()": "apps.core.logging_utils.ExtraFieldsFormatter",
             "format": "%(asctime)s %(levelname)s %(name)s %(message)s",
+        },
+        "json": {
+            "()": "apps.core.logging_utils.JsonFormatter",
         },
     },
     "handlers": {
         "console": {
             "class": "logging.StreamHandler",
-            "formatter": "plain",
+            "formatter": LOG_FORMAT,
         },
     },
     "loggers": {
@@ -486,14 +507,22 @@ LOGGING = {
             "level": "ERROR",
             "propagate": False,
         },
+        # Project modules log through logging.getLogger(__name__), i.e.
+        # ``apps.<app>.<module>``; this logger makes their records reach a handler.
+        "apps": {
+            "handlers": ["console"],
+            "level": APP_LOG_LEVEL,
+            "propagate": False,
+        },
+        # Named loggers used directly by modules (also catches ``core.*``).
         "core": {
             "handlers": ["console"],
-            "level": "INFO",
+            "level": APP_LOG_LEVEL,
             "propagate": False,
         },
         "security": {
             "handlers": ["console"],
-            "level": "INFO",
+            "level": APP_LOG_LEVEL,
             "propagate": False,
         },
         "axes": {
