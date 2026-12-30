@@ -1,0 +1,216 @@
+{
+ "versi_skrip": 1,
+ "episode": 1,
+ "slug": "dasar-semua-pengguna",
+ "judul": "Dasar untuk semua pengguna",
+ "untuk": "Untuk semua jabatan",
+ "bab": [
+  {
+   "id": "T-GEN-01",
+   "judul": "Masuk ke aplikasi dan keluar",
+   "tujuan": "Masuk ke IMS dengan akun sendiri, lalu keluar dengan aman."
+  },
+  {
+   "id": "T-GEN-02",
+   "judul": "Mengubah kata sandi sendiri",
+   "tujuan": "Mengganti kata sandi akun Anda sesuai aturan sandi sistem."
+  },
+  {
+   "id": "T-GEN-03",
+   "judul": "Mengenal Dashboard, menu samping, dan lonceng notifikasi",
+   "tujuan": "Mengenali bagian layar utama agar mudah menemukan menu dan pekerjaan."
+  }
+ ],
+ "adegan": [
+  {
+   "bab": "T-GEN-01",
+   "layar": "UI-001-login",
+   "kalimat": [
+    {
+     "teks": "Buka alamat aplikasi.",
+     "fokus": "Kolom Nama Pengguna",
+     "langkah": "Buka alamat aplikasi"
+    },
+    {
+     "teks": "Halaman Selamat Datang tampil.",
+     "fokus": "Kolom Nama Pengguna"
+    },
+    {
+     "teks": "Ketik nama pengguna Anda pada kolom Nama Pengguna.",
+     "fokus": "Kolom Nama Pengguna",
+     "langkah": "Ketik nama pengguna Anda"
+    },
+    {
+     "teks": "Ketik kata sandi pada kolom Kata Sandi.",
+     "fokus": "Kolom Kata Sandi",
+     "langkah": "Ketik kata sandi Anda"
+    },
+    {
+     "teks": "Tekan ikon mata bila ingin melihat huruf yang diketik.",
+     "fokus": "Tombol tampilkan kata sandi"
+    },
+    {
+     "teks": "Tekan tombol Masuk.",
+     "fokus": "Tombol Masuk",
+     "langkah": "Tekan tombol Masuk"
+    }
+   ]
+  },
+  {
+   "bab": "T-GEN-01",
+   "layar": "UI-004-dasbor-gudang",
+   "kalimat": [
+    {
+     "teks": "Dashboard tampil.",
+     "fokus": "Menu pengguna",
+     "langkah": "Buka menu nama Anda"
+    },
+    {
+     "teks": "Untuk keluar, buka menu nama Anda di kanan atas.",
+     "fokus": "Menu pengguna"
+    }
+   ]
+  },
+  {
+   "bab": "T-GEN-01",
+   "layar": "UI-006-menu-pengguna",
+   "kalimat": [
+    {
+     "teks": "Pilih Keluar.",
+     "fokus": "Menu Keluar",
+     "langkah": "Pilih Keluar"
+    },
+    {
+     "teks": "Setelah itu, halaman masuk tampil kembali."
+    }
+   ]
+  },
+  {
+   "bab": "T-GEN-01",
+   "layar": "UI-002-login-gagal",
+   "kalimat": [
+    {
+     "teks": "Bila nama pengguna atau kata sandi salah, pesan galat tampil di atas kolom.",
+     "fokus": "Pesan galat masuk"
+    }
+   ]
+  },
+  {
+   "bab": "T-GEN-01",
+   "layar": "UI-003-akun-terkunci",
+   "kalimat": [
+    {
+     "teks": "Lima kali gagal masuk mengunci akun selama tiga puluh menit.",
+     "fokus": "Keterangan status terkunci"
+    },
+    {
+     "teks": "Tunggu sampai waktunya habis, atau hubungi administrator.",
+     "fokus": "Keterangan durasi"
+    }
+   ]
+  },
+  {
+   "bab": "T-GEN-02",
+   "layar": "UI-006-menu-pengguna",
+   "kalimat": [
+    {
+     "teks": "Buka menu nama Anda di kanan atas, lalu pilih Ubah Kata Sandi.",
+     "fokus": "Menu Ubah Kata Sandi",
+     "langkah": "Pilih Ubah Kata Sandi"
+    }
+   ]
+  },
+  {
+   "bab": "T-GEN-02",
+   "layar": "UI-007-ubah-sandi",
+   "kalimat": [
+    {
+     "teks": "Ketik kata sandi lama pada Kata Sandi Lama.",
+     "fokus": "Kolom Kata Sandi Lama",
+     "langkah": "Ketik kata sandi lama"
+    },
+    {
+     "teks": "Ketik kata sandi baru pada Kata Sandi Baru.",
+     "fokus": "Kolom Kata Sandi Baru",
+     "langkah": "Ketik kata sandi baru"
+    },
+    {
+     "teks": "Minimal sepuluh karakter.",
+     "fokus": "Kolom Kata Sandi Baru"
+    },
+    {
+     "teks": "Ketik ulang kata sandi baru pada Konfirmasi Kata Sandi Baru.",
+     "fokus": "Kolom Konfirmasi Kata Sandi Baru",
+     "langkah": "Ketik ulang kata sandi baru"
+    },
+    {
+     "teks": "Tekan Simpan Kata Sandi Baru.",
+     "fokus": "Tombol Simpan Kata Sandi Baru",
+     "langkah": "Tekan Simpan Kata Sandi Baru"
+    }
+   ]
+  },
+  {
+   "bab": "T-GEN-02",
+   "layar": "UI-008-ubah-sandi-selesai",
+   "kalimat": [
+    {
+     "teks": "Halaman Kata Sandi Berhasil Diubah tampil.",
+     "fokus": "Pesan sukses",
+     "langkah": "Halaman Kata Sandi Berhasil Diubah tampil"
+    },
+    {
+     "teks": "Gunakan kata sandi baru saat Anda masuk berikutnya."
+    }
+   ]
+  },
+  {
+   "bab": "T-GEN-03",
+   "layar": "UI-004-dasbor-gudang",
+   "kalimat": [
+    {
+     "teks": "Menu di sisi kiri dikelompokkan, misalnya Menu Utama, Master Data, dan Transaksi.",
+     "fokus": "Menu samping",
+     "langkah": "Kenali menu di sisi kiri"
+    },
+    {
+     "teks": "Hanya menu yang boleh Anda buka yang tampil.",
+     "fokus": "Menu samping"
+    },
+    {
+     "teks": "Bagian Transaksi Terakhir menampilkan sepuluh mutasi stok terbaru.",
+     "fokus": "Tabel Transaksi Terakhir",
+     "langkah": "Lihat Transaksi Terakhir"
+    },
+    {
+     "teks": "Bagian Aksi Cepat berisi pintasan, misalnya Buat Penerimaan.",
+     "fokus": "Kartu Aksi Cepat",
+     "langkah": "Gunakan Aksi Cepat"
+    },
+    {
+     "teks": "Ikon lonceng menunjukkan jumlah aktivitas yang perlu diperiksa.",
+     "fokus": "Lonceng notifikasi",
+     "langkah": "Periksa lonceng notifikasi"
+    }
+   ]
+  },
+  {
+   "bab": "T-GEN-03",
+   "layar": "UI-005-dasbor-puskesmas",
+   "kalimat": [
+    {
+     "teks": "Operator Puskesmas melihat Dashboard Puskesmas, berisi ringkasan LPLPO.",
+     "fokus": "Ringkasan LPLPO Puskesmas",
+     "langkah": "Lihat Dashboard Puskesmas"
+    },
+    {
+     "teks": "Tombol Buat LPLPO dan Buat Permintaan tersedia di halaman ini.",
+     "fokus": "Tombol Buat Permintaan"
+    },
+    {
+     "teks": "Sekarang Anda dapat menemukan menu, pintasan, dan notifikasi."
+    }
+   ]
+  }
+ ]
+}

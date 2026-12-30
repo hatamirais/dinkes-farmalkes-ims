@@ -1,0 +1,310 @@
+{
+ "versi_skrip": 1,
+ "episode": 5,
+ "slug": "penerimaan-barang",
+ "judul": "Penerimaan barang",
+ "untuk": "Untuk Admin, Kepala Instalasi, Admin Umum, dan Petugas Gudang",
+ "bab": [
+  {
+   "id": "T-RCV-01",
+   "judul": "Mencatat penerimaan barang reguler",
+   "tujuan": "Memasukkan barang yang diterima ke gudang, sehingga stok bertambah."
+  },
+  {
+   "id": "T-RCV-02",
+   "judul": "Mengoreksi atau membatalkan penerimaan",
+   "tujuan": "Memperbaiki atau membatalkan penerimaan yang salah catat, lewat pembalikan."
+  },
+  {
+   "id": "T-RCV-03",
+   "judul": "Mengimpor penerimaan dari CSV",
+   "tujuan": "Memasukkan banyak baris penerimaan sekaligus lewat berkas CSV."
+  },
+  {
+   "id": "T-RCV-04",
+   "judul": "Menerima barang dari rencana penerimaan (SPJ)",
+   "tujuan": "Menerima barang berdasarkan rencana penerimaan yang dibuat dari SPJ."
+  },
+  {
+   "id": "T-RCV-05",
+   "judul": "Menutup sisa rencana penerimaan",
+   "tujuan": "Menutup bagian rencana yang tidak akan datang."
+  }
+ ],
+ "adegan": [
+  {
+   "bab": "T-RCV-01",
+   "layar": "UI-036-terima-daftar",
+   "kalimat": [
+    {
+     "teks": "Buka menu Penerimaan.",
+     "fokus": "Tombol Buat Penerimaan",
+     "langkah": "Tekan Buat Penerimaan"
+    },
+    {
+     "teks": "Pada Daftar Penerimaan, tekan Buat Penerimaan.",
+     "fokus": "Tombol Buat Penerimaan"
+    }
+   ]
+  },
+  {
+   "bab": "T-RCV-01",
+   "layar": "UI-037-terima-buat",
+   "kalimat": [
+    {
+     "teks": "Pilih Receiving type, misalnya Pengadaan atau Hibah.",
+     "fokus": "Pilihan tipe penerimaan",
+     "langkah": "Pilih Receiving type"
+    },
+    {
+     "teks": "Lalu isi Receiving date, yaitu tanggal barang diterima.",
+     "fokus": "Kolom tanggal penerimaan"
+    },
+    {
+     "teks": "Pilih Supplier dan Sumber dana.",
+     "fokus": "Pilihan sumber dana",
+     "langkah": "Pilih Supplier dan Sumber dana"
+    },
+    {
+     "teks": "Isi Notes bila perlu.",
+     "fokus": "Pilihan sumber dana"
+    },
+    {
+     "teks": "Pada Item Penerimaan, isi tiap baris: Barang, Kuantitas, Batch atau Lot, dan Lokasi.",
+     "fokus": "Tabel baris barang",
+     "langkah": "Isi baris Item Penerimaan"
+    },
+    {
+     "teks": "Isi juga Tanggal Kedaluwarsa bila wajib, dan Harga Satuan.",
+     "fokus": "Tabel baris barang"
+    },
+    {
+     "teks": "Tekan Simpan.",
+     "fokus": "Tombol Simpan",
+     "langkah": "Tekan Simpan"
+    }
+   ]
+  },
+  {
+   "bab": "T-RCV-01",
+   "layar": "UI-038-terima-detail",
+   "kalimat": [
+    {
+     "teks": "Periksa nomor dokumen, status, dan daftar item pada halaman detail.",
+     "fokus": "Nomor dokumen",
+     "langkah": "Periksa nomor dokumen dan status"
+    },
+    {
+     "teks": "Penerimaan langsung berstatus Terverifikasi, dan stok bertambah."
+    }
+   ]
+  },
+  {
+   "bab": "T-RCV-02",
+   "layar": "UI-038-terima-detail",
+   "kalimat": [
+    {
+     "teks": "Buka detail penerimaan, lalu tekan Edit untuk koreksi.",
+     "fokus": "Tombol Edit",
+     "langkah": "Tekan Edit pada detail penerimaan"
+    },
+    {
+     "teks": "Halaman Edit mewajibkan kolom Alasan Koreksi.",
+     "fokus": "Tombol Edit"
+    },
+    {
+     "teks": "Tanggal penerimaan tidak dapat diubah.",
+     "fokus": "Tombol Edit"
+    },
+    {
+     "teks": "Ubah data yang salah, isi Alasan Koreksi, lalu simpan.",
+     "fokus": "Tabel barang",
+     "langkah": "Ubah data, isi Alasan Koreksi, simpan"
+    },
+    {
+     "teks": "Untuk membatalkan penerimaan, tekan Batalkan pada halaman detail.",
+     "fokus": "Tombol Batalkan",
+     "langkah": "Tekan Batalkan pada detail"
+    },
+    {
+     "teks": "Isi Alasan Pembatalan, lalu tekan Batalkan Penerimaan.",
+     "fokus": "Tombol Batalkan"
+    },
+    {
+     "teks": "Stok dikurangi lewat transaksi koreksi."
+    },
+    {
+     "teks": "Riwayat awal tetap tersimpan."
+    }
+   ]
+  },
+  {
+   "bab": "T-RCV-03",
+   "layar": "UI-039-terima-impor",
+   "kalimat": [
+    {
+     "teks": "Pada Daftar Penerimaan, tekan Import Penerimaan.",
+     "fokus": "Bagian Unduh Template dan Panduan CSV",
+     "langkah": "Tekan Import Penerimaan"
+    },
+    {
+     "teks": "Tombol ini hanya tampil bagi yang berwenang.",
+     "fokus": "Bagian Unduh Template dan Panduan CSV"
+    },
+    {
+     "teks": "Halaman ini memiliki dua bagian: unduh templat, lalu impor data.",
+     "fokus": "Bagian Unduh Template dan Panduan CSV"
+    },
+    {
+     "teks": "Di bagian satu, tekan Unduh template CSV, lalu isi sesuai tabel panduan kolom.",
+     "fokus": "Bagian Unduh Template dan Panduan CSV",
+     "langkah": "Unduh templat CSV, lalu isi"
+    },
+    {
+     "teks": "Di bagian dua, pilih berkas pada File CSV.",
+     "fokus": "Kolom unggah",
+     "langkah": "Pilih berkas pada File CSV"
+    },
+    {
+     "teks": "Tulis Alasan Import.",
+     "fokus": "Kolom Alasan"
+    },
+    {
+     "teks": "Tekan Validasi dan Pratinjau.",
+     "fokus": "Tombol Validasi dan Pratinjau",
+     "langkah": "Tekan Validasi dan Pratinjau"
+    }
+   ]
+  },
+  {
+   "bab": "T-RCV-03",
+   "layar": "UI-040-terima-impor-pratinjau",
+   "kalimat": [
+    {
+     "teks": "Periksa pratinjau dokumen yang akan diposting.",
+     "fokus": "Tabel pratinjau"
+    },
+    {
+     "teks": "Tekan Konfirmasi dan Posting Stok sebelum batas waktu lima belas menit.",
+     "fokus": "Tombol Konfirmasi dan Posting Stok",
+     "langkah": "Tekan Konfirmasi dan Posting Stok"
+    },
+    {
+     "teks": "Dokumen diposting ke stok."
+    },
+    {
+     "teks": "Nomor dan tanggal dokumen asli tetap tercatat."
+    }
+   ]
+  },
+  {
+   "bab": "T-RCV-04",
+   "layar": "UI-041-rencana-daftar",
+   "kalimat": [
+    {
+     "teks": "Buka menu Penerimaan, lalu Rencana Penerimaan.",
+     "fokus": "Tabel rencana",
+     "langkah": "Pilih nomor rencana"
+    },
+    {
+     "teks": "Pilih nomor rencana.",
+     "fokus": "Tabel rencana"
+    }
+   ]
+  },
+  {
+   "bab": "T-RCV-04",
+   "layar": "UI-042-rencana-detail",
+   "kalimat": [
+    {
+     "teks": "Periksa Item Rencana: Rencana, Diterima, dan Sisa.",
+     "fokus": "Tombol Terima Barang",
+     "langkah": "Periksa Item Rencana, tekan Terima Barang"
+    },
+    {
+     "teks": "Lalu tekan Terima Barang.",
+     "fokus": "Tombol Terima Barang"
+    }
+   ]
+  },
+  {
+   "bab": "T-RCV-04",
+   "layar": "UI-043-rencana-terima",
+   "kalimat": [
+    {
+     "teks": "Isi tiap baris yang datang, dimulai dari Kuantitas Diterima.",
+     "fokus": "Kolom Kuantitas Diterima",
+     "langkah": "Isi baris barang yang datang"
+    },
+    {
+     "teks": "Kolom Sisa Rencana menunjukkan batas jumlah.",
+     "fokus": "Kolom Sisa Rencana"
+    },
+    {
+     "teks": "Biarkan nol untuk barang yang belum datang.",
+     "fokus": "Kolom Sisa Rencana"
+    },
+    {
+     "teks": "Tekan Simpan Penerimaan.",
+     "fokus": "Tombol Simpan Penerimaan",
+     "langkah": "Tekan Simpan Penerimaan"
+    },
+    {
+     "teks": "Sisa rencana berkurang sesuai jumlah yang diterima."
+    }
+   ]
+  },
+  {
+   "bab": "T-RCV-05",
+   "layar": "UI-042-rencana-detail",
+   "kalimat": [
+    {
+     "teks": "Pada detail rencana dari SPJ, tekan Buat Amandemen.",
+     "fokus": "Tombol Buat Amandemen",
+     "langkah": "Tekan Buat Amandemen"
+    }
+   ]
+  },
+  {
+   "bab": "T-RCV-05",
+   "layar": "UI-044-rencana-tutup-sisa",
+   "kalimat": [
+    {
+     "teks": "Ubah Qty Kontrak Baru pada baris yang sisanya tidak akan datang.",
+     "fokus": "Kolom Notes",
+     "langkah": "Ubah Qty Kontrak Baru, lalu Simpan"
+    },
+    {
+     "teks": "Isi Notes bila perlu.",
+     "fokus": "Kolom Notes"
+    },
+    {
+     "teks": "Jumlah baru tidak boleh lebih kecil dari yang sudah diterima.",
+     "fokus": "Kolom Notes"
+    },
+    {
+     "teks": "Lalu tekan Simpan.",
+     "fokus": "Tombol Simpan"
+    }
+   ]
+  },
+  {
+   "bab": "T-RCV-05",
+   "layar": "UI-042-rencana-detail",
+   "kalimat": [
+    {
+     "teks": "Untuk rencana manual lama tanpa SPJ, tekan Tutup Sisa pada detail rencana.",
+     "fokus": "Tabel item pesanan",
+     "langkah": "Gunakan Tutup Sisa untuk rencana lama"
+    },
+    {
+     "teks": "Centang Batalkan, isi Alasan Pembatalan pada tiap baris, lalu tekan Tutup Sisa.",
+     "fokus": "Tabel item pesanan"
+    },
+    {
+     "teks": "Ajukan dan setujui amandemennya sesuai bab tentang amandemen SPJ."
+    }
+   ]
+  }
+ ]
+}

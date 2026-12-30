@@ -1,0 +1,2118 @@
+[
+  {
+    "id": "UI-036-terima-daftar",
+    "screen": "UI-036",
+    "route": "/receiving/",
+    "role": "GUDANG",
+    "description": "Daftar penerimaan dengan tombol Buat Penerimaan (Import Penerimaan hanya tampil bagi Kepala atau superuser).",
+    "title": "Penerimaan Barang",
+    "module": "receiving",
+    "chapters": [
+      "T-RCV-01"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Tombol Buat Penerimaan",
+        "x": 1698,
+        "y": 104,
+        "w": 177,
+        "h": 32
+      },
+      {
+        "label": "Filter tipe",
+        "x": 673,
+        "y": 162,
+        "w": 180,
+        "h": 40
+      },
+      {
+        "label": "Tabel penerimaan",
+        "x": 285,
+        "y": 215,
+        "w": 1610,
+        "h": 412
+      }
+    ]
+  },
+  {
+    "id": "UI-037-terima-buat",
+    "screen": "UI-037",
+    "route": "/receiving/create/",
+    "role": "GUDANG",
+    "description": "Formulir penerimaan: tanggal, tipe, supplier, sumber dana, nomor dokumen, lampiran, baris barang.",
+    "title": "Buat Penerimaan",
+    "module": "receiving",
+    "chapters": [
+      "T-RCV-01"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Kolom tanggal penerimaan",
+        "x": 1100,
+        "y": 235,
+        "w": 566,
+        "h": 40
+      },
+      {
+        "label": "Pilihan tipe penerimaan",
+        "x": 475,
+        "y": 235,
+        "w": 605,
+        "h": 40
+      },
+      {
+        "label": "Pilihan sumber dana",
+        "x": 1100,
+        "y": 339,
+        "w": 605,
+        "h": 40
+      },
+      {
+        "label": "Tabel baris barang",
+        "x": 476,
+        "y": 700,
+        "w": 1380,
+        "h": 218
+      },
+      {
+        "label": "Tombol Simpan",
+        "x": 475,
+        "y": 934,
+        "w": 103,
+        "h": 38
+      }
+    ]
+  },
+  {
+    "id": "UI-038-terima-detail",
+    "screen": "UI-038",
+    "route": "/receiving/3/",
+    "role": "GUDANG",
+    "description": "Detail penerimaan terverifikasi dengan baris barang, lampiran, dan tombol Edit/Batalkan.",
+    "title": "Detail Penerimaan",
+    "module": "receiving",
+    "chapters": [
+      "T-RCV-01",
+      "T-RCV-02"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Nomor dokumen",
+        "x": 537,
+        "y": 158,
+        "w": 1342,
+        "h": 21
+      },
+      {
+        "label": "Tabel barang",
+        "x": 285,
+        "y": 566,
+        "w": 1610,
+        "h": 122
+      },
+      {
+        "label": "Tombol Edit",
+        "x": 284,
+        "y": 873,
+        "w": 91,
+        "h": 40
+      },
+      {
+        "label": "Tombol Batalkan",
+        "x": 383,
+        "y": 873,
+        "w": 130,
+        "h": 40
+      }
+    ]
+  },
+  {
+    "id": "UI-039-terima-impor",
+    "screen": "UI-039",
+    "route": "/receiving/import/",
+    "role": "KEPALA",
+    "description": "Halaman impor penerimaan: panduan, unduh templat, unggah, alasan.",
+    "title": "Import Penerimaan CSV",
+    "module": "receiving",
+    "chapters": [
+      "T-RCV-03"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Bagian Unduh Template dan Panduan CSV",
+        "x": 579,
+        "y": 143,
+        "w": 1022,
+        "h": 60
+      },
+      {
+        "label": "Kolom unggah",
+        "x": 603,
+        "y": 368,
+        "w": 974,
+        "h": 53
+      },
+      {
+        "label": "Kolom Alasan",
+        "x": 603,
+        "y": 491,
+        "w": 974,
+        "h": 96
+      },
+      {
+        "label": "Tombol Validasi dan Pratinjau",
+        "x": 603,
+        "y": 632,
+        "w": 185,
+        "h": 40
+      }
+    ]
+  },
+  {
+    "id": "UI-040-terima-impor-pratinjau",
+    "screen": "UI-040",
+    "route": "/receiving/import/",
+    "role": "KEPALA",
+    "description": "Pratinjau valid dengan tombol Konfirmasi dan Posting Stok.",
+    "title": "Pratinjau Import Penerimaan",
+    "module": "receiving",
+    "chapters": [
+      "T-RCV-03"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Tabel pratinjau",
+        "x": 603,
+        "y": 384,
+        "w": 974,
+        "h": 186
+      },
+      {
+        "label": "Tombol Konfirmasi dan Posting Stok",
+        "x": 603,
+        "y": 607,
+        "w": 229,
+        "h": 40
+      }
+    ]
+  },
+  {
+    "id": "UI-041-rencana-daftar",
+    "screen": "UI-041",
+    "route": "/receiving/plans/",
+    "role": "GUDANG",
+    "description": "Daftar rencana penerimaan dari SPJ disetujui.",
+    "title": "Rencana Penerimaan",
+    "module": "receiving",
+    "chapters": [
+      "T-RCV-04"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Tabel rencana",
+        "x": 285,
+        "y": 286,
+        "w": 1610,
+        "h": 147
+      },
+      {
+        "label": "Kolom Status",
+        "x": 1359,
+        "y": 286,
+        "w": 222,
+        "h": 40
+      }
+    ]
+  },
+  {
+    "id": "UI-042-rencana-detail",
+    "screen": "UI-042",
+    "route": "/receiving/plans/9/",
+    "role": "GUDANG",
+    "description": "Detail rencana dari SPJ dengan tombol Terima Barang dan Buat Amandemen (Tutup Sisa hanya untuk rencana lama tanpa SPJ).",
+    "title": "Detail Rencana Penerimaan",
+    "module": "receiving",
+    "chapters": [
+      "T-RCV-04",
+      "T-RCV-05"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Tombol Terima Barang",
+        "x": 284,
+        "y": 497,
+        "w": 144,
+        "h": 32
+      },
+      {
+        "label": "Tombol Buat Amandemen",
+        "x": 436,
+        "y": 497,
+        "w": 181,
+        "h": 32
+      },
+      {
+        "label": "Tabel item pesanan",
+        "x": 285,
+        "y": 598,
+        "w": 1610,
+        "h": 122
+      }
+    ]
+  },
+  {
+    "id": "UI-043-rencana-terima",
+    "screen": "UI-043",
+    "route": "/receiving/plans/9/receive/",
+    "role": "GUDANG",
+    "description": "Formulir penerimaan dari rencana: Kuantitas Diterima, Batch/Lot, Tanggal Kedaluwarsa, Harga Satuan, Lokasi.",
+    "title": "Terima Barang dari Rencana",
+    "module": "receiving",
+    "chapters": [
+      "T-RCV-04"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Kolom Sisa Rencana",
+        "x": 661,
+        "y": 272,
+        "w": 146,
+        "h": 38
+      },
+      {
+        "label": "Kolom Kuantitas Diterima",
+        "x": 831,
+        "y": 272,
+        "w": 156,
+        "h": 38
+      },
+      {
+        "label": "Kolom Batch/Lot",
+        "x": 1011,
+        "y": 272,
+        "w": 146,
+        "h": 38
+      },
+      {
+        "label": "Kolom Tanggal Kedaluwarsa",
+        "x": 1181,
+        "y": 272,
+        "w": 133,
+        "h": 38
+      },
+      {
+        "label": "Tombol Simpan Penerimaan",
+        "x": 375,
+        "y": 397,
+        "w": 195,
+        "h": 38
+      }
+    ]
+  },
+  {
+    "id": "UI-044-rencana-tutup-sisa",
+    "screen": "UI-044",
+    "route": "/receiving/plans/8/close-items/",
+    "role": "GUDANG",
+    "description": "Rencana penerimaan dari SPJ yang diterima sebagian tidak memiliki Tutup Sisa sendiri: halaman ini dialihkan ke formulir Buat Amandemen SPJ dengan pesan penjelasan.",
+    "title": "Tutup Sisa Rencana dari SPJ (dialihkan ke Amandemen)",
+    "module": "receiving",
+    "chapters": [
+      "T-RCV-05"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Pesan penutupan lewat amandemen",
+        "x": 1548,
+        "y": 12,
+        "w": 324,
+        "h": 66
+      },
+      {
+        "label": "Ringkasan kontrak acuan",
+        "x": 535,
+        "y": 190,
+        "w": 1110,
+        "h": 65
+      },
+      {
+        "label": "Kolom Notes",
+        "x": 535,
+        "y": 554,
+        "w": 1110,
+        "h": 96
+      },
+      {
+        "label": "Tombol Simpan",
+        "x": 535,
+        "y": 862,
+        "w": 81,
+        "h": 38
+      }
+    ]
+  },
+  {
+    "id": "UI-045-spj-daftar",
+    "screen": "UI-045",
+    "route": "/procurement/",
+    "role": "GUDANG",
+    "description": "Daftar SPJ / pengadaan dengan status.",
+    "title": "SPJ / Pengadaan",
+    "module": "procurement",
+    "chapters": [
+      "T-SPJ-01"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Tombol Buat SPJ",
+        "x": 1764,
+        "y": 103,
+        "w": 113,
+        "h": 32
+      },
+      {
+        "label": "Tabel SPJ",
+        "x": 285,
+        "y": 204,
+        "w": 1610,
+        "h": 306
+      }
+    ]
+  },
+  {
+    "id": "UI-046-spj-buat",
+    "screen": "UI-046",
+    "route": "/procurement/create/",
+    "role": "GUDANG",
+    "description": "Formulir SPJ: tanggal, supplier, sumber dana, nomor dokumen eksternal, baris barang.",
+    "title": "Buat SPJ",
+    "module": "procurement",
+    "chapters": [
+      "T-SPJ-01"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Pilihan supplier",
+        "x": 1100,
+        "y": 234,
+        "w": 545,
+        "h": 40
+      },
+      {
+        "label": "Pilihan sumber dana",
+        "x": 535,
+        "y": 338,
+        "w": 545,
+        "h": 40
+      },
+      {
+        "label": "Nomor Dokumen Eksternal",
+        "x": 1100,
+        "y": 338,
+        "w": 545,
+        "h": 40
+      },
+      {
+        "label": "Baris barang",
+        "x": 536,
+        "y": 627,
+        "w": 1108,
+        "h": 100
+      },
+      {
+        "label": "Tombol Simpan",
+        "x": 535,
+        "y": 743,
+        "w": 81,
+        "h": 38
+      }
+    ]
+  },
+  {
+    "id": "UI-047-spj-detail",
+    "screen": "UI-047",
+    "route": "/procurement/2/",
+    "role": "KEPALA",
+    "description": "Detail SPJ berstatus Diajukan dengan tombol Setujui.",
+    "title": "Detail SPJ (diajukan)",
+    "module": "procurement",
+    "chapters": [
+      "T-SPJ-01",
+      "T-SPJ-02",
+      "T-SPJ-03"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Tombol Setujui",
+        "x": 284,
+        "y": 435,
+        "w": 101,
+        "h": 33
+      },
+      {
+        "label": "Tabel barang",
+        "x": 833,
+        "y": 138,
+        "w": 1062,
+        "h": 122
+      }
+    ]
+  },
+  {
+    "id": "UI-048-spj-amandemen",
+    "screen": "UI-048",
+    "route": "/procurement/4/amend/",
+    "role": "GUDANG",
+    "description": "Formulir amandemen SPJ disetujui.",
+    "title": "Buat Amandemen SPJ",
+    "module": "procurement",
+    "chapters": [
+      "T-SPJ-03"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Kolom Notes",
+        "x": 535,
+        "y": 554,
+        "w": 1110,
+        "h": 96
+      },
+      {
+        "label": "Baris amandemen",
+        "x": 536,
+        "y": 746,
+        "w": 1108,
+        "h": 100
+      },
+      {
+        "label": "Tombol Simpan",
+        "x": 535,
+        "y": 862,
+        "w": 81,
+        "h": 38
+      }
+    ]
+  },
+  {
+    "id": "UI-049-dist-daftar",
+    "screen": "UI-049",
+    "route": "/distribution/",
+    "role": "GUDANG2",
+    "description": "Daftar distribusi semua tipe dengan filter status dan tanggal.",
+    "title": "Riwayat Distribusi",
+    "module": "distribution",
+    "chapters": [
+      "T-DST-02",
+      "T-DST-08"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Tombol Laporan Pengeluaran",
+        "x": 1669,
+        "y": 103,
+        "w": 208,
+        "h": 32
+      },
+      {
+        "label": "Filter Distribusi dari",
+        "x": 891,
+        "y": 183,
+        "w": 154,
+        "h": 38
+      },
+      {
+        "label": "Tabel distribusi",
+        "x": 285,
+        "y": 262,
+        "w": 1610,
+        "h": 995
+      }
+    ]
+  },
+  {
+    "id": "UI-050-dist-khusus-daftar",
+    "screen": "UI-050",
+    "route": "/distribution/special-requests/",
+    "role": "GUDANG2",
+    "description": "Daftar distribusi tipe Permintaan Khusus.",
+    "title": "Permintaan Khusus",
+    "module": "distribution",
+    "chapters": [
+      "T-DST-01"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Tombol Buat Permintaan Khusus",
+        "x": 1644,
+        "y": 103,
+        "w": 233,
+        "h": 32
+      },
+      {
+        "label": "Tabel permintaan khusus",
+        "x": 285,
+        "y": 236,
+        "w": 1610,
+        "h": 571
+      }
+    ]
+  },
+  {
+    "id": "UI-051-dist-khusus-buat",
+    "screen": "UI-051",
+    "route": "/distribution/special-requests/create/",
+    "role": "GUDANG",
+    "description": "Formulir distribusi: tanggal, fasilitas tujuan, petugas, catatan, baris barang dan batch.",
+    "title": "Buat Permintaan Khusus",
+    "module": "distribution",
+    "chapters": [
+      "T-DST-01"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Pilihan Fasilitas tujuan",
+        "x": 1102,
+        "y": 274,
+        "w": 653,
+        "h": 40
+      },
+      {
+        "label": "Pilihan Petugas",
+        "x": 425,
+        "y": 528,
+        "w": 1330,
+        "h": 99
+      },
+      {
+        "label": "Tabel baris barang",
+        "x": 426,
+        "y": 805,
+        "w": 1328,
+        "h": 218
+      },
+      {
+        "label": "Tombol Simpan",
+        "x": 425,
+        "y": 1039,
+        "w": 103,
+        "h": 38
+      }
+    ]
+  },
+  {
+    "id": "UI-052-dist-detail-draft",
+    "screen": "UI-052",
+    "route": "/distribution/1/",
+    "role": "GUDANG",
+    "description": "Detail distribusi Draft dengan tombol Siap untuk Diajukan.",
+    "title": "Detail Distribusi (Draft)",
+    "module": "distribution",
+    "chapters": [
+      "T-DST-02",
+      "T-DST-05"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Tombol Siap untuk Diajukan",
+        "x": 1373,
+        "y": 294,
+        "w": 491,
+        "h": 33
+      },
+      {
+        "label": "Tombol Ubah",
+        "x": 1373,
+        "y": 214,
+        "w": 491,
+        "h": 32
+      },
+      {
+        "label": "Tabel barang",
+        "x": 285,
+        "y": 486,
+        "w": 1610,
+        "h": 161
+      }
+    ]
+  },
+  {
+    "id": "UI-053-dist-detail-prepared",
+    "screen": "UI-053",
+    "route": "/distribution/2/",
+    "role": "GUDANG",
+    "description": "Detail distribusi PREPARED dengan tombol Ajukan ke Kepala.",
+    "title": "Detail Distribusi (Siap diajukan)",
+    "module": "distribution",
+    "chapters": [
+      "T-DST-02",
+      "T-DST-05"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Tombol Ajukan ke Kepala",
+        "x": 1373,
+        "y": 214,
+        "w": 491,
+        "h": 33
+      },
+      {
+        "label": "Kolom status",
+        "x": 303,
+        "y": 284,
+        "w": 397,
+        "h": 24
+      }
+    ]
+  },
+  {
+    "id": "UI-054-dist-detail-diajukan",
+    "screen": "UI-054",
+    "route": "/distribution/3/",
+    "role": "KEPALA",
+    "description": "Detail distribusi Diajukan dengan tombol Setujui dan Kembalikan ke Petugas.",
+    "title": "Detail Distribusi (Diajukan)",
+    "module": "distribution",
+    "chapters": [
+      "T-DST-03"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Tombol Setujui",
+        "x": 1373,
+        "y": 214,
+        "w": 491,
+        "h": 33
+      },
+      {
+        "label": "Tombol Kembalikan ke Petugas",
+        "x": 1373,
+        "y": 254,
+        "w": 491,
+        "h": 33
+      },
+      {
+        "label": "Tabel barang",
+        "x": 285,
+        "y": 486,
+        "w": 1610,
+        "h": 161
+      }
+    ]
+  },
+  {
+    "id": "UI-055-dist-detail-verified",
+    "screen": "UI-055",
+    "route": "/distribution/4/",
+    "role": "GUDANG",
+    "description": "Detail distribusi Terverifikasi dengan tombol Distribusikan.",
+    "title": "Detail Distribusi (Terverifikasi)",
+    "module": "distribution",
+    "chapters": [
+      "T-DST-04"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Tombol Distribusikan",
+        "x": 1373,
+        "y": 214,
+        "w": 491,
+        "h": 33
+      },
+      {
+        "label": "Tombol Cetak SBBK",
+        "x": 1373,
+        "y": 335,
+        "w": 491,
+        "h": 33
+      }
+    ]
+  },
+  {
+    "id": "UI-056-dist-konfirmasi",
+    "screen": "UI-056",
+    "route": "/distribution/4/",
+    "role": "GUDANG",
+    "description": "Dialog Konfirmasi Distribusi dengan tombol Ya, Distribusikan.",
+    "title": "Konfirmasi Distribusi (dialog)",
+    "module": "distribution",
+    "chapters": [
+      "T-DST-04"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Judul dialog",
+        "x": 719,
+        "y": 385,
+        "w": 239,
+        "h": 27
+      },
+      {
+        "label": "Tombol Ya, Distribusikan",
+        "x": 1034,
+        "y": 663,
+        "w": 167,
+        "h": 33
+      }
+    ]
+  },
+  {
+    "id": "UI-057-dist-detail-selesai",
+    "screen": "UI-057",
+    "route": "/distribution/6/",
+    "role": "GUDANG",
+    "description": "Detail distribusi selesai dan tombol Cetak SBBK.",
+    "title": "Detail Distribusi (Didistribusikan)",
+    "module": "distribution",
+    "chapters": [
+      "T-DST-04"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Tombol Cetak SBBK",
+        "x": 1373,
+        "y": 214,
+        "w": 491,
+        "h": 33
+      },
+      {
+        "label": "Kolom status",
+        "x": 303,
+        "y": 284,
+        "w": 397,
+        "h": 24
+      }
+    ]
+  },
+  {
+    "id": "UI-058-dist-impor",
+    "screen": "UI-058",
+    "route": "/distribution/import/",
+    "role": "KEPALA",
+    "description": "Halaman impor distribusi.",
+    "title": "Import Distribusi CSV",
+    "module": "distribution",
+    "chapters": [
+      "T-DST-06"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Bagian Unduh Template dan Panduan CSV",
+        "x": 579,
+        "y": 143,
+        "w": 1022,
+        "h": 60
+      },
+      {
+        "label": "Kolom unggah",
+        "x": 603,
+        "y": 368,
+        "w": 974,
+        "h": 53
+      },
+      {
+        "label": "Kolom Alasan",
+        "x": 603,
+        "y": 491,
+        "w": 974,
+        "h": 96
+      },
+      {
+        "label": "Tombol Validasi dan Pratinjau",
+        "x": 603,
+        "y": 632,
+        "w": 185,
+        "h": 40
+      }
+    ]
+  },
+  {
+    "id": "UI-059-dist-laporan",
+    "screen": "UI-059",
+    "route": "/distribution/report/",
+    "role": "KEPALA",
+    "description": "Laporan distribusi dengan filter periode dan jenis.",
+    "title": "Laporan Distribusi",
+    "module": "distribution",
+    "chapters": [
+      "T-DST-08"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Filter periode",
+        "x": 302,
+        "y": 189,
+        "w": 154,
+        "h": 38
+      },
+      {
+        "label": "Tombol Terapkan Filter",
+        "x": 951,
+        "y": 187,
+        "w": 158,
+        "h": 40
+      },
+      {
+        "label": "Tabel laporan",
+        "x": 302,
+        "y": 279,
+        "w": 1576,
+        "h": 622
+      }
+    ]
+  },
+  {
+    "id": "UI-060-dist-lplpo-manual",
+    "screen": "UI-060",
+    "route": "/distribution/lplpo/create/",
+    "role": "GUDANG",
+    "description": "Formulir distribusi LPLPO manual.",
+    "title": "Buat Distribusi LPLPO Manual",
+    "module": "distribution",
+    "chapters": [
+      "T-DST-07"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Pilihan fasilitas",
+        "x": 1102,
+        "y": 274,
+        "w": 653,
+        "h": 40
+      },
+      {
+        "label": "Tabel baris barang",
+        "x": 426,
+        "y": 805,
+        "w": 1328,
+        "h": 218
+      },
+      {
+        "label": "Tombol Simpan",
+        "x": 425,
+        "y": 1039,
+        "w": 103,
+        "h": 38
+      }
+    ]
+  },
+  {
+    "id": "UI-061-alokasi-daftar",
+    "screen": "UI-061",
+    "route": "/allocation/",
+    "role": "GUDANG",
+    "description": "Daftar alokasi dengan status.",
+    "title": "Daftar Alokasi",
+    "module": "allocation",
+    "chapters": [
+      "T-ALK-01"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Tombol Buat Alokasi",
+        "x": 1734,
+        "y": 103,
+        "w": 143,
+        "h": 32
+      },
+      {
+        "label": "Tabel alokasi",
+        "x": 285,
+        "y": 204,
+        "w": 1610,
+        "h": 306
+      }
+    ]
+  },
+  {
+    "id": "UI-062-alokasi-langkah1",
+    "screen": "UI-062",
+    "route": "/allocation/create/",
+    "role": "GUDANG",
+    "description": "Langkah 1 Info Umum pada wizard alokasi.",
+    "title": "Alokasi: Info Umum",
+    "module": "allocation",
+    "chapters": [
+      "T-ALK-01"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Penunjuk langkah",
+        "x": 425,
+        "y": 184,
+        "w": 333,
+        "h": 46
+      },
+      {
+        "label": "Kolom judul alokasi",
+        "x": 425,
+        "y": 282,
+        "w": 1330,
+        "h": 38
+      },
+      {
+        "label": "Kolom tanggal",
+        "x": 425,
+        "y": 386,
+        "w": 657,
+        "h": 38
+      },
+      {
+        "label": "Pilihan fasilitas tujuan",
+        "x": 438,
+        "y": 631,
+        "w": 1304,
+        "h": 342
+      }
+    ]
+  },
+  {
+    "id": "UI-063-alokasi-langkah2",
+    "screen": "UI-063",
+    "route": "/allocation/create/",
+    "role": "GUDANG",
+    "description": "Langkah 2 Pilih Item.",
+    "title": "Alokasi: Pilih Item",
+    "module": "allocation",
+    "chapters": [
+      "T-ALK-01"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Penunjuk langkah",
+        "x": 758,
+        "y": 173,
+        "w": 333,
+        "h": 46
+      },
+      {
+        "label": "Pilihan barang",
+        "x": 438,
+        "y": 381,
+        "w": 534,
+        "h": 44
+      },
+      {
+        "label": "Pilihan batch stok",
+        "x": 996,
+        "y": 381,
+        "w": 481,
+        "h": 44
+      },
+      {
+        "label": "Tombol Selanjutnya",
+        "x": 1626,
+        "y": 475,
+        "w": 129,
+        "h": 32
+      }
+    ]
+  },
+  {
+    "id": "UI-064-alokasi-langkah3",
+    "screen": "UI-064",
+    "route": "/allocation/create/",
+    "role": "GUDANG",
+    "description": "Langkah 3 matriks barang kali fasilitas.",
+    "title": "Alokasi: Alokasi per Fasilitas",
+    "module": "allocation",
+    "chapters": [
+      "T-ALK-01"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Penunjuk langkah",
+        "x": 1090,
+        "y": 173,
+        "w": 333,
+        "h": 46
+      },
+      {
+        "label": "Matriks alokasi",
+        "x": 426,
+        "y": 272,
+        "w": 1328,
+        "h": 140
+      },
+      {
+        "label": "Kolom jumlah per fasilitas",
+        "x": 1167,
+        "y": 352,
+        "w": 80,
+        "h": 38
+      },
+      {
+        "label": "Kolom Total",
+        "x": 1654,
+        "y": 332,
+        "w": 100,
+        "h": 80
+      }
+    ]
+  },
+  {
+    "id": "UI-065-alokasi-langkah4",
+    "screen": "UI-065",
+    "route": "/allocation/create/",
+    "role": "GUDANG",
+    "description": "Langkah 4 tinjauan dan simpan.",
+    "title": "Alokasi: Review & Simpan",
+    "module": "allocation",
+    "chapters": [
+      "T-ALK-01"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Penunjuk langkah",
+        "x": 1423,
+        "y": 173,
+        "w": 333,
+        "h": 46
+      },
+      {
+        "label": "Ringkasan review",
+        "x": 425,
+        "y": 245,
+        "w": 1330,
+        "h": 462
+      },
+      {
+        "label": "Tombol Simpan",
+        "x": 1580,
+        "y": 669,
+        "w": 103,
+        "h": 38
+      }
+    ]
+  },
+  {
+    "id": "UI-066-alokasi-detail-draft",
+    "screen": "UI-066",
+    "route": "/allocation/1/",
+    "role": "GUDANG",
+    "description": "Detail alokasi Draft dengan tombol Ajukan.",
+    "title": "Detail Alokasi (Draft)",
+    "module": "allocation",
+    "chapters": [
+      "T-ALK-02",
+      "T-ALK-04"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Tombol Ajukan",
+        "x": 391,
+        "y": 588,
+        "w": 100,
+        "h": 33
+      },
+      {
+        "label": "Tombol Edit",
+        "x": 303,
+        "y": 588,
+        "w": 80,
+        "h": 33
+      },
+      {
+        "label": "Matriks alokasi",
+        "x": 303,
+        "y": 458,
+        "w": 1574,
+        "h": 101
+      }
+    ]
+  },
+  {
+    "id": "UI-067-alokasi-detail-diajukan",
+    "screen": "UI-067",
+    "route": "/allocation/2/",
+    "role": "KEPALA",
+    "description": "Detail alokasi Diajukan dengan Setujui dan Tolak.",
+    "title": "Detail Alokasi (Diajukan)",
+    "module": "allocation",
+    "chapters": [
+      "T-ALK-02"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Tombol Setujui",
+        "x": 303,
+        "y": 643,
+        "w": 101,
+        "h": 33
+      },
+      {
+        "label": "Tombol Tolak",
+        "x": 412,
+        "y": 643,
+        "w": 87,
+        "h": 33
+      },
+      {
+        "label": "Matriks alokasi",
+        "x": 303,
+        "y": 513,
+        "w": 1574,
+        "h": 101
+      }
+    ]
+  },
+  {
+    "id": "UI-068-alokasi-detail-anak",
+    "screen": "UI-068",
+    "route": "/allocation/3/",
+    "role": "GUDANG",
+    "description": "Alokasi Disetujui dengan daftar distribusi per Puskesmas dan tombol Siapkan.",
+    "title": "Detail Alokasi (Disetujui, distribusi anak)",
+    "module": "allocation",
+    "chapters": [
+      "T-ALK-03"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Daftar distribusi anak",
+        "x": 303,
+        "y": 691,
+        "w": 1574,
+        "h": 21
+      },
+      {
+        "label": "Tombol Siapkan",
+        "x": 324,
+        "y": 843,
+        "w": 108,
+        "h": 33
+      }
+    ]
+  },
+  {
+    "id": "UI-069-recall-daftar",
+    "screen": "UI-069",
+    "route": "/recall/",
+    "role": "GUDANG",
+    "description": "Daftar recall dengan status.",
+    "title": "Recall / Retur",
+    "module": "recall",
+    "chapters": [
+      "T-RCL-01"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Tombol Buat Dokumen Recall",
+        "x": 1669,
+        "y": 103,
+        "w": 208,
+        "h": 32
+      },
+      {
+        "label": "Tabel recall",
+        "x": 285,
+        "y": 236,
+        "w": 1610,
+        "h": 221
+      }
+    ]
+  },
+  {
+    "id": "UI-070-recall-buat",
+    "screen": "UI-070",
+    "route": "/recall/create/",
+    "role": "GUDANG",
+    "description": "Formulir recall: tanggal, supplier, catatan, baris barang/batch/alasan.",
+    "title": "Buat Recall",
+    "module": "recall",
+    "chapters": [
+      "T-RCL-01"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Kolom tanggal recall",
+        "x": 475,
+        "y": 216,
+        "w": 603,
+        "h": 40
+      },
+      {
+        "label": "Pilihan supplier",
+        "x": 1102,
+        "y": 216,
+        "w": 603,
+        "h": 40
+      },
+      {
+        "label": "Baris barang",
+        "x": 476,
+        "y": 463,
+        "w": 1228,
+        "h": 100
+      },
+      {
+        "label": "Tombol Simpan",
+        "x": 475,
+        "y": 598,
+        "w": 103,
+        "h": 38
+      }
+    ]
+  },
+  {
+    "id": "UI-071-recall-detail-draft",
+    "screen": "UI-071",
+    "route": "/recall/1/",
+    "role": "GUDANG",
+    "description": "Detail recall Draft dengan tombol Ajukan.",
+    "title": "Detail Recall (Draft)",
+    "module": "recall",
+    "chapters": [
+      "T-RCL-01"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Tombol Ajukan",
+        "x": 381,
+        "y": 356,
+        "w": 100,
+        "h": 33
+      },
+      {
+        "label": "Tabel barang",
+        "x": 285,
+        "y": 454,
+        "w": 1610,
+        "h": 82
+      }
+    ]
+  },
+  {
+    "id": "UI-072-recall-detail-diajukan",
+    "screen": "UI-072",
+    "route": "/recall/2/",
+    "role": "KEPALA",
+    "description": "Detail recall Diajukan dengan tombol Verifikasi.",
+    "title": "Detail Recall (Diajukan)",
+    "module": "recall",
+    "chapters": [
+      "T-RCL-02"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Tombol Verifikasi",
+        "x": 381,
+        "y": 356,
+        "w": 115,
+        "h": 33
+      },
+      {
+        "label": "Tabel barang",
+        "x": 285,
+        "y": 454,
+        "w": 1610,
+        "h": 82
+      }
+    ]
+  },
+  {
+    "id": "UI-073-recall-detail-verifikasi",
+    "screen": "UI-073",
+    "route": "/recall/3/",
+    "role": "KEPALA",
+    "description": "Detail recall Terverifikasi dengan tombol Tandai Selesai.",
+    "title": "Detail Recall (Terverifikasi)",
+    "module": "recall",
+    "chapters": [
+      "T-RCL-02"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Tombol Tandai Selesai",
+        "x": 284,
+        "y": 406,
+        "w": 151,
+        "h": 33
+      },
+      {
+        "label": "Kolom status",
+        "x": 303,
+        "y": 243,
+        "w": 598,
+        "h": 24
+      }
+    ]
+  },
+  {
+    "id": "UI-074-exp-pantau",
+    "screen": "UI-074",
+    "route": "/expired/alerts/",
+    "role": "GUDANG",
+    "description": "Pemantauan kedaluwarsa dengan filter dan tombol Buat Dokumen dari Pilihan.",
+    "title": "Pemantauan Kedaluwarsa",
+    "module": "expired",
+    "chapters": [
+      "T-EXP-01"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Filter tingkat",
+        "x": 1120,
+        "y": 158,
+        "w": 336,
+        "h": 38
+      },
+      {
+        "label": "Tabel batch",
+        "x": 285,
+        "y": 205,
+        "w": 1610,
+        "h": 188
+      },
+      {
+        "label": "Tombol Buat Dokumen dari Pilihan",
+        "x": 1434,
+        "y": 103,
+        "w": 263,
+        "h": 33
+      }
+    ]
+  },
+  {
+    "id": "UI-075-exp-daftar",
+    "screen": "UI-075",
+    "route": "/expired/",
+    "role": "GUDANG",
+    "description": "Daftar dokumen kedaluwarsa dengan status.",
+    "title": "Daftar Dokumen Kedaluwarsa",
+    "module": "expired",
+    "chapters": [
+      "T-EXP-02"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Tombol Buat Dokumen",
+        "x": 1718,
+        "y": 103,
+        "w": 159,
+        "h": 33
+      },
+      {
+        "label": "Tabel dokumen",
+        "x": 285,
+        "y": 237,
+        "w": 1610,
+        "h": 253
+      }
+    ]
+  },
+  {
+    "id": "UI-076-exp-buat",
+    "screen": "UI-076",
+    "route": "/expired/create/",
+    "role": "GUDANG",
+    "description": "Formulir dokumen kedaluwarsa dengan baris stok.",
+    "title": "Buat Dokumen Kedaluwarsa",
+    "module": "expired",
+    "chapters": [
+      "T-EXP-02"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Kolom tanggal laporan",
+        "x": 475,
+        "y": 216,
+        "w": 603,
+        "h": 40
+      },
+      {
+        "label": "Baris barang",
+        "x": 476,
+        "y": 463,
+        "w": 1228,
+        "h": 100
+      },
+      {
+        "label": "Tombol Simpan",
+        "x": 475,
+        "y": 598,
+        "w": 103,
+        "h": 38
+      }
+    ]
+  },
+  {
+    "id": "UI-077-exp-detail-draft",
+    "screen": "UI-077",
+    "route": "/expired/1/",
+    "role": "GUDANG",
+    "description": "Detail Draft dengan tombol Ajukan.",
+    "title": "Detail Kedaluwarsa (Draft)",
+    "module": "expired",
+    "chapters": [
+      "T-EXP-02"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Tombol Ajukan",
+        "x": 381,
+        "y": 327,
+        "w": 100,
+        "h": 33
+      },
+      {
+        "label": "Tabel barang",
+        "x": 285,
+        "y": 425,
+        "w": 1610,
+        "h": 82
+      }
+    ]
+  },
+  {
+    "id": "UI-078-exp-detail-diajukan",
+    "screen": "UI-078",
+    "route": "/expired/2/",
+    "role": "KEPALA",
+    "description": "Detail Diajukan dengan tombol Verifikasi.",
+    "title": "Detail Kedaluwarsa (Diajukan)",
+    "module": "expired",
+    "chapters": [
+      "T-EXP-03"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Tombol Verifikasi",
+        "x": 381,
+        "y": 327,
+        "w": 115,
+        "h": 33
+      },
+      {
+        "label": "Tabel barang",
+        "x": 285,
+        "y": 425,
+        "w": 1610,
+        "h": 82
+      }
+    ]
+  },
+  {
+    "id": "UI-079-exp-detail-verified",
+    "screen": "UI-079",
+    "route": "/expired/3/",
+    "role": "GUDANG",
+    "description": "Detail Terverifikasi dengan tombol Tandai Dimusnahkan.",
+    "title": "Detail Kedaluwarsa (Terverifikasi)",
+    "module": "expired",
+    "chapters": [
+      "T-EXP-03"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Tombol Tandai Dimusnahkan",
+        "x": 284,
+        "y": 377,
+        "w": 198,
+        "h": 33
+      },
+      {
+        "label": "Tabel barang",
+        "x": 285,
+        "y": 475,
+        "w": 1610,
+        "h": 82
+      }
+    ]
+  },
+  {
+    "id": "UI-080-exp-audit",
+    "screen": "UI-080",
+    "route": "/expired/",
+    "role": "AUDITOR",
+    "description": "Daftar Pemusnahan (Kedaluwarsa) dengan dialog filter laporan audit yang dibuka dari tombol Generate Expired Audit Report, berisi tombol Download CSV dan Print / Save PDF.",
+    "title": "Dialog Generate Expired Audit Report",
+    "module": "expired",
+    "chapters": [
+      "T-EXP-04"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Judul dialog",
+        "x": 579,
+        "y": 328,
+        "w": 313,
+        "h": 27
+      },
+      {
+        "label": "Pilihan Basis Tanggal",
+        "x": 579,
+        "y": 414,
+        "w": 375,
+        "h": 38
+      },
+      {
+        "label": "Kolom Tanggal Mulai",
+        "x": 966,
+        "y": 414,
+        "w": 375,
+        "h": 38
+      },
+      {
+        "label": "Tombol Download CSV",
+        "x": 999,
+        "y": 713,
+        "w": 162,
+        "h": 40
+      },
+      {
+        "label": "Tombol Print / Save PDF",
+        "x": 1169,
+        "y": 713,
+        "w": 172,
+        "h": 40
+      }
+    ]
+  },
+  {
+    "id": "UI-081-opn-daftar",
+    "screen": "UI-081",
+    "route": "/stock-opname/",
+    "role": "GUDANG",
+    "description": "Daftar stock opname dengan status.",
+    "title": "Stock Opname",
+    "module": "stock_opname",
+    "chapters": [
+      "T-OPN-01"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Tombol Buat Baru",
+        "x": 1753,
+        "y": 103,
+        "w": 124,
+        "h": 32
+      },
+      {
+        "label": "Tabel opname",
+        "x": 303,
+        "y": 217,
+        "w": 1574,
+        "h": 190
+      }
+    ]
+  },
+  {
+    "id": "UI-082-opn-buat",
+    "screen": "UI-082",
+    "route": "/stock-opname/create/",
+    "role": "GUDANG",
+    "description": "Formulir opname: periode, lokasi, petugas, catatan.",
+    "title": "Buat Stock Opname",
+    "module": "stock_opname",
+    "chapters": [
+      "T-OPN-01"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": true,
+    "boxes": [
+      {
+        "label": "Pilihan tipe periode",
+        "x": 679,
+        "y": 198,
+        "w": 399,
+        "h": 38
+      },
+      {
+        "label": "Kolom periode selesai",
+        "x": 679,
+        "y": 282,
+        "w": 399,
+        "h": 38
+      },
+      {
+        "label": "Tombol Simpan",
+        "x": 679,
+        "y": 1074,
+        "w": 113,
+        "h": 40
+      }
+    ]
+  },
+  {
+    "id": "UI-083-opn-detail-draft",
+    "screen": "UI-083",
+    "route": "/stock-opname/3/",
+    "role": "GUDANG",
+    "description": "Detail Draft dengan tombol Mulai Opname.",
+    "title": "Detail Opname (Draft)",
+    "module": "stock_opname",
+    "chapters": [
+      "T-OPN-01"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Tombol Mulai Opname",
+        "x": 1605,
+        "y": 310,
+        "w": 153,
+        "h": 33
+      },
+      {
+        "label": "Kolom status",
+        "x": 303,
+        "y": 197,
+        "w": 297,
+        "h": 23
+      }
+    ]
+  },
+  {
+    "id": "UI-084-opn-input",
+    "screen": "UI-084",
+    "route": "/stock-opname/2/input/",
+    "role": "GUDANG",
+    "description": "Formulir hasil hitung fisik per baris.",
+    "title": "Input Hitung Opname",
+    "module": "stock_opname",
+    "chapters": [
+      "T-OPN-02"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Pilihan lokasi",
+        "x": 303,
+        "y": 209,
+        "w": 320,
+        "h": 38
+      },
+      {
+        "label": "Kolom Stok Sistem",
+        "x": 304,
+        "y": 260,
+        "w": 1572,
+        "h": 926
+      },
+      {
+        "label": "Kolom Stok Fisik",
+        "x": 1548,
+        "y": 311,
+        "w": 116,
+        "h": 38
+      },
+      {
+        "label": "Tombol Simpan",
+        "x": 303,
+        "y": 1199,
+        "w": 113,
+        "h": 40
+      }
+    ]
+  },
+  {
+    "id": "UI-085-opn-detail-berjalan",
+    "screen": "UI-085",
+    "route": "/stock-opname/2/",
+    "role": "GUDANG",
+    "description": "Detail Sedang Berjalan dengan tombol Input Hitung dan Selesaikan.",
+    "title": "Detail Opname (Sedang Berjalan)",
+    "module": "stock_opname",
+    "chapters": [
+      "T-OPN-02",
+      "T-OPN-03"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Tombol Input Hitung",
+        "x": 1314,
+        "y": 287,
+        "w": 144,
+        "h": 33
+      },
+      {
+        "label": "Tombol Selesaikan",
+        "x": 1465,
+        "y": 287,
+        "w": 127,
+        "h": 33
+      }
+    ]
+  },
+  {
+    "id": "UI-086-opn-detail-selesai",
+    "screen": "UI-086",
+    "route": "/stock-opname/1/",
+    "role": "KEPALA",
+    "description": "Opname Selesai dengan Cetak Opname dan Cetak Selisih.",
+    "title": "Detail Opname (Selesai)",
+    "module": "stock_opname",
+    "chapters": [
+      "T-OPN-03"
+    ],
+    "viewport": {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "scale": 1
+    },
+    "full_page": false,
+    "boxes": [
+      {
+        "label": "Tombol Cetak Opname",
+        "x": 1446,
+        "y": 313,
+        "w": 158,
+        "h": 32
+      },
+      {
+        "label": "Tombol Cetak Selisih",
+        "x": 1613,
+        "y": 313,
+        "w": 146,
+        "h": 32
+      }
+    ]
+  }
+]

@@ -1,0 +1,285 @@
+{
+ "versi_skrip": 1,
+ "episode": 13,
+ "slug": "lplpo-laporan",
+ "judul": "Verifikasi LPLPO dan laporan",
+ "untuk": "Untuk Petugas Gudang, Admin, Kepala Instalasi, Admin Umum, dan Auditor",
+ "bab": [
+  {
+   "id": "T-LPL-03",
+   "judul": "Memverifikasi awal LPLPO atau menolak ke Puskesmas",
+   "tujuan": "Memeriksa kelengkapan LPLPO, lalu memverifikasi atau mengembalikannya."
+  },
+  {
+   "id": "T-LPL-04",
+   "judul": "Meninjau, mengisi pemberian, dan membuat distribusi LPLPO",
+   "tujuan": "Menetapkan jumlah pemberian per barang, sehingga distribusi terbentuk."
+  },
+  {
+   "id": "T-LPL-05",
+   "judul": "Mengadopsi saldo awal terverifikasi ke LPLPO",
+   "tujuan": "Mengganti saldo awal manual LPLPO Januari dengan saldo awal terverifikasi."
+  },
+  {
+   "id": "T-LPL-06",
+   "judul": "Mencetak LPLPO",
+   "tujuan": "Mencetak LPLPO atau rekap LPLPO."
+  },
+  {
+   "id": "T-RPT-01",
+   "judul": "Membaca laporan persediaan (rincian dan rekap)",
+   "tujuan": "Melihat posisi persediaan menurut periode, lokasi, dan sumber dana."
+  },
+  {
+   "id": "T-RPT-02",
+   "judul": "Membaca laporan penerimaan hibah, pengadaan, kadaluarsa, dan pengeluaran",
+   "tujuan": "Memeriksa laporan transaksi menurut jenisnya."
+  },
+  {
+   "id": "T-RPT-03",
+   "judul": "Memeriksa Riwayat Penomoran dokumen",
+   "tujuan": "Melihat nomor resmi yang pernah terbit."
+  }
+ ],
+ "adegan": [
+  {
+   "bab": "T-LPL-03",
+   "layar": "UI-131-lplpo-daftar",
+   "kalimat": [
+    {
+     "teks": "Buka Daftar LPLPO.",
+     "fokus": "Tabel LPLPO",
+     "langkah": "Pilih LPLPO yang diajukan"
+    },
+    {
+     "teks": "Saring Status, lalu pilih dokumennya.",
+     "fokus": "Tabel LPLPO"
+    }
+   ]
+  },
+  {
+   "bab": "T-LPL-03",
+   "layar": "UI-136-lplpo-detail-diajukan",
+   "kalimat": [
+    {
+     "teks": "Periksa isinya, lalu tekan Verifikasi Awal PIC.",
+     "fokus": "Tombol Verifikasi Awal PIC",
+     "langkah": "Tekan Verifikasi Awal PIC"
+    },
+    {
+     "teks": "Bila tidak sesuai, tekan Tolak.",
+     "fokus": "Tombol Tolak",
+     "langkah": "Bila tidak sesuai, tekan Tolak"
+    }
+   ]
+  },
+  {
+   "bab": "T-LPL-03",
+   "layar": "UI-137-lplpo-tolak",
+   "kalimat": [
+    {
+     "teks": "Pada jendela Tolak LPLPO ke Puskesmas, isi Alasan Penolakan.",
+     "fokus": "Kolom alasan",
+     "langkah": "Isi Alasan Penolakan"
+    },
+    {
+     "teks": "Kolom ini wajib.",
+     "fokus": "Kolom alasan"
+    },
+    {
+     "teks": "Lalu tekan Tolak LPLPO.",
+     "fokus": "Tombol Tolak LPLPO"
+    },
+    {
+     "teks": "Status menjadi Terverifikasi PIC, atau Ditolak ke Puskesmas dengan alasan."
+    }
+   ]
+  },
+  {
+   "bab": "T-LPL-04",
+   "layar": "UI-138-lplpo-review",
+   "kalimat": [
+    {
+     "teks": "Buka LPLPO yang Terverifikasi PIC.",
+     "fokus": "Tabel barang",
+     "langkah": "Tekan Tinjau dan Isi Pemberian"
+    },
+    {
+     "teks": "Tekan Tinjau dan Isi Pemberian.",
+     "fokus": "Tabel barang"
+    },
+    {
+     "teks": "Isi Pemberian tiap barang.",
+     "fokus": "Kolom Pemberian",
+     "langkah": "Isi Pemberian tiap barang"
+    },
+    {
+     "teks": "Isi Alasan Pemberian bila berbeda dari permintaan.",
+     "fokus": "Kolom Pemberian"
+    },
+    {
+     "teks": "Kolom Stok Tersedia IF menjadi acuan.",
+     "fokus": "Kolom Pemberian"
+    },
+    {
+     "teks": "Tekan Simpan dan Buat Distribusi.",
+     "fokus": "Tombol Simpan & Buat Distribusi",
+     "langkah": "Tekan Simpan dan Buat Distribusi"
+    }
+   ]
+  },
+  {
+   "bab": "T-LPL-04",
+   "layar": "UI-139-lplpo-detail-siap",
+   "kalimat": [
+    {
+     "teks": "Detail menampilkan status Siap Distribusi dan tautan Lihat Distribusi.",
+     "fokus": "Kolom status",
+     "langkah": "Lanjutkan lewat Lihat Distribusi"
+    },
+    {
+     "teks": "Setelah distribusi selesai, LPLPO otomatis Ditutup."
+    }
+   ]
+  },
+  {
+   "bab": "T-LPL-05",
+   "layar": "UI-140-lplpo-adopsi",
+   "kalimat": [
+    {
+     "teks": "Buka detail LPLPO Januari.",
+     "fokus": "Tabel perbandingan",
+     "langkah": "Tekan Bandingkan atau Adopsi Saldo Awal"
+    },
+    {
+     "teks": "Tekan Bandingkan atau Adopsi Saldo Awal Terverifikasi.",
+     "fokus": "Tabel perbandingan"
+    },
+    {
+     "teks": "Tombol ini hanya tampil pada LPLPO Januari yang memenuhi syarat.",
+     "fokus": "Tabel perbandingan"
+    },
+    {
+     "teks": "Periksa tabel Awal LPLPO dan Awal terverifikasi.",
+     "fokus": "Tabel perbandingan",
+     "langkah": "Periksa tabel perbandingan"
+    },
+    {
+     "teks": "Tekan Konfirmasi Adopsi.",
+     "fokus": "Tombol Konfirmasi Adopsi",
+     "langkah": "Tekan Konfirmasi Adopsi"
+    },
+    {
+     "teks": "Nilai sebelumnya tetap tersimpan sebagai riwayat."
+    }
+   ]
+  },
+  {
+   "bab": "T-LPL-06",
+   "layar": "UI-141-lplpo-cetak",
+   "kalimat": [
+    {
+     "teks": "Buka detail LPLPO, lalu tekan Cetak.",
+     "fokus": "Tabel barang",
+     "langkah": "Buka detail LPLPO, lalu tekan Cetak"
+    },
+    {
+     "teks": "Pada halaman cetak, tekan Cetak Halaman Ini.",
+     "fokus": "Judul",
+     "langkah": "Pada halaman cetak, tekan Cetak Halaman Ini"
+    },
+    {
+     "teks": "Daftar LPLPO juga memiliki Cetak Laporan untuk rekap."
+    }
+   ]
+  },
+  {
+   "bab": "T-RPT-01",
+   "layar": "UI-087-lap-indeks",
+   "kalimat": [
+    {
+     "teks": "Buka menu Laporan, lalu Persediaan Rincian.",
+     "fokus": "Filter periode",
+     "langkah": "Atur Filter periode"
+    },
+    {
+     "teks": "Atur periode dan sumber dana.",
+     "fokus": "Filter periode"
+    },
+    {
+     "teks": "Tekan Terapkan Filter, lalu baca tabel laporan.",
+     "fokus": "Tabel laporan",
+     "langkah": "Terapkan Filter, lalu baca tabel"
+    },
+    {
+     "teks": "Cetak Laporan membuka halaman cetak.",
+     "fokus": "Tabel laporan"
+    },
+    {
+     "teks": "Ekspor Excel mengunduh data.",
+     "fokus": "Tabel laporan"
+    }
+   ]
+  },
+  {
+   "bab": "T-RPT-01",
+   "layar": "UI-088-lap-rekap",
+   "kalimat": [
+    {
+     "teks": "Buka Persediaan Rekap untuk ringkasan per sumber dana dan kategori.",
+     "fokus": "Tabel rekap",
+     "langkah": "Buka Persediaan Rekap"
+    }
+   ]
+  },
+  {
+   "bab": "T-RPT-02",
+   "layar": "UI-090-lap-hibah",
+   "kalimat": [
+    {
+     "teks": "Pilih laporan dari menu Laporan, lalu atur periodenya.",
+     "fokus": "Filter periode",
+     "langkah": "Pilih laporan dan atur periode"
+    }
+   ]
+  },
+  {
+   "bab": "T-RPT-02",
+   "layar": "UI-093-lap-pengeluaran",
+   "kalimat": [
+    {
+     "teks": "Baca tabelnya, dan unduh bila tersedia.",
+     "fokus": "Tabel laporan",
+     "langkah": "Baca tabel dan unduh"
+    },
+    {
+     "teks": "Laporan Pengeluaran menambah saringan Fasilitas dan tab per jenis distribusi.",
+     "fokus": "Tabel laporan"
+    }
+   ]
+  },
+  {
+   "bab": "T-RPT-03",
+   "layar": "UI-089-lap-penomoran",
+   "kalimat": [
+    {
+     "teks": "Buka Riwayat Penomoran.",
+     "fokus": "Filter jenis",
+     "langkah": "Saring, lalu Terapkan Filter"
+    },
+    {
+     "teks": "Saring Jenis Dokumen dan Tahun, lalu tekan Terapkan Filter.",
+     "fokus": "Filter jenis"
+    },
+    {
+     "teks": "Baca kolom nomor dokumen, status nomor, dan tanggal bisnis.",
+     "fokus": "Tabel riwayat",
+     "langkah": "Baca tabel riwayat"
+    },
+    {
+     "teks": "Nomor tidak pernah dipakai ulang, termasuk setelah dibatalkan."
+    }
+   ]
+  }
+ ]
+}

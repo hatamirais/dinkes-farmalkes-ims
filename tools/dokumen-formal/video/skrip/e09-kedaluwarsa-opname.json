@@ -1,0 +1,226 @@
+{
+ "versi_skrip": 1,
+ "episode": 9,
+ "slug": "kedaluwarsa-opname",
+ "judul": "Verifikasi kedaluwarsa dan stock opname",
+ "untuk": "Untuk Admin, Kepala Instalasi, Petugas Gudang, dan Auditor",
+ "bab": [
+  {
+   "id": "T-EXP-03",
+   "judul": "Memverifikasi dan menandai dimusnahkan",
+   "tujuan": "Mengeluarkan barang kedaluwarsa dari stok, lalu mencatat pemusnahannya."
+  },
+  {
+   "id": "T-EXP-04",
+   "judul": "Membaca laporan audit kedaluwarsa",
+   "tujuan": "Melihat riwayat dokumen kedaluwarsa untuk audit, dengan CSV dan cetak."
+  },
+  {
+   "id": "T-OPN-01",
+   "judul": "Membuat dan memulai stock opname IFK",
+   "tujuan": "Menyiapkan hitung fisik gudang dan membekukan stok sistem."
+  },
+  {
+   "id": "T-OPN-02",
+   "judul": "Memasukkan hasil hitung fisik",
+   "tujuan": "Mengisi hasil hitung fisik per barang atau batch."
+  },
+  {
+   "id": "T-OPN-03",
+   "judul": "Menyelesaikan opname dan mencetak laporan selisih",
+   "tujuan": "Menutup hitung fisik dan mencetak laporan selisih."
+  }
+ ],
+ "adegan": [
+  {
+   "bab": "T-EXP-03",
+   "layar": "UI-078-exp-detail-diajukan",
+   "kalimat": [
+    {
+     "teks": "Kepala memeriksa dokumen, lalu menekan Verifikasi dan menyetujui konfirmasinya.",
+     "fokus": "Tombol Verifikasi",
+     "langkah": "Kepala menekan Verifikasi"
+    },
+    {
+     "teks": "Stok dikurangi sesuai item yang tercantum pada dokumen.",
+     "fokus": "Tabel barang"
+    }
+   ]
+  },
+  {
+   "bab": "T-EXP-03",
+   "layar": "UI-079-exp-detail-verified",
+   "kalimat": [
+    {
+     "teks": "Petugas menekan Tandai Dimusnahkan setelah pemusnahan fisik selesai.",
+     "fokus": "Tombol Tandai Dimusnahkan",
+     "langkah": "Petugas menekan Tandai Dimusnahkan"
+    },
+    {
+     "teks": "Setujui konfirmasinya.",
+     "fokus": "Tombol Tandai Dimusnahkan"
+    },
+    {
+     "teks": "Status akhir dokumen tampil sebagai Keluar dari Stock."
+    }
+   ]
+  },
+  {
+   "bab": "T-EXP-04",
+   "layar": "UI-080-exp-audit",
+   "kalimat": [
+    {
+     "teks": "Buka Kedaluwarsa, lalu tekan Generate Expired Audit Report.",
+     "fokus": "Judul dialog",
+     "langkah": "Tekan Generate Expired Audit Report"
+    },
+    {
+     "teks": "Dialognya tampil.",
+     "fokus": "Judul dialog"
+    },
+    {
+     "teks": "Pilih Basis Tanggal, lalu isi Tanggal Mulai dan Tanggal Selesai.",
+     "fokus": "Pilihan Basis Tanggal",
+     "langkah": "Pilih Basis Tanggal dan rentang tanggal"
+    },
+    {
+     "teks": "Saring Lokasi, Sumber Dana, atau Barang bila perlu.",
+     "fokus": "Kolom Tanggal Mulai"
+    },
+    {
+     "teks": "Tekan Download CSV, atau Print atau Save PDF.",
+     "fokus": "Tombol Download CSV",
+     "langkah": "Tekan Download CSV atau Print"
+    },
+    {
+     "teks": "Laporan terunduh, atau terbuka siap dicetak."
+    }
+   ]
+  },
+  {
+   "bab": "T-OPN-01",
+   "layar": "UI-081-opn-daftar",
+   "kalimat": [
+    {
+     "teks": "Buka menu Stock Opname, lalu tekan Buat Baru.",
+     "fokus": "Tombol Buat Baru",
+     "langkah": "Tekan Buat Baru"
+    }
+   ]
+  },
+  {
+   "bab": "T-OPN-01",
+   "layar": "UI-082-opn-buat",
+   "kalimat": [
+    {
+     "teks": "Pilih Tipe Periode.",
+     "fokus": "Pilihan tipe periode",
+     "langkah": "Isi periode opname"
+    },
+    {
+     "teks": "Isi Tanggal Mulai dan Tanggal Selesai.",
+     "fokus": "Pilihan tipe periode"
+    },
+    {
+     "teks": "Centang Kategori Barang yang dihitung dan petugas pada Ditugaskan Kepada.",
+     "fokus": "Kolom periode selesai"
+    },
+    {
+     "teks": "Isi Catatan bila perlu, lalu tekan Simpan.",
+     "fokus": "Tombol Simpan"
+    }
+   ]
+  },
+  {
+   "bab": "T-OPN-01",
+   "layar": "UI-083-opn-detail-draft",
+   "kalimat": [
+    {
+     "teks": "Pada detail Draft, tekan Mulai Opname dan setujui konfirmasinya.",
+     "fokus": "Tombol Mulai Opname",
+     "langkah": "Tekan Mulai Opname"
+    },
+    {
+     "teks": "Sistem mengambil foto stok dan menerbitkan nomor dokumen.",
+     "fokus": "Kolom status"
+    },
+    {
+     "teks": "Status berubah menjadi Sedang Berjalan."
+    }
+   ]
+  },
+  {
+   "bab": "T-OPN-02",
+   "layar": "UI-085-opn-detail-berjalan",
+   "kalimat": [
+    {
+     "teks": "Pada detail opname, tekan Input Hitung.",
+     "fokus": "Tombol Input Hitung",
+     "langkah": "Pada detail opname, tekan Input Hitung"
+    }
+   ]
+  },
+  {
+   "bab": "T-OPN-02",
+   "layar": "UI-084-opn-input",
+   "kalimat": [
+    {
+     "teks": "Pilih Lokasi, atau biarkan Semua Lokasi.",
+     "fokus": "Pilihan lokasi",
+     "langkah": "Pilih Lokasi"
+    },
+    {
+     "teks": "Kolom Stok Sistem menunjukkan jumlah menurut aplikasi.",
+     "fokus": "Kolom Stok Sistem"
+    },
+    {
+     "teks": "Isi Stok Fisik pada tiap baris hasil hitung.",
+     "fokus": "Kolom Stok Fisik",
+     "langkah": "Isi Stok Fisik, lalu tekan Simpan"
+    },
+    {
+     "teks": "Kosongkan baris yang belum dihitung.",
+     "fokus": "Kolom Stok Fisik"
+    },
+    {
+     "teks": "Lalu tekan Simpan.",
+     "fokus": "Tombol Simpan"
+    },
+    {
+     "teks": "Detail menampilkan jumlah item yang sudah dihitung dan jumlah selisih."
+    }
+   ]
+  },
+  {
+   "bab": "T-OPN-03",
+   "layar": "UI-085-opn-detail-berjalan",
+   "kalimat": [
+    {
+     "teks": "Tekan Selesaikan dan setujui konfirmasinya.",
+     "fokus": "Tombol Selesaikan",
+     "langkah": "Tekan Selesaikan"
+    }
+   ]
+  },
+  {
+   "bab": "T-OPN-03",
+   "layar": "UI-086-opn-detail-selesai",
+   "kalimat": [
+    {
+     "teks": "Cetak laporan dengan Cetak Opname, atau Cetak Selisih bila ada selisih.",
+     "fokus": "Tombol Cetak Selisih",
+     "langkah": "Cetak Opname atau Cetak Selisih"
+    },
+    {
+     "teks": "Status menjadi Selesai."
+    },
+    {
+     "teks": "Stok tidak berubah otomatis."
+    },
+    {
+     "teks": "Selisih ditindaklanjuti lewat alur resmi yang lain."
+    }
+   ]
+  }
+ ]
+}

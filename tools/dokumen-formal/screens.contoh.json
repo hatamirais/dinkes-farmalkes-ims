@@ -1,0 +1,58 @@
+{
+  "note": "Small example screen list used until docs/dokumen-formal/screens.json exists. See README.md for the format.",
+  "screens": [
+    {
+      "id": "UI-001",
+      "slug": "login",
+      "route": "/login/",
+      "role": "ANONYMOUS",
+      "description": "Login page with username, password and the submit button.",
+      "highlights": [
+        { "label": "Username field", "selector": "#id_username" },
+        { "label": "Password field", "selector": "#id_password" },
+        { "label": "Login button", "selector": "button[type='submit']" }
+      ]
+    },
+    {
+      "id": "UI-002",
+      "slug": "dashboard",
+      "route": "/",
+      "role": "KEPALA",
+      "description": "Dashboard of the head of the installation after login.",
+      "viewports": ["desktop", "mobile"],
+      "highlights": [
+        { "label": "Main content", "selector": "main" }
+      ]
+    },
+    {
+      "id": "UI-003",
+      "slug": "stock-list",
+      "route": "/stock/",
+      "role": "GUDANG",
+      "description": "Warehouse stock list by item, batch and expiry date.",
+      "highlights": [
+        { "label": "Stock table", "selector": "table" }
+      ]
+    },
+    {
+      "id": "UI-004",
+      "slug": "receiving-create",
+      "route": "/receiving/create/",
+      "role": "GUDANG",
+      "description": "Empty form to record a regular receiving.",
+      "highlights": [
+        { "label": "Main content", "selector": "main" }
+      ]
+    },
+    {
+      "id": "UI-005",
+      "slug": "reports-index",
+      "route": "/reports/",
+      "role": "AUDITOR",
+      "description": "Report index for the auditor role.",
+      "highlights": [
+        { "label": "Main content", "selector": "main" }
+      ]
+    }
+  ]
+}

@@ -81,3 +81,9 @@ graphify-out/
 
 # private data
 .kilo/
+
+# formal-document tooling output (generated; regenerate with tools/dokumen-formal/jalankan-lokal.sh)
+tools/dokumen-formal/out/
+docs/dokumen-formal/screenshots/*.png
+# generated draft PDFs (rebuild with tools/dokumen-formal/buat-pdf.sh); never committed
+docs/dokumen-formal/keluaran/

@@ -1,0 +1,236 @@
+{
+ "versi_skrip": 1,
+ "episode": 4,
+ "slug": "stok-kartu-mutasi",
+ "judul": "Stok, Kartu Stok, dan mutasi lokasi",
+ "untuk": "Untuk Admin, Kepala Instalasi, Admin Umum, Petugas Gudang, dan Auditor",
+ "bab": [
+  {
+   "id": "T-STK-01",
+   "judul": "Melihat stok, mencari, dan mengekspor",
+   "tujuan": "Mengetahui stok fisik, cadangan, dan stok tersedia per barang."
+  },
+  {
+   "id": "T-STK-02",
+   "judul": "Membaca Kartu Stok dan mencetaknya",
+   "tujuan": "Menelusuri semua mutasi satu barang dan mencetak kartu stoknya."
+  },
+  {
+   "id": "T-STK-03",
+   "judul": "Melihat Log Transaksi stok",
+   "tujuan": "Memeriksa catatan transaksi stok tanpa dapat mengubahnya."
+  },
+  {
+   "id": "T-STK-04",
+   "judul": "Memindahkan stok antarlokasi (Mutasi Lokasi)",
+   "tujuan": "Memindahkan stok dari satu lokasi gudang ke lokasi lain."
+  },
+  {
+   "id": "T-STK-05",
+   "judul": "Memeriksa stok Puskesmas dari sisi Instalasi",
+   "tujuan": "Melihat stok Puskesmas, hanya baca, untuk keperluan pemantauan."
+  },
+  {
+   "id": "T-STK-06",
+   "judul": "Mengimpor saldo awal gudang IFK (Admin)",
+   "tujuan": "Memasukkan stok awal gudang dari berkas CSV, sekali saat mulai dipakai."
+  }
+ ],
+ "adegan": [
+  {
+   "bab": "T-STK-01",
+   "layar": "UI-027-stok-daftar",
+   "kalimat": [
+    {
+     "teks": "Buka Stok di bagian Master Data.",
+     "fokus": "Tabel stok",
+     "langkah": "Buka Stok di bagian Master Data"
+    },
+    {
+     "teks": "Gunakan Pencarian, Lokasi, atau Sumber Dana, lalu tekan Filter.",
+     "fokus": "Filter lokasi",
+     "langkah": "Saring dengan Pencarian atau Lokasi"
+    },
+    {
+     "teks": "Tombol cepat Kedaluwarsa dan Aman menyaring menurut batas kedaluwarsa.",
+     "fokus": "Filter lokasi"
+    },
+    {
+     "teks": "Tekan Unduh CSV untuk mengunduh hasilnya.",
+     "fokus": "Tombol Unduh CSV",
+     "langkah": "Tekan Unduh CSV"
+    },
+    {
+     "teks": "Stok Tersedia adalah Stok Fisik dikurangi Reserved."
+    }
+   ]
+  },
+  {
+   "bab": "T-STK-02",
+   "layar": "UI-028-kartu-stok-pilih",
+   "kalimat": [
+    {
+     "teks": "Buka Kartu Stok di bagian Transaksi Stok, lalu pilih barang.",
+     "fokus": "Daftar barang",
+     "langkah": "Pilih barang pada Kartu Stok"
+    }
+   ]
+  },
+  {
+   "bab": "T-STK-02",
+   "layar": "UI-029-kartu-stok-detail",
+   "kalimat": [
+    {
+     "teks": "Periksa tabel mutasi dan saldonya.",
+     "fokus": "Tabel mutasi",
+     "langkah": "Periksa tabel mutasi dan saldonya"
+    },
+    {
+     "teks": "Tekan Cetak untuk membuka halaman cetak.",
+     "fokus": "Tombol Cetak",
+     "langkah": "Tekan Cetak"
+    }
+   ]
+  },
+  {
+   "bab": "T-STK-03",
+   "layar": "UI-030-log-transaksi",
+   "kalimat": [
+    {
+     "teks": "Buka Log Transaksi.",
+     "fokus": "Tabel transaksi",
+     "langkah": "Buka Log Transaksi"
+    },
+    {
+     "teks": "Ketik kata kunci pada kolom pencarian, atau pilih tipe transaksi.",
+     "fokus": "Filter jenis transaksi",
+     "langkah": "Cari atau pilih tipe transaksi"
+    },
+    {
+     "teks": "Tipe yang tersedia adalah Masuk, Keluar, Penyesuaian, dan Retur.",
+     "fokus": "Filter jenis transaksi"
+    },
+    {
+     "teks": "Daftar tampil dengan transaksi terbaru di atas."
+    },
+    {
+     "teks": "Catatan ini tidak dapat diubah."
+    }
+   ]
+  },
+  {
+   "bab": "T-STK-04",
+   "layar": "UI-031-mutasi-daftar",
+   "kalimat": [
+    {
+     "teks": "Buka Mutasi Lokasi, lalu tekan Buat Mutasi.",
+     "fokus": "Tombol Buat Mutasi",
+     "langkah": "Tekan Buat Mutasi"
+    }
+   ]
+  },
+  {
+   "bab": "T-STK-04",
+   "layar": "UI-032-mutasi-buat",
+   "kalimat": [
+    {
+     "teks": "Isi Tanggal Mutasi, lalu pilih Lokasi Asal dan Lokasi Tujuan.",
+     "fokus": "Pilihan lokasi asal",
+     "langkah": "Isi tanggal, lokasi asal, dan tujuan"
+    },
+    {
+     "teks": "Lokasi tujuan harus berbeda dari lokasi asal.",
+     "fokus": "Pilihan lokasi tujuan"
+    },
+    {
+     "teks": "Isi Kuantitas Mutasi pada baris batch yang dipindahkan.",
+     "fokus": "Kolom Kuantitas Mutasi",
+     "langkah": "Isi Kuantitas Mutasi"
+    },
+    {
+     "teks": "Jumlahnya tidak boleh lebih besar dari kolom Tersedia.",
+     "fokus": "Kolom Kuantitas Mutasi"
+    },
+    {
+     "teks": "Tekan Simpan Draft.",
+     "fokus": "Tombol Simpan Draft",
+     "langkah": "Tekan Simpan Draft"
+    },
+    {
+     "teks": "Draft belum bernomor dan belum memindahkan stok.",
+     "fokus": "Tombol Simpan Draft"
+    }
+   ]
+  },
+  {
+   "bab": "T-STK-04",
+   "layar": "UI-033-mutasi-detail",
+   "kalimat": [
+    {
+     "teks": "Periksa detail, lalu tekan Selesaikan Mutasi dan setujui konfirmasinya.",
+     "fokus": "Tombol Selesaikan Mutasi",
+     "langkah": "Tekan Selesaikan Mutasi"
+    },
+    {
+     "teks": "Nomor mutasi terbit dan stok berpindah."
+    },
+    {
+     "teks": "Mutasi yang selesai tidak dapat dibatalkan."
+    }
+   ]
+  },
+  {
+   "bab": "T-STK-05",
+   "layar": "UI-034-stok-puskesmas-ifk",
+   "kalimat": [
+    {
+     "teks": "Buka Stok Puskesmas di bagian Master Data.",
+     "fokus": "Filter Puskesmas",
+     "langkah": "Buka Stok Puskesmas di bagian Master Data"
+    },
+    {
+     "teks": "Pilih Tahun dan Puskesmas, lalu tekan Terapkan Filter.",
+     "fokus": "Filter Puskesmas",
+     "langkah": "Pilih Tahun dan Puskesmas, lalu Terapkan Filter"
+    },
+    {
+     "teks": "Pilih tab Penerimaan, Pemakaian, atau Stok Saat Ini, lalu baca tabelnya.",
+     "fokus": "Tabel stok"
+    },
+    {
+     "teks": "Halaman ini hanya untuk dibaca."
+    },
+    {
+     "teks": "Anda tidak dapat mengubah stok Puskesmas dari sini."
+    }
+   ]
+  },
+  {
+   "bab": "T-STK-06",
+   "layar": "UI-035-admin-saldo-awal",
+   "kalimat": [
+    {
+     "teks": "Buka Admin Panel, pilih Stocks, lalu Import Saldo Awal.",
+     "fokus": "Panduan format CSV",
+     "langkah": "Buka Import Saldo Awal"
+    },
+    {
+     "teks": "Pilih berkas CSV pada File to import, lalu tekan SUBMIT.",
+     "fokus": "Kolom unggah",
+     "langkah": "Pilih berkas CSV, lalu tekan SUBMIT"
+    },
+    {
+     "teks": "Periksa pratinjau, lalu tekan CONFIRM IMPORT.",
+     "fokus": "Kolom unggah"
+    },
+    {
+     "teks": "Halaman ini sebagian berbahasa Inggris.",
+     "fokus": "Kolom unggah"
+    },
+    {
+     "teks": "Stok awal tercatat sebagai transaksi saldo awal."
+    }
+   ]
+  }
+ ]
+}
