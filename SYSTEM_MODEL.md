@@ -166,6 +166,8 @@ Selection does not require adoption; each URL retains its format without redirec
 Custom-month filters and cross-links preserve intervals. HTML/print/XLSX share
 source/opening reference/cutoff and missing-finalization coverage; zero posted
 outflow is not proof of zero use. Mixed scopes never double-count sources.
+The shared period calculation reads opening balances and in-period movements
+from one journal snapshot, preserving original-price valuation by layer.
 Historical values retain per-document LPLPO prices and their disclosed
 reconciliation limitations. The separate IF-facing stock snapshot remains a legacy
 LPLPO-based planning view, not complete journal availability.
