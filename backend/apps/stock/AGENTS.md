@@ -30,6 +30,7 @@ App-specific guidance for stock balances and ledger behavior.
 - `stock.Transaction.source_document_number` identifies the source stock layer moved by the transaction and must be set by every stock-changing workflow.
 - Never mutate historical `Transaction` rows. `Transaction.save()` forces an insert and raises `ImmutableLedgerError` on loaded rows. Instance deletion and queryset updates, deletes and bulk conflict updates also raise. Django Admin disables add, change and delete for `Transaction`. Workflows append rows with `create()` or plain `bulk_create()` and correct posted movements with new reversing rows. Historical data migrations use migration-state models. Tests that must rewrite history on purpose use `apps.core.tests.ledger.unguarded_ledger()`.
 - Do not replace stock movement reporting with auditlog entries.
+- The ledger list at `/stock/transactions/` searches item codes and names through an `Item` subquery and searches batch and notes on the ledger. Pages preserve the search and transaction type and sort by descending timestamp, then descending ID for ties.
 - Stock transfer completion writes paired `OUT` and `IN` transactions.
 - Stock Transfer drafts have no official number; completion issues the central `STOCK_TRANSFER` rule atomically using `transfer_date` before writing the paired ledger rows.
 - Django Admin keeps Stock Transfer lifecycle/completion fields read-only, locks transfer lines after Draft, and disables global bulk actions; completion must use the workflow so numbering and paired `OUT` / `IN` ledger writes remain atomic.
