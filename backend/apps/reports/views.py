@@ -235,6 +235,8 @@ def reports_numbering_history(request):
     history_rows = []
     history_total = 0
     history_page = None
+    history_page_range = ()
+    applied_query = {}
     selected_rule_label = ''
     output = request.GET.get('format')
     print_mode = output == 'print'
@@ -242,6 +244,7 @@ def reports_numbering_history(request):
     if form.is_valid():
         rule_key = form.cleaned_data.get('rule_key')
         year = form.cleaned_data.get('year')
+        applied_query['year'] = year
         selected_rule_label = dict(form.fields['rule_key'].choices).get(
             rule_key,
             '',
@@ -260,6 +263,7 @@ def reports_numbering_history(request):
         )
 
         if rule_key:
+            applied_query['rule_key'] = rule_key
             qs = qs.filter(rule__key=rule_key)
 
         if output == 'excel' or print_mode:
@@ -275,10 +279,12 @@ def reports_numbering_history(request):
                     selected_rule_label,
                 )
         else:
-            history_page = Paginator(qs, NUMBERING_HISTORY_PAGE_SIZE).get_page(
-                request.GET.get('page')
+            paginator = Paginator(qs, NUMBERING_HISTORY_PAGE_SIZE)
+            history_page = paginator.get_page(request.GET.get('page'))
+            history_page_range = tuple(
+                paginator.get_elided_page_range(history_page.number, on_each_side=2, on_ends=1)
             )
-            history_total = history_page.paginator.count
+            history_total = paginator.count
             history_rows = _numbering_history_rows(list(history_page.object_list))
             for number, row in enumerate(history_rows, history_page.start_index()):
                 row['row_number'] = number
@@ -288,6 +294,8 @@ def reports_numbering_history(request):
         'history_rows': history_rows,
         'history_total': history_total,
         'history_page': history_page,
+        'history_page_range': history_page_range,
+        'applied_query': applied_query,
         'print_mode': print_mode,
         'selected_rule_label': selected_rule_label,
     }
