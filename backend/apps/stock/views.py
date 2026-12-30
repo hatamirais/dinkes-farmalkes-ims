@@ -31,7 +31,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
 
 from apps.core.csv_exports import sanitize_csv_row
-from apps.core.date_ranges import local_day_start, local_next_day_start
+from apps.core.date_ranges import local_day_start, through_local_day
 from apps.core.decimal_validation import (
     STOCK_QUANTITY_DECIMAL_PLACES,
     STOCK_QUANTITY_MAX_DIGITS,
@@ -700,8 +700,8 @@ class _CsvEcho:
 
 @login_required
 @perm_required("stock.view_stock")
-@export_endpoint_ratelimit
 @require_safe
+@export_endpoint_ratelimit
 @never_cache
 def stock_export_csv(request):
     def generate_csv():
@@ -805,18 +805,6 @@ def _parse_filter_date(value):
     return None
 
 
-def _get_day_range_bounds(*, date_from=None, date_to=None):
-    """Return half-open ``[start_at, end_before)`` aware bounds for local dates.
-
-    ``end_before`` is local midnight of the day after ``date_to``; use it with
-    ``created_at__lt``. This selects the same rows as an inclusive 23:59:59.999999
-    upper bound while keeping the filter sargable.
-    """
-    start_at = local_day_start(date_from) if date_from else None
-    end_before = local_next_day_start(date_to) if date_to else None
-    return start_at, end_before
-
-
 def _stock_card_funding_key(sumber_dana_id):
     return sumber_dana_id or 0
 
@@ -883,10 +871,7 @@ def _build_stock_card_data(
     from apps.receiving.models import Receiving, ReceivingItem
     from apps.core.models import SystemSettings
 
-    date_from_at, date_to_before = _get_day_range_bounds(
-        date_from=date_from,
-        date_to=date_to,
-    )
+    date_from_at = local_day_start(date_from) if date_from else None
 
     # Only the requested range is read as rows; the balance carried in from
     # before ``date_from`` is computed by a grouped aggregate further below.
@@ -902,8 +887,8 @@ def _build_stock_card_data(
         queryset = queryset.filter(sumber_dana_id=sumber_dana_id)
     if date_from_at:
         queryset = queryset.filter(created_at__gte=date_from_at)
-    if date_to_before:
-        queryset = queryset.filter(created_at__lt=date_to_before)
+    if date_to:
+        queryset = queryset.filter(through_local_day("created_at", date_to))
 
     transactions = list(queryset)
     facility_name = SystemSettings.get_settings().facility_name

@@ -8,11 +8,12 @@ the half-open ``created_at`` range change (inclusive ``time.max`` upper bound,
 from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 
+from django.db import connection
 from django.db.models import Case, F, Min, Q, Sum, Value, When
 from django.db.models.functions import Coalesce
 from django.test import TestCase
 from django.test.utils import CaptureQueriesContext
-from django.db import connection
+from django.urls import reverse
 from django.utils import timezone
 
 from apps.core.models import SystemSettings
@@ -964,8 +965,6 @@ class StockCardViewEquivalenceTests(StockCardLedgerFixtureMixin, TestCase):
         self.client.force_login(self.user)
 
     def test_detail_and_print_views_match_frozen_builder(self):
-        from django.urls import reverse
-
         params = {"date_from": "10/03/2026", "date_to": "20/03/2026"}
         expected = snapshot_data(
             frozen_build_stock_card_data(
@@ -983,6 +982,32 @@ class StockCardViewEquivalenceTests(StockCardLedgerFixtureMixin, TestCase):
         printed = self.client.get(reverse("stock:stock_card_print", args=[self.item.pk]), params)
         self.assertEqual(printed.status_code, 200)
         self.assertEqual(snapshot_data(printed.context)["cards"], expected["cards"])
+
+
+    def test_last_supported_date_includes_last_microsecond(self):
+        last_date = date.max.isoformat()
+        params = {"date_from": last_date, "date_to": last_date}
+        transaction = self.make_tx(
+            local_dt(9999, 12, 31, 23, 59, 59, 999999),
+            TX.IN,
+            "1",
+            loc=self.loc1,
+            fund=self.fund1,
+            doc="REC-A",
+            batch="B1",
+        )
+
+        for name in ("stock_card_detail", "stock_card_print"):
+            with self.subTest(view=name):
+                url = reverse(f"stock:{name}", args=[self.item.pk])
+                response = self.client.get(url, params)
+                self.assertEqual(response.status_code, 200)
+                transaction_ids = [
+                    row.pk
+                    for card in response.context["funding_source_cards"]
+                    for row in card["transactions"]
+                ]
+                self.assertEqual(transaction_ids, [transaction.pk])
 
 
 class StockCardQueryBoundTests(StockCardLedgerFixtureMixin, TestCase):
@@ -1022,11 +1047,36 @@ class StockCardQueryBoundTests(StockCardLedgerFixtureMixin, TestCase):
     def test_dated_card_only_reads_in_range_rows(self):
         self.build_ledger()
         self.add_rows(25, local_dt(2026, 1, 1, 6))
-        _count, data = self.count_queries(date_from=date(2026, 3, 10), date_to=date(2026, 3, 20))
-        for card in data["funding_source_cards"]:
-            for tx in card["transactions"]:
-                self.assertGreaterEqual(tx.created_at, local_dt(2026, 3, 10))
-                self.assertLess(tx.created_at, local_dt(2026, 3, 21))
+        table = connection.ops.quote_name(Transaction._meta.db_table)
+        created_at = f'{table}."created_at"'
+        movement_queries = []
+
+        def capture_movement_query(execute, sql, params, many, context):
+            if f"FROM {table}" in sql and f"ORDER BY {created_at} ASC" in sql:
+                movement_queries.append((sql, params))
+            return execute(sql, params, many, context)
+
+        with connection.execute_wrapper(capture_movement_query):
+            data = stock_views._build_stock_card_data(
+                self.item, date_from=date(2026, 3, 10), date_to=date(2026, 3, 20)
+            )
+
+        self.assertEqual(len(movement_queries), 1)
+        sql, params = movement_queries[0]
+        self.assertIn(f"{created_at} >= %s", sql)
+        self.assertIn(f"{created_at} < %s", sql)
+        start = local_dt(2026, 3, 10)
+        end = local_dt(2026, 3, 21)
+        self.assertIn(start, params)
+        self.assertIn(end, params)
+
+        transactions = [
+            tx for card in data["funding_source_cards"] for tx in card["transactions"]
+        ]
+        self.assertTrue(transactions)
+        for tx in transactions:
+            self.assertGreaterEqual(tx.created_at, start)
+            self.assertLess(tx.created_at, end)
 
     def test_unfiltered_card_has_no_per_row_queries(self):
         self.build_ledger()

@@ -7,7 +7,7 @@ from django.db import transaction
 from django.urls import reverse
 from django.utils import timezone
 
-from apps.core.date_ranges import local_day_start, local_next_day_start
+from apps.core.date_ranges import local_day_start, through_local_day
 from apps.core.decimal_validation import multiply_decimals, sum_decimals
 from apps.core.csv_exports import sanitize_csv_row
 from apps.expired.models import Expired
@@ -159,16 +159,13 @@ def _build_destroy_rows(filters):
     expired_date_field = date_field if date_field in {
         "created_at", "verified_at", "disposed_at",
     } else "disposed_at"
-    # Half-open local-day ranges select the same rows as the __date lookups
-    # without wrapping the timestamp column in a timezone conversion.
+    # Compare timestamps directly against the inclusive local dates.
     if start_date:
         queryset = queryset.filter(
             **{f"{expired_date_field}__gte": local_day_start(start_date)}
         )
     if end_date:
-        queryset = queryset.filter(
-            **{f"{expired_date_field}__lt": local_next_day_start(end_date)}
-        )
+        queryset = queryset.filter(through_local_day(expired_date_field, end_date))
 
     location = filters.get("location")
     if location:

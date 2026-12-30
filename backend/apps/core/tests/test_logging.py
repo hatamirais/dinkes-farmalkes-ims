@@ -98,6 +98,15 @@ class JsonFormatterTests(SimpleTestCase):
         output = JsonFormatter().format(_record("a\nb", username="x\ny"))
         self.assertEqual(len(output.splitlines()), 1)
 
+    def test_both_formats_preserve_full_access_change_items(self):
+        items = ",".join(f"users.example_permission_{index}" for index in range(20))
+        plain = ExtraFieldsFormatter("%(levelname)s %(name)s %(message)s")
+        for event in ("user_access_change", "group_permission_change"):
+            with self.subTest(event=event):
+                record = _record(event, event=event, items=items)
+                self.assertIn(f"items={items}", plain.format(record))
+                self.assertEqual(json.loads(JsonFormatter().format(record))["items"], items)
+
 
 class LoggingConfigurationTests(TestCase):
     def test_apps_logger_is_configured_with_handler(self):

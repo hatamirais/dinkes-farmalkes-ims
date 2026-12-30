@@ -3,6 +3,7 @@ import time
 from django.core.exceptions import PermissionDenied
 from django.conf import settings
 
+from apps.core.audit_logging import security_audit_request
 from apps.users.access import has_module_scope
 from apps.users.models import ModuleAccess
 
@@ -51,6 +52,17 @@ class SessionSlidingExpiryMiddleware:
         ):
             session[SESSION_REFRESHED_AT_KEY] = now
         return response
+
+
+class SecurityAuditContextMiddleware:
+    """Scope security event attribution to the current request."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        with security_audit_request(request):
+            return self.get_response(request)
 
 
 class AdminPanelAccessMiddleware:

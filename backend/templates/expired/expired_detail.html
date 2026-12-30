@@ -84,7 +84,7 @@
                 </button>
             </form>
             {% endif %}
-            {% elif expired_doc.status == 'DISPOSED' %}
+            {% elif can_step_back_to_verified %}
             <form method="post" action="{% url 'expired:expired_step_back' expired_doc.pk %}" data-confirm-submit="Kembalikan status dokumen ke Terverifikasi?">
                 {% csrf_token %}
                 <button type="submit" class="ims-btn ims-btn--neutral ims-btn--sm ims-btn ims-btn--sm ims-btn--neutral">

@@ -2,14 +2,13 @@ from itertools import groupby
 from operator import itemgetter
 
 from django.contrib.auth.decorators import login_required
-from django.core.paginator import Paginator
 from django.db.models import Case, F, Q, When
 from django.db.models.functions import Coalesce, TruncDate
 from django.shortcuts import render
 from django.urls import reverse
 from django.views.decorators.vary import vary_on_headers
 
-from apps.core.date_ranges import local_date_bounds
+from apps.core.date_ranges import local_day_start, through_local_day
 from apps.core.decimal_validation import multiply_decimals, sum_decimals
 from apps.core.decorators import module_scope_required, perm_required
 from apps.core.models import DocumentNumberIssue
@@ -28,7 +27,7 @@ from .exports import (
 from .forms import InventoryReportFilterForm, NumberingHistoryFilterForm, RincianReportFilterForm
 from .inventory import (
     RINCIAN_COLUMNS, RINCIAN_LAYOUTS, RINCIAN_SORTS, UNKNOWN_FUNDING,
-    annotate_inventory_totals, rincian_inventory_rows, rincian_page_source,
+    annotate_inventory_totals, paginate_rincian, rincian_inventory_rows,
 )
 
 
@@ -92,12 +91,10 @@ def reports_index(request):
             columns = RINCIAN_COLUMNS
             first_row = 1
         else:
-            paginator = Paginator(
-                rincian_page_source(rows, filters["page_size"], request.GET.get("page")),
-                filters["page_size"],
+            page = paginate_rincian(rows, filters["page_size"], request.GET.get("page"))
+            context.update(
+                page_obj=page, page_range=page.paginator.get_elided_page_range(page.number),
             )
-            page = paginator.get_page(request.GET.get("page"))
-            context.update(page_obj=page, page_range=paginator.get_elided_page_range(page.number))
             report_data = list(page.object_list)
             layout_types = RINCIAN_LAYOUTS[filters["layout"]][1]
             columns = [
@@ -485,7 +482,6 @@ def reports_pengadaan(request):
 
         completed_statuses = ['PARTIAL', 'RECEIVED', 'CLOSED', 'VERIFIED']
 
-        range_start, range_end = local_date_bounds(start_date, end_date)
         qs = ReceivingItem.objects.annotate(
             actual_receiving_date=Coalesce(
                 TruncDate('received_at'),
@@ -494,7 +490,8 @@ def reports_pengadaan(request):
         ).filter(
             # Same rows as filtering the Coalesce(TruncDate(received_at), receiving_date)
             # annotation by date, expressed as a sargable range on received_at.
-            Q(received_at__gte=range_start, received_at__lt=range_end)
+            (Q(received_at__gte=local_day_start(start_date))
+             & through_local_day("received_at", end_date))
             | Q(
                 received_at__isnull=True,
                 receiving__receiving_date__range=[start_date, end_date],
@@ -595,11 +592,11 @@ def reports_kadaluarsa(request):
 @login_required
 @perm_required('reports.view_reports')
 @module_scope_required(ModuleAccess.Module.REPORTS, ModuleAccess.Scope.VIEW)
-@report_export_ratelimit
 def reports_pengeluaran(request):
     return render_pengeluaran_report(request)
 
 
+@report_export_ratelimit
 def render_pengeluaran_report(
     request,
     *,

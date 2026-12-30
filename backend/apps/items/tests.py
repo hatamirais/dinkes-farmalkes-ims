@@ -8,6 +8,7 @@ from django.core.exceptions import ValidationError
 from django.db import IntegrityError, connections, transaction
 from django.test import TestCase, TransactionTestCase, override_settings
 from django.utils import timezone
+from django.utils.translation import override
 from django.urls import reverse
 from openpyxl import load_workbook
 from tablib import Dataset
@@ -266,6 +267,25 @@ class ItemTherapeuticClassTests(TestCase):
         self.assertEqual(
             Item.objects.get(nama_barang="Blank Stock Item").minimum_stock, 0
         )
+
+
+    def test_item_resource_round_trips_grouped_indonesian_minimum_stock(self):
+        item = Item.objects.create(
+            nama_barang="Grouped Stock Item",
+            satuan=self.unit,
+            kategori=self.category,
+            minimum_stock=Decimal("1000.50"),
+        )
+        resource = ItemResource()
+        with override("id"):
+            exported = resource.export(Item.objects.filter(pk=item.pk)).csv
+            self.assertIn('"1.000,50"', exported)
+            Item.objects.filter(pk=item.pk).update(minimum_stock=0)
+            dataset = Dataset().load(exported, format="csv")
+            resource.import_data(dataset, dry_run=False, raise_errors=True)
+
+        item.refresh_from_db()
+        self.assertEqual(item.minimum_stock, Decimal("1000.50"))
 
 
 class ItemCodeGenerationTests(TestCase):
