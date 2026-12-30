@@ -13,6 +13,7 @@ from apps.core.models import DocumentNumberRule
 from apps.core.numbering import issue_document_number, void_document_number
 from apps.stock.models import Stock, Transaction
 from apps.users.access import (
+    can_approve_module_change,
     has_authority_exercise,
     record_authority_exercise,
     resolve_approval_authority,
@@ -154,6 +155,12 @@ def recall_detail(request, pk):
         {
             "recall": recall,
             "items": items,
+            "can_step_back_to_verified": (
+                recall.status == Recall.Status.COMPLETED
+                and can_approve_module_change(
+                    request.user, ModuleAccess.Module.RECALL, "recall.change_recall"
+                )
+            ),
         },
     )
 
@@ -379,6 +386,12 @@ def recall_step_back(request, pk):
         recall.status = Recall.Status.DRAFT
         recall.save(update_fields=["status", "updated_at"])
     elif recall.status == Recall.Status.COMPLETED:
+        if not can_approve_module_change(
+            request.user, ModuleAccess.Module.RECALL, "recall.change_recall"
+        ):
+            raise PermissionDenied(
+                "Anda tidak memiliki level akses modul yang diperlukan."
+            )
         recall.status = Recall.Status.VERIFIED
         recall.completed_by = None
         recall.completed_at = None

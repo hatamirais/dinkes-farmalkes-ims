@@ -27,7 +27,7 @@ Ikuti [panduan developer](docs/developer_guide.md#persiapan-lokal) untuk konfigu
 - [Build dan pemeriksaan CSS](docs/developer_guide.md#build-css-tailwind)
 - [Seed dan import CSV](backend/seed/README.md)
 
-Import pengguna dilakukan dari **Manajemen Pengguna → Import CSV**. Deployment harus menjalankan migrasi dan menjadwalkan `python manage.py cleanup_user_imports` setiap 15 menit; lihat [kontrak import pengguna](backend/seed/README.md#user-creation-csv-main-application).
+Import pengguna dilakukan dari **Manajemen Pengguna → Import CSV**. Deployment harus menjalankan migrasi dan menjadwalkan `python manage.py cleanup_user_imports` serta `python manage.py cleanup_import_previews` (pratinjau Saldo Awal Stock Admin) setiap 15 menit; lihat [kontrak import pengguna](backend/seed/README.md#user-creation-csv-main-application).
 
 ## Peta Dokumentasi
 

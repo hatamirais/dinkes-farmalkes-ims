@@ -68,6 +68,11 @@ class User(AbstractUser):
     def __str__(self):
         return self.full_name or self.username
 
+    def refresh_from_db(self, *args, **kwargs):
+        # Reloading must not keep serving a stale per-instance ModuleAccess cache.
+        self.__dict__.pop("_module_scope_cache", None)
+        return super().refresh_from_db(*args, **kwargs)
+
     def save(self, *args, **kwargs):
         if self.is_superuser:
             self.role = self.Role.ADMIN

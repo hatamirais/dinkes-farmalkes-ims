@@ -1,4 +1,5 @@
 import csv
+from contextlib import nullcontext
 
 from django.contrib import messages
 from django.contrib.auth import update_session_auth_hash
@@ -46,6 +47,7 @@ from .csv_import import (
     require_import_access, stage_import,
 )
 from .models import AuthorityDelegation, ModuleAccess, User
+from apps.core.audit_logging import log_admin_password_reset
 
 
 def _role_defaults_json():
@@ -357,26 +359,23 @@ def user_update(request, pk):
     )
     can_manage_user_scopes = _can_manage_user_scopes(request.user)
 
-    target_user = get_object_or_404(User, pk=pk)
-    protected_response = _ensure_can_mutate_target_user(request, target_user)
-    if protected_response:
-        return protected_response
+    is_post = request.method == "POST"
+    with transaction.atomic() if is_post else nullcontext():
+        users = User.objects.select_for_update() if is_post else User.objects.all()
+        target_user = get_object_or_404(users, pk=pk)
+        protected_response = _ensure_can_mutate_target_user(request, target_user)
+        if protected_response:
+            return protected_response
 
-    if request.method == "POST":
         form = UserUpdateForm(
-            request.POST,
+            request.POST if is_post else None,
             instance=target_user,
             can_manage_module_scopes=can_manage_user_scopes,
         )
-        if form.is_valid():
+        if is_post and form.is_valid():
             user = form.save()
             messages.success(request, f"User {user.username} berhasil diperbarui.")
             return redirect("users:user_list")
-    else:
-        form = UserUpdateForm(
-            instance=target_user,
-            can_manage_module_scopes=can_manage_user_scopes,
-        )
 
     return render(
         request,
@@ -514,13 +513,13 @@ def authority_delegation_list(request):
     _require_authority_delegation_access(request.user)
     now = timezone.now()
     module_authority = {}
-    delegations = list(
-        AuthorityDelegation.objects.select_related(
-            "delegate",
-            "granted_by",
-            "revoked_by",
-        ).all()
-    )
+    queryset = AuthorityDelegation.objects.select_related(
+        "delegate",
+        "granted_by",
+        "revoked_by",
+    ).all()
+    paginator = Paginator(queryset, 25)
+    delegations = paginator.get_page(request.GET.get("page"))
     for delegation in delegations:
         if delegation.module not in module_authority:
             module_authority[delegation.module] = can_delegate_module(
@@ -791,6 +790,7 @@ def user_reset_password(request, pk):
     target_user.save(update_fields=["password"])
     if target_user == request.user:
         update_session_auth_hash(request, target_user)
+    log_admin_password_reset(request, target_user)
     messages.success(
         request, f"Password untuk {target_user.username} berhasil direset."
     )

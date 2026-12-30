@@ -18,6 +18,7 @@ from apps.core.tests.mixins import SecureClientDefaultsMixin
 from apps.core.context_processors import nav_notifications
 from apps.distribution.models import Distribution, DistributionItem
 from apps.items.models import Category, Facility, Item, Unit
+from apps.users.access import invalidate_module_scope_cache
 from apps.users.models import ModuleAccess, User
 from .inventory import HEADERS, LEGACY_WORKSHEET_HEADERS, WORKSHEET_HEADERS, parse_csv, prepare_opening, submit_opening, cancel_opening, review_opening, post_receipt
 from .models import (
@@ -236,8 +237,10 @@ class InventoryTests(InventoryFixture, SecureClientDefaultsMixin, TestCase):
         self.facility.is_active = True
         self.facility.save(update_fields=["is_active"])
         ModuleAccess.objects.filter(user=kepala, module="lplpo").update(scope=ModuleAccess.Scope.NONE)
+        invalidate_module_scope_cache(kepala)  # QuerySet.update() sends no signal
         self.assertEqual(self.opening_notifications(kepala), [])
         ModuleAccess.objects.filter(user=kepala, module="lplpo").update(scope=ModuleAccess.Scope.VIEW)
+        invalidate_module_scope_cache(kepala)
         kepala.is_active = False
         self.assertEqual(self.opening_notifications(kepala), [])
         kepala.is_active = True

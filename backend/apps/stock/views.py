@@ -1,6 +1,6 @@
 from collections import defaultdict
 from decimal import Decimal
-from datetime import datetime, time
+from datetime import datetime
 from itertools import zip_longest
 import csv
 import logging
@@ -31,6 +31,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
 
 from apps.core.csv_exports import sanitize_csv_row
+from apps.core.date_ranges import local_day_start, through_local_day
 from apps.core.decimal_validation import (
     STOCK_QUANTITY_DECIMAL_PLACES,
     STOCK_QUANTITY_MAX_DIGITS,
@@ -41,6 +42,7 @@ from apps.core.decorators import perm_required
 from apps.core.query_params import clean_search_term, parse_id_param
 from apps.core.models import DocumentNumberRule
 from apps.core.numbering import issue_document_number
+from apps.core.rate_limits import export_endpoint_ratelimit
 from apps.items.models import Facility, FundingSource, Item, Location
 from apps.lplpo.models import LPLPO, LPLPOItem, normalize_whole_number
 from apps.puskesmas.models import PuskesmasConsumptionEntry, PuskesmasReceiptConfirmation, PuskesmasReceiptConfirmationItem
@@ -699,6 +701,7 @@ class _CsvEcho:
 @login_required
 @perm_required("stock.view_stock")
 @require_safe
+@export_endpoint_ratelimit
 @never_cache
 def stock_export_csv(request):
     def generate_csv():
@@ -731,15 +734,20 @@ def stock_export_csv(request):
 @login_required
 @perm_required("stock.view_transaction")
 def transaction_list(request):
+    # The id tiebreaker keeps page boundaries stable for rows sharing a timestamp.
     queryset = Transaction.objects.select_related("item", "user", "location").order_by(
-        "-created_at"
+        "-created_at", "-id"
     )
 
     search = clean_search_term(request.GET.get("q", ""))
     if search:
+        # Match the small Item table first and filter the ledger by item_id, so
+        # the ledger query does not join Item to evaluate the item icontains.
+        matching_items = Item.objects.filter(
+            Q(kode_barang__icontains=search) | Q(nama_barang__icontains=search)
+        ).values("pk")
         queryset = queryset.filter(
-            Q(item__kode_barang__icontains=search)
-            | Q(item__nama_barang__icontains=search)
+            Q(item_id__in=matching_items)
             | Q(batch_lot__icontains=search)
             | Q(notes__icontains=search)
         )
@@ -800,25 +808,6 @@ def _parse_filter_date(value):
         except ValueError:
             continue
     return None
-
-
-def _get_day_range_bounds(*, date_from=None, date_to=None):
-    current_timezone = timezone.get_current_timezone()
-    start_at = None
-    end_at = None
-
-    if date_from:
-        start_at = timezone.make_aware(
-            datetime.combine(date_from, time.min),
-            current_timezone,
-        )
-    if date_to:
-        end_at = timezone.make_aware(
-            datetime.combine(date_to, time.max),
-            current_timezone,
-        )
-
-    return start_at, end_at
 
 
 def _stock_card_funding_key(sumber_dana_id):
@@ -887,14 +876,13 @@ def _build_stock_card_data(
     from apps.receiving.models import Receiving, ReceivingItem
     from apps.core.models import SystemSettings
 
-    date_from_at, date_to_at = _get_day_range_bounds(
-        date_from=date_from,
-        date_to=date_to,
-    )
+    date_from_at = local_day_start(date_from) if date_from else None
 
+    # Only the requested range is read as rows; the balance carried in from
+    # before ``date_from`` is computed by a grouped aggregate further below.
     queryset = (
         Transaction.objects.filter(item=item)
-        .select_related("location", "user", "sumber_dana")
+        .select_related("location", "sumber_dana")
         .order_by("created_at", "id")
     )
 
@@ -904,8 +892,8 @@ def _build_stock_card_data(
         queryset = queryset.filter(sumber_dana_id=sumber_dana_id)
     if date_from_at:
         queryset = queryset.filter(created_at__gte=date_from_at)
-    if date_to_at:
-        queryset = queryset.filter(created_at__lte=date_to_at)
+    if date_to:
+        queryset = queryset.filter(through_local_day("created_at", date_to))
 
     transactions = list(queryset)
     facility_name = SystemSettings.get_settings().facility_name

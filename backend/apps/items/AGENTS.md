@@ -6,6 +6,8 @@ App-specific guidance for the item catalog and shared item lookup mutations.
 
 `items` owns item codes, barcodes, flags, therapeutic classes, expiry requirements, filtering, and XLSX export.
 
+XLSX export accepts GET and shares the per-user `REPORT_EXPORT_RATE_LIMIT` quota with covered report and stock downloads.
+
 ## Catalog Invariants
 
 - `Item.requires_expiry_date` controls whether receiving and opening-balance imports may accept a blank expiry date.

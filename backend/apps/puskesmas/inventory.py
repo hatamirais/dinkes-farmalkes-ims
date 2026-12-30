@@ -201,15 +201,24 @@ def worksheet_rows(*, facility_id, year):
                worksheet_text(source.issued_batch_lot or ""), source.issued_expiry_date.isoformat() if source.issued_expiry_date else "",
                worksheet_text(source.issued_sumber_dana.code) if source.issued_sumber_dana_id else "",
                ""]
-    for source in warehouse_candidates().iterator(chunk_size=500):
-        snapshot = warehouse_snapshot(source)
-        if identity(snapshot) in seen:
+    # Stream only the columns the worksheet needs instead of hydrating every
+    # warehouse Stock row with its related Item, Unit and FundingSource models.
+    for source in warehouse_candidates().values(
+        "pk", "item_id", "item__kode_barang", "item__nama_barang", "item__satuan_id",
+        "item__satuan__name", "unit_price", "batch_lot", "expiry_date", "sumber_dana_id",
+        "sumber_dana__code", "source_document_number",
+    ).iterator(chunk_size=500):
+        source_identity = (source["item_id"], source["unit_price"], source["batch_lot"],
+                           source["expiry_date"], source["sumber_dana_id"],
+                           source["source_document_number"])
+        if source_identity in seen:
             continue
-        seen.add(identity(snapshot))
-        yield [f"STOCK-{source.pk}", worksheet_text(source.item.kode_barang), source.item.nama_barang,
-               source.item.satuan.name if source.item.satuan_id else "", "", worksheet_text(source_price_text(source.unit_price)),
-               worksheet_text(source.batch_lot), source.expiry_date.isoformat() if source.expiry_date else "",
-               worksheet_text(source.sumber_dana.code), ""]
+        seen.add(source_identity)
+        yield [f"STOCK-{source['pk']}", worksheet_text(source["item__kode_barang"]), source["item__nama_barang"],
+               source["item__satuan__name"] if source["item__satuan_id"] else "", "",
+               worksheet_text(source_price_text(source["unit_price"])),
+               worksheet_text(source["batch_lot"]), source["expiry_date"].isoformat() if source["expiry_date"] else "",
+               worksheet_text(source["sumber_dana__code"]), ""]
 
 
 def validate_source_line(line, *, facility_id, year, lock=False):

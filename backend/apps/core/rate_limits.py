@@ -13,6 +13,8 @@ DEFAULT_PUSKESMAS_RECEIPT_CONFIRMATION_MUTATION_RATE_LIMIT = "20/m"
 DEFAULT_PUSKESMAS_CONSUMPTION_MUTATION_RATE_LIMIT = "20/m"
 DEFAULT_PROCUREMENT_MUTATION_RATE_LIMIT = "20/m"
 DEFAULT_LPLPO_IMPORT_RATE_LIMIT = "5/h"
+DEFAULT_PUSKESMAS_OPENING_TEMPLATE_RATE_LIMIT = "10/m"
+DEFAULT_REPORT_EXPORT_RATE_LIMIT = "20/m"
 
 
 def _setting_rate(name, default):
@@ -165,4 +167,44 @@ lplpo_import_ratelimit = ratelimit(
     ),
     block=True,
     group="lplpo.import_mutation",
+)
+
+puskesmas_opening_template_ratelimit = ratelimit(
+    key="user_or_ip",
+    method=("GET", "HEAD"),
+    rate=_setting_rate(
+        "PUSKESMAS_OPENING_TEMPLATE_RATE_LIMIT",
+        DEFAULT_PUSKESMAS_OPENING_TEMPLATE_RATE_LIMIT,
+    ),
+    block=True,
+    group="puskesmas.opening_template",
+)
+
+
+def _report_export_format_rate(group, request):
+    """Rate for report views that only export when a ``format`` parameter is present."""
+    if not request.GET.get("format"):
+        return None
+    return getattr(settings, "REPORT_EXPORT_RATE_LIMIT", DEFAULT_REPORT_EXPORT_RATE_LIMIT)
+
+
+# Report screens that switch to an Excel, print, or CSV rendering with ?format=...
+# All methods accepted by the views share one per-user bucket with the dedicated
+# endpoints. Requests without a format leave the bucket untouched.
+report_export_ratelimit = ratelimit(
+    key="user_or_ip",
+    rate=_report_export_format_rate,
+    block=True,
+    group="reports.export",
+)
+
+# Dedicated export endpoints check the allowed method before this decorator.
+export_endpoint_ratelimit = ratelimit(
+    key="user_or_ip",
+    rate=_setting_rate(
+        "REPORT_EXPORT_RATE_LIMIT",
+        DEFAULT_REPORT_EXPORT_RATE_LIMIT,
+    ),
+    block=True,
+    group="reports.export",
 )
